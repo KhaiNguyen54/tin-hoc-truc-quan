@@ -25,14 +25,18 @@ const icons={
 }
 function icon(id){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[id]+'" '+(['play','pause'].includes(id)?'style="fill:currentColor"':'')+'/></svg>'}
 const subjects=['Kiến trúc máy tính và hợp ngữ','Hệ điều hành','Mạng máy tính','Thiết kế thuật toán','Trí tuệ nhân tạo','Máy học','Học sâu']
-const courses=[[1,2,3,4,5,36,37],[6,7,8,9,10,38,39],[11,12,13,14,15,40,41],[16,17,18,49,50,19,20],[21,22,23,24,25,42,43],mlGroups.flatMap(g=>g[1]),dlGroups.flatMap(g=>g[1])].map(ids=>ids.filter(i=>lessons[i]))
+const courses=[[1,2,3,4,5,36,37],[6,7,8,9,10,38,39],[11,12,13,14,15,40,41],[16,17,18,49,50,19,20],aiGroups.flatMap(g=>g[1]),mlGroups.flatMap(g=>g[1]),dlGroups.flatMap(g=>g[1])].map(ids=>ids.filter(i=>lessons[i]))
 const order=courses.flat(),number=i=>order.indexOf(i)+1,total=order.length
 let studio
 const symbol=['cpu','pc','net','bars','bot','chart','deep','mark'],color=['#396b9b','#618d69','#c77d2c','#15726e','#815b97','#c55b44','#3e81a3','#a0493a']
 const pad=n=>String(n).padStart(2,'0'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const storeKey='tinhoc3d.v1'
 let prefs={marks:[],passed:[],voice:false,reduced:false,large:false}
-try{Object.assign(prefs,JSON.parse(localStorage.getItem(storeKey)||'{}'))}catch{}
+try{
+ const saved=JSON.parse(localStorage.getItem(storeKey)||'{}')
+ for(const key of ['marks','passed'])if(Array.isArray(saved?.[key]))prefs[key]=[...new Set(saved[key].filter(id=>order.includes(id)))]
+ for(const key of ['voice','reduced','large'])prefs[key]=saved?.[key]===true
+}catch{}
 const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify(prefs))}catch{}}
 const small=matchMedia('(max-width:940px)'),reduced=()=>prefs.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches
 let index=17,L,chapter,values,frames,pos=0,run=false,timer,spd=1,toastTimer,ac
@@ -65,12 +69,17 @@ $('prefs').onclick=()=>{
  }}
 $('more').onclick=()=>study()
 $('counter').onclick=()=>study(groupsByChapter[chapter]?2:1)
+const normalizeTitle=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').trim()
+const searchIndex=new Map(courses.flatMap((ids,chapter)=>ids.map(i=>{
+ const {title,family,alias}=lessons[i]
+ return [i,normalizeTitle([title,family,subjects[chapter],alias].join(' '))]
+})))
 function toc(at=chapter){
  dialog('Mục lục · '+total+' bài','<div class="subjects"></div><div class="lessons"></div>','toc')
  const buttons=content.firstChild,body=content.lastChild
  buttons.innerHTML=[...subjects,'Đã đánh dấu'].map((s,c)=>'<button class="tocBtn" aria-current="'+(at===c)+'"><i style="background:'+color[c]+'">'+icon(symbol[c])+'</i>'+s+'</button>').join('')
  all('button',buttons).forEach((b,n)=>b.onclick=()=>toc(n))
- const ids=at===7?[...prefs.marks].sort((a,b)=>a-b):courses[at]
+ const ids=at===7?order.filter(id=>prefs.marks.includes(id)):courses[at]
  body.innerHTML='<h3>'+(at===7?'Bài đã lưu':'Chương '+pad(at+1)+' · '+ids.length+' bài')+'</h3>'+ids.map((j,i)=>(lessons[j].family&&lessons[j].family!==lessons[ids[i-1]]?.family?'<h4>'+esc(lessons[j].family)+'</h4>':'')+'<button class="tocBtn" aria-current="'+(j===index)+'"><span>'+pad(number(j))+'</span>'+esc(lessons[j].title)+(prefs.passed.includes(j)?'<i style="color:#156956" title="Đã trả lời đúng">✓</i>':'')+'<small>'+pad(number(j)*2-1)+'–'+pad(number(j)*2)+'</small></button>').join('')+(ids.length?'':'<p>Nhấn dải ruy băng đỏ trên trang sách để lưu bài ở đây.</p>')
  if(ids.includes(index)&&at===chapter)body.scrollTop=Math.max(0,body.querySelector('[aria-current=true]').offsetTop-80)
  const search=document.createElement('input')
@@ -83,11 +92,10 @@ function toc(at=chapter){
  const h=all('h4',body)[+sel.value]
  body.scrollTop=sel.value&&h?h.offsetTop-8:0}
  }
- const norm=t=>t.toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').trim()
  search.oninput=()=>{
- const q=norm(search.value)
+ const q=normalizeTitle(search.value)
  if(!q){toc(at);content.querySelector('input').focus();return}
- const found=order.filter(i=>norm(lessons[i].title+' '+(lessons[i].family||'')+' '+subjects[courses.findIndex(c=>c.includes(i))]+' '+(lessons[i].alias||'')).includes(q))
+ const found=q==='ai'?courses[4]:order.filter(i=>searchIndex.get(i).includes(q))
  body.innerHTML='<h3>'+found.length+' kết quả</h3>'+found.map(j=>'<button class="tocBtn"><span>'+pad(number(j))+'</span>'+esc(lessons[j].title)+'</button>').join('')
  body.scrollTop=0;all('button',body).forEach((b,i)=>b.onclick=()=>{panel.close();go(found[i])})
  }
@@ -134,7 +142,9 @@ function renderLesson(){
  defaults()
 }
 function defaults(){values=Object.fromEntries(L.params.map(p=>[p.name,p.value]));inputs();calc()}
+let pendingInput=0
 function inputs(){
+ cancelAnimationFrame(pendingInput)
  const form=$('params')
  form.innerHTML=L.params.filter(p=>!p.hidden).map(p=>{
  let input
@@ -150,12 +160,14 @@ function inputs(){
  stop();e.target.setCustomValidity('')
  if(e.target.type==='range'){
  e.target.nextElementSibling.value=e.target.value.replace('.',',')
- commit()
+ cancelAnimationFrame(pendingInput)
+ pendingInput=requestAnimationFrame(()=>commit())
  }
  }
  form.onsubmit=e=>{e.preventDefault();commit(true)}
 }
 function commit(force=false){
+ cancelAnimationFrame(pendingInput)
  let changed=false,pend={}
  for(const field of all('input,select',$('params'))){
  const p=L.params.find(z=>z.name===field.name)
@@ -193,8 +205,10 @@ $('help3').onclick=()=>{
  dialog('Điều khiển mô hình','<p><b>'+esc(h)+'</b></p><p>Kéo vùng trống để xoay. Dùng con lăn, hai ngón tay hoặc nút + và − để thay đổi khoảng cách. Giữ Shift khi kéo để di chuyển khung nhìn.</p><p>Nhấn hình khối bên dưới nút − để về góc ban đầu. Chọn mô hình bằng phím Tab rồi dùng các phím mũi tên, +, − và 0 để điều khiển máy ảnh.</p><p>Chạm hoặc kéo vật thể để thử dữ liệu khác. Câu hỏi bên trái dùng ví dụ gốc. Nhấn Dữ liệu mẫu để khôi phục.</p>')
 }
 function playLabel(){$('play').innerHTML=run?icon('pause')+'Dừng':pos===frames?.length-1?icon('reset')+'Chạy lại':icon('play')+'Chạy'}
-function stop(){run=false;clearTimeout(timer);playLabel()}
-function advance(){if(!run)return;pos++;draw();ping(435+pos*4);if(run)timer=setTimeout(advance,1650/spd)}
+function stop(){if(run){run=false;clearTimeout(timer);playLabel()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+window.addEventListener('pagehide',stop)
+function advance(){if(!run)return;if(pos>=frames.length-1||document.hidden)return stop();pos++;draw();ping(435+pos*4);if(run)timer=setTimeout(advance,1650/spd)}
 $('play').onclick=()=>{
  if(run)return stop()
  if(!commit()||frames.length<2)return
@@ -212,44 +226,55 @@ function syncBig(){
  $('labCode').innerHTML=$('code').innerHTML
 }
 $('zoom').onclick=()=>{
- if(big.open)return big.close()
+ if(big.open){big.close();restoreLab();return}
+ document.querySelector('.turn')?.remove()
  big.append($('lab'));$('zoom').innerHTML=icon('close');label($('zoom'),'Thu nhỏ');big.showModal();syncBig();studio.resize()
 }
-big.onclose=()=>{document.querySelector('.spread').append($('lab'));$('zoom').innerHTML=icon('zoom');label($('zoom'),'Phóng to mô phỏng');studio.resize()}
-// The first edition numbered 100 lessons by position. Preserve those shared links.
+function restoreLab(){
+ if(big.open||$('lab').parentNode!==big)return
+ document.querySelector('.spread').append($('lab'));$('zoom').innerHTML=icon('zoom');label($('zoom'),'Phóng to mô phỏng');studio.resize()}
+big.onclose=restoreLab
+// Historical numbered links predate stable IDs. Freeze the first 7 AI lessons there.
+const originalAI=[21,22,23,24,25,42,43]
 const originalDL=[31,32,33,34,35,44,45,46,47,48]
-const previousEdition=[...courses.slice(0,6).flat(),...originalDL]
+const oldPrefix=[...courses.slice(0,4).flat(),...originalAI,...courses[5]]
+const previousEdition=[...oldPrefix,...originalDL]
+const thirdEdition=[...oldPrefix,...courses[6]]
 const firstEdition=previousEdition.filter(id=>id<=100)
 function route(){
  const slug=location.hash.slice(1)
  const numberSlug=slug.match(/^lesson-(\d+)$/)
- return numberSlug?(firstEdition[+numberSlug[1]-1]??previousEdition[+numberSlug[1]-1]??order[+numberSlug[1]-1]):Number(slug.match(/^bai-(\d+)$/)?.[1])
+ return numberSlug?(firstEdition[+numberSlug[1]-1]??previousEdition[+numberSlug[1]-1]??thirdEdition[+numberSlug[1]-1]??order[+numberSlug[1]-1]):Number(slug.match(/^bai-(\d+)$/)?.[1])
 }
+let mobileTurn
 function go(n,hash=true){
  if(!lessons[n]||index===n)return
- stop();document.querySelector('.turn')?.remove()
+ stop();document.querySelector('.turn')?.remove();mobileTurn?.cancel()
+ if(big.open)big.close()
+ restoreLab()
+ const animate=!reduced(),flip=animate&&!small.matches
  const rev=number(n)<number(index)
  const clone=el=>{
  const copy=el.cloneNode(true);copy.inert=true
- copy.removeAttribute('id')
+ for(const el of [copy,...all('[id]',copy)]){el.dataset.copy=el.id;el.removeAttribute('id')}
  const canvas=copy.querySelector('canvas')
- if(canvas&&studio)canvas.getContext('2d').drawImage(studio.canvas,0,0)
+ if(canvas&&studio&&studio.canvas.width)canvas.getContext('2d')?.drawImage(studio.canvas,0,0)
  return copy
  }
- const old=clone($(rev?'lesson':'lab')),fixed=clone($(rev?'lab':'lesson'))
+ const old=flip&&clone($(rev?'lesson':'lab')),fixed=flip&&clone($(rev?'lab':'lesson'))
  index=n;renderLesson()
  if(hash){try{history.pushState(null,'','#bai-'+index)}catch{}}
- if(!small.matches&&!reduced()){
+ if(flip){
  let turn=document.createElement('div');turn.className='turn';turn.setAttribute('aria-hidden','true')
  const sheet=document.createElement('div');sheet.className='sheet'+(rev?' reverse':'')
  sheet.append(old,clone($(rev?'lab':'lesson')))
  turn.append(fixed,sheet);document.querySelector('main').append(turn)
  turn.addEventListener('animationend',()=>turn.remove(),{once:true});setTimeout(()=>turn.remove(),850)
- }else if(!reduced()){document.querySelector('.spread').animate([{transform:'perspective(900px) rotateY('+(rev?-48:48)+'deg)',opacity:.25},{transform:'perspective(900px) rotateY(0)',opacity:1}],{duration:410,easing:'ease-out'})}
+ }else if(animate){mobileTurn=document.querySelector('.spread').animate([{transform:'perspective(900px) rotateY('+(rev?-48:48)+'deg)',opacity:.25},{transform:'perspective(900px) rotateY(0)',opacity:1}],{duration:410,easing:'ease-out'})}
  window.scrollTo(0,0);ping(328)
 }
 $('prev').onclick=()=>go(order[number(index)-2]);$('forward').onclick=()=>go(order[number(index)])
-window.onhashchange=()=>{if(panel.open)panel.close();if(big.open)big.close();go(route()||17,false)}
+window.onhashchange=()=>{if(panel.open)panel.close();if(big.open)big.close();restoreLab();go(route()||17,false)}
 document.addEventListener('keydown',e=>{
  if(panel.open||e.defaultPrevented||e.target.closest('input,select,[data-set]')||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('play').click()}

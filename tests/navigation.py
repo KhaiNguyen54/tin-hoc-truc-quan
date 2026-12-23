@@ -1,11 +1,11 @@
 from playwright.sync_api import sync_playwright
-import sys
+import os
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader'])
  page=b.new_page(viewport=dict(width=1280,height=800))
  page.set_default_timeout(6000);errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto('http://127.0.0.1:3000/')
+ page.goto(os.environ.get('BOOK_URL','http://127.0.0.1:3000/'))
  ev=page.evaluate
  c=page.click
  assert ev('!!studio.renderer')
@@ -24,4 +24,5 @@ with sync_playwright() as p:
  c('#jump');c('#zoom');c('#plus');c('#homeView');c('#zoom');page.wait_for_timeout(60)
  c('#menu');page.fill('.search','huber');c('.lessons button')
  assert ev('index')==56
+ assert not errors,errors
  print('result',errors,'lessons',ev('total'))

@@ -9,7 +9,9 @@ assert.deepEqual(ml,mlGroups.flatMap(group=>group[1]),'Missing lesson in build')
 assert.equal(lessons.filter(Boolean).length,total,'Unlisted lesson')
 assert.deepEqual(courses[6],dlGroups.flatMap(group=>group[1]),'Missing deep learning lesson')
 assert.equal(dlGroups.length,dlProjects.length)
-for(const id of [...ml,...courses[6]]){
+assert.deepEqual(courses[4],aiGroups.flatMap(group=>group[1]),'Missing AI lesson')
+assert.equal(aiGroups.length,aiProjects.length)
+for(const id of courses.slice(4).flat()){
  const l=lessons[id],note=notebook(id)
  assert.equal(typeof models[id],'function','3D model '+id)
  assert.ok(note.paragraphs.length&&note.formula&&note.steps.length===3,'Study content '+id)
@@ -119,6 +121,127 @@ probabilities(last(179).q)
 assert.equal(last(179).j,1)
 assert.equal(last(180).best.name,'BX')
 assert.equal(last(180,{b:1}).best.name,'AX')
+// AI. Exact results, reproducible short sample sequences and cross-method checks.
+assert.equal(last(21).here,13)
+assert.equal(last(22).score,8)
+assert.equal(last(23).score,10)
+assert.equal(last(24).score,last(22).score)
+near(last(25).best,3)
+near(last(42).opt,3.4/.46)
+assert.deepEqual(last(43).a,[0,0,0,0])
+near(last(181).cost.G,5)
+assert.equal(last(182).branch.join(''),'SBFG')
+assert.equal(last(183).path.length,5)
+near(last(184).cost.G,8)
+near(last(185).bound,5)
+near(last(186).cost.G,8)
+for(let ag=1;ag<=9;ag++){
+ const optimum=Math.min(3+ag,5)
+ near(last(181,{ag}).cost.G,optimum)
+ near(last(186,{ag,w:1}).cost.G,optimum)
+}
+for(const id of [187,188,189])near(last(id).best,6)
+assert.deepEqual(last(190).grades,[2,2,4,0])
+near(last(191).g,1)
+near(last(192).tau[0],4.3125)
+near(last(193).undos,2)
+near(last(194).undos,0)
+assert.deepEqual(last(195).D,[[1,2],[2,3],[3,4]])
+assert.deepEqual(last(196).pairs,[])
+assert.equal(last(197).entails,false)
+assert.equal(last(198).entails,true)
+assert.equal(last(199).result,true)
+assert.equal(last(200).result,true)
+assert.equal(last(201).ok,true)
+assert.equal(last(201,{right:2}).ok,false)
+assert.equal(last(202).sat,true)
+assert.equal(last(202,{mode:1}).sat,false)
+near(last(203).answer,127.5/1.9)
+assert.equal(last(204).value,false)
+assert.equal(last(204,{kind:2,attr:1}).value,null)
+near(last(205).posterior,2/3)
+near(last(206).posterior,.1848/.4048)
+near(last(207).q2,.0588/.2508)
+near(last(208).posterior,.34696/.58646)
+near(last(209).posterior,.2394/.2518)
+near(last(210).estimate,.5)
+near(last(211).estimate,1.88/3.68)
+near(last(212).estimate,.6)
+near(last(213).mean,2.5271304322)
+assert.deepEqual(last(213).after,[2,2,2,3,3,3])
+near(last(214).evsi,.78)
+near(last(215).V[0],20/3)
+near(last(215).V[1],25/3)
+near(last(216).value,3.5)
+for(let a=0;a<=9;a++)for(let b=0;b<=9;b++){
+ const minimax=Math.max(Math.min(a,5),Math.min(b,9))
+ for(const order of [0,1])near(last(217,{a,b,order}).root,minimax)
+ near(last(220,{a,b}).root,minimax)
+}
+near(last(217).seen.length,3)
+near(last(218).root,5.5)
+assert.deepEqual(last(219).N,[2,6])
+near(last(221).v,1.2)
+assert.deepEqual(last(222).pairs,[1,0,2])
+for(let site of [0,1])for(let hold of [0,1]){
+ const p={site,hold}
+ const steps=last(223,p).steps
+ assert.equal(steps.length,hold?2-site:3+site)
+ assert.deepEqual(last(224,p).steps,steps)
+ assert.deepEqual(last(227,p).steps,steps)
+}
+assert.equal(last(225).ok,true)
+assert.equal(last(225,{oven:1}).ok,false)
+assert.deepEqual(last(226).costs,[2,3,5,5,8,6])
+assert.deepEqual(last(228,{n:2}).V,[2,3.25,6.25])
+probabilities(last(229).v)
+near(last(229).v[2],.224/.464)
+near(last(230).length,8+Math.sqrt(8))
+for(let h=-1.5;h<=1.5;h+=.5)for(let step=1;step<=3;step+=.5){
+ const {pts,parents}=last(230,{h,step})
+ for(let j=1;j<pts.length;j++){
+ const [x,y]=pts[parents[j]],dx=pts[j][0]-x,dy=pts[j][1]-y
+ assert.ok(Math.hypot(dx,dy)<=step+1e-8)
+ const t=Math.max(0,Math.min(1,((4-x)*dx+(h-y)*dy)/(dx*dx+dy*dy)))
+ assert.ok(Math.hypot(x+dx*t-4,y+dy*t-h)>1.12)
+ }
+}
+near(last(231).t,7)
+for(let lead of [0,1])for(let bay of [2,3]){
+ const {path}=last(231,{lead,bay})
+ assert.equal(!!path,bay===3-lead)
+ if(!path)continue
+ const a=t=>lead?Math.max(0,5-t):Math.min(t,5)
+ path.forEach((v,t)=>{
+ assert.notEqual(v,a(t))
+ if(t>0)assert.ok(v!==a(t-1)||path[t-1]!==a(t))
+ })
+}
+// Run every AI scene against a small headless drawing interface, including
+// intermediate frames. Browser tests cover real meshes, raycasting and gestures.
+const aiIds=new Set(courses[4])
+for(const id of aiIds)assert.ok(lessons[id].formula||aiExamples[id]?.[0],'AI formula '+id)
+function checkGeometry(id,p,k,frame){
+ let shapes=0,draggable=false
+ function shape(...args){
+  if(!args.flat().every(x=>typeof x!=='number'||Number.isFinite(x)))throw Error('bad geometry '+k)
+  shapes++
+  return {rotation:{},scale:{setScalar(){}}}
+ }
+ const scene={
+  box:shape,cyl:shape,ball:shape,line:shape,view:shape,base:shape,hint(){},
+  tag(x,y,z,label,h){
+   if(label==null||/NaN|undefined|Infinity/.test(label))throw Error('bad label '+label)
+   return shape(x,y,z,h)
+  },
+  group(x,y,z,opts){
+   if(typeof opts?.drop==='function')draggable=true
+   return shape(x,y,z)
+  }
+ }
+ models[id](scene,p,k,frame)
+ if(shapes<4||(!k&&!draggable))throw Error('Incomplete 3D scene '+id+' at '+k)
+}
 let tot=0,sims=0,errors=[]
 for(let i of order){
  const l=lessons[i], p=Object.fromEntries(l.params.map(p=>[p.name,p.value]))
@@ -134,6 +257,7 @@ for(let i of order){
  if(!f.length)throw Error('empty')
  for(let j=0;j<f.length;j++){
  let frame=f[j]
+ if(aiIds.has(i))checkGeometry(i,pp,j,frame)
  if(!frame.msg||!frame.stats.length||frame.line>=l.code.length||frame.line<0||/undefined|NaN|Infinity/.test(frame.msg+frame.stats))throw Error('bad data '+frame.msg+' '+frame.stats)
  if(frame.score instanceof Function&&!isFinite(frame.score(1,1)))throw Error('bad score')
  }

@@ -1,7 +1,7 @@
 const models=[]
 function makeStudio(){
  const T=THREE,V=T.Vector3,vec=(...a)=>new V(...a),scene=new T.Scene(),camera=new T.OrthographicCamera(-7,7,4,-4,.1,180)
- let canvas=document.createElement('canvas'),renderer,root=new T.Group(),last=-1,home,az,el,target,mag,dirty=false,active,raf=0,track=[],nth=0,prev=new Map()
+ let canvas=document.createElement('canvas'),renderer,root=new T.Group(),last=-1,home,az,el,target,mag,contextLost=false,active,raf=0,paintFrame=0,track=[],nth=0,prev=new Map()
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),rad=Math.PI/180
  try{if(!canvas.getContext("webgl2",{alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:"low-power"})&&!canvas.getContext("webgl",{alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:"low-power"}))throw Error("Canvas");renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'})
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -86,23 +86,43 @@ function makeStudio(){
  if(p.min!==undefined)v=clamp(+(p.min+Math.round((v-p.min)/(p.step||1))*(p.step||1)).toFixed(7),p.min,p.max)
  if(typeof v==='number'&&!isFinite(v))continue
  values[k]=v}
- inputs();calc(keep?pos:0);ping()
+ inputs();calc(keep?(groupsByChapter[chapter]&&pos===frames.length-1?Infinity:pos):0);ping()
  }
  const jump=i=>{stop();pos=clamp(Math.round(i),0,frames.length-1);draw();ping()}
  const hint=s=>{update('modelHint',s);canvas.title=s}
  const tools={box,ball,cyl,line,tag,group,base,view,set,jump,hint}
- function resize(){
- if(!canvas.isConnected||!canvas.clientWidth||!home)return
- let scale=Math.min(2.25,Math.max(devicePixelRatio,1.7)),w=Math.round(canvas.clientWidth*scale),h=Math.round(canvas.clientHeight*scale)
+ // Bound the drawing buffer even on high-DPI displays and large projectors.
+ function resize(redraw=true){
+ const {clientWidth:cw,clientHeight:ch}=canvas
+ if(!canvas.isConnected||!cw||!ch||!home||contextLost)return
+ const budget=renderer?2500000:760000
+ const scale=Math.min(2.25,Math.max(devicePixelRatio,1.7),Math.sqrt(budget/(cw*ch)))
+ const w=Math.max(1,Math.floor(cw*scale)),h=Math.max(1,Math.floor(ch*scale))
  if(canvas.width!==w||canvas.height!==h){
  if(renderer)renderer.setSize(w,h,false);else{canvas.width=w;canvas.height=h}
+ redraw=true
  }
- paint()
+ if(redraw)paint()
  }
- new ResizeObserver(resize).observe(canvas)
+ new ResizeObserver(()=>resize(false)).observe(canvas)
+ if(renderer){
+ canvas.addEventListener('webglcontextlost',event=>{
+ event.preventDefault();contextLost=true;stop()
+ cancelAnimationFrame(raf);cancelAnimationFrame(paintFrame);paintFrame=0
+ touches.clear();active=null
+ })
+ // Three.js reinitializes the GL state before our listener. Rebuild the current step.
+ canvas.addEventListener('webglcontextrestored',()=>{
+ contextLost=false;prev.clear();requestAnimationFrame(build)
+ })
+ }
+ function requestPaint(){
+ if(!paintFrame&&!contextLost)paintFrame=requestAnimationFrame(paint)
+ }
  function reset(){az=home.yaw;el=home.elevation;mag=1;target=vec(0,home.y,0);paint()}
  function paint(){
- if(!target||!canvas.width)return
+ cancelAnimationFrame(paintFrame);paintFrame=0
+ if(!target||!canvas.width||contextLost)return
  let a=az*rad,b=el*rad,w=home.width/mag,h=w*canvas.height/canvas.width
  Object.assign(camera,{left:-w/2,right:w/2,top:h/2,bottom:-h/2});camera.updateProjectionMatrix()
  camera.position.set(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(46).add(target)
@@ -110,9 +130,10 @@ function makeStudio(){
  if(renderer)renderer.render(scene,camera);else software()
  }
  // Software projection for browsers that disable WebGL. Both use the same 3D meshes and raycaster.
+ let pixels,rgba,depth
  function software(){
  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,faces=[],labels=[]
- ctx.clearRect(0,0,w,h);scene.updateMatrixWorld()
+ scene.updateMatrixWorld()
  const proj=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
  root.traverseVisible(o=>{
  if(o.isSprite){const p=o.getWorldPosition(vec()).project(camera);labels.push([o,p]);return}
@@ -125,7 +146,12 @@ function makeStudio(){
  let shade=.63+Math.max(0,-n.x*.4-n.y*.57-n.z*.68)*.55
  const rgb=o.material.color.clone().multiplyScalar(shade).getHex();faces.push({a,b,c,color:(255<<24)|((rgb&255)<<16)|(rgb&65280)|(rgb>>>16)})}
  })
- let pixels=ctx.createImageData(w,h),rgba=new Uint32Array(pixels.data.buffer),depth=new Float32Array(w*h);depth.fill(Infinity)
+ if(pixels?.width!==w||pixels.height!==h){
+ pixels=ctx.createImageData(w,h)
+ rgba=new Uint32Array(pixels.data.buffer)
+ depth=new Float32Array(w*h)
+ }else rgba.fill(0)
+ depth.fill(Infinity)
  for(const {a,b,c,color} of faces){
  const x0=Math.max(0,Math.floor(Math.min(a.x,b.x,c.x))),x1=Math.min(w-1,Math.ceil(Math.max(a.x,b.x,c.x))),y0=Math.max(0,Math.floor(Math.min(a.y,b.y,c.y))),y1=Math.min(h-1,Math.ceil(Math.max(a.y,b.y,c.y)))
  const ax=a.x-c.x,ay=a.y-c.y,bx=b.x-c.x,by=b.y-c.y,det=ax*by-ay*bx
@@ -148,7 +174,8 @@ function makeStudio(){
  cancelAnimationFrame(raf);touches.clear();active=null;objects.length=0;root.clear()
  if(sprites.size>220||last!==index){sprites.forEach(m=>{m.map.dispose();m.dispose()});sprites.clear()}
  if(geoms.size>230||last!==index){geoms.forEach(g=>g.dispose());geoms.clear()}
- if(last!==index){prev.clear();materials.forEach(m=>m.dispose());materials.clear()}
+ if(last!==index)prev.clear()
+ if(materials.size>160||last!==index){materials.forEach(m=>m.dispose());materials.clear()}
  if(canvas.parentElement!==$('graphic'))$('graphic').replaceChildren(canvas)
  view();hint('Kéo nền để xoay, cuộn để thu phóng.');track=[]
  models[index](tools,{...values},pos,frames[pos])
@@ -156,7 +183,7 @@ function makeStudio(){
  resize()
  const moves=track.filter(({key,goal})=>prev.has(key)&&goal.distanceTo(prev.get(key))>.01).map(a=>({...a,start:prev.get(a.key)}))
  prev=new Map(track.map(a=>[a.key,a.goal]))
- if(!reduced()&&moves.length){
+ if(!contextLost&&!reduced()&&moves.length){
  let t0=performance.now()
  function slide(t){let q=clamp((t-t0)/415,0,1),f=q*q*(3-2*q)
  for(let {g,goal,start} of moves){g.position.lerpVectors(start,goal,f);if(keyIsRod(g)&&goal.x!==start.x)g.position.z+=Math.sin(Math.PI*f)*(goal.x>start.x?1:-1)}
@@ -172,11 +199,11 @@ function makeStudio(){
  for(let {object:o} of hits){while(o&&o!==root){if(objects.includes(o))return o;o=o.parent}}
  }
  function pinch(){let [a,b]=[...touches.values()];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
- const zoom=z=>{mag=clamp(z,.5,3.8);paint()}
+ const zoom=z=>{mag=clamp(z,.5,3.8);requestPaint()}
  canvas.oncontextmenu=e=>e.preventDefault()
  canvas.onwheel=e=>{e.preventDefault();zoom(mag*Math.exp(-e.deltaY*.0018))};canvas.ondblclick=reset
  canvas.onpointerdown=e=>{
- e.preventDefault();canvas.focus({preventScroll:true});stop();cancelAnimationFrame(raf);track.forEach(({g,goal})=>g.position.copy(goal));canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)
+ e.preventDefault();canvas.focus({preventScroll:true});stop();cancelAnimationFrame(raf);track.forEach(({g,goal})=>g.position.copy(goal));scene.updateMatrixWorld();requestPaint();canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)
  if(touches.size>=2){if(active?.o)active.o.position.copy(active.origin);active={dist:Math.max(1,pinch()),mag};return}
  const pan=e.shiftKey||e.button===2,o=pan?null:hit(e)
  active={x:e.clientX,y:e.clientY,pan,o,az,el,target:target.clone()}
@@ -189,7 +216,7 @@ function makeStudio(){
  canvas.style.cursor='grabbing'
  }
  canvas.onpointermove=e=>{
- if(!active){const o=hit(e);canvas.style.cursor=o?'pointer':'grab';canvas.title=o?.userData.name||$('modelHint').textContent;return}
+ if(!active){if(e.buttons)return;const o=hit(e);canvas.style.cursor=o?'pointer':'grab';canvas.title=o?.userData.name||$('modelHint').textContent;return}
  if(!touches.has(e.pointerId))return
  touches.set(e.pointerId,e)
  if(active.dist){if(touches.size===2)zoom(active.mag*pinch()/active.dist);return}
@@ -197,14 +224,14 @@ function makeStudio(){
  if(Math.hypot(dx,dy)<3&&!active.moved)return
  active.moved=true
  let o=active.o
- if(o&&(o.userData.drop||!o.userData.click)){
+ if(o?.userData.drop){
  const p=ray(e).intersectPlane(active.plane,vec())
  if(p)o.position.copy(o.parent.worldToLocal(p.add(active.offset)))
  }else if(active.pan){
  const u=(camera.right-camera.left)/canvas.clientWidth
  target.copy(active.target).add(vec(-dx*u,dy*u,0).applyQuaternion(camera.quaternion))
  }else{az=active.az-dx*.44;el=clamp(active.el+dy*.38,-84,88)}
- paint()
+ requestPaint()
  }
  canvas.onpointerup=canvas.onpointercancel=e=>{
  touches.delete(e.pointerId);canvas.style.cursor='grab'
@@ -213,7 +240,7 @@ function makeStudio(){
  if(o){
  if(e.type==='pointercancel'){o.position.copy(origin);paint();return}
  if(!moved&&o.userData.click)o.userData.click()
- else if(moved&&o.userData.drop){let v=o.position.toArray();o.position.copy(origin);o.userData.drop(...v);paint()}
+ else if(moved&&o.userData.drop){let v=o.position.toArray();o.position.copy(origin);o.userData.drop(...v);if(o.parent)requestPaint()}
  else if(!moved&&o.userData.name)toast(o.userData.name)
  }
  }

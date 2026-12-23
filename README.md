@@ -1,16 +1,36 @@
 # Tin học trực quan · Phòng thí nghiệm 3D
 
-Sách tiếng Việt có 7 môn, [180 bài](Muc-luc.md) và 360 trang. [Mở sách](https://khainguyen54.github.io/tin-hoc-truc-quan/) hoặc tải trang dưới dạng HTML để đọc ngoại tuyến. Three.js, ảnh bàn học và phông chữ được nhúng trong tệp. Không cần tải thêm thư viện khi đọc.
+Sách tiếng Việt có 7 môn, [231 bài](Muc-luc.md) và 462 trang. [Mở sách](https://khainguyen54.github.io/tin-hoc-truc-quan/) hoặc tải trang dưới dạng HTML để đọc ngoại tuyến. Three.js, ảnh bàn học và phông chữ được nhúng trong tệp. Không cần tải thêm thư viện khi đọc.
 
 ## Học với sách
 
-- Mặc định mở bài 23, Sắp xếp nổi bọt. Dùng Mục lục để chọn môn, tìm theo tên hoặc chuyển đến một trong 11 nhóm bài Máy học và 10 nhóm bài Học sâu. Địa chỉ `#bai-N` dùng mã cố định, có thể khác số thứ tự bài. Các địa chỉ `#lesson-1` đến `#lesson-132` vẫn mở đúng bài của các bản cũ.
+- Mặc định mở bài 23, Sắp xếp nổi bọt. Dùng Mục lục để chọn môn, tìm theo tên hoặc chuyển đến 11 nhóm bài AI, 11 nhóm bài Máy học hoặc 10 nhóm bài Học sâu. Địa chỉ `#bai-N` dùng mã cố định, có thể khác số thứ tự bài. Các địa chỉ `#lesson-1` đến `#lesson-180` vẫn mở đúng bài của các bản cũ.
 - Nhấn mũi tên dưới sách, dùng phím ← hoặc → hoặc vuốt ngang bên ngoài vùng mô phỏng. Trên điện thoại, nhấn Mô phỏng bên cạnh Ý tưởng để đến trang thực hành.
 - Kéo nền để xoay, cuộn hoặc chụm hai ngón tay để thu phóng. Giữ Shift và kéo để dịch góc nhìn. Nhấn biểu tượng khối lập phương để đặt lại máy ảnh. Sau khi đặt tiêu điểm lên mô hình, dùng phím mũi tên để xoay, + và − để thu phóng, 0 để đặt lại.
 - Xem hướng dẫn dưới mô hình. Vật thể có thể đổi tham số, đổi dữ liệu, di chuyển qua các bước hoặc cho phép xem một bộ phận. Vật thể trang trí giữ vị trí cố định. Kéo cột của bài 23 sang ngang để đổi thứ tự hoặc kéo dọc để sửa giá trị. Trong bài SVM với nhân RBF, chạy huấn luyện rồi kéo điểm vàng để quan sát phân loại bằng nhân RBF.
 - Nhấn kính lúp để mở phòng thí nghiệm lớn. Nút mũi tên vòng tròn tua lại với dữ liệu hiện tại. Dữ liệu mẫu khôi phục đầu vào gốc. Dấu trang và kết quả câu hỏi được lưu cục bộ nếu trình duyệt cho phép.
-- Ở năm môn đầu, Đọc sâu hơn có ba phần. Kiến thức giải thích lý thuyết và ví dụ. Phép tính diễn giải từng bước với dữ liệu hiện tại và cho phép chọn bước cần xem. Đồ án môn có đề bài cùng gợi ý tự kiểm tra.
+- Ở bốn môn đầu, Đọc sâu hơn có ba phần. Kiến thức giải thích lý thuyết và ví dụ. Phép tính diễn giải từng bước với dữ liệu hiện tại và cho phép chọn bước cần xem. Đồ án môn có đề bài cùng gợi ý tự kiểm tra.
 - Câu hỏi dự đoán dùng ví dụ gốc. Các mô phỏng dùng dữ liệu nhỏ để tính lại bằng tay. Một số bài tập trung vào một bộ phận của phương pháp, chẳng hạn tăng trưởng theo lá của LightGBM, thống kê có thứ tự của CatBoost, một lượt cập nhật SVM hoặc tầng phân loại đặt tay cho ảnh nhỏ. Đây là các bài thực hành nguyên lý. Danh mục không bao trùm mọi biến thể nghiên cứu.
+
+## Chương 5 · [Trí tuệ nhân tạo](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-21)
+
+Chương có **58 bài trong 11 nhóm**. Mở **Lý thuyết & tính tay** để xem giả định, công thức hoặc quy tắc suy luận và ví dụ giải qua ba bước. Trong thẻ **Mô phỏng**, chọn một dòng để đưa mô hình đến đúng bước. Thử thay tham số hoặc kéo vật thể rồi nhấn bộ đếm bước để đối chiếu với mẫu gốc. Mỗi nhóm có một **Đồ án** kèm tiêu chí tự kiểm tra.
+
+| Nhóm | Nội dung | Thử trực tiếp |
+| --- | --- | --- |
+| Tác tử và tìm kiếm | BFS, DFS, IDS, BFS hai chiều, UCS, tìm kiếm tham lam, A*, IDA*, A* có trọng số | [Đổi trọng số cạnh để tìm đường rẻ nhất](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-181) |
+| Tối ưu | Leo đồi, tôi luyện, Tabu, di truyền, PSO, ACO | [Đổi nhiệt độ và theo dõi xác suất chấp nhận](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-188) |
+| Trò chơi | Minimax, Alpha–Beta, Negamax, Expectimax, MCTS, Nash, Gale–Shapley | [Đổi thứ tự duyệt, so số lá bị cắt](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-217) |
+| Ràng buộc | CSP, MRV, LCV, kiểm tra trước, AC-3, min-conflicts | [Sửa xung đột trên bàn cờ N hậu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-196) |
+| Logic | Bảng chân trị, hợp giải, luật Horn, suy diễn tiến và lùi, hợp nhất, DPLL | [Thử tìm phản ví dụ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-197) |
+| Tri thức | Mạng ngữ nghĩa, kế thừa, suy luận mờ Mamdani | [Đổi nhiệt độ và độ ẩm để điều khiển quạt](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-203) |
+| Lập kế hoạch | STRIPS, hồi quy, Graphplan, h_max, h_add, HTN | [Lập kế hoạch giao hàng tiến](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-223) và [hồi quy mục tiêu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-224) |
+| Xác suất | Bayes, liệt kê, d-separation, khử biến, truyền niềm tin | [Quan sát hai nguyên nhân cùng làm ướt cỏ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-207) |
+| Lấy mẫu | Loại bỏ, lấy mẫu trọng số, Gibbs, lọc hạt | [So ước lượng có trọng số với xác suất chính xác](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-211) |
+| Quyết định | Giá trị thông tin, Bellman, lặp giá trị, lặp chính sách, POMDP | [Chọn nghe thêm hoặc mở cửa](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-216) |
+| Robot | Định vị bằng bộ lọc lưới, RRT, tìm đường đa tác tử | [Dời ô tránh để hai robot đổi chỗ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-231) |
+
+Các thí nghiệm dùng bài toán nhỏ và dãy mẫu có thể lặp lại để đối chiếu bằng tay. Chẳng hạn, MCTS dùng cây một tầng quyết định, Graphplan minh họa hai tầng hành động và RRT dùng 12 mẫu định sẵn. Không tìm thấy đường trong ngân sách thử chưa đủ để kết luận vô nghiệm.
 
 ## Chương 6 · [Máy học](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-26)
 
@@ -61,7 +81,8 @@ Chạy `python3 build.py` từ thư mục gốc để tạo Mo-phong.html và pu
 - src/book.html, src/book.css, src/app.js và src/course.js chứa giao diện, hiệu ứng lật trang, mục lục, đồ án và điều khiển học tập.
 - src/engine.js dựng hình bằng Three.js r160, xử lý chiếu, bắt vật thể bằng tia, kéo thả trên mặt phẳng và hiển thị bằng CPU nếu WebGL không khả dụng. Tốc độ và chất lượng bóng đổ phụ thuộc thiết bị.
 - systems.js, netai.js, learning.js và src/algo.js chứa dữ liệu, thuật toán và nội dung bài học ban đầu. Các tệp src/sys3.js, src/net3.js, src/learn3.js, src/algo3.js dựng các mô hình 3D liên quan. src/ml.js, src/patterns.js, src/reduce.js, src/eval.js và src/extra.js bổ sung các phòng thí nghiệm máy học.
-- Các bài Máy học bổ sung nằm trong `src/mlRegression.js`, `src/mlUnsupervised.js`, `src/mlSequences.js` và `src/mlWorkflow.js`. Ví dụ tính tay nằm trong `src/mlNotebook.js` hoặc ngay trong định nghĩa bài. Chạy `python3 tests/machine_learning.py` với máy chủ cổng 3000 hoặc chỉ định biến môi trường `BOOK_URL` để kiểm tra hai chương Máy học và Học sâu.
+- Chương AI dùng `src/aiCourse.js` cho thứ tự bài, ví dụ của 7 bài gốc và đồ án. 51 bài mới nằm trong `src/aiSearch.js`, `src/aiLogic.js`, `src/aiProbability.js` và `src/aiPlanning.js`. Mỗi bài có mã riêng, công thức, ba bước tính, hàm tạo dãy trạng thái và hàm vẽ mô hình.
+- Các bài Máy học bổ sung nằm trong `src/mlRegression.js`, `src/mlUnsupervised.js`, `src/mlSequences.js` và `src/mlWorkflow.js`. Ví dụ tính tay nằm trong `src/mlNotebook.js` hoặc ngay trong định nghĩa bài. Chạy `python3 tests/machine_learning.py` với máy chủ cổng 3000 hoặc chỉ định biến môi trường `BOOK_URL` để kiểm tra ba chương AI, Máy học và Học sâu.
 - Các bài Học sâu bổ sung nằm trong `src/dlTraining.js`, `src/dlVision.js`, `src/dlSequence.js`, `src/dlGenerative.js`. Tệp `src/dlCourse.js` định nghĩa nhóm bài, đề đồ án và ví dụ cho 10 bài gốc.
-- Chạy `node tests/validate.js` để kiểm tra các dãy trạng thái. Hai bài kiểm tra trình duyệt tests/navigation.py và tests/screens.py dùng Playwright cho Python, Chromium tại /usr/bin/chromium và máy chủ cổng 3000.
+- Chạy `node tests/validate.js` để kiểm tra các dãy trạng thái. Các bài kiểm tra trình duyệt tests/navigation.py, tests/screens.py và tests/stability.py dùng Playwright cho Python, Chromium tại /usr/bin/chromium và máy chủ cổng 3000 hoặc BOOK_URL. Kiểm tra độ ổn định gồm lật nhanh, đổi bài khi phóng to, dữ liệu lưu bị lỗi, gộp sự kiện thanh trượt, tái sử dụng bộ đệm CPU và khôi phục WebGL.
 - Be Vietnam Pro và Source Serif 4 đi kèm giấy phép SIL OFL. Three.js dùng giấy phép MIT. Các giấy phép nằm trong src và được nhúng vào HTML. Ảnh nền được tạo riêng cho sách.

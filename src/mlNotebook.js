@@ -99,7 +99,7 @@ Object.assign(mlExamples,{
 // Keep the worked examples in new lesson definitions next to their simulations.
 function notebook(id){
  const lesson=lessons[id],paragraphs=lesson.detail.split('\n').filter(Boolean)
- const worked=mlExamples[id]||dlExamples[id]
+ const worked=mlExamples[id]||dlExamples[id]||aiExamples[id]
  if(worked){
  const [formula,...steps]=worked
  return {formula,steps,paragraphs}
@@ -107,5 +107,5 @@ function notebook(id){
  const isStep=s=>/^(Bước )?\d+\. /.test(s)
  const steps=paragraphs.filter(isStep).map(s=>s.replace(/^(Bước )?\d+\. /,''))
  const lead=paragraphs.find(s=>s.startsWith('Ví dụ '))||''
- return {formula:lesson.code.join('\n'),steps,lead,paragraphs:paragraphs.filter(s=>s!==lead&&!isStep(s))}
+ return {formula:lesson.formula||lesson.code.join('\n'),steps,lead,paragraphs:paragraphs.filter(s=>s!==lead&&!isStep(s))}
 }

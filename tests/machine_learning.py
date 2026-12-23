@@ -21,7 +21,19 @@ with sync_playwright() as playwright:
     page.select_option('.groupSelect','9')
     assert 'Học tăng cường sâu' in page.locator('.lessons h4').last.inner_text()
     page.click('#close')
-    ids = page.evaluate('courses[5].concat(courses[6])')
+    page.goto(url + '#lesson-180')
+    page.wait_for_function('index === 178')
+    page.goto(url + '#bai-21')
+    page.wait_for_function('index === 21')
+    page.click('#menu')
+    page.select_option('.groupSelect', '10')
+    assert 'đa tác tử' in page.locator('.lessons h4').last.inner_text()
+    page.fill('.search','AI')
+    assert page.locator('.lessons button').count() == page.evaluate('courses[4].length')
+    page.fill('.search','MCTS')
+    page.click('.lessons button')
+    assert page.evaluate('index') == 219
+    ids = page.evaluate('courses.slice(4).flat()')
     for lesson_id in ids:
         checks = page.evaluate("""id=>{
           go(id)
@@ -55,5 +67,5 @@ with sync_playwright() as playwright:
     page.click('.readingbar button:nth-child(2)')
     assert page.evaluate('panel.scrollWidth<=panel.clientWidth+1')
     assert not errors, errors
-    print(len(ids), 'ML and deep learning lessons checked')
+    print(len(ids), 'AI, ML and deep learning lessons checked')
     browser.close()
