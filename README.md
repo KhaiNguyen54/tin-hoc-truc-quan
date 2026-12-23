@@ -1,6 +1,6 @@
 # Tin học trực quan · Phòng thí nghiệm 3D
 
-Sách tiếng Việt có 7 môn, 100 bài và 200 trang. Mở Mo-phong.html bằng trình duyệt hiện đại để sử dụng ngoại tuyến. Three.js, ảnh bàn học và phông chữ được nhúng trong tệp. Không cần tải thêm thư viện khi đọc.
+Sách tiếng Việt có 7 môn, 100 bài và 200 trang. [Mở sách](https://khainguyen54.github.io/tin-hoc-truc-quan/) hoặc tải trang dưới dạng HTML để đọc ngoại tuyến. Three.js, ảnh bàn học và phông chữ được nhúng trong tệp. Không cần tải thêm thư viện khi đọc.
 
 ## Học với sách
 
@@ -12,7 +12,13 @@ Sách tiếng Việt có 7 môn, 100 bài và 200 trang. Mở Mo-phong.html bằ
 - Đọc sâu hơn có ba phần. Kiến thức giải thích lý thuyết và ví dụ. Phép tính diễn giải từng bước với dữ liệu hiện tại và cho phép chọn bước cần xem. Đồ án môn có đề bài cùng gợi ý tự kiểm tra.
 - Câu hỏi dự đoán dùng ví dụ gốc. Các mô phỏng dùng dữ liệu nhỏ để tính lại bằng tay. Một số bài tập trung vào một bộ phận của phương pháp, chẳng hạn tăng trưởng theo lá của LightGBM, thống kê có thứ tự của CatBoost, một lượt cập nhật SVM hoặc tầng phân loại đặt tay cho ảnh nhỏ. Đây là các bài thực hành nguyên lý. Danh mục không bao trùm mọi biến thể nghiên cứu.
 
-## Dựng và kiểm tra
+## Cập nhật sách
+
+Chọn **GitHub Actions** làm nguồn tại [Settings → Pages](https://github.com/KhaiNguyen54/tin-hoc-truc-quan/settings/pages) một lần khi thiết lập kho.
+
+Chỉ commit mã nguồn và push lên `main`. [Publish textbook](https://github.com/KhaiNguyen54/tin-hoc-truc-quan/actions/workflows/pages.yml) tự dựng sách, kiểm tra và triển khai thư mục `public/` khi kiểm tra thành công. Không cần commit `Mo-phong.html` hoặc `public/index.html`.
+
+## Dựng và kiểm tra tại máy (tùy chọn)
 
 Chạy `python3 build.py` từ thư mục gốc để tạo Mo-phong.html và public/index.html. Lệnh `python3 -m http.server 3000 --directory public` phục vụ sách trên cổng 3000. Để tự triển khai có thể dùng riêng tệp public/index.html trên máy chủ web tĩnh.
 

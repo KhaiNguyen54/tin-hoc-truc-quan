@@ -12,3 +12,11 @@ out+='\n<!-- '+ ('\n'.join(f.read_text() for f in sorted(src.glob('*LICENSE*')))
 Path('Mo-phong.html').write_text(out)
 Path('public').mkdir(exist_ok=True)
 Path('public/index.html').write_text(out)
+
+# Preserve links shared before the move to GitHub Actions.
+Path('public/public').mkdir(exist_ok=True)
+Path('public/public/index.html').write_text("""<!doctype html>
+<html lang="vi"><meta charset="utf-8"><title>Tin học trực quan</title>
+<script>location.replace('../' + location.search + location.hash)</script>
+<meta http-equiv="refresh" content="0;url=../">
+<a href="../">Mở sách</a></html>""")
