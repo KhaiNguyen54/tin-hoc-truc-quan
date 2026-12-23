@@ -99,8 +99,9 @@ Object.assign(mlExamples,{
 // Keep the worked examples in new lesson definitions next to their simulations.
 function notebook(id){
  const lesson=lessons[id],paragraphs=lesson.detail.split('\n').filter(Boolean)
- if(mlExamples[id]){
- const [formula,...steps]=mlExamples[id]
+ const worked=mlExamples[id]||dlExamples[id]
+ if(worked){
+ const [formula,...steps]=worked
  return {formula,steps,paragraphs}
  }
  const isStep=s=>/^(Bước )?\d+\. /.test(s)

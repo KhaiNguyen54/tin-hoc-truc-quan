@@ -25,7 +25,7 @@ const icons={
 }
 function icon(id){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[id]+'" '+(['play','pause'].includes(id)?'style="fill:currentColor"':'')+'/></svg>'}
 const subjects=['Kiến trúc máy tính và hợp ngữ','Hệ điều hành','Mạng máy tính','Thiết kế thuật toán','Trí tuệ nhân tạo','Máy học','Học sâu']
-const courses=[[1,2,3,4,5,36,37],[6,7,8,9,10,38,39],[11,12,13,14,15,40,41],[16,17,18,49,50,19,20],[21,22,23,24,25,42,43],mlGroups.flatMap(g=>g[1]),[31,32,33,34,35,44,45,46,47,48]].map(ids=>ids.filter(i=>lessons[i]))
+const courses=[[1,2,3,4,5,36,37],[6,7,8,9,10,38,39],[11,12,13,14,15,40,41],[16,17,18,49,50,19,20],[21,22,23,24,25,42,43],mlGroups.flatMap(g=>g[1]),dlGroups.flatMap(g=>g[1])].map(ids=>ids.filter(i=>lessons[i]))
 const order=courses.flat(),number=i=>order.indexOf(i)+1,total=order.length
 let studio
 const symbol=['cpu','pc','net','bars','bot','chart','deep','mark'],color=['#396b9b','#618d69','#c77d2c','#15726e','#815b97','#c55b44','#3e81a3','#a0493a']
@@ -64,7 +64,7 @@ $('prefs').onclick=()=>{
  $(id).checked=prefs[key];$(id).onchange=e=>{prefs[key]=e.target.checked;save();setPrefs();draw();ping()}
  }}
 $('more').onclick=()=>study()
-$('counter').onclick=()=>study(chapter===5?2:1)
+$('counter').onclick=()=>study(groupsByChapter[chapter]?2:1)
 function toc(at=chapter){
  dialog('Mục lục · '+total+' bài','<div class="subjects"></div><div class="lessons"></div>','toc')
  const buttons=content.firstChild,body=content.lastChild
@@ -75,11 +75,11 @@ function toc(at=chapter){
  if(ids.includes(index)&&at===chapter)body.scrollTop=Math.max(0,body.querySelector('[aria-current=true]').offsetTop-80)
  const search=document.createElement('input')
  search.type='search';search.placeholder='Tìm bài trong 7 môn…';search.className='search';search.setAttribute('aria-label',search.placeholder);buttons.prepend(search)
- if(at===5){
+ if(groupsByChapter[at]){
  const sel=document.createElement('select');sel.className='groupSelect';sel.setAttribute('aria-label','Chuyển nhóm thuật toán')
- sel.innerHTML='<option value="">Đến nhóm thuật toán…</option>'+mlGroups.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')
+ sel.innerHTML='<option value="">Đến nhóm thuật toán…</option>'+groupsByChapter[at].map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')
  buttons.append(sel)
- sel.onchange=()=>{if(search.value){let ix=sel.value;toc(5);let next=content.querySelector('select');next.value=ix;next.onchange();return}
+ sel.onchange=()=>{if(search.value){let ix=sel.value;toc(at);let next=content.querySelector('select');next.value=ix;next.onchange();return}
  const h=all('h4',body)[+sel.value]
  body.scrollTop=sel.value&&h?h.offsetTop-8:0}
  }
@@ -107,7 +107,7 @@ $('tabs').innerHTML=subjects.map((s,i)=>'<button style="--tab:'+color[i]+'" aria
 all('#tabs button').forEach((b,i)=>b.onclick=()=>i===chapter?toc(i):go(courses[i][0]))
 function renderLesson(){
  L=lessons[index];chapter=courses.findIndex(c=>c.includes(index))
- $('more').firstChild.textContent=chapter===5?'Lý thuyết & tính tay ':'Đọc sâu hơn '
+ $('more').firstChild.textContent=groupsByChapter[chapter]?'Lý thuyết & tính tay ':'Đọc sâu hơn '
  updateMark()
  all('#tabs button').forEach((b,i)=>b.setAttribute('aria-current',i===chapter))
  $('chapter').innerHTML='Chương '+pad(chapter+1)+' <span>◆</span> '+subjects[chapter]
@@ -166,7 +166,7 @@ function commit(force=false){
  pend[p.name]=v
  }
  if(force||changed){
- const keep=chapter===5?(pos===frames.length-1?Infinity:pos):0
+ const keep=groupsByChapter[chapter]?(pos===frames.length-1?Infinity:pos):0
  Object.assign(values,pend);calc(keep)
  }
  return true
@@ -217,11 +217,13 @@ $('zoom').onclick=()=>{
 }
 big.onclose=()=>{document.querySelector('.spread').append($('lab'));$('zoom').innerHTML=icon('zoom');label($('zoom'),'Phóng to mô phỏng');studio.resize()}
 // The first edition numbered 100 lessons by position. Preserve those shared links.
-const firstEdition=order.filter(id=>id<=100)
+const originalDL=[31,32,33,34,35,44,45,46,47,48]
+const previousEdition=[...courses.slice(0,6).flat(),...originalDL]
+const firstEdition=previousEdition.filter(id=>id<=100)
 function route(){
  const slug=location.hash.slice(1)
  const numberSlug=slug.match(/^lesson-(\d+)$/)
- return numberSlug?(firstEdition[+numberSlug[1]-1]??order[+numberSlug[1]-1]):Number(slug.match(/^bai-(\d+)$/)?.[1])
+ return numberSlug?(firstEdition[+numberSlug[1]-1]??previousEdition[+numberSlug[1]-1]??order[+numberSlug[1]-1]):Number(slug.match(/^bai-(\d+)$/)?.[1])
 }
 function go(n,hash=true){
  if(!lessons[n]||index===n)return

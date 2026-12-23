@@ -280,7 +280,7 @@
         art+=node(290,164,39,'Σ',t===2,'aqua',32)+node(450,164,37,t===3?fmt(z):'?',t===3,'aqua')+txt(450,221,'Tổng z')
         art+=chip(292,265,136,t===0?'p₁ = '+fmt(a):t===1?'p₂ = '+fmt(c):'z = '+fmt(z),ink)
         const msg=['Chạm x₁, x₂ hoặc b để đổi số. Nhánh trên cho '+x1+' × '+fac(w1)+' = '+fmt(a)+'.','Nhánh dưới cho '+x2+' × '+fac(w2)+' = '+fmt(c)+'. '+(w2===0?'Trọng số 0 loại bỏ ảnh hưởng của đầu vào.':''),'Cộng cả hai nhánh và độ lệch. '+fmt(a)+' + '+fac(c)+' + '+fac(b)+' = '+fmt(z)+'.','Nơ-ron chuyển tổng z = '+fmt(z)+' đến hàm kích hoạt.']
-        return frame(t,msg[t],art,'p₁ = '+fmt(a),'p₂ = '+fmt(c),'b = '+fmt(b))
+        return frame(t,msg[t],art,'p₁ = '+fmt(a),'p₂ = '+fmt(c),'b = '+fmt(b),...(t>=2?['z = '+fmt(z)]:[]))
       })
     }
   }
@@ -331,7 +331,7 @@
         art+=labelNode(63,158,fmt(x),'x',t===0)+node(260,96,32,t>0?a:'?',t===1,'aqua')+node(260,222,32,t>1?b:'?',t===2,'aqua')+labelNode(454,158,t===3?a+b:'Σ','ŷ',t===3,'peach')
         art+=chip(260,159,123,'ReLU',ink)+txt(260,281,'ŷ = '+(t>0?a:'?')+' + '+(t>1?b:'?')+' = '+(t===3?a+b:'?'),19)
         const msg=['Tín hiệu x = '+fmt(x)+' tách thành hai nhánh. Mỗi nhánh có trọng số và độ lệch riêng.','Nhánh trên tính ReLU('+fmt(x-1)+') = '+a+'.','Nhánh dưới tính ReLU('+fmt(3-x)+') = '+b+'.','Nút đầu ra cộng '+a+' + '+b+' = '+(a+b)+'. Thử x nằm ngoài đoạn từ 1 đến 3.']
-        return frame(t,msg[t],art,'x = '+fmt(x),'h₁ = '+(t>0?a:'?'),'h₂ = '+(t>1?b:'?'))
+        return frame(t,msg[t],art,'x = '+fmt(x),'h₁ = '+(t>0?a:'?'),'h₂ = '+(t>1?b:'?'),...(t===3?['ŷ = '+(a+b)]:[]))
       })
     }
   }
@@ -522,13 +522,13 @@
       const u=[[.82,.16,.62,.38],[.26,.93,.07,.78],[.11,.37,.46,.65]][seed],q=1-p
       const h=[1,2,3,4],mask=u.map(v=>+(v>=p)),a=h.map((v,i)=>v*mask[i]/q),sum=a.reduce((s,v)=>s+v,0)
       const msgs=['Bốn nhánh truyền các giá trị 1, 2, 3 và 4. Xác suất giữ là '+fmt(q)+'.','Giữ các nhánh có số ngẫu nhiên từ p trở lên. Mặt nạ là ['+mask.join(', ')+'].','Chia mỗi kích hoạt còn lại cho '+fmt(q)+'. Nhánh bị tắt chỉ truyền 0.','Tổng lúc học với mặt nạ này xấp xỉ '+approx(sum)+'.','Khi suy luận, bật lại cả bốn nhánh. Tổng bằng 10, không cần chia cho q.']
-      return msgs.map((s,j)=>trail(j,s,{h,a,mask,u,sum},['p = '+fmt(p),'q = '+fmt(q),j===4?'Suy luận':'Học'],['h₁','h₂','h₃','h₄','Tổng'],[...(j===0||j===4?h:j===1?mask:a),j<3?null:j===3?sum:10],j<3?-1:4))
+      return msgs.map((s,j)=>trail(j,s,{h,a,mask,u,sum},['p = '+fmt(p),'q = '+fmt(q),j===4?'Học '+fmt(sum)+' · Suy luận 10':'Học'],['h₁','h₂','h₃','h₄','Tổng'],[...(j===0||j===4?h:j===1?mask:a),j<3?null:j===3?sum:10],j<3?-1:4))
     }
   }
   lessons[46]={
     alias:'LSTM, RNN, recurrent neural networks',
     title:'Bộ nhớ của LSTM',
-    intro:'Mạng hồi quy xử lý chuỗi theo thời gian. LSTM tách bộ nhớ bên trong khỏi tín hiệu gửi tới bước tiếp theo.',
+    intro:'Mạng hồi tiếp xử lý chuỗi theo thời gian. LSTM tách bộ nhớ bên trong khỏi tín hiệu gửi tới bước tiếp theo.',
     steps:['Cổng quên f điều tiết phần ký ức cũ được giữ lại.','Cổng vào i cho phép ghi một phần ứng viên a vào trạng thái c.','Cổng ra o điều tiết phần tanh(c) đi vào trạng thái ẩn h.'],
     code:['u = f × c_trước','v = i × a','c = u + v','h = o × tanh(c)'],
     detail:'Một ô LSTM thường tính ba cổng bằng hàm sigmoid trên [hₜ₋₁, xₜ] và một ứng viên bằng tanh của một phép biến đổi affine khác. Mô phỏng tách riêng đường nhớ một chiều, cố định i = 0,5, o = 0,8 và c₀ = 1. Thay đổi f để quan sát khả năng giữ thông tin. Các mức 0 và 1 là giới hạn lý tưởng hóa của sigmoid.\nVới f = 0,8, ba ứng viên lần lượt là 0,6, −0,4 và 0,2. Khi đó c₁ = 0,8 × 1 + 0,5 × 0,6 = 1,1. Tương tự c₂ = 0,68 và c₃ = 0,644. Kết quả cuối là h₃ ≈ 0,454.\nNếu coi các cổng và ứng viên cố định, đạo hàm theo đường nhớ trực tiếp là ∂cₜ/∂cₜ₋₁ = f. Sau 10 bước, 0,8¹⁰ ≈ 0,107 trong khi 0,5¹⁰ ≈ 0,00098. Các đường qua h và các cổng còn có thể đóng góp vào đạo hàm toàn phần.\nThử chuỗi không ghi thêm. Với f = 0,5, sau ba bước chỉ còn 1/8 ký ức đầu. LSTM tiêu chuẩn có bốn phép biến đổi affine riêng, nên lớp với d đầu vào và h chiều ẩn có 4h(d+h+1) tham số nếu mỗi cổng hoặc ứng viên dùng một véc-tơ lệch.',
@@ -540,7 +540,7 @@
       candidates.forEach((a,i)=>{
         const u=forget*prev,v=.5*a,c=u+v,h=.8*Math.tanh(c)
         const msgs=['Bước '+(i+1)+'. Giữ '+fmt(forget)+' × '+fmt(prev)+' = '+fmt(u)+' từ bộ nhớ trước.','Cổng vào cho ghi 0,5 × '+fac(a)+' = '+fmt(v)+'.','Kết hợp hai luồng để được c = '+fmt(u)+' + '+fac(v)+' = '+fmt(c)+'.','Qua cổng ra, h = 0,8 × tanh('+fmt(c)+') ≈ '+approx(h)+'.']
-        msgs.forEach((s,j)=>out.push(trail(j,s,{prev,a,u,v,c,h,i,candidates},['t = '+(i+1),'f = '+fmt(forget),'o = 0,8'],['Giữ','Ghi','c mới','h'],[u,j>=1?v:null,j>=2?c:null,j===3?h:null])))
+        msgs.forEach((s,j)=>out.push(trail(j,s,{prev,a,u,v,c,h,i,candidates},['t = '+(i+1),'f = '+fmt(forget),j===3?'h ≈ '+approx(h):'o = 0,8'],['Giữ','Ghi','c mới','h'],[u,j>=1?v:null,j>=2?c:null,j===3?h:null])))
         prev=c
       })
       return out
@@ -558,7 +558,7 @@
     sim({r,mask}){
       const s=[r/Math.SQRT2,0,-r/Math.SQRT2],v=[1,2,4],e=s.map((x,i)=>mask&&i===2?0:Math.exp(x)),sum=e.reduce((a,b)=>a+b),a=e.map(x=>x/sum),z=v.reduce((t,x,i)=>t+x*a[i],0)
       const msgs=['Truy vấn q = ['+fmt(r)+', 0]. Tích vô hướng chia √2 cho điểm ['+s.map(approx).join(' • ')+'].',mask?'Đang ở vị trí 2 nên phải che vị trí 3. Điểm bị che tương ứng với −∞.':'Chế độ mở cho phép cả ba vị trí đóng góp.','Softmax tạo trọng số ['+a.map(approx).join(' • ')+']. Tổng bằng 1 trước khi làm tròn.','Nhân trọng số với 1, 2, 4 và cộng lại. z ≈ '+approx(z)+'.']
-      return msgs.map((msg,j)=>trail(j,msg,{s,v,a,z},['r = '+fmt(r),'d = 2',mask?'Nhân quả':'Mở'],['Vị trí 1','Vị trí 2','Vị trí 3','z'],[...(j<2?s.map((x,i)=>j&&mask&&i===2?null:x):a),j===3?z:null],j<3?-1:3))
+      return msgs.map((msg,j)=>trail(j,msg,{s,v,a,z},['r = '+fmt(r),j===3?'z ≈ '+approx(z):'d = 2',mask?'Nhân quả':'Mở'],['Vị trí 1','Vị trí 2','Vị trí 3','z'],[...(j<2?s.map((x,i)=>j&&mask&&i===2?null:x):a),j===3?z:null],j<3?-1:3))
     }
   }
   lessons[48]={
@@ -574,7 +574,7 @@
       const x=range(4).map(i=>Math.floor(p['pixels'+p.example]/10**i)%10)
       const z=p.mode?[x.reduce((a,b)=>a+b)/4]:[(x[0]+x[1])/2,(x[2]+x[3])/2],y=x.map((_,i)=>z[p.mode?0:i>>1]),loss=x.reduce((t,v,i)=>t+(v-y[i])**2,0)/4
       const msgs=['Bốn cột đầu vào biểu diễn mức xám từ 0 đến 8.','Nén bốn mức thành mã ['+z.map(fmt).join(' • ')+'].','Giải mã bằng cách chép giá trị chung cho từng thành viên trong nhóm.','MSE = '+fmt(loss)+'. '+(loss?'Hai mức khác nhau trong một nhóm không thể cùng bằng trung bình.':'Các điểm trong mỗi nhóm giống nhau nên tái tạo chính xác.')]
-      return msgs.map((msg,j)=>trail(j,msg,{x,z,y,loss},['Đầu vào 4','Mã '+z.length,'Đầu ra 4'],['Ô 1','Ô 2','Ô 3','Ô 4','MSE'],[...(j>=2?y:x),j===3?loss:null],j<3?-1:4))
+      return msgs.map((msg,j)=>trail(j,msg,{x,z,y,loss},['Đầu vào 4','Mã '+z.length,j===3?'MSE '+approx(loss):'Đầu ra 4'],['Ô 1','Ô 2','Ô 3','Ô 4','MSE'],[...(j>=2?y:x),j===3?loss:null],j<3?-1:4))
     }
   }
 })();

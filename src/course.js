@@ -20,23 +20,26 @@ const mlGroups=[
  ['Mô hình chuỗi và trạng thái ẩn',[117,118,119,120]],
  ['Học tăng cường',[121,122,123,89,90,124]]
 ]
-for(const [family,ids] of mlGroups)for(let i of ids)if(lessons[i])lessons[i].family=family
+const groupsByChapter={5:mlGroups,6:dlGroups}
+for(const [family,ids] of [...mlGroups,...dlGroups])for(let i of ids)if(lessons[i])lessons[i].family=family
 function study(initial=0){
- const [topic,need,reading,project,guide]=curriculum[chapter]
- const ml=chapter===5
- const notes=ml?notebook(index):null
- const tabs=ml?['Lý thuyết','Tính tay','Mô phỏng','Đồ án']:['Kiến thức','Phép tính','Đồ án môn']
+ const [title,need,reading,task,solution]=curriculum[chapter]
+ const projectGroup=dlGroups.findIndex(([,ids])=>ids.includes(index))
+ const [topic,project,guide]=projectGroup<0?[title,task,solution]:dlProjects[projectGroup]
+ const guided=!!groupsByChapter[chapter]
+ const notes=guided?notebook(index):null
+ const tabs=guided?['Lý thuyết','Tính tay','Mô phỏng','Đồ án']:['Kiến thức','Phép tính','Đồ án môn']
  dialog(L.title,'<div class="readingbar">'+tabs.map(s=>'<button>'+s+'</button>').join('')+'</div><article></article>','reading')
  const article=content.lastChild,buttons=all('.readingbar button')
  const paragraph=s=>'<p>'+esc(s)+'</p>'
- const formula=ml?'<div class="mathBlock">'+esc(notes.formula)+'</div>':''
+ const formula=guided?'<div class="mathBlock">'+esc(notes.formula)+'</div>':''
  function theory(){
  const paragraphs=notes?.paragraphs||L.detail.split('\n').filter(Boolean)
  article.innerHTML='<h3>'+esc(L.family||topic)+'</h3>'+paragraph(paragraphs[0])+
- (ml?'<h4>Công thức và quy tắc tính</h4>'+formula+'<button class="readNext">Xem ví dụ tính tay '+icon('right')+'</button>':'')+
+ (guided?'<h4>Công thức và quy tắc tính</h4>'+formula+'<button class="readNext">Xem ví dụ tính tay '+icon('right')+'</button>':'')+
  paragraphs.slice(1).map(paragraph).join('')+
  '<h4>Kiến thức nền</h4>'+paragraph(need)+'<h4>Đọc thêm</h4>'+paragraph(reading)
- if(ml)article.querySelector('.readNext').onclick=()=>show(1)
+ if(guided)article.querySelector('.readNext').onclick=()=>show(1)
  if(practice[index]){
  const [problem,solution]=practice[index]
  article.insertAdjacentHTML('beforeend','<h4>Bài tập tính tay</h4>'+paragraph(problem)+'<details><summary>Đối chiếu lời giải</summary>'+paragraph(solution)+'</details>')
@@ -50,7 +53,7 @@ function study(initial=0){
  }
  function trace(){
  const args=L.params.filter(p=>!p.hidden).map(p=>esc(p.label)+' = '+esc(p.options?p.options[values[p.name]]:values[p.name]))
- const changed=ml&&L.params.some(p=>values[p.name]!==p.value)
+ const changed=guided&&L.params.some(p=>values[p.name]!==p.value)
  let compare=''
  if(changed){
  const sample=L.sim(Object.fromEntries(L.params.map(p=>[p.name,p.value])))
@@ -64,7 +67,7 @@ function study(initial=0){
  function show(tab){
  buttons.forEach((b,i)=>b.setAttribute('aria-current',i===tab))
  if(tab===0)theory()
- else if(ml&&tab===1)example()
+ else if(guided&&tab===1)example()
  else if(tab===tabs.length-1)article.innerHTML='<h3>'+esc(topic)+'</h3>'+paragraph(project)+'<details><summary>Gợi ý và tiêu chí kiểm tra</summary>'+paragraph(guide)+'</details><h4>Đọc thêm</h4>'+paragraph(reading)
  else trace()
  panel.scrollTop=0
