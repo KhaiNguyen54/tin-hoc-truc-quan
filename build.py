@@ -9,7 +9,8 @@ css=(src/'book.css').read_text().replace('"desk"','"'+enc(src/'desk.webp')+'"').
 js='\n;\n'.join(Path(f).read_text() for f in ['src/engine.js','systems.js','netai.js','src/algo.js','learning.js','src/sys3.js','src/net3.js','src/learn3.js','src/algo3.js','src/ml.js','src/patterns.js','src/reduce.js','src/eval.js','src/extra.js','src/mlRegression.js','src/mlSequences.js','src/mlUnsupervised.js',
  'src/mlWorkflow.js','src/mlNotebook.js',
  'src/dlTraining.js','src/dlVision.js','src/dlSequence.js','src/dlGenerative.js','src/dlCourse.js',
- 'src/aiSearch.js','src/aiLogic.js','src/aiProbability.js','src/aiPlanning.js','src/aiCourse.js','src/course.js'])
+ 'src/aiSearch.js','src/aiLogic.js','src/aiProbability.js','src/aiPlanning.js','src/aiCourse.js',
+ 'src/algoSort.js','src/algoGraphs.js','src/algoDynamic.js','src/algoConcepts.js','src/algoCourse.js','src/course.js'])
 template=(src/'book.html').read_text()
 # Inert page-turn copies share the page styles but never duplicate live control IDs.
 leaves=template.split('<div class="spread">')[1].split('</section></div>')[0]

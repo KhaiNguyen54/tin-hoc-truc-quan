@@ -11,7 +11,7 @@ with sync_playwright() as p:
  assert ev('!!studio.renderer')
  assert ev('index')==17
  c('#next');assert ev('pos')==1
- c('#play');page.wait_for_timeout(400);c('#play');c('#more');c('.readingbar button:nth-child(2)');c('.trace:last-child')
+ c('#play');page.wait_for_timeout(400);c('#play');c('#more');c('.readingbar button:nth-child(2)');c('.reading article .primary');c('.trace:last-child')
  assert ev('frames.at(-1).stats.at(-1)')=='Đổi chỗ 4'
  c('#zoom');c('#plus');c('#homeView');c('#zoom');page.wait_for_timeout(80)
  c('#menu');c('.subjects button:nth-of-type(6)');page.select_option('.groupSelect','3')

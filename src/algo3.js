@@ -5,7 +5,7 @@ function bars(d,p,k,f){
  const {box,cyl,group,tag,line,ball,hint,set,view}=d
  const X=j=>(j-2)*2.04
  const pair=f.mode==='pair'||f.mode==='swap'
- view(-11,23,1.86,14.1)
+ view(-10,22,2.01,14.25)
  hint('Kéo cột sang vị trí khác hoặc kéo lên xuống để đổi số.')
  d.base()
  box(0,.09,0,11.54,.2,5.65,'#30767b')
@@ -44,10 +44,11 @@ function bars(d,p,k,f){
  cyl(0,h/2,0,.705,h,pal[id],g)
  cyl(0,.11,0,.732,.17,pal[id],g)
  cyl(0,h,0,.688,.075,pal[id],g)
- cyl(0,h+.042,0,.589,.02,new THREE.Color(pal[id]).lerp(new THREE.Color('#ffffff'),.25).getStyle(),g)
- tag(0,h*.57,.69,v,.75,'#ffffff',null,g)
+ cyl(0,h+.042,0,.589,.02,['#ff815e','#59cbbb','#78afe2','#b887de','#ffc257'][id],g)
+ tag(0,h*.57,.69,v+'ABCDE'[id],.57,cream,navy,g)
  box(x,.28,2.36,1.34,.29,.74,navy)
- tag(x,.5,2.44,done?'✓  '+j:j,.44,done?'#8ffacc':act?'#ffda76':cream,navy)
+ const record=f.buffer?.[j-f.offset]
+ tag(x,.5,2.44,record?record.v+'ABCDE'[record.id]:j===f.pivot?'Chốt':done?'✓  '+j:j,.44,record||j===f.pivot?'#ffda76':done?'#8ffacc':act?'#ffda76':cream,navy)
  if(act&&f.i>=0){
  const a=h+.77,b=4.2
  if(a<b)line([x,a,z],[x,b,z],.027,'#ffb13b')
@@ -96,26 +97,170 @@ models[20]=(d,p,k,f)=>{
 }
 const sortParam=lessons[17].params
 for(const [id,title,desc,steps,code,detail,quiz] of [
- [49,'Sắp xếp trộn','Merge sort chia đôi dãy rồi ghép hai dãy con đã sắp bằng cách lần lượt lấy phần tử nhỏ hơn ở đầu mỗi dãy.',['Chia đôi đến khi mỗi đoạn có một phần tử.','Trộn hai đoạn kề nhau theo thứ tự tăng dần.','Sao chép kết quả về và tiếp tục ở tầng trên.'],['sort(l, r): nếu r − l ≤ 1 thì về','m = (l + r) // 2','sort(l, m), sort(m, r)','a[l:r] = merge(trái, phải)'],'Mỗi tầng đệ quy xử lý tổng cộng n phần tử. Từ T(n) = 2T(n/2) + Θ(n), có Θ(n log n) thời gian cả khi đầu vào đã sắp. Cần Θ(n) ô tạm trong bản trộn mảng thông thường.\nKhi bằng nhau, ưu tiên lấy từ đoạn trái để giữ ổn định. Thử 3, 1, 3, 2, 1 và quan sát màu của hai cột cùng giá trị. Mỗi bước ghép minh họa cả lần trộn, không phải một phép so sánh.\nĐể trộn hai đoạn dài m và n cần tối đa m+n−1 lần so sánh vì sau đó một đoạn chắc chắn đã cạn.',['Trộn hai đoạn dài 2 và 3 cần tối đa mấy so sánh?',['3','4','5'],1,'Sau 4 lần lấy, chỉ còn một số nên không phải so tiếp.']],
- [50,'Sắp xếp nhanh','Quicksort đặt phần tử chốt vào đúng vị trí rồi xử lý hai phần độc lập ở hai bên.',['Chọn phần tử cuối đoạn làm chốt.','Đưa các số nhỏ hơn chốt sang trái rồi đặt chốt ở biên.','Đệ quy hai bên, bỏ qua chính chốt.'],['pivot = a[r]','for j in range(l, r):','    if a[j] < pivot: swap(i++, j)','swap(i, r)','sort(l, i-1), sort(i+1, r)'],'Trong phân hoạch Lomuto, lúc đầu i = l. Trước mỗi vòng, [l,i) chỉ gồm các giá trị nhỏ hơn pivot, còn [i,j) chứa giá trị lớn hơn hoặc bằng. Đổi chỗ chốt với a[i] làm cho a[i] trở thành điểm chia đúng.\nNếu chốt luôn là phần tử lớn nhất, T(n) = T(n−1) + Θ(n) nên mất Θ(n²). Thử dãy tăng dần 1, 2, 3, 4, 5. Với hoán vị ngẫu nhiên của n khóa phân biệt, thời gian kỳ vọng là Θ(n log n).\nBản này không ổn định. Khi có nhiều khóa bằng nhau, phân hoạch ba phía có thể giảm số lần xử lý lặp.',['Dãy tăng, chốt cuối, độ phức tạp tệ nhất?',['Θ(n)','Θ(n log n)','Θ(n²)'],2,'Mỗi lần chỉ tách được một phần tử. Tổng kích thước các đoạn là cấp hai.']]
+ [49,'Sắp xếp trộn','Merge sort chia đôi dãy rồi ghép hai dãy con đã sắp bằng cách lần lượt lấy phần tử nhỏ hơn ở đầu mỗi dãy.',['Chia đôi đến khi mỗi đoạn có một phần tử.','Trộn hai đoạn kề nhau theo thứ tự tăng dần.','Sao chép kết quả về và tiếp tục ở tầng trên.'],['sort(l, r): nếu l ≥ r thì về','m = (l + r) // 2','sort(l, m), sort(m+1, r)','chọn đầu nhỏ hơn, ưu tiên trái','chép vùng đệm về a[l..r]'],'Mỗi tầng đệ quy xử lý tổng cộng n phần tử. Từ T(n) = 2T(n/2) + Θ(n), có Θ(n log n) thời gian cả khi đầu vào đã sắp. Cần Θ(n) ô tạm trong bản trộn mảng thông thường.\nKhi bằng nhau, ưu tiên lấy từ đoạn trái để giữ ổn định. Thử 3, 1, 3, 2, 1 và quan sát màu của hai cột cùng giá trị. Hàng dưới hiện vùng đệm khi trộn. Mỗi bản ghi ghi vào vùng đệm rồi chép về dãy chính được tính hai lần ghi.\nĐể trộn hai đoạn dài m và n cần tối đa m+n−1 lần so sánh vì sau đó một đoạn chắc chắn đã cạn.',['Trộn hai đoạn dài 2 và 3 cần tối đa mấy so sánh?',['3','4','5'],1,'Sau 4 lần lấy, chỉ còn một số nên không phải so tiếp.']],
+ [50,'Sắp xếp nhanh','Quicksort đặt phần tử chốt vào đúng vị trí rồi xử lý hai phần độc lập ở hai bên.',['Chọn phần tử cuối đoạn làm chốt.','Đưa các số nhỏ hơn chốt sang trái rồi đặt chốt ở biên.','Đệ quy hai bên, bỏ qua chính chốt.'],['pivot = a[r], i = l','for j in range(l, r):','    if a[j] < pivot: swap(i++, j)','swap(i, r)','sort(l, i-1), sort(i+1, r)'],'Trong phân hoạch Lomuto, lúc đầu i = l. Trước mỗi vòng, [l,i) chỉ gồm các giá trị nhỏ hơn pivot, còn [i,j) chứa giá trị lớn hơn hoặc bằng. Đổi chỗ chốt với a[i] làm cho a[i] trở thành điểm chia đúng.\nNếu chốt luôn là phần tử lớn nhất, T(n) = T(n−1) + Θ(n) nên mất Θ(n²). Thử dãy tăng dần 1, 2, 3, 4, 5. Với hoán vị ngẫu nhiên của n khóa phân biệt, thời gian kỳ vọng là Θ(n log n).\nBản này không ổn định. Khi có nhiều khóa bằng nhau, phân hoạch ba phía có thể giảm số lần xử lý lặp.',['Dãy tăng, chốt cuối, độ phức tạp tệ nhất?',['Θ(n)','Θ(n log n)','Θ(n²)'],2,'Mỗi lần chỉ tách được một phần tử. Tổng kích thước các đoạn là cấp hai.']]
 ]){
  lessons[id]={title,intro:desc,steps,code,detail,quiz,params:sortParam,sim(p){
- let a=ar(p.a).map((v,id)=>({v,id})),f=[],fixed=[]
- const push=(i,line,msg)=>f.push({a:[...a],i,end:5,fixed:[...fixed],line,msg,stats:['Bước '+f.length,'Chốt '+fixed.length+'/5']})
+ const a=ar(p.a).map((v,id)=>({v,id})),f=[],fixed=[]
+ let comparisons=0,writes=0
+ const swap=(i,j)=>{if(i!==j){[a[i],a[j]]=[a[j],a[i]];writes+=2}}
+ function push(i,line,msg,extra={}){
+ f.push({a:a.slice(),i,end:5,fixed:fixed.slice(),line,msg,...extra,
+ state:{sorted:a.map(r=>r.v),ids:a.map(r=>r.id),comparisons,writes},
+ stats:['So sánh '+comparisons,'Ghi '+writes,id===50?'Chốt '+fixed.length+'/5':'Đệm '+(extra.buffer?.length||0)]})
+ }
  function rec(l,r){
  if(l>=r){if(id===50&&l===r)fixed.push(l);return}
  if(id===49){
- let m=(l+r)>>1;push(m,1,'Chia đoạn '+l+'…'+r+' sau chỉ số '+m+'.');rec(l,m);rec(m+1,r)
- const x=a.slice(l,m+1),y=a.slice(m+1,r+1)
- for(let i=l;i<=r;i++)a[i]=!y.length||x.length&&x[0].v<=y[0].v?x.shift():y.shift()
- push(l,3,'Trộn xong đoạn '+l+'…'+r+' thành '+a.slice(l,r+1).map(z=>z.v).join(', ')+'.')
+ const m=(l+r)>>1;push(m,1,'Chia đoạn '+l+'…'+r+' sau chỉ số '+m+'.');rec(l,m);rec(m+1,r)
+ const buffer=[]
+ let i=l,j=m+1
+ while(i<=m||j<=r){
+ const both=i<=m&&j<=r
+ if(both)comparisons++
+ const left=j>r||i<=m&&a[i].v<=a[j].v
+ const from=left?i++:j++,node=a[from]
+ buffer.push(node);writes++
+ push(from,3,(both?'So hai đầu, lấy ':'Chép phần còn lại, lấy ')+node.v+'ABCDE'[node.id]+' từ nửa '+(left?'trái':'phải')+'.',{buffer:buffer.slice(),offset:l})
+ }
+ a.splice(l,buffer.length,...buffer);writes+=buffer.length
+ push(-1,4,'Chép '+buffer.length+' số vào đoạn '+l+'…'+r+'. Dãy con đã có thứ tự.')
  }else{
- const v=a[r].v;let i=l;push(r,0,'Chọn '+v+' làm chốt của đoạn '+l+'…'+r+'.')
- for(let j=l;j<r;j++){if(a[j].v<v){[a[i],a[j]]=[a[j],a[i]];push(i++,2,'Đưa '+a[i-1].v+' sang miền nhỏ hơn '+v+'.')}else push(j,1,a[j].v+' ≥ '+v+', giữ tại miền bên phải.')}
- ;[a[i],a[r]]=[a[r],a[i]];fixed.push(i);push(i,3,'Đặt chốt '+v+' tại chỉ số '+i+'.');rec(l,i-1);rec(i+1,r)
+ const v=a[r].v;let i=l
+ push(r,0,'Chọn '+v+' làm chốt của đoạn '+l+'…'+r+'.',{pivot:r})
+ for(let j=l;j<r;j++){
+ const x=a[j].v;comparisons++
+ if(x<v){swap(i,j);push(i,2,x+' < '+v+'. Đưa vào miền trái ở chỉ số '+i+'.',{pivot:r});i++}
+ else push(j,1,x+' ≥ '+v+', giữ tại miền bên phải.',{pivot:r})
+ }
+ swap(i,r);fixed.push(i);push(i,3,'Đặt chốt '+v+' tại chỉ số '+i+'.');rec(l,i-1);rec(i+1,r)
  }}
- rec(0,4);fixed=[0,1,2,3,4];push(-1,code.length-1,'Hoàn tất. Dãy được sắp tăng dần.');return f
+ rec(0,4);fixed.splice(0,fixed.length,0,1,2,3,4)
+ push(-1,code.length-1,'Đã sắp xếp. Các chữ A–E cho biết thứ tự ban đầu của năm phần tử.');return f
  }}
  models[id]=bars
+}
+// Three alternative strategies share exact move counters with the comparison view.
+function record(a){
+ const f=[],data=ar(a).map((v,id)=>({v,id}))
+ let comparisons=0,writes=0
+ const compare=(x,y)=>{comparisons++;return x.v-y.v}
+ function emit(i,line,msg,details={}){
+ f.push({a:data.slice(),i,end:5,line,msg,...details,state:{sorted:data.map(x=>x.v),ids:data.map(x=>x.id),comparisons,writes},stats:['So sánh '+comparisons,'Ghi '+writes]})
+ }
+ return {f,data,compare,emit,write:n=>writes+=n}
+}
+lessons[289]={
+ title:'Nổi bọt dừng sớm',alias:'Optimized Bubble Sort early exit',
+ intro:'Gắn cờ cho mỗi lượt. Khi không đổi chỗ lần nào, dãy đã có thứ tự và có thể kết thúc.',
+ steps:['Đặt cờ đổi chỗ bằng sai.','Quét các cặp liền kề, đánh dấu nếu đổi.','Chốt đuôi hoặc dừng khi cờ vẫn sai.'],
+ code:['for r in range(n−1,0,−1):','  changed = false','  for i in range(r):','    if a[i] > a[i+1]: swap, changed = true','  if not changed: break'],
+ formula:'C = Σᵢ₌₁ᵏ (n−i) = k(2n−k−1)/2 với k lượt đã quét',
+ complexity:['Tốt Θ(n), trung bình và xấu Θ(n²) với hoán vị đều của n khóa phân biệt','Θ(1)','Dãy đã sắp cần đúng n−1 lần so. Mỗi lần đổi loại một nghịch thế, kỳ vọng có n(n−1)/4 nghịch thế. Giữ thứ tự khóa bằng nhau vì chỉ đổi khi lớn hơn.'],
+ stable:true,detail:'Sau mỗi lượt, số lớn nhất trong miền còn lại đã ở cuối miền. Nếu không đổi cặp nào, mọi cặp liên tiếp đã không giảm. Tính bắc cầu bảo đảm toàn miền có thứ tự.\nCờ giúp nhận ra dãy đã sắp, nhưng một số nhỏ ở cuối vẫn chỉ đi sang trái được một ô mỗi lượt. Thử [2,3,4,5,1].\nBước 1. Dãy [5,1,4,2,8] sau 4 phép so là [1,4,2,5,8]. Có 3 lần đổi.\nBước 2. Quét 3 cặp, đổi 4 và 2, được [1,2,4,5,8].\nBước 3. Quét thêm 2 cặp không đổi, dừng ở 4+3+2 = 9 phép so thay vì 10.',
+ quiz:['Dãy tăng có 5 số. Bản dừng sớm so mấy lần?',['0','4','10'],1,'Cần quét một lượt 4 cặp để xác nhận.'],
+ params:sortParam,sim({a}){
+ const {f,data,compare,emit,write}=record(a)
+ for(let r=4;r>0;r--){
+ let changed=false;emit(-1,1,'Quét '+r+' cặp. Đặt lại cờ đổi chỗ.',{end:r+1})
+ for(let i=0;i<r;i++){
+ const x=data[i],y=data[i+1],move=compare(x,y)>0
+ emit(i,2,x.v+(move?' > ':' ≤ ')+y.v+(move?', cần đổi.':', giữ nguyên.'),{mode:'pair',end:r+1})
+ if(move){data[i]=y;data[i+1]=x;write(2);changed=true;emit(i,3,'Đổi hai cột. Cờ đã bật.',{mode:'swap',end:r+1})}
+ }
+ emit(-1,4,changed?'Đã đổi chỗ, chốt chỉ số '+r+'.':'Không đổi chỗ. Dừng sớm.',{end:changed?r:0})
+ if(!changed)break
+ }
+ emit(-1,4,'Hoàn tất. Thử dãy tăng để thấy lợi ích của cờ dừng.',{end:0});return f
+ }}
+models[289]=bars
+lessons[290]={
+ title:'Trộn các đoạn tăng tự nhiên',alias:'Natural Merge Sort adaptive runs',
+ intro:'Tìm các đoạn không giảm sẵn có rồi trộn từng cặp. Càng ít đoạn càng cần ít lượt.',
+ steps:['Cắt tại mỗi vị trí giảm.','Ghép từng cặp đoạn kề nhau.','Dùng đầu ra làm nguồn cho lượt kế.'],
+ code:['runs = cắt khi a[i] > a[i+1]','while len(runs) > 1:','  for cặp đoạn kề nhau:','    lấy đầu nhỏ hơn, ưu tiên trái','  chuyển sang bộ đệm mới'],
+ formula:'r = 1 + Σᵢ 𝟙[a[i] > a[i+1]]     số lượt trộn = ⌈log₂ r⌉',
+ complexity:['Θ(n(1+log r)), tốt Θ(n), xấu và trung bình Θ(n log n) với hoán vị đều','Θ(n) cho bộ đệm và biên các đoạn','Quét n−1 cặp để lấy r đoạn rồi mỗi lượt ghi n phần tử, kể cả đoạn lẻ. Với hoán vị đều, xét các cặp rời có xác suất giảm 1/2 độc lập nên thường có Θ(n) đoạn. Ưu tiên đầu trái khi hòa để giữ ổn định.'],
+ stable:true,detail:'Đoạn không giảm cực đại kết thúc ngay trước lần giảm kế tiếp. Sau một lượt ghép cặp, các đoạn mới vẫn có thứ tự và số đoạn giảm từ r còn ⌈r/2⌉. Đây là cách trộn thích nghi đơn giản.\nBộ đếm ghi tính từng phần tử vào đích. Hai bộ đệm đổi vai trò sau mỗi lượt, không cần sao chép ngược.\nBước 1. [5,1,4,2,8] có 2 chỗ giảm nên r = 3. Các đoạn là [5], [1,4], [2,8].\nBước 2. Trộn hai đoạn đầu được [1,4,5], chép đoạn lẻ [2,8]. Tốn 2 phép so khi trộn và 5 lần ghi.\nBước 3. Lượt hai trộn thành [1,2,4,5,8] với 4 phép so. Tổng kể cả quét đầu là 4+2+4 = 10 phép so và 10 lần ghi.',
+ quiz:['Khi có 5 đoạn, cần mấy lượt ghép cặp?',['2','3','5'],1,'Số đoạn giảm từ 5 xuống 3, 2 rồi 1.'],
+ params:sortParam,sim({a}){
+ const {f,data,compare,emit,write}=record(a)
+ let ends=[]
+ for(let i=0;i<4;i++){
+ const cut=compare(data[i],data[i+1])>0
+ if(cut)ends.push(i+1)
+ emit(i,0,cut?'Gặp chỗ giảm. Kết thúc đoạn tại '+i+'.':'Cặp không giảm, nối dài đoạn.',{mode:'pair'})
+ }
+ ends.push(5)
+ while(ends.length>1){
+ const buffer=[],next=[]
+ let l=0
+ emit(-1,1,'Còn '+ends.length+' đoạn, các biên phải là '+ends.join(', ')+' (không tính biên).')
+ for(let t=0;t<ends.length;t+=2){
+ const m=ends[t],r=ends[t+1]??m
+ let i=l,j=m
+ while(i<m||j<r){
+ const from=j===r||i<m&&compare(data[i],data[j])<=0?i++:j++
+ buffer.push(data[from]);write(1)
+ emit(from,3,'Ghi '+data[from].v+' vào vị trí '+(buffer.length-1)+' của vùng đệm.',{buffer:buffer.slice(),offset:0})
+ }
+ next.push(r);l=r
+ }
+ ends=next;data.splice(0,5,...buffer)
+ emit(-1,4,'Đổi vai trò hai bộ đệm. Còn '+ends.length+' đoạn.')
+ }
+ emit(-1,4,'Chỉ còn một đoạn đã có thứ tự.',{end:0});return f
+ }}
+models[290]=bars
+lessons[291]={
+ title:'Sắp xếp bằng cây tìm kiếm',alias:'Tree Sort binary search tree BST inorder',
+ intro:'Chèn từng khóa vào cây tìm kiếm nhị phân. Duyệt trái, gốc, phải để lấy dãy tăng.',
+ steps:['Chèn giá trị đầu làm gốc.','Nhỏ hơn đi trái, còn lại đi phải.','Duyệt trung thứ tự để xuất dãy.'],
+ code:['root = rỗng','for x in a:','  đi trái nếu x < nút, còn lại đi phải','  lưu x vào nút trống','inorder(trái), xuất nút, inorder(phải)'],
+ formula:'C = Σᵢ depth(nútᵢ)     số lần ghi bản ghi = 2n',
+ complexity:['Tốt và kỳ vọng Θ(n log n) với hoán vị đều của khóa phân biệt, xấu Θ(n²)','Θ(n) cho cây, thêm Θ(h) ngăn xếp với chiều cao h','Tổng độ sâu quyết định số phép so. Dãy tăng tạo một dây dài với n(n−1)/2 phép so. Mỗi khóa ghi một lần vào cây và một lần vào kết quả. Khóa bằng đi phải nên nút cũ xuất trước nút mới, giữ ổn định.'],
+ stable:true,detail:'Bên trái mỗi nút chỉ có khóa nhỏ hơn, bên phải chỉ có khóa lớn hơn hoặc bằng. Theo quy nạp, duyệt trung thứ tự cho hai dãy con có thứ tự, và khóa tại gốc nằm đúng giữa chúng.\nMô hình dùng cây không tự cân bằng. Khi mọi khóa phân biệt có thứ tự ngẫu nhiên đều, gốc chia ngẫu nhiên như phân hoạch Quick Sort.\nBước 1. Dãy [5,1,4,2,8] tạo gốc 5. Chèn 1 sang trái mất 1 phép so.\nBước 2. Chèn 4 qua 5,1. Chèn 2 qua 5,1,4. Chèn 8 qua 5. Tổng 1+2+3+1 = 7 phép so.\nBước 3. Duyệt trái của 5 được [1,2,4], xuất 5 rồi 8. Có 5 lần ghi vào cây và 5 lần ghi ra.',
+ quiz:['Chèn 5 khóa tăng vào cây rỗng. Tổng số phép so?',['4','7','10'],2,'Các độ sâu lần lượt là 0, 1, 2, 3, 4.'],
+ params:sortParam,sim({a}){
+ const {f,data,compare,emit,write}=record(a),tree=[],out=[]
+ function add(i,line,msg){emit(i,line,msg,{tree:tree.map(n=>({...n})),out:out.slice()})}
+ add(-1,0,'Bắt đầu với cây rỗng. Mỗi thẻ mang chữ cái của vị trí gốc.')
+ for(const r of data){
+ let at=tree[0],parent=-1,key
+ while(at){
+ parent=at.id;key=compare(r,at)<0?'left':'right'
+ add(parent,2,'So '+r.v+' với '+at.v+', đi '+(key==='left'?'trái.':'phải.'))
+ at=tree[at[key]]
+ }
+ if(parent>=0)tree[parent][key]=r.id
+ tree.push({...r,parent,depth:parent<0?0:tree[parent].depth+1});write(1)
+ add(r.id,3,'Chèn '+r.v+' ở độ sâu '+tree.at(-1).depth+'.')
+ }
+ function traverse(n){
+ if(!n)return
+ traverse(tree[n.left]);out.push(data[n.id]);write(1)
+ add(n.id,4,'Xuất '+n.v+'. Đã ghi '+out.length+'/5 phần tử.');traverse(tree[n.right])
+ }
+ traverse(tree[0]);data.splice(0,5,...out);add(-1,4,'Dãy tăng nhận được là '+out.map(r=>r.v).join(', ')+'.');return f
+ }}
+models[291]=(d,p,k,f)=>{
+ d.view(-4,14,1.96,14);d.base();d.hint('Kéo thẻ dưới để đổi vị trí. Chạm nút để xem lúc chèn.')
+ const ordered=[]
+ function visit(n){if(n){visit(f.tree[n.left]);ordered.push(n.id);visit(f.tree[n.right])}}
+ visit(f.tree[0])
+ const point=n=>[(ordered.indexOf(n.id)-(ordered.length-1)/2)*2.03,3.99-n.depth*.78,-1.8+.41*n.depth]
+ for(const n of f.tree){
+ const pt=point(n)
+ if(n.parent>=0)d.line(point(f.tree[n.parent]),pt,.062,teal)
+ const g=d.group(...pt,{id:'node'+n.id,name:'Lúc chèn '+n.v,click:()=>d.jump(frames.findIndex(q=>q.line===3&&q.i===n.id))})
+ d.ball(0,0,0,.35,n.id===f.i?gold:teal,g);d.tag(0,0,.34,n.v+'ABCDE'[n.id],.48,cream,navy,g)
+ }
+ const input=ar(p.a)
+ input.forEach((v,i)=>{
+ const g=d.group((i-2)*2.06,.35,1.87,{name:'Đổi dữ liệu đầu vào',plane:'xy',click:()=>{input[i]=v%9+1;d.set('a',input.join(', '))},drop:X=>{
+ const j=limit(X/2.06+2);[input[i],input[j]]=[input[j],input[i]];d.set('a',input.join(', '))}})
+ d.box(0,0,0,1.75,.51,1.01,pal[i],g);d.tag(0,.12,.26,v+'ABCDE'[i],.47,cream,navy,g)
+ if(f.out[i])d.tag(0,-.47,.76,f.out[i].v+'ABCDE'[f.out[i].id],.43,cream,green,g)
+ })
 }
 })()

@@ -11,7 +11,9 @@ assert.deepEqual(courses[6],dlGroups.flatMap(group=>group[1]),'Missing deep lear
 assert.equal(dlGroups.length,dlProjects.length)
 assert.deepEqual(courses[4],aiGroups.flatMap(group=>group[1]),'Missing AI lesson')
 assert.equal(aiGroups.length,aiProjects.length)
-for(const id of courses.slice(4).flat()){
+assert.deepEqual(courses[3],algoGroups.flatMap(group=>group[1]),'Missing algorithm lesson')
+assert.equal(algoGroups.length,algoProjects.length)
+for(const id of courses.slice(3).flat()){
  const l=lessons[id],note=notebook(id)
  assert.equal(typeof models[id],'function','3D model '+id)
  assert.ok(note.paragraphs.length&&note.formula&&note.steps.length===3,'Study content '+id)
@@ -217,7 +219,133 @@ for(let lead of [0,1])for(let bay of [2,3]){
  if(t>0)assert.ok(v!==a(t-1)||path[t-1]!==a(t))
  })
 }
-// Run every AI scene against a small headless drawing interface, including
+// Exercise counts on the same input, including sorted, reversed and duplicate keys.
+const algoIds=new Set(courses[3])
+assert.equal(sortIds.length,19)
+for(const id of algoIds){
+ const l=lessons[id]
+ assert.ok(l.formula||algoExamples[id]?.[0],'Algorithm formula '+id)
+ assert.ok(l.complexity?.length===3&&l.complexity.every(s=>typeof s==='string'&&s.length),'Complexity '+id)
+}
+function checkSort(a,id){
+ const {sorted,ids,comparisons,writes}=last(id,{a:a.join(', ')})
+ const expected=a.slice().sort((x,y)=>x-y)
+ assert.deepEqual(sorted,expected,'Sort '+id)
+ assert.deepEqual(ids.slice().sort(),[0,1,2,3,4])
+ assert.deepEqual(ids.map(i=>a[i]),expected)
+ assert.ok(Number.isInteger(comparisons)&&comparisons>=0)
+ assert.ok(Number.isInteger(writes)&&writes>=0)
+ assert.equal(typeof lessons[id].stable,'boolean')
+ if(lessons[id].stable)assert.deepEqual(ids,[0,1,2,3,4].sort((i,j)=>a[i]-a[j]||i-j),'Stability '+id)
+}
+function permutations(a,head=[]){
+ if(!a.length){
+  for(const id of sortIds)checkSort(head,id)
+  return
+ }
+ for(const key of new Set(a)){
+  const rest=a.slice();rest.splice(a.indexOf(key),1)
+  permutations(rest,head.concat(key))
+ }
+}
+permutations([1,2,3,4,5])
+permutations([1,2,1,2,3])
+for(const id of sortIds)checkSort([9,9,9,9,9],id)
+checkSort([99,9,10,11,9],238)
+assert.equal(last(17).writes,8)
+assert.deepEqual([last(49).comparisons,last(49).writes],[8,24])
+assert.deepEqual([last(50).comparisons,last(50).writes],[8,4])
+assert.equal(last(289,{a:'1 2 3 4 5'}).comparisons,4)
+assert.equal(last(290).writes,10)
+assert.equal(last(291).comparisons,7)
+;[[10,4],[7,8],[10,8],[9,11],[12,20],[0,5],[0,10],[2,13],[9,8],[13,4],[11,8],[7,8],[11,8]].forEach(([c,w],i)=>{
+ const s=last(232+i)
+ assert.deepEqual([s.comparisons,s.writes],[c,w])
+})
+near(last(245).dist[5],3)
+near(last(245).ways[5],3)
+assert.deepEqual(last(246).dis,[1,2,4,3,5,6])
+assert.deepEqual(last(246).fin,[12,11,9,10,8,7])
+assert.deepEqual(last(247).order,[0,1,3,2,4,5])
+assert.equal(last(247,{loop:1}).cycle,true)
+near(last(248).count,2)
+near(last(248,{extra:1}).count,1)
+assert.deepEqual(last(249).bridges,[3])
+assert.deepEqual(last(249).cut.slice().sort(),[1,3])
+assert.deepEqual(last(250).dist,[0,4,2,7,8])
+assert.deepEqual(last(251).dist,[0,2,5,3,5])
+assert.equal(last(251,{w:-5}).negative,true)
+assert.equal(last(251,{w:-5,start:4}).negative,false)
+near(last(252).D[0][3],6)
+near(last(253).before,2)
+near(last(253).after,1)
+near(last(254).cost,13)
+near(last(255).cost,13)
+near(last(256).value,4)
+near(last(256).cut,last(256).value)
+assert.ok(last(256).usedReverse)
+assert.deepEqual(last(257).owner,[1,0,2])
+;[8,10,10,5,3,1,405,16,17,80,240,124,3].forEach((v,i)=>near(last(258+i).value,v))
+near(last(258).naive,25)
+near(last(258).calls,11)
+near(last(270).peak,3)
+for(let n=2;n<=8;n++)near(last(271,{n}).count,n*(n+1)/2)
+for(let a=1;a<=3;a++)near(last(272,{a}).total,8+4*a+2*a*a+a**3)
+for(let x=1;x<=9;x++){
+ const {a,bounds}=last(273,{x})
+ assert.deepEqual(bounds,[a.filter(v=>v<x).length,a.filter(v=>v<=x).length])
+}
+for(let x=2;x<=18;x++){
+ const {a,found}=last(274,{x})
+ assert.equal(found,a.some((v,i)=>a.slice(i+1).includes(x-v)))
+}
+for(let k=1;k<=7;k++){
+ const {a,best}=last(275,{k})
+ near(best,Math.max(...a.slice(k-1).map((v,i)=>totalOf(a.slice(i,i+k)))))
+}
+near(last(276).answer,11)
+for(let k=1;k<=5;k++)near(last(277,{k}).result,[1,2,4,5,8][k-1])
+for(let x=-5;x<=5;x++)for(let mode of [0,1]){
+ const {a,best}=last(278,{x,mode})
+ near(best,Math.max(...a.flatMap((v,i)=>a.slice(i).map((_,j)=>totalOf(a.slice(i,i+j+1))))))
+}
+near(last(279).count,4)
+near(last(279,{a:'4 4 4 4 4'}).count,0)
+for(let n=1;n<=5;n++){
+ const trace=lessons[280].sim({n})
+ near(trace.length,2**n)
+ for(let j=1;j<trace.length;j++){
+ const {at,v}=trace[j].state,old=trace[j-1].state.at
+ assert.equal(at.filter((x,i)=>x!==old[i]).length,1)
+ for(let i=0;i<v-1;i++)assert.ok(at[i]!==at[v-1]&&at[i]!==old[v-1])
+ }
+ assert.ok(trace.at(-1).state.at.every(x=>x===2))
+}
+for(let S=1;S<=16;S++){
+ const sums=Array.from({length:16},(_,i)=>totalOf([2,3,4,6].filter((v,j)=>i&(1<<j))))
+ assert.equal(last(281,{S}).ok,sums.includes(S))
+}
+for(let b=2;b<=12;b++){
+ const values=Array.from({length:16},(_,i)=>{
+ const selected=(v,j)=>i&(1<<j)
+ return totalOf([2,3,4,5].filter(selected))<=b?totalOf([8,9,8,5].filter(selected)):0
+ })
+ near(last(282,{b}).best,Math.max(...values))
+}
+near(last(283).count,2)
+near(last(283,{n:4,ban:1}).count,24)
+for(let text=0;text<3;text++)for(let word=0;word<4;word++){
+ const {T,P}=last(284,{text,word})
+ for(const id of [284,285,286])near(last(id,{text,word}).answer,T.indexOf(P))
+}
+near(last(284).count,9)
+near(last(285).count,7)
+assert.deepEqual(last(287).hull,[0,1,3,5,4])
+for(let a=1;a<=8;a++)for(let c=0;c<=7;c++){
+ const {intervals,total}=last(288,{a,c})
+ near(total,Array.from({length:8},(_,i)=>i).filter(i=>intervals.some(([l,r])=>i>=l&&i<r)).length)
+}
+// Run every algorithm and AI scene against a small headless drawing interface, including
 // intermediate frames. Browser tests cover real meshes, raycasting and gestures.
 const aiIds=new Set(courses[4])
 for(const id of aiIds)assert.ok(lessons[id].formula||aiExamples[id]?.[0],'AI formula '+id)
@@ -257,7 +385,7 @@ for(let i of order){
  if(!f.length)throw Error('empty')
  for(let j=0;j<f.length;j++){
  let frame=f[j]
- if(aiIds.has(i))checkGeometry(i,pp,j,frame)
+ if(aiIds.has(i)||algoIds.has(i))checkGeometry(i,pp,j,frame)
  if(!frame.msg||!frame.stats.length||frame.line>=l.code.length||frame.line<0||/undefined|NaN|Infinity/.test(frame.msg+frame.stats))throw Error('bad data '+frame.msg+' '+frame.stats)
  if(frame.score instanceof Function&&!isFinite(frame.score(1,1)))throw Error('bad score')
  }

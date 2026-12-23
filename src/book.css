@@ -341,3 +341,37 @@ body{background-size:auto 100lvh;background-color:#be8247}
  .compare{grid-template-columns:1fr}
  .mathBlock{font-size:.95em;padding:10px}
 }
+/* Algorithm analysis and operation counts. */
+.costs{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;margin:12px 0 16px}
+.costs div,.benchInput span{background:#e1ece0;border:1px solid #c1d7c8;color:#194f51;border-radius:10px;padding:12px}
+.costs div+div{background:#f5e4c7;border-color:#ead0a5;color:#6c3e1b}
+.costs dt{font-size:.85em;font-weight:700;margin-bottom:5px}
+.costs dd{margin:0;line-height:1.55}
+.stableRule b,.notation summary{color:#17655c}
+.notation{border-block:1px solid var(--rule)}
+.benchChoices,.benchInput{display:flex;gap:6px;flex-wrap:wrap}
+.benchChoices button{font-size:.9em;border-radius:8px;border:1px solid var(--rule);padding:4px 10px}
+.benchChoices button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+.benchInput{margin:14px 0 8px}
+.benchInput span{padding:6px 12px;font-size:1.1em;font-weight:700}
+.benchInput small{margin-left:3px;font-size:.7em;font-weight:400}
+.benchRows{font-size:.91em;margin-bottom:14px}
+.benchRows>div,.benchRows>button{display:grid;grid-template-columns:minmax(0,1.8fr) 1fr 1fr;align-items:center;width:100%;gap:12px;text-align:left;white-space:normal;padding:9px;border-radius:8px}
+.benchRows>div{font-size:.86em;background:#e9dcc0}
+.benchRows>button{border-bottom:1px solid var(--rule)}
+.benchRows>button:hover{background:#f4e8c9}
+.benchRows small{display:block;font-size:.83em;color:#665742;margin-top:4px;font-weight:400}
+.opMeter{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.opMeter:after{content:"";height:6px;border-radius:4px;background:linear-gradient(to right,#207c74 var(--size),#dfd9c8 var(--size))}
+.opMeter:last-child:after{background:linear-gradient(to right,#be642d var(--size),#dfd9c8 var(--size))}
+.reading .costLink{color:var(--teal);font-weight:600}
+.reading .studyLinks{display:flex;flex-wrap:wrap;gap:0 22px;margin-bottom:14px}
+.reading .studyLinks button{margin:0;font-size:.94em}
+.readingbar button{white-space:normal;padding:0 5px}
+@media(max-width:540px){
+ .costs{grid-template-columns:1fr}
+ .benchChoices button{font-size:12px;padding:4px 7px}
+ .benchRows>div,.benchRows>button{grid-template-columns:minmax(0,2.35fr) 1fr 1fr;gap:7px;padding:9px 4px}
+ .benchRows>div{font-size:11px}
+ .readingbar button{min-width:0;padding:0 1px;font-size:12px}
+}

@@ -25,7 +25,7 @@ const icons={
 }
 function icon(id){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[id]+'" '+(['play','pause'].includes(id)?'style="fill:currentColor"':'')+'/></svg>'}
 const subjects=['Kiến trúc máy tính và hợp ngữ','Hệ điều hành','Mạng máy tính','Thiết kế thuật toán','Trí tuệ nhân tạo','Máy học','Học sâu']
-const courses=[[1,2,3,4,5,36,37],[6,7,8,9,10,38,39],[11,12,13,14,15,40,41],[16,17,18,49,50,19,20],aiGroups.flatMap(g=>g[1]),mlGroups.flatMap(g=>g[1]),dlGroups.flatMap(g=>g[1])].map(ids=>ids.filter(i=>lessons[i]))
+const courses=[[1,2,3,4,5,36,37],[6,7,8,9,10,38,39],[11,12,13,14,15,40,41],algoGroups.flatMap(g=>g[1]),aiGroups.flatMap(g=>g[1]),mlGroups.flatMap(g=>g[1]),dlGroups.flatMap(g=>g[1])].map(ids=>ids.filter(i=>lessons[i]))
 const order=courses.flat(),number=i=>order.indexOf(i)+1,total=order.length
 let studio
 const symbol=['cpu','pc','net','bars','bot','chart','deep','mark'],color=['#396b9b','#618d69','#c77d2c','#15726e','#815b97','#c55b44','#3e81a3','#a0493a']
@@ -68,7 +68,7 @@ $('prefs').onclick=()=>{
  $(id).checked=prefs[key];$(id).onchange=e=>{prefs[key]=e.target.checked;save();setPrefs();draw();ping()}
  }}
 $('more').onclick=()=>study()
-$('counter').onclick=()=>study(groupsByChapter[chapter]?2:1)
+$('counter').onclick=()=>study(L.complexity?3:groupsByChapter[chapter]?2:1)
 const normalizeTitle=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').trim()
 const searchIndex=new Map(courses.flatMap((ids,chapter)=>ids.map(i=>{
  const {title,family,alias}=lessons[i]
@@ -95,7 +95,7 @@ function toc(at=chapter){
  search.oninput=()=>{
  const q=normalizeTitle(search.value)
  if(!q){toc(at);content.querySelector('input').focus();return}
- const found=q==='ai'?courses[4]:order.filter(i=>searchIndex.get(i).includes(q))
+ const found=q==='ai'?courses[4]:q==='sort'?sortIds:order.filter(i=>searchIndex.get(i).includes(q))
  body.innerHTML='<h3>'+found.length+' kết quả</h3>'+found.map(j=>'<button class="tocBtn"><span>'+pad(number(j))+'</span>'+esc(lessons[j].title)+'</button>').join('')
  body.scrollTop=0;all('button',body).forEach((b,i)=>b.onclick=()=>{panel.close();go(found[i])})
  }
@@ -154,7 +154,7 @@ function inputs(){
  else input='<input type="number" required name="'+p.name+'" min="'+p.min+'" max="'+p.max+'" step="'+(p.step||1)+'" value="'+values[p.name]+'">'
  return '<label>'+esc(p.label)+input+'</label>'
  }).join('')+(L.params.some(p=>p.pattern)?'<button type="submit">Nạp</button><button type="button" aria-label="Dãy ngẫu nhiên" title="Dãy ngẫu nhiên" id="random">'+icon('shuffle')+'</button>':'')
- if($('random'))$('random').onclick=()=>{values.a=Array.from({length:5},()=>1+Math.floor(Math.random()*9)).join(', ');inputs();calc()}
+ if($('random'))$('random').onclick=()=>{values.a=Array.from({length:5},()=>1+Math.floor(Math.random()*(index===238?99:9))).join(', ');inputs();calc()}
  form.onchange=e=>{if(e.target.type!=='text')commit()}
  form.oninput=e=>{
  stop();e.target.setCustomValidity('')
@@ -178,7 +178,7 @@ function commit(force=false){
  pend[p.name]=v
  }
  if(force||changed){
- const keep=groupsByChapter[chapter]?(pos===frames.length-1?Infinity:pos):0
+ const keep=!force&&groupsByChapter[chapter]?(pos===frames.length-1?Infinity:pos):0
  Object.assign(values,pend);calc(keep)
  }
  return true
@@ -234,17 +234,20 @@ function restoreLab(){
  if(big.open||$('lab').parentNode!==big)return
  document.querySelector('.spread').append($('lab'));$('zoom').innerHTML=icon('zoom');label($('zoom'),'Phóng to mô phỏng');studio.resize()}
 big.onclose=restoreLab
-// Historical numbered links predate stable IDs. Freeze the first 7 AI lessons there.
+// Preserve historical numbered links when the algorithm and AI chapters expand.
+const originalAlgo=[16,17,18,49,50,19,20]
 const originalAI=[21,22,23,24,25,42,43]
 const originalDL=[31,32,33,34,35,44,45,46,47,48]
-const oldPrefix=[...courses.slice(0,4).flat(),...originalAI,...courses[5]]
+const originalFour=[...courses.slice(0,3).flat(),...originalAlgo]
+const oldPrefix=[...originalFour,...originalAI,...courses[5]]
+const fourthEdition=[...originalFour,...courses.slice(4).flat()]
 const previousEdition=[...oldPrefix,...originalDL]
 const thirdEdition=[...oldPrefix,...courses[6]]
 const firstEdition=previousEdition.filter(id=>id<=100)
 function route(){
  const slug=location.hash.slice(1)
  const numberSlug=slug.match(/^lesson-(\d+)$/)
- return numberSlug?(firstEdition[+numberSlug[1]-1]??previousEdition[+numberSlug[1]-1]??thirdEdition[+numberSlug[1]-1]??order[+numberSlug[1]-1]):Number(slug.match(/^bai-(\d+)$/)?.[1])
+ return numberSlug?(firstEdition[+numberSlug[1]-1]??previousEdition[+numberSlug[1]-1]??thirdEdition[+numberSlug[1]-1]??fourthEdition[+numberSlug[1]-1]??order[+numberSlug[1]-1]):Number(slug.match(/^bai-(\d+)$/)?.[1])
 }
 let mobileTurn
 function go(n,hash=true){

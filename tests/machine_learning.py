@@ -33,12 +33,20 @@ with sync_playwright() as playwright:
     page.fill('.search','MCTS')
     page.click('.lessons button')
     assert page.evaluate('index') == 219
-    ids = page.evaluate('courses.slice(4).flat()')
+    page.goto(url + '#lesson-231')
+    page.wait_for_function('index === 178')
+    ids = page.evaluate('courses.slice(3).flat()')
     for lesson_id in ids:
         checks = page.evaluate("""id=>{
           go(id)
           $('more').click()
           const theory=!!content.querySelector('.mathBlock')
+          let costs=true
+          if(chapter===3){
+            content.querySelector('.costLink').click()
+            costs=all('.costs dd').length===2
+            if(sortIds.includes(index))costs=costs&&all('.benchRows button').length===sortIds.length
+          }
           all('.readingbar button')[1].click()
           const example=all('.worked li').length===3
           content.querySelector('.primary').click()
@@ -57,7 +65,7 @@ with sync_playwright() as playwright:
             compare=!!content.querySelector('.compare')&&pos===frames.length-1
             panel.close()
           }
-          return {theory,example,trace,end,drag,compare}
+          return {theory,example,trace,end,drag,compare,costs}
         }""", lesson_id)
         assert all(checks.values()), (lesson_id, checks)
     page.goto(url + '#bai-132')
@@ -67,5 +75,5 @@ with sync_playwright() as playwright:
     page.click('.readingbar button:nth-child(2)')
     assert page.evaluate('panel.scrollWidth<=panel.clientWidth+1')
     assert not errors, errors
-    print(len(ids), 'AI, ML and deep learning lessons checked')
+    print(len(ids), 'algorithm, AI, ML and deep learning lessons checked')
     browser.close()
