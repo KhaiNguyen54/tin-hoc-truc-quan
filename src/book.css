@@ -321,3 +321,23 @@ body{background-size:auto 100lvh;background-color:#be8247}
 .groupSelect{background:#e2ede2;color:#16564e;font:600 14px var(--sans);padding:11px;border-radius:10px;border:1px solid #a2c7bc;width:100%;max-width:100%}
 #content .subjects{min-width:0}
 @media(max-width:940px){.groupSelect{grid-column:1/-1}}
+#counter{display:inline-flex;color:var(--teal);border-bottom:1px dotted currentColor;line-height:1.55}
+#panel.reading article{overflow-wrap:anywhere}
+.mathBlock{font:600 1.04em/1.68 var(--serif);color:#194f51;background:#e1ece0;white-space:pre-line;border-left:4px solid var(--teal);padding:13px 17px;margin-bottom:14px;border-radius:3px 9px 9px 3px}
+.reading .readNext{margin-bottom:12px;color:var(--rust)}
+.worked{counter-reset:math;list-style:none;padding:0;line-height:1.75}
+.worked li{position:relative;counter-increment:math;padding:0 0 17px 45px}
+.worked li:before{content:counter(math);position:absolute;left:0;top:0;background:#21625d;color:#fff9e7;border-radius:50%;height:29px;width:29px;text-align:center;font-weight:bold}
+.worked li:not(:last-child):after{content:'';position:absolute;left:14px;top:32px;bottom:3px;border-left:1px dashed #75a09b}
+.readHint{font-size:.9em;color:#755338}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.compare div{padding:12px;background:#efe1c4;border-radius:8px}
+.compare div:last-child{background:#e1ece0;color:#194f51}
+.compare span{display:block;font-size:.9em;margin-top:6px}
+.readingbar button{flex:1}
+@media(max-width:520px){
+ .readingbar{gap:2px}
+ .readingbar button{padding:0 3px;font-size:12px;white-space:normal}
+ .compare{grid-template-columns:1fr}
+ .mathBlock{font-size:.95em;padding:10px}
+}

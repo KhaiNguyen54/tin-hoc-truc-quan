@@ -9,35 +9,67 @@ const curriculum=[
 ]
 const mlGroups=[
  ['Nền tảng và đánh giá',[26,27,28,29,30,85,86]],
- ['Hồi quy, tối ưu và bất định',[51,52,53,54,55,56,87,88,96]],
- ['Phân loại và biên quyết định',[57,58,59,60,61,62,63,64]],
+ ['Tiền xử lý và chọn mô hình',[125,126,127,128,129]],
+ ['Hồi quy, tối ưu và bất định',[51,101,52,53,54,55,56,102,103,104,105,106,87,88,96]],
+ ['Phân loại và biên quyết định',[57,107,58,59,60,61,62,63,64,108]],
  ['Cây quyết định và học tổ hợp',[65,66,67,68,69,70,71,98,99,100]],
- ['Phân cụm và ước lượng mật độ',[72,92,91,73,74,75,76,93]],
- ['Giảm chiều và phân rã ma trận',[77,78,79,80,95,97]],
- ['Bất thường, gợi ý và luật kết hợp',[81,82,83,84,94]],
- ['Học tăng cường',[89,90]]
+ ['Phân cụm và ước lượng mật độ',[72,92,91,109,110,73,111,74,75,76,112,93]],
+ ['Giảm chiều và phân rã ma trận',[77,78,79,80,95,97,113,114,115]],
+ ['Bất thường, gợi ý và luật kết hợp',[81,82,83,116,84,94]],
+ ['Học bán giám sát và giải thích mô hình',[130,131,132]],
+ ['Mô hình chuỗi và trạng thái ẩn',[117,118,119,120]],
+ ['Học tăng cường',[121,122,123,89,90,124]]
 ]
 for(const [family,ids] of mlGroups)for(let i of ids)if(lessons[i])lessons[i].family=family
-function study(){
+function study(initial=0){
  const [topic,need,reading,project,guide]=curriculum[chapter]
- dialog(L.title,'<div class="readingbar"><button>Kiến thức</button><button>Phép tính</button><button>Đồ án môn</button></div><article></article>','reading')
+ const ml=chapter===5
+ const notes=ml?notebook(index):null
+ const tabs=ml?['Lý thuyết','Tính tay','Mô phỏng','Đồ án']:['Kiến thức','Phép tính','Đồ án môn']
+ dialog(L.title,'<div class="readingbar">'+tabs.map(s=>'<button>'+s+'</button>').join('')+'</div><article></article>','reading')
  const article=content.lastChild,buttons=all('.readingbar button')
+ const paragraph=s=>'<p>'+esc(s)+'</p>'
+ const formula=ml?'<div class="mathBlock">'+esc(notes.formula)+'</div>':''
+ function theory(){
+ const paragraphs=notes?.paragraphs||L.detail.split('\n').filter(Boolean)
+ article.innerHTML='<h3>'+esc(L.family||topic)+'</h3>'+paragraph(paragraphs[0])+
+ (ml?'<h4>Công thức và quy tắc tính</h4>'+formula+'<button class="readNext">Xem ví dụ tính tay '+icon('right')+'</button>':'')+
+ paragraphs.slice(1).map(paragraph).join('')+
+ '<h4>Kiến thức nền</h4>'+paragraph(need)+'<h4>Đọc thêm</h4>'+paragraph(reading)
+ if(ml)article.querySelector('.readNext').onclick=()=>show(1)
+ if(practice[index]){
+ const [problem,solution]=practice[index]
+ article.insertAdjacentHTML('beforeend','<h4>Bài tập tính tay</h4>'+paragraph(problem)+'<details><summary>Đối chiếu lời giải</summary>'+paragraph(solution)+'</details>')
+ }
+ }
+ function example(){
+ article.innerHTML='<h3>Ví dụ tính tay</h3>'+formula+(notes.lead?paragraph(notes.lead):'')+
+ '<ol class="worked">'+notes.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+
+ '<p class="readHint">Ví dụ này dùng số liệu cố định. Mở phần mô phỏng để tính theo dữ liệu đang chọn.</p><button class="primary">Xem các bước mô phỏng '+icon('right')+'</button>'
+ article.querySelector('.primary').onclick=()=>show(2)
+ }
+ function trace(){
+ const args=L.params.filter(p=>!p.hidden).map(p=>esc(p.label)+' = '+esc(p.options?p.options[values[p.name]]:values[p.name]))
+ const changed=ml&&L.params.some(p=>values[p.name]!==p.value)
+ let compare=''
+ if(changed){
+ const sample=L.sim(Object.fromEntries(L.params.map(p=>[p.name,p.value])))
+ const row=(title,seq)=>'<div><b>'+title+'</b><span>'+seq.at(-1).stats.map(esc).join(' · ')+'</span></div>'
+ compare='<h4>Kết quả ở bước cuối</h4><div class="compare">'+row('Mẫu ban đầu',sample)+row('Đang chọn',frames)+'</div>'
+ }
+ article.innerHTML='<h3>Dữ liệu hiện tại</h3><p>'+args.join(' · ')+'</p>'+compare+
+ '<p>Chọn một bước để mở mô hình tại thời điểm đó.</p>'+frames.map((f,i)=>'<button class="trace" aria-current="'+(pos===i)+'"><b>'+i+'</b><span>'+esc(f.msg)+'<code>'+esc(L.code[f.line]||'')+'</code><small>'+f.stats.map(esc).join(' · ')+'</small></span></button>').join('')
+ all('.trace',article).forEach((b,i)=>b.onclick=()=>{panel.close();studio.tools.jump(i);if(small.matches&&!big.open)$('lab').scrollIntoView()})
+ }
  function show(tab){
  buttons.forEach((b,i)=>b.setAttribute('aria-current',i===tab))
- if(!tab)article.innerHTML='<h3>' + esc(L.family||topic)+'</h3>'+L.detail.split('\n').filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('')+'<h4>Kiến thức nền</h4><p>'+need+'</p><h4>Đọc thêm</h4><p>'+reading+'</p>'
- if(!tab&&practice[index]){
- const [problem,solution]=practice[index]
- article.insertAdjacentHTML('beforeend','<h4>Bài tập tính tay</h4><p>'+esc(problem)+'</p><details><summary>Đối chiếu lời giải</summary><p>'+esc(solution)+'</p></details>')
- }
- if(tab===1){
- const args=L.params.filter(p=>!p.hidden).map(p=>esc(p.label)+' = '+esc(p.options?p.options[values[p.name]]:values[p.name]))
- article.innerHTML='<h3>Dữ liệu hiện tại</h3><p>'+args.join(' · ')+'</p><p>Chọn một bước để mở mô hình tại thời điểm đó.</p>'+frames.map((f,i)=>'<button class="trace" aria-current="'+(pos===i)+'"><b>'+i+'</b><span>'+esc(f.msg)+'<code>'+esc(L.code[f.line]||'')+'</code><small>'+f.stats.map(esc).join(' · ')+'</small></span></button>').join('')
- all('.trace',article).forEach((b,i)=>b.onclick=()=>{panel.close();studio.tools.jump(i);if(small.matches)$('lab').scrollIntoView()})
- }
- if(tab===2)article.innerHTML='<h3>'+topic+'</h3><p>'+project+'</p><details><summary>Gợi ý và tiêu chí kiểm tra</summary><p>'+guide+'</p></details><h4>Đọc thêm</h4><p>'+reading+'</p>'
+ if(tab===0)theory()
+ else if(ml&&tab===1)example()
+ else if(tab===tabs.length-1)article.innerHTML='<h3>'+esc(topic)+'</h3>'+paragraph(project)+'<details><summary>Gợi ý và tiêu chí kiểm tra</summary>'+paragraph(guide)+'</details><h4>Đọc thêm</h4>'+paragraph(reading)
+ else trace()
  panel.scrollTop=0
  }
- buttons.forEach((b,i)=>b.onclick=()=>show(i));show(0)
+ buttons.forEach((b,i)=>b.onclick=()=>show(i));show(initial)
 }
 // Further numerical checks are intentionally separate from the opening quiz.
 const practice={

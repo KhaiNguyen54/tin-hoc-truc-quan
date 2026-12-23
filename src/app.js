@@ -63,7 +63,8 @@ $('prefs').onclick=()=>{
  for(let [id,key] of [['bigger','large'],['reduce','reduced'],['listen','voice']]){
  $(id).checked=prefs[key];$(id).onchange=e=>{prefs[key]=e.target.checked;save();setPrefs();draw();ping()}
  }}
-$('more').onclick=study
+$('more').onclick=()=>study()
+$('counter').onclick=()=>study(chapter===5?2:1)
 function toc(at=chapter){
  dialog('Mục lục · '+total+' bài','<div class="subjects"></div><div class="lessons"></div>','toc')
  const buttons=content.firstChild,body=content.lastChild
@@ -106,6 +107,7 @@ $('tabs').innerHTML=subjects.map((s,i)=>'<button style="--tab:'+color[i]+'" aria
 all('#tabs button').forEach((b,i)=>b.onclick=()=>i===chapter?toc(i):go(courses[i][0]))
 function renderLesson(){
  L=lessons[index];chapter=courses.findIndex(c=>c.includes(index))
+ $('more').firstChild.textContent=chapter===5?'Lý thuyết & tính tay ':'Đọc sâu hơn '
  updateMark()
  all('#tabs button').forEach((b,i)=>b.setAttribute('aria-current',i===chapter))
  $('chapter').innerHTML='Chương '+pad(chapter+1)+' <span>◆</span> '+subjects[chapter]
@@ -163,7 +165,10 @@ function commit(force=false){
  if(v!==values[p.name])changed=true
  pend[p.name]=v
  }
- if(force||changed){Object.assign(values,pend);calc()}
+ if(force||changed){
+ const keep=chapter===5?(pos===frames.length-1?Infinity:pos):0
+ Object.assign(values,pend);calc(keep)
+ }
  return true
 }
 function calc(where=0){stop();frames=L.sim({...values});pos=Math.min(where,frames.length-1);draw()}
@@ -211,10 +216,12 @@ $('zoom').onclick=()=>{
  big.append($('lab'));$('zoom').innerHTML=icon('close');label($('zoom'),'Thu nhỏ');big.showModal();syncBig();studio.resize()
 }
 big.onclose=()=>{document.querySelector('.spread').append($('lab'));$('zoom').innerHTML=icon('zoom');label($('zoom'),'Phóng to mô phỏng');studio.resize()}
+// The first edition numbered 100 lessons by position. Preserve those shared links.
+const firstEdition=order.filter(id=>id<=100)
 function route(){
  const slug=location.hash.slice(1)
  const numberSlug=slug.match(/^lesson-(\d+)$/)
- return numberSlug?order[+numberSlug[1]-1]:Number(slug.match(/^bai-(\d+)$/)?.[1])
+ return numberSlug?(firstEdition[+numberSlug[1]-1]??order[+numberSlug[1]-1]):Number(slug.match(/^bai-(\d+)$/)?.[1])
 }
 function go(n,hash=true){
  if(!lessons[n]||index===n)return
@@ -229,7 +236,7 @@ function go(n,hash=true){
  }
  const old=clone($(rev?'lesson':'lab')),fixed=clone($(rev?'lab':'lesson'))
  index=n;renderLesson()
- if(hash){try{history.pushState(null,'','#lesson-'+number(index))}catch{}}
+ if(hash){try{history.pushState(null,'','#bai-'+index)}catch{}}
  if(!small.matches&&!reduced()){
  let turn=document.createElement('div');turn.className='turn';turn.setAttribute('aria-hidden','true')
  const sheet=document.createElement('div');sheet.className='sheet'+(rev?' reverse':'')

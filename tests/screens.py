@@ -20,7 +20,7 @@ with sync_playwright() as p:
    if(!$('graphic').querySelector('canvas')||!studio.objects.some(o=>o.userData.drop))a.push('no model')
    if(innerWidth>940){
    $('more').click()
-   all('.readingbar button')[1].click();if(all('.trace').length!==frames.length)a.push('trace');all('.trace').at(-1).click()
+   all('.readingbar button').at(-2).click();if(all('.trace').length!==frames.length)a.push('trace');all('.trace').at(-1).click()
    if(pos!==frames.length-1)a.push('jump')
    $('choices').children[L.quiz[2]].click();if(!prefs.passed.includes(i))a.push("quiz");panel.close()
    }

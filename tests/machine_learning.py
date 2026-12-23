@@ -1,0 +1,53 @@
+"""Check the numerical notebook, navigation, and 3D control wiring in the built book."""
+import os
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(
+        executable_path='/usr/bin/chromium',
+        args=['--no-sandbox', '--disable-webgl']
+    )
+    page = browser.new_page(viewport={'width': 1280, 'height': 800}, reduced_motion='reduce')
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    url = os.environ.get("BOOK_URL", "http://127.0.0.1:3000/")
+    page.goto(url + '#lesson-91')
+    assert page.evaluate('index') == 31
+    page.goto(url + '#lesson-55')
+    page.wait_for_function('index === 60')
+    ids = page.evaluate('courses[5]')
+    for lesson_id in ids:
+        checks = page.evaluate("""id=>{
+          go(id)
+          $('more').click()
+          const theory=!!content.querySelector('.mathBlock')
+          all('.readingbar button')[1].click()
+          const example=all('.worked li').length===3
+          content.querySelector('.primary').click()
+          const trace=all('.trace').length===frames.length
+          all('.trace').at(-1).click()
+          const end=pos===frames.length-1
+          const drag=studio.objects.some(o=>o.userData.drop)
+          const field=$('params').querySelector('input[type=range],select')
+          let compare=true
+          if(field){
+            if(field.tagName==='SELECT')field.selectedIndex=field.selectedIndex?0:1
+            else field.value=field.value===field.min?field.max:field.min
+            field.dispatchEvent(new Event('input',{bubbles:true}))
+            field.dispatchEvent(new Event('change',{bubbles:true}))
+            $('counter').click()
+            compare=!!content.querySelector('.compare')&&pos===frames.length-1
+            panel.close()
+          }
+          return {theory,example,trace,end,drag,compare}
+        }""", lesson_id)
+        assert all(checks.values()), (lesson_id, checks)
+    page.goto(url + '#bai-132')
+    page.wait_for_function('index === 132')
+    page.set_viewport_size({'width': 360, 'height': 740})
+    page.click('#more')
+    page.click('.readingbar button:nth-child(2)')
+    assert page.evaluate('panel.scrollWidth<=panel.clientWidth+1')
+    assert not errors, errors
+    print(len(ids), 'ML lessons checked')
+    browser.close()
