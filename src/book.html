@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#164c50">
+<link rel="icon" href="data:,"><title>Tin học trực quan · Sách tương tác</title>
+<style>/*fonts*/
+/*css*/</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<clipPath id="leftLeaf" clipPathUnits="objectBoundingBox"><path d="M0 .02 Q0 .008 .014 .008 Q.6 -.009 .91 .005 Q.98 .01 1 .021 L1 .999 Q.94 .979 .8 .982 Q.2 .997 .01 .985 Q0 .984 0 .969 Z"/></clipPath>
+<clipPath id="rightLeaf" clipPathUnits="objectBoundingBox"><path d="M1 .02 Q1 .008 .986 .008 Q.4 -.009 .09 .005 Q.02 .01 0 .021 L0 .999 Q.06 .979 .2 .982 Q.8 .997 .99 .985 Q1 .984 1 .969 Z"/></clipPath>
+</defs></svg>
+<div class="shell">
+<header>
+<button id="menu" class="paperBtn" data-i="book">Mục lục</button>
+<div class="brand"><i></i>Tin học trực quan<i></i></div>
+<div class="tools">
+<button data-i="muted" id="sound" title="Bật âm thanh"></button><button id="expand" data-i="expand" title="Toàn màn hình"></button><button data-i="settings" id="prefs" title="Tùy chỉnh"></button>
+</div></header>
+<main>
+<div id="tabs"></div>
+<div class="cover"></div><div class="sheets"></div>
+<div class="spread">
+<section class="leaf left" id="lesson">
+<div class="eyebrow" id="chapter"></div>
+<h1 id="name"></h1>
+<div id="intro"></div>
+<div class="lineHead"><h2>Ý tưởng</h2><button id="jump" data-i="cube">Mô phỏng</button><button id="more">Đọc sâu hơn <span data-i="right"></span></button></div>
+<ol id="steps"></ol>
+<div class="code" id="code"></div>
+<div id="test">
+<div class="eyebrow" data-i="bulb">Dự đoán trước khi xem</div>
+<div id="question"></div>
+<div id="choices"></div></div>
+<div class="foot"><b id="num1"></b><i></i><span id="smallChapter"></span></div>
+</section>
+<section class="leaf right" id="lab">
+<div class="heading"><div class="eyebrow" data-i="cube">Phòng thí nghiệm 3D</div><span id="counter"></span><button id="zoom" data-i="zoom" title="Phóng to mô phỏng"></button></div>
+<h2 id="labTitle"></h2><div class="code" id="labCode"></div><div id="stage3">
+<div id="graphic"></div>
+<div id="cam"><button id="plus" title="Phóng gần">+</button><button id="minus" title="Thu xa">−</button><button id="homeView" data-i="cube" title="Góc nhìn ban đầu"></button></div>
+</div>
+<div class="gestures"><button id="help3" data-i="info" title="Hướng dẫn điều khiển">Cách xoay</button><span id="modelHint"></span></div>
+<div id="stats"></div>
+<div id="caption" aria-live="polite"></div>
+<form id="params"></form>
+<div id="playback">
+<button id="reset" title="Làm lại" data-i="reset"></button>
+<button id="back" title="Lùi một bước" data-i="back"></button>
+<button id="play"></button>
+<button id="next" data-i="next" title="Tiến một bước">Từng bước</button>
+<button id="speed" title="Thay đổi tốc độ">1×</button>
+</div>
+<div class="foot"><span id="figure"></span><i></i><button id="preset" title="Khôi phục dữ liệu mẫu">Dữ liệu mẫu</button><b id="num2"></b></div>
+</section></div>
+<button id="mark" data-i="mark" title="Đánh dấu bài"></button>
+</main>
+<nav><button id="prev" title="Bài trước" data-i="left"></button>
+<button id="progress"></button>
+<button id="forward" title="Bài sau" data-i="right"></button></nav>
+</div>
+<div id="tip" role="status"></div>
+<dialog id="panel" aria-labelledby="panelTitle"><div class="dialogHeader"><h2 id="panelTitle"></h2><button id="close" data-i="close" title="Đóng"></button></div><div id="content"></div></dialog>
+<dialog id="big" aria-label="Mô phỏng phóng to"></dialog>
+<script>/*three*/</script>
+<script>
+'use strict';
+const lessons=[];
+/*lessons*/
+/*app*/
+</script>
+</body></html>
