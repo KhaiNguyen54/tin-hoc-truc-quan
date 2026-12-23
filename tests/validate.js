@@ -26,4 +26,5 @@ for(let i of order){
  console.log(i,number(i),l.title,l.code.length,l.detail.length)
 }
 console.log('tested',tot,sims,errors.length)
+if(errors.length)process.exitCode=1
 `)
