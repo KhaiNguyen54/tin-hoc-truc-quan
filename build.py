@@ -1,6 +1,7 @@
 """Build the portable book and a cacheable, on-demand GitHub Pages edition."""
 import base64
 import hashlib
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -61,13 +62,24 @@ packs = {
 engine = read("engine")
 shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse studyGuide course")
 app = read("app")
+# Restrict the lab bundle to our own local sources. Neither build loads any AI weights.
+lab_files = "python domain arrays math trees grid network scatter optimizer intent scene story model study assistant ui".split()
+lab_source = read(" ".join("lab/"+name for name in lab_files))
+lab_code = ("'use strict';aiLab=(()=>{\n"
+            + "const labMarkup="+json.dumps((src/"lab/layout.html").read_text(),ensure_ascii=False)+";\n"
+            + "const labStyle="+json.dumps((src/"lab/lab.css").read_text(),ensure_ascii=False)+";\n"
+            + lab_source + "\nreturn {enter,leave}\n})()")
+lab_url = publish("ai-lab.js",lab_code)
+web_app = app.replace("/*lab-url*/null",json.dumps(lab_url))
+offline_app = app.replace("/*lab-embedded*/",lab_code.replace("</script",r"<\/script"))
+
 three = read("three.min")
 blocks = {name:read(files) for name,files in packs.items()}
 
 # A single offline file uses the same source as the web modules.
 full = "\n;\n".join([engine, *blocks.values(), shared])
 offline = template.replace("/*fonts*/","").replace("/*css*/",style(embed))
-offline = offline.replace("/*three*/",three).replace("/*lessons*/",full).replace("/*app*/",app)
+offline = offline.replace("/*three*/",three).replace("/*lessons*/",full).replace("/*app*/",offline_app)
 Path("Mo-phong.html").write_text(offline+"\n<!-- "+licenses.replace("--","—")+" -->")
 Path("public/Mo-phong.html").write_bytes(Path("Mo-phong.html").read_bytes())
 
@@ -79,7 +91,7 @@ for name,source in blocks.items():
 collect.append("process.stdout.write(JSON.stringify(catalog))")
 catalog = subprocess.run(["node","-"],input="\n;\n".join(collect),text=True,
                          check=True,stdout=subprocess.PIPE).stdout
-core = publish("book.js","'use strict';const lessons="+catalog+";\n"+engine+"\n;\n"+shared+"\n;\n"+app)
+core = publish("book.js","'use strict';const lessons="+catalog+";\n"+engine+"\n;\n"+shared+"\n;\n"+web_app)
 library = publish("three.js",three)
 web = template.split("<script>/*three*/")[0].replace("/*fonts*/","")
 web = web.replace("/*css*/",style(lambda f:publish(f.name,f.read_bytes())))

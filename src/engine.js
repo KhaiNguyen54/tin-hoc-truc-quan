@@ -1,5 +1,13 @@
 const models=[]
 function makeStudio(){
+ // One renderer and one set of GPU caches serve the book and the optional AI lab.
+ let host=null
+ const halt=()=>host?host.stop():stop()
+ function mount(next){
+  if(host===next)return
+  halt();cancelAnimationFrame(raf);cancelAnimationFrame(paintFrame);paintFrame=0
+  touches.clear();active=null;last=-1;host=next
+ }
  const T=THREE,V=T.Vector3,vec=(...a)=>new V(...a),scene=new T.Scene(),camera=new T.OrthographicCamera(-7,7,4,-4,.1,180)
  let canvas=document.createElement('canvas'),renderer,root=new T.Group(),last=-1,home,az,el,target,mag,contextLost=false,active,raf=0,paintFrame=0,track=[],nth=0,prev=new Map()
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),rad=Math.PI/180
@@ -79,6 +87,7 @@ function makeStudio(){
  }
  const view=(yaw=-10,elevation=34,y=1,width=14)=>{home={yaw,elevation,y,width}}
  function set(key,value,keep=false){
+ if(host)return host.set(key,value,keep)
  let updates=typeof key==='object'?key:{[key]:value}
  for(let k in updates){let p=L.params.find(v=>v.name===k);if(!p)continue
  let v=updates[k]
@@ -88,8 +97,8 @@ function makeStudio(){
  values[k]=v}
  inputs();calc(keep?(groupsByChapter[chapter]&&pos===frames.length-1?Infinity:pos):0);ping()
  }
- const jump=i=>{stop();pos=clamp(Math.round(i),0,frames.length-1);draw();ping()}
- const hint=s=>{update('modelHint',s);canvas.title=s}
+ const jump=i=>{if(host)return host.jump(i);stop();pos=clamp(Math.round(i),0,frames.length-1);draw();ping()}
+ const hint=s=>{if(host)host.hint(s);else update('modelHint',s);canvas.title=s}
  const tools={box,ball,cyl,line,tag,group,base,view,set,jump,hint}
  // Bound the drawing buffer even on high-DPI displays and large projectors.
  function resize(redraw=true){
@@ -107,13 +116,13 @@ function makeStudio(){
  new ResizeObserver(()=>resize(false)).observe(canvas)
  if(renderer){
  canvas.addEventListener('webglcontextlost',event=>{
- event.preventDefault();contextLost=true;stop()
+ event.preventDefault();contextLost=true;halt()
  cancelAnimationFrame(raf);cancelAnimationFrame(paintFrame);paintFrame=0
  touches.clear();active=null
  })
  // Three.js reinitializes the GL state before our listener. Rebuild the current step.
  canvas.addEventListener('webglcontextrestored',()=>{
- contextLost=false;prev.clear();requestAnimationFrame(build)
+ contextLost=false;prev.clear();requestAnimationFrame(()=>{if(host||L)build()})
  })
  }
  // A camera-only movement does not invalidate the directional-light shadow map.
@@ -183,15 +192,19 @@ function makeStudio(){
  }
  function keyIsRod(g){return String(g.userData.id||'').startsWith('rod')}
  function build(){
+ const id=host?host.id():index
+ const surface=host?host.surface:$('graphic')
  cancelAnimationFrame(raf);touches.clear();active=null;objects.length=0;root.clear()
- if(sprites.size>220||last!==index){sprites.forEach(m=>{m.map.dispose();m.dispose()});sprites.clear()}
- if(geoms.size>230||last!==index){geoms.forEach(g=>g.dispose());geoms.clear()}
- if(last!==index)prev.clear()
- if(materials.size>160||last!==index){materials.forEach(m=>m.dispose());materials.clear()}
- if(canvas.parentElement!==$('graphic'))$('graphic').replaceChildren(canvas)
+ if(sprites.size>220||last!==id){sprites.forEach(m=>{m.map.dispose();m.dispose()});sprites.clear()}
+ if(geoms.size>230||last!==id){geoms.forEach(g=>g.dispose());geoms.clear()}
+ if(last!==id)prev.clear()
+ if(materials.size>160||last!==id){materials.forEach(m=>m.dispose());materials.clear()}
+ if(canvas.parentElement!==surface)surface.replaceChildren(canvas)
  view();hint('Kéo nền để xoay, cuộn để thu phóng.');track=[]
- models[index](tools,{...values},pos,frames[pos]);invalidateShadows()
- if(last!==index){az=home.yaw;el=home.elevation;mag=1;target=vec(0,home.y,0)}last=index
+ if(host)host.render(tools)
+ else models[index](tools,{...values},pos,frames[pos])
+ invalidateShadows()
+ if(last!==id){az=home.yaw;el=home.elevation;mag=1;target=vec(0,home.y,0)}last=id
  resize()
  const moves=track.filter(({key,goal})=>prev.has(key)&&goal.distanceTo(prev.get(key))>.01).map(a=>({...a,start:prev.get(a.key)}))
  prev=new Map(track.map(a=>[a.key,a.goal]))
@@ -215,7 +228,7 @@ function makeStudio(){
  canvas.oncontextmenu=e=>e.preventDefault()
  canvas.onwheel=e=>{e.preventDefault();zoom(mag*Math.exp(-e.deltaY*.0018))};canvas.ondblclick=reset
  canvas.onpointerdown=e=>{
- e.preventDefault();canvas.focus({preventScroll:true});stop();cancelAnimationFrame(raf);track.forEach(({g,goal})=>g.position.copy(goal));invalidateShadows();scene.updateMatrixWorld();requestPaint();canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)
+ e.preventDefault();canvas.focus({preventScroll:true});halt();cancelAnimationFrame(raf);track.forEach(({g,goal})=>g.position.copy(goal));invalidateShadows();scene.updateMatrixWorld();requestPaint();canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)
  if(touches.size>=2){if(active?.o)active.o.position.copy(active.origin);active={dist:Math.max(1,pinch()),mag};return}
  const pan=e.shiftKey||e.button===2,o=pan?null:hit(e)
  active={x:e.clientX,y:e.clientY,pan,o,az,el,target:target.clone()}
@@ -228,7 +241,7 @@ function makeStudio(){
  canvas.style.cursor='grabbing'
  }
  canvas.onpointermove=e=>{
- if(!active){if(e.buttons)return;const o=hit(e);canvas.style.cursor=o?'pointer':'grab';canvas.title=o?.userData.name||$('modelHint').textContent;return}
+ if(!active){if(e.buttons)return;const o=hit(e);canvas.style.cursor=o?'pointer':'grab';canvas.title=o?.userData.name||(host?host.hintText:$('modelHint').textContent);return}
  if(!touches.has(e.pointerId))return
  touches.set(e.pointerId,e)
  if(active.dist){if(touches.size===2)zoom(active.mag*pinch()/active.dist);return}
@@ -264,5 +277,5 @@ function makeStudio(){
  else if(e.key.length===1)zoom(mag*(e.key==='-'?.8:1.25))
  else{az+=e.key==='ArrowLeft'?-12:e.key==='ArrowRight'?12:0;el=clamp(el+(e.key==='ArrowUp'?9:e.key==='ArrowDown'?-9:0),-84,88);paint()}
  }
- return {build,reset,zoom:v=>zoom(mag*v),objects,canvas,camera,paint,resize,renderer,scene,tools}
+ return {build,mount,reset,zoom:v=>zoom(mag*v),objects,canvas,camera,paint,resize,renderer,scene,tools}
 }

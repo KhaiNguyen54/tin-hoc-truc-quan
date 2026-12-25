@@ -1,0 +1,99 @@
+<div class="alTop">
+ <div class="alExit">
+  <a href="#bai-17" id="alBook" class="paperBtn" data-lab-icon="book">Về sách</a>
+ </div>
+ <div class="alBrand">Phòng thí nghiệm AI</div>
+ <div class="alTools">
+  <button id="alModel" class="paperBtn" title="Chọn mô hình AI trên máy" data-lab-icon="bot">AI trên máy</button>
+  <button id="alSaved" class="paperBtn" aria-label="Thí nghiệm đã lưu" title="Thí nghiệm đã lưu" data-lab-icon="mark"></button>
+ </div>
+</div>
+<div class="alPrompt">
+ <form id="alSearch">
+  <label for="alQuery" data-lab-icon="flask" title="Tên, yêu cầu hoặc mã Python"></label>
+  <textarea id="alQuery" aria-label="Thuật toán muốn mô phỏng" placeholder="Bạn muốn mô phỏng thuật toán nào?" maxlength="48000" rows="1" spellcheck="false" autocomplete="off"></textarea>
+  <button type="button" class="alPlain" id="alCodeOpen" data-lab-icon="brackets">Mã Python</button>
+  <button class="alPrimary" id="alSubmit" data-lab-icon="play">Mô phỏng</button>
+ </form>
+ <div class="alPicks">
+  <span>Thử ngay</span>
+  <button data-example="avl">Cây AVL</button>
+  <button data-example="pancake">Pancake Sort</button>
+  <button data-example="dijkstra">Dijkstra</button>
+  <button data-example="kmedoids">K-Medoids</button>
+  <button id="alByAI" data-lab-icon="bot">Nhờ AI viết</button>
+  <button id="alAll" data-lab-icon="tiles">Xem tất cả</button>
+ </div>
+</div>
+<div class="alSpread">
+ <section class="alLeaf alLeft" aria-label="Bài thực hành">
+  <div class="alRow alMeta"><span id="alFamily"></span>
+   <select id="alLevel" aria-label="Mức giải thích"><option value="0">Cơ bản</option><option value="1" selected>Đại học</option><option value="2">Nâng cao</option></select>
+  </div>
+  <h1 id="alTitle"></h1>
+  <div class="alTabs">
+   <button data-tab="learn">Cách làm</button>
+   <button data-tab="data">Dữ liệu</button>
+   <button data-tab="ask">Hỏi bước này</button>
+  </div>
+  <div id="alLearn">
+   <p id="alIntro"></p>
+   <div id="alRule"></div>
+   <div class="alRow alCodeHead"><b id="alCodeName"></b><button id="alEdit" data-lab-icon="edit">Sửa mã</button></div>
+   <div id="alSource" tabindex="0" aria-label="Dòng lệnh, chọn để tới bước tương ứng"></div>
+   <div class="alRow alRead"><button id="alTheory" data-lab-icon="book">Lý thuyết &amp; tính tay</button><button id="alQuiz" data-lab-icon="bulb">Tự kiểm tra</button></div>
+  </div>
+  <div id="alData" hidden></div>
+  <div id="alAsk" hidden>
+   <div id="alContext"></div>
+   <div class="alSuggestions">
+    <button data-ask="why">Vì sao?</button><button data-ask="next">Bước tiếp</button><button data-ask="cost">Độ phức tạp</button>
+   </div>
+   <form id="alQuestion">
+    <label for="alAskInput">Đặt câu hỏi về mô phỏng</label>
+    <textarea rows="2" id="alAskInput" maxlength="380" placeholder="Vì sao lại chọn ô này?"></textarea>
+    <button class="alPrimary" id="alReply" data-lab-icon="right">Hỏi</button>
+   </form>
+   <div id="alAnswer" aria-live="polite"></div>
+  </div>
+ </section>
+ <section class="alLeaf alRight" id="alRight" aria-label="Mô phỏng 3D">
+  <div class="alRow alHead">
+   <div data-lab-icon="cube"><span id="alHeading">Mô phỏng 3D</span></div>
+   <button id="alCount" title="Xem và chọn từng bước"></button>
+   <button id="alExpand" aria-label="Phóng to mô phỏng" title="Phóng to mô phỏng" data-lab-icon="zoom"></button>
+  </div>
+  <div class="alStage">
+   <div id="alSurface"></div>
+   <div class="alCamera">
+    <button id="alPlus" aria-label="Phóng gần" title="Phóng gần">+</button>
+    <button id="alMinus" aria-label="Thu xa" title="Thu xa">−</button>
+    <button id="alHome" aria-label="Góc nhìn gốc" title="Góc nhìn gốc" data-lab-icon="cube"></button>
+   </div>
+  </div>
+  <div class="alHint"><button id="alHelp" data-lab-icon="info" aria-label="Hướng dẫn điều khiển"></button><span id="alHint"></span></div>
+  <div id="alStats"></div>
+  <div id="alExplain" aria-live="polite">
+   <button id="alWhy" aria-label="Giải thích bước này" title="Giải thích bước này" data-lab-icon="bulb"></button>
+   <span id="alMessage"></span>
+  </div>
+  <input id="alSeek" type="range" aria-label="Tua đến bước" value="0" min="0" max="1">
+  <div class="alPlayback">
+   <button id="alStart" aria-label="Về bước đầu" title="Về bước đầu" data-lab-icon="reset"></button>
+   <button id="alBack" aria-label="Lùi một bước" title="Lùi một bước" data-lab-icon="back"></button>
+   <button id="alRun" class="alPrimary"></button>
+   <button id="alNext" data-lab-icon="next">Từng bước</button>
+   <button id="alEnd" aria-label="Tới kết quả" title="Tới kết quả" data-lab-icon="end"></button>
+   <button id="alSpeed" title="Đổi tốc độ" aria-label="Tốc độ chạy">1×</button>
+  </div>
+ </section>
+</div>
+<div class="alBottom">
+ <button class="paperBtn" id="alCompare" data-lab-icon="bars">So sánh</button>
+ <button class="paperBtn" id="alRestore" data-lab-icon="reset">Mẫu gốc</button>
+ <button class="paperBtn" id="alSave" data-lab-icon="mark">Lưu thí nghiệm</button>
+</div>
+<dialog id="alDialog" aria-labelledby="alDialogTitle">
+ <div class="alRow alDialogHead"><h2 id="alDialogTitle"></h2><button id="alClose" data-lab-icon="close" aria-label="Đóng"></button></div>
+ <div id="alContent"></div>
+</dialog>

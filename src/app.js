@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id), all=(selector,root=document)=>[...root.querySelectorAll(selector)]
 const icons={
+ flask:'M9 3h6M10 3v6l-6 9a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-9V3M7 14h10M10 17h.1M14 18h.1',
  book:'M12 6C8 3 5 3 2 4v15c3-1 6-1 10 2 4-3 7-3 10-2V4c-3-1-6-1-10 2v15',
  muted:'M11 4 5 9H2v6h3l6 5z M16 9l6 6m0-6-6 6',
  audio:'M11 4 5 9H2v6h3l6 5z M15 8q4 4 0 8M18 5q7 7 0 14',
@@ -103,6 +104,12 @@ function toc(at=chapter){
  if(!q){toc(at);content.querySelector('input').focus();return}
  const found=q==='os'?courses[1]:q==='ai'?courses[4]:q==='sort'?sortIds:order.filter(i=>searchIndex.get(i).includes(q))
  body.innerHTML='<h3>'+found.length+' kết quả</h3>'+found.map(j=>'<button class="tocBtn"><span>'+pad(number(j))+'</span>'+esc(lessons[j].title)+'</button>').join('')
+ if(!found.length){
+  const link=document.createElement('button')
+  link.className='tocBtn';link.textContent='Thử mô phỏng trong Phòng AI'
+  link.onclick=()=>{const prompt=search.value.slice(0,600);panel.close();labQuery=prompt;location.hash='phong-ai'}
+  body.append(link);return
+ }
  body.scrollTop=0;all('button',body).forEach((b,i)=>b.onclick=()=>{panel.close();go(found[i])})
  }
  all('button',body).forEach((b,n)=>b.onclick=()=>{panel.close();go(ids[n])})
@@ -343,17 +350,60 @@ async function go(n,hash=true){
  window.scrollTo(0,0);ping(328)
 }
 $('prev').onclick=()=>go(order[number(index)-2]);$('forward').onclick=()=>go(order[number(index)])
+// The lab is downloaded only when requested. The standalone book embeds it here.
+let aiLab,labLoading,labQuery='',labOpened=false
+const labURL=/*lab-url*/null
+/*lab-embedded*/
+function loadLab(){
+ if(aiLab)return Promise.resolve()
+ if(!labLoading){
+  const script=document.createElement('script')
+  script.src=labURL
+  labLoading=new Promise((resolve,reject)=>{
+   script.onerror=reject
+   script.onload=()=>aiLab?resolve():reject()
+   document.head.append(script)
+  }).finally(()=>{script.remove();labLoading=null})
+ }
+ return labLoading
+}
 async function openRoute(){
  if(panel.open)panel.close()
  if(big.open)big.close()
  restoreLab()
+ const labRoute=location.hash.match(/^#(?:phong-ai|lab-ai)(?:\/([a-z0-9-]+))?$/)
+ if(labRoute){
+  const ticket=++request
+  stop();document.querySelector('.turn')?.remove();mobileTurn?.cancel()
+  const wait=setTimeout(()=>{if(ticket===request)toast('Đang mở Phòng AI…')},450)
+  try{
+   await loadLab()
+   if(ticket!==request)return
+   if(!studio)studio=makeStudio()
+   labOpened=true
+   aiLab.enter(labRoute[1],labQuery,studio,L?index:17)
+   labQuery=''
+  }catch(err){
+   if(ticket!==request)return
+   if(labOpened){aiLab?.leave();labOpened=false}
+   dialog('Chưa mở được Phòng AI','<p>Kiểm tra kết nối rồi thử lại. Bạn vẫn có thể đọc sách.</p><button class="primary">Thử lại</button> <button class="toBook">Về sách</button>')
+   content.querySelector('.primary').onclick=()=>openRoute()
+   content.querySelector('.toBook').onclick=()=>location.hash='bai-'+(L?index:17)
+   panel.onclose=()=>{panel.onclose=null;if(!labOpened&&!labLoading&&location.hash.startsWith('#phong-ai'))location.hash='bai-'+(L?index:17)}
+  }finally{clearTimeout(wait);if($('tip').textContent==='Đang mở Phòng AI…')update('tip','')}
+  return
+ }
+ if(labOpened){
+  labOpened=false;aiLab.leave()
+  if(L)draw()
+ }
  const guide=Object.values(guides).find(g=>g.hash===location.hash),n=route()
  await go(guide?guide.path[0][0]:lessons[n]?n:17,false)
  if(guide&&index===guide.path[0][0]&&L&&location.hash===guide.hash)studyPath()
 }
 window.onhashchange=openRoute
 document.addEventListener('keydown',e=>{
- if(!L||panel.open||e.defaultPrevented||e.target.closest('input,select,[data-set]')||e.ctrlKey||e.metaKey||e.altKey)return
+ if(labOpened||!L||panel.open||e.defaultPrevented||e.target.closest('input,select,[data-set]')||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('play').click()}
  if(big.open)return
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(order[number(index)+(e.key==='ArrowLeft'?-2:0)])}

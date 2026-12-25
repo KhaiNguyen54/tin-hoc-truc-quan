@@ -402,3 +402,14 @@ body{background-size:auto 100lvh;background-color:#be8247}
  .routeItem small{font-size:.9em}
  #panel .routeShortcut{font-size:14px}
 }
+.bookLinks{display:flex;gap:.8cqw;align-items:center}
+.labLink{display:inline-flex;align-items:center;gap:.45em;font-weight:600;text-decoration:none;background:linear-gradient(#247b72,#105550);color:#fff8e7;border-color:#80aea2;white-space:nowrap}
+.labLink span{display:flex;color:#ffe29b}
+.labLink:hover{filter:brightness(1.12)}
+.labLink:focus-visible{outline:3px solid #fff3ae;outline-offset:3px}
+@media(max-width:940px){
+ .bookLinks{gap:1.3cqw}
+ .labLink{font-size:3.25cqw;width:auto;padding:0 2cqw}
+ .labLink span{display:none}
+ header .brand{left:54%;font-size:4.25cqw}
+}

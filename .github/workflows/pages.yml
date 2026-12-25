@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 build.py
       - run: node tests/validate.js
+      - run: node tests/lab.cjs
       - run: echo "$GITHUB_SHA" > public/revision.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
