@@ -35,7 +35,7 @@ with sync_playwright() as playwright:
     page.wait_for_function('index === 219')
     page.goto(url + '#lesson-231')
     page.wait_for_function('index === 178')
-    ids = page.evaluate('courses.slice(2).flat()')
+    ids = page.evaluate('courses.slice(1).flat()')
     for lesson_id in ids:
         checks = page.evaluate("""async id=>{
           await go(id)
@@ -75,5 +75,5 @@ with sync_playwright() as playwright:
     page.click('.readingbar button:nth-child(2)')
     assert page.evaluate('panel.scrollWidth<=panel.clientWidth+1')
     assert not errors, errors
-    print(len(ids), 'network, algorithm, AI, ML and deep learning lessons checked')
+    print(len(ids), 'OS, network, algorithm, AI, ML and deep learning lessons checked')
     browser.close()

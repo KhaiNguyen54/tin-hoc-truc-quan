@@ -195,13 +195,16 @@ models[5]=(d,{n},k,{state:{v},line})=>{
  d.tag(.52,.4,2.58,'Ra',.45,night,line===3?gold:white)
 }
 
-models[6]=(d,{solo},k,{state:{q,c,w}})=>{
+// Match the parameter form when changing data directly in a guided OS scene.
+const osModel=render=>(d,p,k,frame)=>render({...d,set:(key,value)=>d.set(key,value,true)},p,k,frame)
+models[6]=osModel((d,{solo},k,{state:{q,c,w,time}})=>{
  const {block,route}=kit(d,-7,45,.74)
  d.hint('Kéo P1 sang khay khác. Nhấn P2 để thêm hoặc bỏ tiến trình.')
  const stations=[q,c,w],xs=[-4,0,4]
  route([[-2.49,-.24],[-1.52,-.24]],k===1||k===5||k===3&&!solo)
  route([[1.5,-.24],[2.51,-.24]],k===2)
  route([[4,1.37],[4,2.17],[-4,2.17],[-4,1.37]],k===4)
+ d.tag(-3.54,.34,2.2,'t = '+time+' ms',.47,night,light)
  d.tag(0,.23,2.2,'Đọc xong',.46,night,k===4?gold:light)
  stations.forEach((ids,j)=>{
   const x=xs[j]
@@ -224,9 +227,12 @@ models[6]=(d,{solo},k,{state:{q,c,w}})=>{
    drop:X=>id===1?d.jump(X< -2?4:X>2?2:k<2?1:5):d.set('solo',X>2?1:0)
   },.47,true,.55))
  })
- if(solo)block(4,0,2.22,2.05,.94,orange,'+ P2',{click:()=>d.set('solo',0),name:'Thêm P2',drop:()=>d.set('solo',0)},.23)
-}
-models[7]=(d,{q},k,{state:{left,queue,segments,time,active}})=>{
+ if(solo||k===5){
+  const toggle=()=>d.set('solo',1-solo)
+  block(4,0,2.22,2.05,.94,orange,solo?'+ P2':'− P2',{click:toggle,name:solo?'Thêm P2':'Bỏ P2',drop:toggle},.23)
+ }
+})
+models[7]=osModel((d,{q},k,{state:{left,queue,segments,time,active}})=>{
  const {block,timeline,slider,route}=kit(d,-5,47,.75)
  d.hint('Kéo núm vàng để đổi lát. Nhấn thẻ để xem bước tiếp.')
  d.box(-3.12,.1,-1.54,4.52,.22,1.86,night)
@@ -243,10 +249,10 @@ models[7]=(d,{q},k,{state:{left,queue,segments,time,active}})=>{
  d.tag(-4.06,.53,.48,'Lát',.5,night,light)
  timeline(segments.flatMap(({id,len})=>Array(len).fill(id-1)),8,2.08)
  d.ball(-5.18+time*1.295,.6,1.6,.125,gold)
-}
-models[8]=(d,{order,lock},k,{state:{locals,sched,value,owner,pos,id},line})=>{
+})
+models[8]=osModel((d,{order,lock},k,{state:{locals,sched,value,owner,pos,id},line})=>{
  const {chip,block,route,lock:pad}=kit(d,-6,44,.78)
- d.hint('Kéo đổi chỗ hai thẻ khác màu. Nhấn ổ khóa để đổi chế độ.')
+ d.hint(lock?'Chạm thẻ để xem từng thao tác. Nhấn ổ khóa để tắt bảo vệ.':'Kéo đổi chỗ hai thẻ khác màu. Nhấn ổ khóa để bật bảo vệ.')
  chip(-4,-1.51,'T1',locals[1]??'—',id===1,blue)
  chip(0,-1.51,'Biến chung',value,line===3,lime)
  chip(4,-1.51,'T2',locals[2]??'—',id===2,orange)
@@ -262,14 +268,17 @@ models[8]=(d,{order,lock},k,{state:{locals,sched,value,owner,pos,id},line})=>{
   const swap=h=>{
    if(h===j||sched[h]===sched[j])return
    const s=sched.split('');[s[h],s[j]]=[s[j],s[h]]
-   d.set({order:lessons[8].params[0].options.indexOf(s.join('')),lock:0})
+   d.set('order',lessons[8].params[0].options.indexOf(s.join('')))
   }
-  const g=block(x,0,1.99,1.64,1.49,colors[t-1],null,{name:'T'+t,click:()=>swap([...sched].findIndex(ch=>+ch!==t)),drop:X=>swap(snap(X/1.76+2.5,6))},.55,j===pos)
+  // Each protected triplet is wrapped by acquire and release frames.
+  const action=lock?{name:'Xem thao tác của T'+t,click:()=>d.jump(j+2+2*Math.floor(j/3))}:
+   {name:'T'+t,click:()=>swap([...sched].findIndex(ch=>+ch!==t)),drop:X=>swap(snap(X/1.76+2.5,6))}
+  const g=block(x,0,1.99,1.64,1.49,colors[t-1],null,action,.55,j===pos)
   d.tag(0,.88,-.23,'T'+t,.47,night,j===pos?gold:white,g)
   d.tag(0,.72,.47,['Đọc','+1','Ghi'][actions[t]++],.43,white,navy,g)
  })
-}
-models[9]=(d,{same},k,{state:{a,b,w1,w2,dead}})=>{
+})
+models[9]=osModel((d,{same},k,{state:{a,b,w1,w2,dead}})=>{
  const {block,route,lock}=kit(d,-4,49,.98)
  d.hint('Kéo P2 về phía khóa A hoặc B để chọn khóa xin trước.')
  for(const j of [0,1]){
@@ -284,8 +293,8 @@ models[9]=(d,{same},k,{state:{a,b,w1,w2,dead}})=>{
  }
  d.tag(0,.96,-1.98,'P2   '+(same?'A → B':'B → A'),.5,night,gold)
  d.tag(0,.55,2.21,dead?'BẾ TẮC':'Giữ ↑    Chờ ↓',.47,dead?white:night,dead?brick:light)
-}
-models[10]=(d,{addr,dest},k)=>{
+})
+models[10]=osModel((d,{addr,dest},k)=>{
  const {block,chip,route}=kit(d,-6,50,.72)
  d.hint('Kéo trang xanh sang khung RAM. Nhấn trang để đổi địa chỉ.')
  const page=addr>>10,offset=addr%1024,z=i=>(i-1.5)*1.33
@@ -301,7 +310,7 @@ models[10]=(d,{addr,dest},k)=>{
  chip(-.33,0,'Bảng trang',page+' → '+dest,k===3,lime,{},2.3)
  d.tag(-.33,.64,-2.06,'Ảo '+addr,.5,night,light)
  d.tag(-.33,.56,2.12,k===4?'RAM '+(1024*dest+offset):'Lệch '+offset,.51,night,k===4?gold:light)
-}
+})
 
 models[36]=(d,{bypass,indep},k,{state:{slots,names,next},line})=>{
  const {block,slider}=kit(d,-5,47,.76)
@@ -347,7 +356,7 @@ models[37]=(d,{way},k,{state:{refs,index,lines,target,hit,ways}})=>{
  d.tag(-3.01,.46,2.12,target===-1?'Cache':hit?'Trúng':'Trượt',.54,night,light)
  slider(1.92,2,way,'way',['Trực tiếp','Hai đường'],'Số đường',2.03,2.72)
 }
-models[38]=(d,{policy},k,{state:{total,left,active,timeline:ids,finish}})=>{
+models[38]=osModel((d,{policy},k,{state:{total,left,active,timeline:ids,finish}})=>{
  const {slider,timeline}=kit(d,-6,37,1.58)
  d.hint('Kéo cột P1 để đổi thời lượng. Trượt núm chọn cách lập lịch.')
  repeat(3,i=>{
@@ -364,8 +373,8 @@ models[38]=(d,{policy},k,{state:{total,left,active,timeline:ids,finish}})=>{
  slider(-.9,3,policy,'policy',['SRTF','SJF','FCFS'],'Chính sách',3.08,1.52)
  d.tag(3.08,.54,.86,active<0?'CPU rảnh':'CPU · P'+(active+1),.51,night,active<0?white:colors[active])
  timeline(ids,total[0]+4,2.07,2)
-}
-models[39]=(d,{algo,size},k,{state:{refs,ram,index,slot,hit}})=>{
+})
+models[39]=osModel((d,{algo,size},k,{state:{refs,ram,index,slot,hit}})=>{
  const {block,slider}=kit(d,-7,43,.83)
  d.hint('Kéo núm đổi thuật toán. Nhấn số trang để đến lần đọc đó.')
  references(d,block,refs,index)
@@ -381,5 +390,5 @@ models[39]=(d,{algo,size},k,{state:{refs,ram,index,slot,hit}})=>{
  })
  d.tag(-3.15,.4,2.14,slot<0?'RAM':hit?'Trúng':'Lỗi trang',.49,night,slot<0?light:hit?lime:orange)
  slider(1.95,3,algo,'algo',['FIFO','LRU','OPT'],'Thuật toán',1.65,1.78)
-}
+})
 })();

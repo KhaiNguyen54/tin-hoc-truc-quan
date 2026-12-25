@@ -195,11 +195,8 @@ return out
 }
 }
 
-// OS lab. Cards retain their identity and color when they move between stations.
-const card=(x,y,id,label,w=66,on=false)=>shell(x,y,w,37,on,id===1?'blue':'coral')+path('M'+(x+8)+' '+(y+3)+'h'+(w-16),'#fff9',2)+t(x+w/2,y+25,label,19,ink,750)
-const slot=(x,y,w,label='—')=>tray(x,y,w,38)+t(x+w/2,y+25,label,17,ice)
-const station=(x,y,w,name,ids,on=false,k=0)=>tray(x,y,w,126)+lamp(x+22,y+22,on)+t(x+w/2+10,y+28,name,16,on?gold:paper)+
-(ids.length?ids.map((id,j)=>slide(card(x+12,y+39+j*41,id,'P'+id,w-24,on),id===1?['','-166 0','-160 0','','326 0','-166 0'][k]:k===1?'0 41':k===3?'-166 0':'')).join(''):t(x+w/2,y+85,'Trống',16,'#accccd',550))
+// Only the state snapshots are used by the 3D renderer.
+const osFrame=(line,msg,stats,state)=>({line,msg,stats:stats.filter(Boolean),state})
 
 lessons[6]={
 title:'Trạng thái tiến trình',
@@ -210,46 +207,33 @@ detail:'Tiến trình là một chương trình đang được thực thi cùng 
 quiz:['Sau khi ổ đĩa đọc xong, P1 thường chuyển sang đâu?',['Hàng sẵn sàng','Chạy ngay trên CPU','Kết thúc'],0,'Sự kiện hoàn tất chỉ giúp P1 có thể chạy. Bộ lập lịch vẫn cần chọn P1 để cấp CPU.'],
 params:[opts('solo','Công việc','Có P1 và P2','Chỉ có P1')],
 sim({solo}){
-const p2=solo?[]:[2]
+const p2=solo?[]:[2],busy=2+(solo?0:3)+1,utilization=Math.round(100*busy/6)
 return [
-[[1,...p2],[],[],0,'P1 đã sẵn sàng. Bộ lập lịch sẽ chọn tiến trình đầu hàng.'],
-[p2,[1],[],0,'CPU bắt đầu chạy P1.'+(!solo?' P2 vẫn đợi tới lượt.':'')],
-[p2,[],[1],1,'P1 yêu cầu đọc đĩa. P1 tạm dừng và nhường CPU.'],
-[[],p2,[1],2,solo?'Không còn tiến trình sẵn sàng. CPU rảnh trong lúc đĩa làm việc.':'P2 sử dụng CPU trong khi P1 đợi dữ liệu từ đĩa.'],
-[[1],p2,[],3,'Đĩa báo đọc xong. P1 trở về hàng sẵn sàng.'+(!solo?' P2 vẫn đang chạy.':'')],
-[[],[1],[],4,solo?'Bộ lập lịch chọn P1 và khôi phục công việc.':'P2 hoàn tất. Bộ lập lịch cấp CPU cho P1 để tiếp tục.']
-].map(([q,c,w,line,msg],k)=>frame(line,msg,['CPU '+(c.length?'P'+c[0]:'rảnh'),'Sẵn sàng '+q.length,'Chờ '+w.length],
-wire('M159 125H202',k===1||k===3&&!solo||k===5)+arrow(198,125,0,k===1||k===3&&!solo||k===5)+
-wire('M322 125H361',k===2)+arrow(359,125,0,k===2)+
-wire('M421 180V231H99V180',k===4)+arrow(99,182,-90,k===4)+
-t(260,219,'Đọc xong',17,k===4?gold:paper)+
-station(34,50,130,'Sẵn sàng',q,k===0||k===4,k)+
-station(200,50,120,'CPU',c,c.length>0,k)+
-station(360,50,122,'Chờ đĩa',w,w.length>0,k),{q,c,w}
-))
+[[1,...p2],[],[],0,0,'Lúc bắt đầu, P1 đứng đầu hàng. Bộ lập lịch chọn P1.'],
+[p2,[1],[],0,0,'P1 chạy từ 0 đến 2 ms.'+(!solo?' P2 vẫn đợi tới lượt.':'')],
+[p2,[],[1],1,2,'Ở mốc 2 ms, P1 yêu cầu đọc đĩa trong 3 ms rồi nhường CPU.'],
+[[],p2,[1],2,2,solo?'Từ 2 đến 5 ms, CPU rảnh vì không còn ai sẵn sàng.':'P2 sử dụng CPU từ 2 đến 5 ms trong khi P1 đợi đĩa.'],
+[[1],p2,[],3,5,'Đĩa báo xong ở mốc 5 ms. P1 về hàng sẵn sàng.'+(!solo?' P2 vẫn trên CPU tới khi kết thúc lượt.':'')],
+[[],[1],[],4,6,(solo?'':'P2 xong. ')+'P1 chạy từ 5 đến 6 ms. CPU bận '+busy+' trong 6 ms, đạt '+utilization+'%.']
+].map(([q,c,w,line,time,msg],k)=>osFrame(line,msg,k===5?['CPU bận '+busy+' ms','Rảnh '+(6-busy)+' ms','Sử dụng '+utilization+'%']:
+['CPU '+(c.length?'P'+c[0]:'rảnh'),'Sẵn sàng '+q.length,'Chờ '+w.length],
+{q,c,w,time,...(k===5?{busy,utilization}:{})}))
 }
 }
 
 lessons[7]={
-title:'Lập lịch vòng tròn',
+title:'Round Robin · Lập lịch vòng tròn',
 intro:'Nếu chương trình chạy lâu, tiến trình khác phải đợi bao lâu? Round Robin giới hạn thời gian CPU dành cho mỗi lượt.',
-steps:['P1 cần 5 đơn vị, P2 cần 3. Cả hai cùng đến lúc 0, P1 đứng trước.','Mỗi lượt dùng tối đa một lát thời gian.','Nếu còn việc, tiến trình về cuối hàng. Nếu xong, nhường CPU ngay.'],
+steps:['P1 cần 5 ms, P2 cần 3 ms. Cả hai đến lúc 0, P1 đứng trước.','Mỗi lượt dùng tối đa một lát thời gian.','Nếu còn việc, tiến trình về cuối hàng. Nếu xong, nhường CPU ngay.'],
 code:['trong khi hàng chưa rỗng','    P = lấy_đầu_hàng()','    chạy(P, min(lát, còn_lại[P]))','    nếu còn_lại[P] > 0','        đưa_vào_cuối_hàng(P)'],
-detail:'Mỗi đoạn màu trên biểu đồ Gantt cho biết ai dùng CPU trong khoảng thời gian đó. Cạnh phải của đoạn cuối của một tiến trình là thời điểm hoàn tất. Khi hai tiến trình đến ở mốc 0, thời gian chờ bằng thời điểm hoàn tất trừ tổng thời gian dùng CPU.\nMô hình bỏ qua chi phí chuyển ngữ cảnh. Trong thực tế, một lát quá ngắn có thể làm CPU tốn nhiều thời gian để lưu và phục hồi trạng thái.\nThử lát bằng 1, 2 và 5. Khi nào P1 hoàn tất trước P2?',
+detail:'Mỗi đoạn màu trên biểu đồ Gantt cho biết ai dùng CPU trong khoảng thời gian đó. Cạnh phải của đoạn cuối của một tiến trình là thời điểm hoàn tất. Khi hai tiến trình đến ở mốc 0, thời gian chờ bằng thời điểm hoàn tất trừ tổng thời gian dùng CPU.\nMô hình bỏ qua chi phí chuyển ngữ cảnh. Trong thực tế, một lát quá ngắn có thể làm CPU tốn nhiều thời gian để lưu và phục hồi trạng thái.\nThử lát bằng 1, 2 và 5 ms. Khi nào P1 hoàn tất trước P2?',
 quiz:['Nếu lát thời gian bằng 2, tiến trình nào xong trước?',['P1 ở mốc 5','P2 ở mốc 7','P2 ở mốc 6'],1,'Các lượt lần lượt là P1 từ 0–2, P2 từ 2–4, P1 từ 4–6 và P2 từ 6–7. P1 còn một đơn vị.'],
 params:[num('q','Lát thời gian',1,5,2)],
 sim({q}){
 const left=[0,5,3],queue=[1,2],segments=[],out=[]
 let time=0,active=0
-const add=(line,msg)=>out.push(frame(line,msg,['t = '+time,'P1 còn '+left[1],'P2 còn '+left[2]],
-t(137,51,'Hàng sẵn sàng',17,ice)+t(350,51,'CPU',17,ice)+
-tray(46,63,184,60)+slot(313,73,74)+
-queue.map((id,j)=>slide(card(57+j*83,73,id,'P'+id,76),line===1?'83 0':line===4&&j===queue.length-1?String(256-j*83)+' 0':'')).join('')+
-wire('M231 93H310',!!active)+arrow(309,93,0,!!active)+
-(active?slide(card(313,73,active,'P'+active,74,true),line===1?'-256 0':''):'')+
-lamp(428,92,!!active)+t(260,161,'Biểu đồ Gantt',18,paper)+
-tray(43,174,434,61)+many(9,j=>path('M'+(52+52*j)+' 180v50','#46737b',1.3)+t(52+52*j,258,j,17,time===j?gold:ice))+
-segments.map(({id,start,len})=>card(54+52*start,184,id,'P'+id,52*len-4)).join('')+arrow(52+52*time,182,90,true),{left:[...left],queue:[...queue],segments:[...segments],time,active}))
+const add=(line,msg)=>out.push(osFrame(line,msg,['t = '+time,'P1 còn '+left[1],'P2 còn '+left[2]],
+{left:[...left],queue:[...queue],segments:[...segments],time,active}))
 add(0,'Lát thời gian là '+q+'. P1 đứng đầu hàng và sẽ được cấp CPU trước.')
 while(queue.length&&time<8&&q>=1){
 active=queue.shift()
@@ -263,13 +247,15 @@ queue.push(id)
 add(4,'Hết lát. P'+id+' quay về cuối hàng đợi.')
 }else add(3,'P'+id+' hoàn tất tại mốc '+time+'.'+(queue.length?' Không xếp lại vào hàng.':' Cả hai đã làm xong.'))
 }
+const end=segments.reduce((a,s)=>{a[s.id]=s.start+s.len;return a},[])
+const wait=(end[1]-5+end[2]-3)/2
+add(0,'P1 đợi '+(end[1]-5)+', P2 đợi '+(end[2]-3)+'. Trung bình '+String(wait).replace('.',',')+' ms.')
+out.at(-1).state.wait=wait
+out.at(-1).stats=['Lượt chạy '+segments.length,'Chờ TB '+String(wait).replace('.',',')]
 return out
 }
 }
 
-const padlock=(x,y,locked,alert=false)=>
-'<g transform="translate('+x+' '+y+')">'+path(locked?'M-14 1V-18A14 14 0 0 1 14 -18V1':'M-14 1V-21A14 14 0 0 1 14 -21V-17','#102631',11)+path(locked?'M-14 1V-18A14 14 0 0 1 14 -18V1':'M-14 1V-21A14 14 0 0 1 14 -21V-17','#bbd1db',7)+
-r(-24,-6,48,38,'#13252d',7)+r(-24,-9,48,37,grad(alert?'coral':locked?'amber':'teal'),7,'#244550',2)+dot(0,6,5,ink)+path('M0 6V17',ink,5)+'</g>'
 // All 20 interleavings that preserve the local read, add, write order.
 const schedules=['121212','111222','112122','112212','112221','121122','121221','122112','122121','122211']
 schedules.push(...schedules.map(s=>s.split('').map(c=>3-Number(c)).join('')))
@@ -279,7 +265,7 @@ title:'Tranh chấp dữ liệu',
 intro:'Hai luồng cùng tăng một biến đếm. Nếu cùng đọc giá trị cũ trước khi ghi, một lần tăng có thể bị mất.',
 steps:['Tách phép tăng thành đọc, cộng và ghi. Mỗi luồng có bản sao riêng.','Đổi thứ tự chạy T1, T2 để quan sát kết quả.','Thử khóa cả ba thao tác để chỉ một luồng được sửa biến mỗi lượt.'],
 code:['nếu dùng_khóa: lấy_khóa()','tạm = biến_chung','tạm = tạm + 1','biến_chung = tạm','nếu dùng_khóa: nhả_khóa()'],
-detail:'Một lệnh tăng ở mức mã nguồn có thể tương ứng với nhiều thao tác của CPU. Trong mô hình này, từng lần đọc và từng lần ghi đều nguyên vẹn, nhưng cả chuỗi đọc, cộng, ghi có thể bị xen ngang.\nMỗi chữ số của lịch chạy là tên luồng thực hiện một thao tác. Với 121212, hai luồng cùng đọc 0. Chọn lịch 111222 để T1 hoàn tất trước T2. Nhấn một thẻ để đổi vị trí với thẻ của luồng kia.\nKhi dùng khóa, luồng đến sau phải đợi luồng giữ khóa nhả ra. Chỉ bảo vệ bước ghi vẫn có thể để hai luồng đọc cùng một giá trị cũ.',
+detail:'Một lệnh tăng ở mức mã nguồn có thể tương ứng với nhiều thao tác của CPU. Trong mô hình này, từng lần đọc và từng lần ghi đều nguyên vẹn, nhưng cả chuỗi đọc, cộng, ghi có thể bị xen ngang.\nMỗi chữ số của lịch chạy là tên luồng thực hiện một thao tác. Với 121212, hai luồng cùng đọc 0. Chọn lịch 111222 để T1 hoàn tất trước T2. Khi chưa dùng khóa, nhấn một thẻ để đổi vị trí với thẻ của luồng kia.\nKhi dùng khóa, luồng đến sau phải đợi luồng giữ khóa nhả ra. Chỉ bảo vệ bước ghi vẫn có thể để hai luồng đọc cùng một giá trị cũ.',
 quiz:['Biến chung bằng 0. T1 và T2 cùng đọc trước khi luồng nào ghi. Kết quả?',['0','2','1'],2,'Cả hai tính 0 + 1 rồi cùng ghi 1. Lần ghi sau thay thế lần ghi trước, không cộng thêm một lần nữa.'],
 params:[opts('order','Lịch chạy',...schedules),opts('lock','Bảo vệ','Không khóa','Có khóa')],
 sim({order,lock}){
@@ -287,23 +273,8 @@ const raw=schedules[order]??schedules[0],sched=lock?raw[0].repeat(3)+String(3-Nu
 const locals=[null,null,null],count=[0,0,0],out=[]
 let value=0,owner=0
 const add=(line,msg,pos=-1,id=0)=>{
-const shown=[0,0,0]
-out.push(frame(line,msg,['Biến chung '+value,'T1 '+(locals[1]??'—'),'T2 '+(locals[2]??'—')],
-wire('M141 81H196',id===1&&line!==2,line===1)+wire('M321 81H376',id===2&&line!==2,line===3)+
-chip(42,44,101,71,'T1',locals[1]??'—',id===1,ice)+chip(196,44,128,71,'Biến chung',value,line===3,mint)+chip(377,44,101,71,'T2',locals[2]??'—',id===2,red)+
-(id&&line===1?arrow(id===1?145:375,81,id===1?180:0,true):id&&line===3?arrow(id===1?194:326,81,id===1?0:180,true):'')+
-'<g transform="translate(93 153) scale(.68)">'+padlock(0,0,!!owner)+'</g>'+
-t(282,159,owner?'T'+owner+' đang giữ khóa':lock?'Khóa đang tự do':'Có thể xen kẽ',19,owner?gold:paper)+
-many(6,j=>{
-const who=Number(sched[j]),x=40+74*j,action=['Đọc','+ 1','Ghi'][shown[who]++]
-let c=shell(x,187,68,64,j===pos,who===1?'blue':'coral')+t(x+34,211,'T'+who,17,ink)+t(x+34,236,action,17,ink)+
-(j<pos||pos===6?dot(x+34,262,4,mint):'')+(j===pos?arrow(x+34,190,90,true):'')
-if(lock)return c
-let arr=sched.split(''),other=arr.findIndex((s,idx)=>idx>j&&s!==arr[j])
-if(other===-1)other=arr.lastIndexOf(String(3-who))
-;[arr[j],arr[other]]=[arr[other],arr[j]]
-return set('order',schedules.indexOf(arr.join('')),c)
-}),{locals:[...locals],sched,value,owner,pos,id}
+out.push(osFrame(line,msg,['Biến chung '+value,'T1 '+(locals[1]??'—'),'T2 '+(locals[2]??'—')],
+{locals:[...locals],sched,value,owner,pos,id}
 ))
 }
 add(0,lock?'Khóa bao quanh cả ba thao tác. Luồng đến trước sẽ làm xong rồi mới nhả khóa.':'Chạm thẻ để đổi lịch hoặc chọn dãy số. Mỗi chữ số cho biết luồng nào thực hiện bước đó.')
@@ -347,16 +318,8 @@ else entries.push(
 [4,0,0,0,0,'P2 hoàn tất và nhả cả hai khóa.'])
 return entries.map(([line,a,b,w1,w2,msg],k)=>{
 const dead=w1&&w2
-return frame(line,msg,['A '+(a?'→ P'+a:'tự do'),'B '+(b?'→ P'+b:'tự do'),dead?'Bế tắc':w1||w2?'Đang chờ':''],
-tray(72,29,376,35)+t(260,53,dead?'BẾ TẮC':same?'P1   A → B      ·      P2   A → B':'P1   A → B      ·      P2   B → A',17,dead?red:paper)+
-(a===1?wire('M104 190V126')+arrow(104,126,-90):a===2?wire('M140 195L375 125')+arrow(375,125,-17):'')+
-(b===2?wire('M416 190V126')+arrow(416,126,-90):b===1?wire('M380 195L145 125')+arrow(145,125,-163):'')+
-(w1?wire('M145 125L380 195',true,false,dead)+arrow(380,195,17,true):'')+
-(w2?wire('M375 125L140 195',true,false,dead)+arrow(140,195,163,true):'')+
-card(47,80,1,w1?'P1 chờ':'P1',114,!!w1)+card(359,80,2,w2?'P2 chờ':'P2',114,!!w2)+
-padlock(104,214,!!a,dead)+padlock(416,214,!!b,dead)+
-t(104,263,'Khóa A',17,ice)+t(416,263,'Khóa B',17,ice)+
-t(260,238,'Khóa → chủ',16,'#93d1c2')+t(260,262,'Chờ → khóa',16,gold),{a,b,w1,w2,dead})
+return osFrame(line,msg,['A '+(a?'→ P'+a:'tự do'),'B '+(b?'→ P'+b:'tự do'),dead?'Bế tắc':w1||w2?'Đang chờ':''],
+{a,b,w1,w2,dead})
 })
 }
 }
@@ -370,21 +333,13 @@ detail:'Một tiến trình nhìn thấy không gian địa chỉ của riêng n
 quiz:['Địa chỉ ảo 2051 nằm ở trang 2, ánh xạ vào khung 5. Địa chỉ vật lý?',['5123','2051','5120'],0,'2051 = 2 × 1024 + 3. Đổi số trang thành số khung và giữ độ lệch 3, ta có 5 × 1024 + 3 = 5123.'],
 params:[num('addr','Địa chỉ ảo',0,4095,2051),num('dest','Khung',0,7,5)],
 sim({addr,dest}){
-const page=Math.floor(addr/1024),offset=addr%1024,pa=dest*1024+offset,y1=85+page*44,y2=73+dest*25
+const page=Math.floor(addr/1024),offset=addr%1024,pa=dest*1024+offset
 return ['Kéo trang màu xanh sang khung RAM hoặc nhấn vào khung. Mỗi trang và khung đều dài 1.024 byte.',
 'Chia '+addr+' cho 1024 được phần nguyên '+page+'. Địa chỉ ảo thuộc trang '+page+'.',
 'Phần dư là '+offset+'. Đây là số byte tính từ đầu trang.',
 'Tra bảng trang. Trang '+page+' đang được ánh xạ vào khung '+dest+' trong RAM.',
 'Địa chỉ vật lý bằng '+dest+' × 1024 + '+offset+' = '+pa+'. Độ lệch giữ nguyên.'
-].map((msg,k)=>frame(Math.max(0,k-1),msg,['Trang '+page,'Lệch '+offset,'Khung '+dest],
-t(100,46,'Trang ảo',18,ice)+t(419,46,'Khung RAM',18,ice)+
-wire('M160 '+y1+'H179V153H203',k>=1)+arrow(202,153,0,k>=1)+
-wire('M317 153H341V'+y2+'H368',k>=3)+arrow(367,y2,0,k>=3)+
-many(4,j=>set('addr',j*1024+offset,shell(42,65+j*44,118,36,page===j,page===j?'blue':'chip')+t(101,90+j*44,'Trang '+j,17,page===j?ink:paper),page===j?'data-drag="dest"':''))+
-many(8,j=>set('dest',j,r(369,62+j*25,104,23,grad(j===dest?'amber':'lcd'),4,j===dest?gold:'#75adac')+t(421,79+j*25,'Khung '+j,16,j===dest?ink:paper),'data-drop="dest"'))+
-t(260,55,'Địa chỉ ảo',16,ice)+t(260,82,addr,24,paper)+
-shell(206,110,108,76,k===3)+t(260,138,'Bảng trang',16)+t(260,170,page+' → '+dest,22,gold)+
-t(260,221,'Địa chỉ vật lý',16,ice)+t(260,248,k===4?pa:'?',24,mint)
+].map((msg,k)=>osFrame(Math.max(0,k-1),msg,['Trang '+page,'Lệch '+offset,k===4?'Vật lý '+pa:'Khung '+dest],{page,offset,pa}
 ))
 }
 }
@@ -464,9 +419,9 @@ return out
 }
 
 lessons[38]={
-title:'Lập lịch theo thời gian còn lại',
+title:'SRTF · Thời gian còn lại ngắn nhất',
 intro:'Một việc ngắn vừa đến khi CPU đang xử lý việc dài. Có nên ngắt việc đang chạy để giảm thời gian chờ trung bình?',
-steps:['P1 đến ở mốc 0 cần 6. P2 đến ở 1 cần 3. P3 đến ở 2 cần 1.','FCFS chọn theo thứ tự đến. SJF chọn việc ngắn nhất khi CPU rảnh.','SRTF xét lại sau mỗi mốc và có thể ngắt việc đang chạy.'],
+steps:['Mặc định P1, P2, P3 đến lúc 0, 1, 2 và cần 6, 3, 1 ms.','FCFS chọn theo thứ tự đến. SJF chọn việc ngắn nhất khi CPU rảnh.','SRTF xét lại sau mỗi mốc và có thể ngắt việc đang chạy.'],
 code:['thêm tiến trình vừa đến','chọn tiến trình đủ điều kiện','chạy một đơn vị thời gian','nếu xong: ghi thời điểm kết thúc','tính thời gian chờ trung bình'],
 detail:'FCFS phục vụ theo thứ tự đến. SJF trong bài này không ngắt tiến trình đang chạy. SRTF là biến thể có quyền ngắt, chọn tiến trình có thời gian CPU còn lại ít nhất. Nếu bằng nhau, chọn tiến trình đến trước. Các công việc chỉ dùng CPU, chi phí chuyển bằng 0 và độ dài công việc được biết trước.\nVới thời điểm đến A, thời lượng CPU B, thời điểm kết thúc C, ta có thời gian chờ W = C − A − B. Thời gian từ khi đến đến khi hoàn tất là C − A. Thời gian phản hồi dừng ở lần đầu được cấp CPU.\nVí dụ. SRTF cho P1 chạy từ 0 đến 1, P2 từ 1 đến 2, P3 từ 2 đến 3, P2 từ 3 đến 5 rồi P1 từ 5 đến 10. W lần lượt bằng 4, 1, 0. Trung bình là 5 / 3 ≈ 1,67.\nBài tập. Tính trung bình chờ cho FCFS và SJF rồi so sánh số lần đổi tiến trình.\nLời giải. FCFS hoàn tất P1, P2, P3 ở 6, 9, 10 nên chờ trung bình 4. SJF hoàn tất lần lượt ở 6, 10, 7 nên trung bình 10 / 3 ≈ 3,33. Cả hai chỉ đổi tiến trình hai lần. SRTF đổi bốn lần và có thể làm việc dài đợi lâu nếu việc ngắn liên tục đến.',
 quiz:['Ở mốc 2, SRTF sẽ chọn tiến trình nào với dữ liệu mặc định?',['P1','P2','P3'],2,'P1 còn 5, P2 còn 2, còn P3 chỉ cần 1. SRTF chọn P3 ngay khi tiến trình này đến.'],
@@ -490,6 +445,8 @@ add(left[active]?2:3,before+'P'+(active+1)+' chạy từ '+t+' đến '+(t+1)+(l
 active=-1
 const waits=finish.map((c,i)=>c-i-total[i])
 add(4,'Thời gian chờ P1, P2, P3 lần lượt là '+waits.join(', ')+'. Trung bình '+(waits.reduce((a,b)=>a+b)/3).toLocaleString('vi-VN',{maximumFractionDigits:2})+'.')
+out.at(-1).state.waits=waits
+out.at(-1).stats=['t = '+timeline.length,'Chờ TB '+String(+(waits.reduce((a,b)=>a+b)/3).toFixed(2)).replace('.',',')]
 return out
 }
 }
@@ -505,27 +462,66 @@ params:[opts('algo','Thuật toán','FIFO','LRU','OPT'),num('size','Số khung',
 sim({algo,size}){
 const refs=[1,2,3,4,1,2,5,1,2,3,4,5],out=[],ram=Array(size).fill(null),age=Array(size).fill(-1),used=[...age]
 let misses=0
-const add=(line,msg,index=-1,slot=-1,hit=false)=>out.push({line,msg,stats:['Lỗi '+misses,'Trúng '+(index+1-misses),'Khung '+size],state:{refs,ram:[...ram],index,slot,hit}})
+const add=(line,msg,index=-1,slot=-1,hit=false)=>out.push({line,msg,stats:['Lỗi '+misses,'Trúng '+(index+1-misses),'Khung '+size],state:{misses,refs,ram:[...ram],index,slot,hit}})
 add(0,'RAM trống. So sánh FIFO với 3 và 4 khung để xem tác động của dung lượng RAM.')
 refs.forEach((page,i)=>{
 let slot=ram.indexOf(page)
 const hit=slot>=0
-let evicted=null
+let evicted=null,reason=''
 if(!hit){
 misses++;slot=ram.indexOf(null)
 if(slot===-1){
 if(algo===2){
 const next=ram.map(v=>{const n=refs.indexOf(v,i+1);return n===-1?Infinity:n})
 slot=next.indexOf(Math.max(...next))
-}else{const score=algo?used:age;slot=score.indexOf(Math.min(...score))}
+reason=next[slot]===Infinity?'không dùng lại':'tới lượt '+(next[slot]+1)+' mới dùng lại'
+}else{
+const score=algo?used:age;slot=score.indexOf(Math.min(...score))
+reason=(algo?'lần dùng gần nhất':'thời điểm nạp')+' ở lượt '+(score[slot]+1)+', sớm nhất'
+}
 evicted=ram[slot]
 }
 ram[slot]=page;age[slot]=i
 }
 used[slot]=i
-add(hit?1:4,'Trang '+page+(hit?' đã có ở khung '+slot+'.':evicted===null?' được nạp vào khung trống '+slot+'.':' thay trang '+evicted+' ở khung '+slot+' theo '+['FIFO','LRU','OPT'][algo]+'.')+(i===11?' Tổng cộng '+misses+' lỗi.':''),i,slot,hit)
+add(hit?1:4,'Trang '+page+(hit?' đã có ở khung '+slot+'.':evicted===null?' được nạp vào khung trống '+slot+'.':' thay trang '+evicted+' ở khung '+slot+' theo '+['FIFO','LRU','OPT'][algo]+' ('+reason+').')+(i===11?' Tổng '+misses+' lỗi trên 12 lượt.':''),i,slot,hit)
 })
 return out
 }
+}
+// Numeric examples, exercises and search terms for the original seven scenes.
+for(const [id,alias,trial,formula,...worked] of [
+ [6,'PCB process state ready running blocked I/O',['solo',1,'Tắt P2. CPU làm gì trong lúc P1 đợi đĩa?'],'U = thời gian CPU bận / thời gian quan sát',
+ 'P1 chạy 2 ms, đợi đĩa 3 ms và chạy thêm 1 ms. Tổng thời gian là 6 ms.',
+ 'Nếu chỉ có P1 thì CPU bận 2 + 1 = 3 ms. Mức sử dụng là 3/6 = 50%.',
+ 'Cho P2 chạy vừa đủ 3 ms chờ đĩa. Bỏ qua chi phí đổi việc, CPU bận 6/6 = 100%.'],
+ [7,'Round Robin RR quantum Gantt',['q',1,'Giảm lát xuống 1. Đếm lượt chạy và kiểm tra thời gian chờ.'],'Lượt chạy = min(q, thời gian còn lại). Chờ = hoàn tất − đến − thời gian CPU',
+ 'P1 và P2 cùng đến lúc 0, cần 5 và 3 ms. Với q = 2, sau hai lượt đã qua 4 ms, còn 3 và 1 ms.',
+ 'P1 chạy 4–6, P2 chạy 6–7, P1 chạy 7–8. P2 xong ở 7, P1 xong ở 8.',
+ 'P1 chờ 8 − 5 = 3 ms, P2 chờ 7 − 3 = 4 ms. Chờ trung bình là (3 + 4)/2 = 3,5 ms.'],
+ [8,'race condition mutex critical section lost update',['lock',1,'Bật khóa và so kết quả với lịch không khóa.'],'Số lịch giữ thứ tự từng luồng = C(6,3) = 6!/(3! × 3!)',
+ 'Hai luồng cùng tăng biến x ban đầu bằng 0. Mỗi luồng có 3 thao tác nên có 20 cách xen 6 thao tác.',
+ 'Theo lịch 121212, hai bản sao đều đọc 0. Sau khi cộng, cả hai bản sao đều bằng 1.',
+ 'Hai lần ghi đều ghi 1. Bảo vệ cả chuỗi bằng khóa cho luồng sau đọc 1 và ghi 2.'],
+ [9,'deadlock Coffman lock ordering circular wait',['same',1,'Cùng xin A trước B. Cạnh nào trong vòng chờ biến mất?'],'Pᵢ → Pⱼ nếu Pᵢ đợi khóa của Pⱼ. Mỗi khóa một bản, vòng chờ khép kín gây bế tắc.',
+ 'P1 giữ A, P2 giữ B. Hai khóa đang bận và còn 0 khóa tự do.',
+ 'P1 xin B tạo cạnh 1 → 2. P2 xin A tạo cạnh 2 → 1. Hai cạnh tạo thành chu trình.',
+ 'Nếu cả hai lấy A trước, P2 chờ A mà chưa giữ B. P1 lấy B và hoàn tất. Sau đó P2 dùng được cả hai khóa.'],
+ [10,'paging virtual address physical address page table MMU',['dest',2,'Chuyển sang khung số 2. Độ lệch có thay đổi không?'],'Trang = ⌊VA/S⌋, lệch = VA mod S, địa chỉ vật lý = khung × S + lệch',
+ 'Trang S = 1 024 byte. Chia địa chỉ ảo 2 051 cho 1 024 được thương nguyên 2.',
+ 'Lấy số dư 2 051 − 2 × 1 024 = 3. Tra bảng, trang 2 nằm trong khung 5.',
+ 'Địa chỉ vật lý là 5 × 1 024 + 3 = 5 123. Đổi khung chỉ làm thay phần cơ sở.'],
+ [38,'SRTF shortest remaining time first SJF FCFS preemptive',['policy',1,'Đổi sang SJF. P3 còn có thể chạy ngay khi tới không?'],'Còn lại = CPU cần − CPU đã dùng. Chờᵢ = Cᵢ − Aᵢ − Bᵢ',
+ 'Ba tiến trình đến tại 0, 1, 2 và cần 6, 3, 1 ms. SRTF cho P1 chạy 0–1, P2 chạy 1–2.',
+ 'P3 chạy 2–3. P2 chạy nốt 3–5 rồi P1 chạy 5–10. Thời điểm xong theo thứ tự P1, P2, P3 là 10, 5, 3.',
+ 'Thời gian chờ lần lượt là 10 − 0 − 6 = 4, 5 − 1 − 3 = 1, 3 − 2 − 1 = 0 ms. Trung bình 5/3 ≈ 1,67 ms.'],
+ [39,'page replacement FIFO LRU OPT optimal',['size',4,'Giữ FIFO và tăng lên 4 khung. Số lỗi trang giảm hay tăng?'],'Số lỗi = số lần truy cập − số lần trúng, tỉ lệ lỗi = số lỗi / số lần truy cập',
+ 'Dùng FIFO với 3 khung rỗng. Dãy 1, 2, 3, 4, 1, 2 tạo 6 lỗi. RAM giữ 4, 1, 2.',
+ 'Đọc 5 thay 4, rồi trúng 1 và 2. Đọc tiếp 3 thay 1, 4 thay 2, cuối cùng trúng 5.',
+ 'Tổng 12 lần đọc, trúng 3 lần. Tỉ lệ lỗi = (12 − 3)/12 = 75%.']
+]){
+ const l=lessons[id]
+ Object.assign(l,{alias,trial,formula})
+ l.detail+='\n'+worked.map((step,i)=>'Bước '+(i+1)+'. '+step).join('\n')
 }
 })();

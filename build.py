@@ -41,6 +41,11 @@ def embed(f):
 # Each pack registers its own lessons and 3D scenes. The shared catalog stores
 # titles and search aliases only, so a search never fetches unrelated subjects.
 packs = {
+    "process": "osProcess",
+    "scheduling": "osScheduling",
+    "memory": "osMemory",
+    "synchronization": "osSync",
+    "storage": "osStorage",
     "systems": "../systems sys3",
     "network-ai": "../netai net3",
     "learning": "../learning learn3",
@@ -54,7 +59,7 @@ packs = {
     "services": "netApplication",
 }
 engine = read("engine")
-shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse course")
+shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse studyGuide course")
 app = read("app")
 three = read("three.min")
 blocks = {name:read(files) for name,files in packs.items()}

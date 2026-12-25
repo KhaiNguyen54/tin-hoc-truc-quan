@@ -1,14 +1,15 @@
 # Tin học trực quan · Phòng thí nghiệm 3D
 
-Sách tiếng Việt có 7 môn và [354 bài](Muc-luc.md). [Mở sách](https://khainguyen54.github.io/tin-hoc-truc-quan/) · [Lộ trình 7 bài nhập môn mạng](https://khainguyen54.github.io/tin-hoc-truc-quan/#mang-nhap-mon) · [Bản HTML ngoại tuyến](https://khainguyen54.github.io/tin-hoc-truc-quan/Mo-phong.html).
+Sách tiếng Việt có 7 môn và [427 bài](Muc-luc.md). [Mở sách](https://khainguyen54.github.io/tin-hoc-truc-quan/) · [Lộ trình 7 bài nhập môn mạng](https://khainguyen54.github.io/tin-hoc-truc-quan/#mang-nhap-mon) · [Bản HTML ngoại tuyến](https://khainguyen54.github.io/tin-hoc-truc-quan/Mo-phong.html).
 
 ## Học với sách
 
-- Mục lục hỗ trợ tìm kiếm trong cả 7 môn. Dùng địa chỉ cố định `#bai-N` để chia sẻ. Các liên kết `#lesson-1` đến `#lesson-291` vẫn mở đúng bài cũ.
+- Mục lục hỗ trợ tìm kiếm trong cả 7 môn. Dùng địa chỉ cố định `#bai-N` để chia sẻ. Các liên kết `#lesson-1` đến `#lesson-354` vẫn mở đúng bài cũ.
 - Nhấn mũi tên dưới sách, dùng phím ← hoặc → hoặc vuốt ngang bên ngoài vùng mô phỏng. Trên điện thoại, nhấn Mô phỏng bên cạnh Ý tưởng để đến trang thực hành.
 - Kéo nền để xoay, cuộn hoặc chụm hai ngón tay để thu phóng. Giữ Shift và kéo để dịch góc nhìn. Nhấn biểu tượng khối lập phương để đặt lại máy ảnh. Sau khi đặt tiêu điểm lên mô hình, dùng phím mũi tên để xoay, + và − để thu phóng, 0 để đặt lại.
 - Xem hướng dẫn dưới mô hình. Vật thể có thể đổi tham số, đổi dữ liệu, di chuyển qua các bước hoặc cho phép xem một bộ phận. Vật thể trang trí giữ vị trí cố định. Kéo cột trong bài Sắp xếp nổi bọt sang ngang để đổi thứ tự hoặc kéo dọc để sửa giá trị. Trong bài SVM với nhân RBF, chạy huấn luyện rồi kéo điểm vàng để quan sát phân loại bằng nhân RBF.
 - Nhấn kính lúp để mở phòng thí nghiệm lớn. Nút mũi tên vòng tròn tua lại với dữ liệu hiện tại. Dữ liệu mẫu khôi phục đầu vào gốc. Dấu trang và kết quả câu hỏi được lưu cục bộ nếu trình duyệt cho phép.
+- [Hệ điều hành](https://khainguyen54.github.io/tin-hoc-truc-quan/#he-dieu-hanh-nhap-mon) có 80 bài trong 21 nhóm. Bắt đầu với 7 bài nhập môn, sau đó thử so sánh lập lịch CPU, lập lịch đĩa và thay trang.
 - [Mạng máy tính](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-11) có 70 bài trong 17 nhóm. Chạm từ gạch chân để xem nghĩa. Mở **Lý thuyết & tính tay → Thử một thay đổi** để làm thí nghiệm.
 - Câu hỏi dự đoán dùng ví dụ gốc. Các mô phỏng dùng dữ liệu nhỏ để tính lại bằng tay. Một số bài tập trung vào một bộ phận của phương pháp, chẳng hạn tăng trưởng theo lá của LightGBM, thống kê có thứ tự của CatBoost, một lượt cập nhật SVM hoặc tầng phân loại đặt tay cho ảnh nhỏ. Đây là các bài thực hành nguyên lý. Danh mục không bao trùm mọi biến thể nghiên cứu.
 
@@ -110,5 +111,5 @@ Máy cần Python 3 và Node.js. Chạy `python3 build.py`, `node tests/validate
 - Chương AI dùng `src/aiCourse.js` cho thứ tự bài, ví dụ của 7 bài gốc và đồ án. 51 bài mới nằm trong `src/aiSearch.js`, `src/aiLogic.js`, `src/aiProbability.js` và `src/aiPlanning.js`. Mỗi bài có mã riêng, công thức, ba bước tính, hàm tạo dãy trạng thái và hàm vẽ mô hình.
 - Các bài Máy học bổ sung nằm trong `src/mlRegression.js`, `src/mlUnsupervised.js`, `src/mlSequences.js` và `src/mlWorkflow.js`. Ví dụ tính tay nằm trong `src/mlNotebook.js` hoặc ngay trong định nghĩa bài. Chạy `python3 tests/machine_learning.py` với máy chủ cổng 3000 hoặc chỉ định biến môi trường `BOOK_URL` để kiểm tra bốn chương Thiết kế thuật toán, AI, Máy học và Học sâu.
 - Các bài Học sâu bổ sung nằm trong `src/dlTraining.js`, `src/dlVision.js`, `src/dlSequence.js`, `src/dlGenerative.js`. Tệp `src/dlCourse.js` định nghĩa nhóm bài, đề đồ án và ví dụ cho 10 bài gốc.
-- Chạy `node tests/validate.js` để kiểm tra các dãy trạng thái. Các bài kiểm tra trình duyệt tests/network.py, tests/navigation.py, tests/algorithms.py, tests/screens.py và tests/stability.py dùng Playwright cho Python, Chromium tại /usr/bin/chromium và máy chủ cổng 3000 hoặc BOOK_URL. Kiểm tra độ ổn định gồm lật nhanh, đổi bài khi phóng to, dữ liệu lưu bị lỗi, gộp sự kiện thanh trượt, tái sử dụng bộ đệm CPU và khôi phục WebGL.
+- Chạy `node tests/validate.js` để kiểm tra các dãy trạng thái. Các bài kiểm tra trình duyệt tests/os.py, tests/network.py, tests/navigation.py, tests/algorithms.py, tests/screens.py và tests/stability.py dùng Playwright cho Python, Chromium tại /usr/bin/chromium và máy chủ cổng 3000 hoặc BOOK_URL. Kiểm tra độ ổn định gồm lật nhanh, đổi bài khi phóng to, dữ liệu lưu bị lỗi, gộp sự kiện thanh trượt, tái sử dụng bộ đệm CPU và khôi phục WebGL.
 - Be Vietnam Pro và Source Serif 4 đi kèm giấy phép SIL OFL. Three.js dùng giấy phép MIT. Các giấy phép nằm trong src và được nhúng vào HTML. Ảnh nền được tạo riêng cho sách.
