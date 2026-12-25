@@ -10,9 +10,9 @@ const src=read('public/'+path)
 assert.ok(!html.includes(path)&&!main.includes('function storyTrace('),'lab should be lazy')
 assert.ok(read('Mo-phong.html').includes(src.replaceAll('</script','<\\/script')))
 assert.doesNotMatch(src,/\beval\s*\(|new Function\s*\(/)
-const api='demos,generate,modified,intent,execute,LabError,storySample,draftWarning,inspectRows,scenes,requestOf,programText,resultOf,graphSample,VM_LIMITS'
+const api='demos,generate,modified,intent,execute,LabError,storySample,splitDraft,draftWarning,inspectRows,scenes,requestOf,programText,resultOf,graphSample,VM_LIMITS'
 const mod=src.replace('return {enter,leave}', 'return {'+api+'}')
-const {demos,generate,modified,intent,execute,LabError,storySample,draftWarning,inspectRows,scenes,requestOf,programText,resultOf,graphSample,VM_LIMITS}=
+const {demos,generate,modified,intent,execute,LabError,storySample,splitDraft,draftWarning,inspectRows,scenes,requestOf,programText,resultOf,graphSample,VM_LIMITS}=
  vm.runInThisContext('(function(){let aiLab;function toast(){}\n'+mod+'\nreturn aiLab})()')
 let frames=0,meshes=0,checks=0
 function geometry(...args){
@@ -165,6 +165,11 @@ assert.match(draftWarning('Sắp xếp [5, 1, 2]',example),/đúng dãy/)
 assert.equal(draftWarning('Sắp xếp [3, 1, 2]',generate({id:'python',source:'a=[3, 1, 2]\nprint(sorted(a))'})),'')
 const story=source=>verify(generate({id:'story',source}))
 story(storySample)
+const combined=JSON.stringify({title:'Đổi chỗ',steps:[{text:'Đổi hai đầu',values:[[4,2,1],[1,2,4]]}]})
+assert.equal(splitDraft(combined,'Ma trận [4,2,1]'),combined)
+assert.equal(splitDraft(combined,'Đổi chỗ [1,2,3]'),combined)
+const after=story(splitDraft(combined,'Đổi chỗ [4,2,1]'))
+assert.deepEqual(after.frames[1].state.focus['Dữ liệu'],[0,2])
 const tokens=story('{"title":"Thẻ","steps":[{"text":"A","values":["b","a"]},{"text":"B","values":["a","b"]}]}')
 assert.deepEqual(tokens.frames[1].state.focus,[0,1])
 story('{"title":"Bảng","steps":[{"text":"A","values":[[1,2],[3,4]]},{"text":"B","values":[1,2]}]}')

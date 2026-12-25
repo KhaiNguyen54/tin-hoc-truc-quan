@@ -55,6 +55,7 @@ function savedDialog(){
 function editDialog(source,opts={}){
  const ai=opts.ai||source===current.source&&current.origin==='ai'
  const story=opts.story||programText(source||'').trimStart().startsWith('{')
+ const expanded=ai&&story?splitDraft(source,opts.query):source
  const aboutStory='<p class="alNote">Dùng JSON để phát lại từng bước của đồ thị, dãy, thẻ chữ hoặc ma trận. Kết quả do người viết cung cấp. Hãy kiểm tra từng bước.</p>'+
  '<details id="alSyntax"><summary>Cách viết kịch bản</summary><p>Đặt tên bằng <code>title</code>. Trong <code>steps</code> nhập 2–120 bước, mỗi bước cần <code>text</code> và <code>values</code>. Có thể thêm lời giải thích <code>why</code> và danh sách vị trí <code>focus</code> từ 0.</p>'+
  '<p>Chọn một dãy tối đa 32 số, ma trận 10 × 12 hoặc tối đa 16 thẻ chữ. Đếm ô ma trận theo hàng. Với đồ thị dùng 2–9 tên đỉnh trong <code>nodes</code>, các cạnh <code>[u, v]</code> hoặc <code>[u, v, w]</code> trong <code>edges</code>. Dùng <code>directed</code> để bật mũi tên. Chọn Ví dụ để xem mẫu.</p></details>'
@@ -68,7 +69,7 @@ function editDialog(source,opts={}){
  '<div class="alActions"><button id="alExecute" class="alPrimary">'+glyph('play')+'Dựng mô phỏng</button><button id="alSampleCode" class="alOutline">Ví dụ</button>'+
  '<button id="alCopyCode" class="alLink">Sao chép</button><button class="alLink" id="alWriteAI">Nhờ AI viết</button><button class="alOutline" id="alRepair" hidden>Nhờ AI sửa</button></div>',true)
  const editor=el('Editor')
- editor.value=source||''
+ editor.value=expanded||''
  editor.maxLength=story?48000:6000
  editor.onkeydown=e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();el('Execute').click()}
@@ -114,10 +115,10 @@ function editDialog(source,opts={}){
  })
  if(ai){
   try{
-   const trial=generate({id:story?'story':'python',source:programText(source)})
+   const trial=generate({id:story?'story':'python',source:programText(expanded)})
    const summary=story?repr(trial.frames.at(-1).state.values):resultOf(trial)
    const warning=draftWarning(opts.query,trial)
-   put('Draft',(story?'Giá trị cuối kịch bản':'Kết quả chạy thử')+' · '+short(summary,140))
+   put('Draft',(expanded!==source?'Đã tách dãy ban đầu và kết quả thành hai bước. ':'')+(story?'Giá trị cuối kịch bản':'Kết quả chạy thử')+' · '+short(summary,140))
    if(warning){el('Draft').classList.add('alWarning');el('Draft').textContent+=' · '+warning;el('Repair').hidden=!localModel.current()||editor.value.length>1900}
    el('Draft').hidden=false
   }catch(err){invalid('Mẫu này cần chỉnh sửa. '+err.message)}

@@ -138,3 +138,22 @@ function storyScene(d,r,k,a){
  })
 }
 scenes.story=storyScene
+
+// Smaller models sometimes group the original list and its result into one
+// step. Expand only when the first row exactly matches a single input vector.
+// Show the transformed JSON to the learner before they play it.
+function splitDraft(source,query){
+ if(!query||query.includes('[[')||/ma tran|matrix|luoi|grid/.test(flat(query)))return source
+ try{
+  const request=query.match(/\[[+\d.\s,;-]+\]/g)
+  if(request?.length!==1)return source
+  const parsed=JSON.parse(source)
+  if(parsed.nodes||!isList(parsed.steps)||parsed.steps.length!==1)return source
+  const step=parsed.steps[0],rows=step.values
+  if(!isList(rows)||rows.length!==2||!rows.every(row=>isList(row)&&row.length&&row.every(Number.isFinite)))return source
+  if(JSON.stringify(rows[0])!==JSON.stringify(numbers(request[0])))return source
+  parsed.steps=[{text:'Dãy ban đầu theo yêu cầu.',values:rows[0]},{...step,values:rows[1]}]
+  if(/^\d+$/.test(parsed.cost))delete parsed.cost
+  return JSON.stringify(parsed,null,2)
+ }catch{return source}
+}
