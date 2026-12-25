@@ -1,4 +1,26 @@
 const fs=require('fs')
+// Check each hosted lesson module in isolation, as on a fresh deep link.
+// The offline book below then runs all calculation and geometry fixtures.
+const vm=require('node:vm')
+function checkWeb(){
+ const html=fs.readFileSync('public/index.html','utf8')
+ const script=html.match(/src="(assets\/book-[a-f0-9]+\.js)"/)[1]
+ const core=fs.readFileSync('public/'+script,'utf8').split('const storeKey=')[0]
+   .replace(/const \$=id=>[\s\S]*?const subjects=/,'const subjects=')
+ const catalog=vm.runInNewContext(core+'\nlessons')
+ const files=new Set(catalog.filter(Boolean).map(l=>l.pack))
+ for(const file of files){
+  const context=vm.createContext()
+  vm.runInContext(core,context)
+  vm.runInContext(fs.readFileSync('public/'+file,'utf8'),context)
+  const loaded=vm.runInContext('({lessons,models})',context)
+  for(const [id,l] of catalog.entries())if(l?.pack===file){
+   if(l.title!==loaded.lessons[id].title||!loaded.lessons[id].sim||!loaded.models[id])
+    throw Error('Incomplete web module '+file+' for lesson '+id)
+  }
+ }
+}
+checkWeb()
 const build=fs.readFileSync('Mo-phong.html','utf8').split('<script>')[2].split('const storeKey=')[0]
 const code=build.replace(/const \$=id=>[\s\S]*?const subjects=/,'const subjects=')
 eval(code+`
@@ -13,7 +35,17 @@ assert.deepEqual(courses[4],aiGroups.flatMap(group=>group[1]),'Missing AI lesson
 assert.equal(aiGroups.length,aiProjects.length)
 assert.deepEqual(courses[3],algoGroups.flatMap(group=>group[1]),'Missing algorithm lesson')
 assert.equal(algoGroups.length,algoProjects.length)
-for(const id of courses.slice(3).flat()){
+const netIds=new Set(courses[2])
+assert.deepEqual(courses[2],netGroups.flatMap(g=>g[1]))
+assert.equal(netGroups.length,netProjects.length)
+for(const [id] of netPath)assert.ok(netIds.has(id))
+for(const id of netIds){
+ const [key,v,hint]=netTry[id],l=lessons[id],p=l.params.find(x=>x.name===key)
+ assert.ok(hint&&p&&p.value!==v,'No alternate scenario '+id)
+ assert.ok(p.options?p.options[v]:v>=p.min&&v<=p.max&&(v-p.min)%(p.step||1)===0,'Invalid scenario '+id)
+ assert.ok(l.formula||netExamples[id]?.[0])
+}
+for(const id of courses.slice(2).flat()){
  const l=lessons[id],note=notebook(id)
  assert.equal(typeof models[id],'function','3D model '+id)
  assert.ok(note.paragraphs.length&&note.formula&&note.steps.length===3,'Study content '+id)
@@ -24,6 +56,7 @@ function last(id,updates={}){
  return frame.state??frame
 }
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-7,x+' differs from '+y)
+for(const name of ['Link','Internet','Transport','Application'])require('./net'+name+'.cjs')({assert,last,near})
 near(last(101).pred,6.5)
 assert.deepEqual(last(102).q,[5,8])
 near(last(103).mu,2)
@@ -385,7 +418,7 @@ for(let i of order){
  if(!f.length)throw Error('empty')
  for(let j=0;j<f.length;j++){
  let frame=f[j]
- if(aiIds.has(i)||algoIds.has(i))checkGeometry(i,pp,j,frame)
+ if(aiIds.has(i)||algoIds.has(i)||netIds.has(i))checkGeometry(i,pp,j,frame)
  if(!frame.msg||!frame.stats.length||frame.line>=l.code.length||frame.line<0||/undefined|NaN|Infinity/.test(frame.msg+frame.stats))throw Error('bad data '+frame.msg+' '+frame.stats)
  if(frame.score instanceof Function&&!isFinite(frame.score(1,1)))throw Error('bad score')
  }

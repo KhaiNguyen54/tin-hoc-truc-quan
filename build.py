@@ -1,27 +1,85 @@
-from pathlib import Path
+"""Build the portable book and a cacheable, on-demand GitHub Pages edition."""
 import base64
+import hashlib
+from pathlib import Path
 import re
-def enc(f):
- return 'data:'+{'.woff2':'font/woff2','.webp':'image/webp','.png':'image/png'}[f.suffix]+';base64,'+base64.b64encode(f.read_bytes()).decode()
-src=Path('src')
-fonts=''.join('@font-face{font-family:'+p.stem[:-3]+';font-weight:'+p.stem[-3:]+';src:url('+enc(p)+') format("woff2")}' for p in sorted(src.glob('*.woff2')))
-css=(src/'book.css').read_text().replace('"desk"','"'+enc(src/'desk.webp')+'"').replace('"grain"','"'+enc(src/'grain.png')+'"')
-js='\n;\n'.join(Path(f).read_text() for f in ['src/engine.js','systems.js','netai.js','src/algo.js','learning.js','src/sys3.js','src/net3.js','src/learn3.js','src/algo3.js','src/ml.js','src/patterns.js','src/reduce.js','src/eval.js','src/extra.js','src/mlRegression.js','src/mlSequences.js','src/mlUnsupervised.js',
- 'src/mlWorkflow.js','src/mlNotebook.js',
- 'src/dlTraining.js','src/dlVision.js','src/dlSequence.js','src/dlGenerative.js','src/dlCourse.js',
- 'src/aiSearch.js','src/aiLogic.js','src/aiProbability.js','src/aiPlanning.js','src/aiCourse.js',
- 'src/algoSort.js','src/algoGraphs.js','src/algoDynamic.js','src/algoConcepts.js','src/algoCourse.js','src/course.js'])
-template=(src/'book.html').read_text()
-# Inert page-turn copies share the page styles but never duplicate live control IDs.
-leaves=template.split('<div class="spread">')[1].split('</section></div>')[0]
-leaf_ids=re.findall(r'id="(\w+)"',leaves)
-css=re.sub(r'#('+'|'.join(leaf_ids)+r')\b', r':is(#\1,[data-copy="\1"])', css)
-out=template.replace('/*fonts*/',fonts).replace('/*css*/',css).replace('/*lessons*/',js).replace('/*app*/',(src/'app.js').read_text())
-out=out.replace('/*three*/',(src/'three.min.js').read_text())
-out+='\n<!-- '+ ('\n'.join(f.read_text() for f in sorted(src.glob('*LICENSE*')))).replace('--','—')+' -->'
-Path('Mo-phong.html').write_text(out)
-Path('public').mkdir(exist_ok=True)
-Path('public/index.html').write_text(out)
+import subprocess
+
+src = Path("src")
+assets = Path("public/assets")
+assets.mkdir(parents=True, exist_ok=True)
+template = (src/"book.html").read_text()
+# The inert copies used during a page turn share styles but have no live IDs.
+leaves = template.split('<div class="spread">')[1].split('</section></div>')[0]
+leaf_ids = re.findall(r'id="(\w+)"', leaves)
+css = re.sub(r'#('+'|'.join(leaf_ids)+r')\b', r':is(#\1,[data-copy="\1"])',
+             (src/"book.css").read_text())
+licenses = "\n".join(f.read_text() for f in sorted(src.glob("*LICENSE*")))
+
+def read(names):
+    return "\n;\n".join((src/(n+".js")).read_text() for n in names.split())
+
+def publish(name, data):
+    if isinstance(data, str):
+        data = data.encode()
+    key = hashlib.sha256(data).hexdigest()[:12]
+    path = assets/(Path(name).stem+"-"+key+Path(name).suffix)
+    path.write_bytes(data)
+    return "assets/"+path.name
+
+def style(resource):
+    fonts = "".join(
+        "@font-face{font-family:"+f.stem[:-3]+";font-weight:"+f.stem[-3:]+
+        ";font-display:swap;src:url("+resource(f)+') format("woff2")}'
+        for f in sorted(src.glob("*.woff2")))
+    return fonts+css.replace('"desk"',resource(src/"desk.webp")).replace('"grain"',resource(src/"grain.png"))
+
+def embed(f):
+    mime = {".woff2":"font/woff2",".webp":"image/webp",".png":"image/png"}[f.suffix]
+    return "data:"+mime+";base64,"+base64.b64encode(f.read_bytes()).decode()
+
+# Each pack registers its own lessons and 3D scenes. The shared catalog stores
+# titles and search aliases only, so a search never fetches unrelated subjects.
+packs = {
+    "systems": "../systems sys3",
+    "network-ai": "../netai net3",
+    "learning": "../learning learn3",
+    "algorithms": "algo algo3 algoSort algoGraphs algoDynamic algoConcepts",
+    "ml": "ml patterns reduce eval extra mlRegression mlSequences mlUnsupervised mlWorkflow",
+    "dl": "dlTraining dlVision dlSequence dlGenerative",
+    "ai": "aiSearch aiLogic aiProbability aiPlanning",
+    "link": "netLink",
+    "internet": "netInternet",
+    "transport": "netTransport",
+    "services": "netApplication",
+}
+engine = read("engine")
+shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse course")
+app = read("app")
+three = read("three.min")
+blocks = {name:read(files) for name,files in packs.items()}
+
+# A single offline file uses the same source as the web modules.
+full = "\n;\n".join([engine, *blocks.values(), shared])
+offline = template.replace("/*fonts*/","").replace("/*css*/",style(embed))
+offline = offline.replace("/*three*/",three).replace("/*lessons*/",full).replace("/*app*/",app)
+Path("Mo-phong.html").write_text(offline+"\n<!-- "+licenses.replace("--","—")+" -->")
+Path("public/Mo-phong.html").write_bytes(Path("Mo-phong.html").read_bytes())
+
+# Collect actual registered IDs using Node, also used in CI for validation.
+collect = ["'use strict';const lessons=[],models=[],catalog=[];"]
+for name,source in blocks.items():
+    url = publish(name+".js","'use strict';\n"+source)
+    collect.extend([source, "lessons.forEach(({title,alias},i)=>{catalog[i]??={title,alias,pack:'"+url+"'}})"])
+collect.append("process.stdout.write(JSON.stringify(catalog))")
+catalog = subprocess.run(["node","-"],input="\n;\n".join(collect),text=True,
+                         check=True,stdout=subprocess.PIPE).stdout
+core = publish("book.js","'use strict';const lessons="+catalog+";\n"+engine+"\n;\n"+shared+"\n;\n"+app)
+library = publish("three.js",three)
+web = template.split("<script>/*three*/")[0].replace("/*fonts*/","")
+web = web.replace("/*css*/",style(lambda f:publish(f.name,f.read_bytes())))
+web = web.replace("</head>", f'<script defer src="{library}"></script><script defer src="{core}"></script></head>')
+Path("public/index.html").write_text(web+'</body></html>\n<!-- '+licenses.replace("--","—")+' -->')
 
 # Preserve links shared before the move to GitHub Actions.
 Path('public/public').mkdir(exist_ok=True)

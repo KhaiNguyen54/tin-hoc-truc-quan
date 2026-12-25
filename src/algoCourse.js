@@ -48,19 +48,6 @@ const algoExamples={
  49:['T(n) = T(⌈n/2⌉) + T(⌊n/2⌋) + Θ(n)     T(1)=Θ(1)','Chia [5,1,4,2,8] thành [5,1,4] và [2,8]. Trộn [5] với [1] tốn một phép so.','Trộn [1,5] với [4] tốn 2 phép, [2] với [8] tốn 1.','Trộn [1,4,5] và [2,8] tốn 4 phép. Tổng 1+2+1+4 = 8. Ghi 2×(2+3+2+5) = 24 bản ghi qua hai mảng.'],
  50:['T(n) = T(q) + T(n−1−q) + Θ(n) với q khóa nhỏ hơn chốt','Dãy [5,1,4,2,8]. Chốt 8, cả 4 số đều nhỏ hơn. Không cần đổi hai vị trí khác nhau.','Chốt 2 ở đoạn [5,1,4,2] đưa 1 sang trái rồi đổi 5 với 2, thành [1,2,4,5,8].','Chốt 5 còn so với 4 một lần. Tổng 4+3+1 = 8 phép so khóa và 4 lần ghi.']
 }
-for(const [id,alias,time,space,why,stable] of [
- [16,'Linear search sequential search','Tốt Θ(1), trung bình và xấu Θ(n)','Θ(1)','Với một mục tiêu phân bố đều ở n vị trí, trung bình (n+1)/2 lần so. Nếu không có mục tiêu phải đọc hết.'],
- [17,'Bubble Sort','Θ(n²) trong mọi trường hợp của bản không dừng sớm','Θ(1)','Số cặp liền kề cần so là (n−1)+(n−2)+…+1 dù không có lần đổi nào. Mỗi phép đổi chỉ thực hiện khi hai khóa khác nhau.',true],
- [18,'Binary search','Tốt Θ(1), trung bình với vị trí đều và xấu Θ(log n)','Θ(1) với vòng lặp','Sau mỗi lần xét m, giữ lại nhiều nhất nửa khoảng. Chi phí này giả sử dãy có thứ tự và đọc a[m] trong Θ(1).'],
- [19,'Activity selection interval scheduling','Θ(n log n) nếu sắp bằng Merge Sort, Θ(n) khi đã sắp','Θ(n) nếu tạo danh sách đã sắp, Θ(1) để quét ngoài kết quả','Mỗi yêu cầu chỉ được xét một lần sau sắp. Ghi thêm tối đa n buổi vào danh sách kết quả.'],
- [20,'Coin change minimum coins','Θ(nk) cho tổng nguyên n và k loại đồng','Θ(n) cho bảng giá trị và đồng đã chọn','Thử tối đa k đồng mỗi tổng. Lưu một đồng tối ưu để truy ngược. Đây là thời gian giả đa thức theo giá trị n, vì biểu diễn n chỉ cần cỡ log n bit.'],
- [49,'Merge Sort','Θ(n log n) tốt, trung bình và xấu','Θ(n) vùng đệm và Θ(log n) ngăn xếp','Mỗi tầng đọc và ghi tổng cộng Θ(n) bản ghi. Trộn lấy từ trái khi hòa nên không đảo thứ tự các khóa bằng nhau.',true],
- [50,'Quick Sort Quicksort Lomuto','Tốt Θ(n log n), kỳ vọng Θ(n log n) trên hoán vị đều, xấu Θ(n²)','Ngăn xếp Θ(log n) khi chia cân bằng, Θ(n) khi lệch hoàn toàn','Với khóa phân biệt ngẫu nhiên, mỗi hạng của chốt có xác suất bằng nhau. Nếu chốt luôn lớn nhất, tổng 1+2+…+(n−1) là bậc hai. Phép đổi chốt xa có thể đảo hai khóa bằng nhau.',false]
-]){
- Object.assign(lessons[id],{alias,complexity:[time,space,why]})
- if(stable!==undefined)lessons[id].stable=stable
-}
-
 // Run the actual algorithms on the same data. Do not infer performance from animation length.
 function sortComparison(a){
  return sortIds.map(id=>{

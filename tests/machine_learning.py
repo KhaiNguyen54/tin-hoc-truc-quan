@@ -32,13 +32,13 @@ with sync_playwright() as playwright:
     assert page.locator('.lessons button').count() == page.evaluate('courses[4].length')
     page.fill('.search','MCTS')
     page.click('.lessons button')
-    assert page.evaluate('index') == 219
+    page.wait_for_function('index === 219')
     page.goto(url + '#lesson-231')
     page.wait_for_function('index === 178')
-    ids = page.evaluate('courses.slice(3).flat()')
+    ids = page.evaluate('courses.slice(2).flat()')
     for lesson_id in ids:
-        checks = page.evaluate("""id=>{
-          go(id)
+        checks = page.evaluate("""async id=>{
+          await go(id)
           $('more').click()
           const theory=!!content.querySelector('.mathBlock')
           let costs=true
@@ -75,5 +75,5 @@ with sync_playwright() as playwright:
     page.click('.readingbar button:nth-child(2)')
     assert page.evaluate('panel.scrollWidth<=panel.clientWidth+1')
     assert not errors, errors
-    print(len(ids), 'algorithm, AI, ML and deep learning lessons checked')
+    print(len(ids), 'network, algorithm, AI, ML and deep learning lessons checked')
     browser.close()

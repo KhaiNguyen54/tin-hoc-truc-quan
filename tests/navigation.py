@@ -23,6 +23,6 @@ with sync_playwright() as p:
  page.set_viewport_size(dict(width=390,height=844))
  c('#jump');c('#zoom');c('#plus');c('#homeView');c('#zoom');page.wait_for_timeout(60)
  c('#menu');page.fill('.search','huber');c('.lessons button')
- assert ev('index')==56
+ page.wait_for_function('index===56')
  assert not errors,errors
  print('result',errors,'lessons',ev('total'))

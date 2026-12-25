@@ -11,34 +11,15 @@ arr=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),
 p=id=>'url(#na'+id+')',
 metal=p('metal'),carbon=p('carbon'),sky=p('sky'),amber=p('amber'),mint=p('mint'),tile=p('tile'),
 defs='<defs>'+Object.entries({carbon:['#597889','#304b5e','#183045'],metal:['#fffdee','#bcd7d9','#7893a0'],sky:['#87e8f5','#4ea8d7','#2b638d'],amber:['#fff3aa','#ffc656','#eb832d'],mint:['#9bedda','#42bd9d','#17897b'],tile:['#fffdf4','#fff1d6','#f5dfb0'],coral:['#ffcda7','#ef815b','#b74e35']}).map(([id,a])=>`<linearGradient id="na${id}" x2=".19" y2="1">${a.map((c,i)=>`<stop offset="${i*50}%" stop-color="${c}"/>`).join('')}</linearGradient>`).join('')+'</defs>';
-function lcd(x,y,z,name=''){
-return g(x,y,z,oval(2,33,47,7)+box(-37,-32,74,54,carbon,6,'#1b3444',2)+box(-31,-26,62,40,sky,2,'#172d43',2)+path('M-29 -24h32l-23 36h-9Z','#ffffff28')+dot(0,18,1.5,'#82ebaa')+path('M-37 21H37L46 31H-46Z',metal,ink,1.5)+path('M-46 31h92l-4 4h-84Z',carbon,ink)+path('M-29 23h58l4 5h-66Z',carbon)+arr(9,i=>box(-26+i*6,24,4,2,'#dbe8df',0))+box(-8,29,16,1,'#8397aa',0)+(name?t(0,1,name,21,'white',750):box(-21,-18,42,25,'#f3f8f4',2,'#276189')+box(-21,-18,42,5,carbon,1.5)+arr(3,i=>dot(-18+4*i,-15.5,1.1,['#ec8a65','#ffcb79','#92dabf'][i]))+box(-17,-10,12,13,mint,1.5)+arr(3,i=>box(-2,-9+i*4,19-i*2,2,'#5786a1',1))))
-}
-function rack(x,y,z){
-return g(x,y,z,oval(4,36,42,8)+path('M-29 -32L-16 -42H34L21 -32Z',metal,ink,1.7)+path('M21 -32L34 -42V24L21 36Z',carbon,ink,1.7)+box(-29,-32,50,68,metal,4,ink,2)+arr(3,i=>g(-4,-19+21*i,1,box(-21,-9,42,17,carbon,3,ink)+dot(-14,0,2.5,'#69f0c0')+dot(-6,0,2.5,'#ffe394')+arr(4,j=>box(2+4*j,-4,2,8,'#89a8b2',1))))+arr(4,i=>path('M25 '+(8+i*4)+'l5 -4','none','#152a36',1.5)))
-}
-function hub(x,y,z){
-return g(x,y,z,oval(1,20,59,9)+path('M-52 -3L-36 -24H36L52 -3Z',sky,ink,1.7)+box(-52,-3,104,24,carbon,5,ink,1.7)+arr(3,i=>box(-44+i*25,2,20,13,'#102737',2,'#89aebd')+arr(5,j=>box(-40+i*25+2.5*j,4,1.5,4,gold,0)))+dot(36,5,3,'#6cf1b8')+dot(36,13,3,'#fcd078')+path('M-25 -14h23l-6 -4M25 -10H2l6 4','none','white',2.5))
-}
-function router(x,y,k){
- return g(x,y,k,oval(0,21,43,7)+path('M-40 -12H40V10C40 30 -40 30 -40 10Z',carbon,ink,1.6)+oval(0,-12,40,14,ink)+oval(0,-12,38.5,12.4,sky)+path('M-24 -12h11l-4 -3M24 -12H13l4 3M-8 -10l-6 6h7M8 -14l6 -6h-7','none','#fff8df',2.4)+arr(5,i=>dot(-22+7*i,11-(i===0?2:0),2,i<3?'#94ffc2':'#dfeacf'))+box(10,6,15,7,ink,2,'#87a9b7'))
-}
-function mail(x,y,z=1,fill=amber){
-return g(x,y,z,oval(2,15,21,4)+box(-20,-13,40,27,fill,4,'#8f5428',1.7)+path('M-18 11L0 -3L18 11','none','#ad6428',1.5)+path('M-19 -10L-4 2Q0 5 4 2L19 -10',fill,'#8f5428',1.7)+path('M-16 -10H16','none','#fff3cd',2))
-}
 // Đặt vị trí cuối trong hình tĩnh, chỉ nội suy quãng đi của bước đang diễn ra.
 const glide=(content,dx,dy=0,dur=.35)=>dx||dy?`<g><animateTransform attributeName="transform" type="translate" values="${dx} ${dy};0 0" dur="${dur}s"/>${content}</g>`:content
 const tag=(x,y,w,label,bg=carbon,fg='white',fs=16)=>box(x-w/2,y-15,w,30,bg,9)+t(x,y+5,label,fs,fg)
 const raised=(x,y,w,h,fill=tile,edge='#c7aa77',d=5,r=12)=>box(x+1,y+d+3,w,h,'#75532720',r)+box(x,y+d,w,h,edge,r)+box(x,y,w,h,fill,r,edge,1.5)
 function tree(x,y,k){return g(x,y,k,oval(5,1,17,5)+box(-3,-20,6,22,'#734733',2)+dot(0,-28,16,mint,'#437569',1.5)+path('M-11 -28Q-9 -38 0 -39','none','#ebffb980',4))}
-function road(a,b,y,active=true){
-const right=b>a,s=right?1:-1;
-return path(`M${a} ${y}H${b}`,'none','#b79d75',23)+path(`M${a} ${y}H${b}`,'none',active?'#466273':'#849391',20)+path(`M${a} ${y}H${b}`,'none',active?'#ffd55c':'#f3e9cd',2,'stroke-dasharray="7 7"')+path(`M${b-19*s} ${y-6}l${s*10} 6l${-s*10} 6`,'none',active?'#ffd55c':'#f3e9cd',4)
-}
-function street(a,b,y=78){return raised(12,y-33,496,73,'#c8d8a5','#99a977',7,20)+tree(34,y-3,.7)+tree(109,y+29,.67)+tree(401,y-3,.7)+tree(478,y+29,.6)+road(a,b,y)+lcd(70,y,.95)+rack(450,y,1)}
 function bubble(x,y,txt,w=145){return raised(x-w/2,y-18,w,36,tile,'#c8ac7d',3)+t(x,y+6,txt,17)}
 function click(name,value,label,content,keep=false){return `<g role="button" aria-label="${label}" style="cursor:pointer" data-set="${name}" data-value="${value}" ${keep?'data-keep="1"':''}><title>${label}</title>${content}</g>`}
 const frame=(svg,line,msg,...stats)=>({svg:defs+svg,line,msg,stats})
+const netFrame=(line,msg,...stats)=>({line,msg,stats})
 const sel=(name,label,...options)=>({name,label,options,value:0})
 const hidden=(name,value=0)=>({name,value,hidden:true})
 lessons[11]={
@@ -46,23 +27,13 @@ title:'Đóng gói dữ liệu',
 intro:'Khi bạn tải một trang web, ai ghi địa chỉ lên dữ liệu? Mỗi tầng mạng thêm một phần thông tin để giao đúng nơi.',
 steps:['HTTP tạo yêu cầu. TCP thêm số cổng để phân biệt ứng dụng.','IP thêm địa chỉ máy. Ethernet ghi địa chỉ MAC của chặng này.','Máy nhận đọc từng lớp từ ngoài vào trong rồi trao yêu cầu cho web.'],
 code:['tin = HTTP(yêu_cầu)','đoạn = TCP(cổng, tin)','gói = IP(địa_chỉ, đoạn)','khung = Ethernet(MAC, gói)','nhận → bóc lớp theo thứ tự ngược'],
-detail:'Hãy hình dung bạn gửi thư đến một phòng cụ thể trong một tòa nhà. IP giúp tìm tòa nhà. Cổng TCP giúp hệ điều hành chuyển dữ liệu đến đúng dịch vụ bên trong. Còn MAC dùng để tới thiết bị kế tiếp trên mạng cục bộ.\nMô hình minh họa một yêu cầu HTTP qua TCP trên cùng mạng Ethernet, bỏ qua bắt tay và chia đoạn. Nếu đi qua bộ định tuyến, khung Ethernet sẽ được tạo lại ở mỗi chặng.\nThử chuyển từ đọc trang sang gửi biểu mẫu. Quan sát nội dung HTTP thay đổi trong khi cổng dịch vụ vẫn là 80.',
+detail:'Gói tin là phần dữ liệu được gửi cùng thông tin chỉ đường. Nhấn Từng bước để xem yêu cầu web được bọc thêm ba lớp rồi mở ra ở máy nhận. Chữ B chỉ byte, mỗi byte gồm 8 bit.\nHãy hình dung bạn gửi thư đến một phòng cụ thể trong một tòa nhà. IP giúp tìm tòa nhà. Cổng TCP giúp hệ điều hành chuyển dữ liệu đến đúng dịch vụ bên trong. Còn MAC dùng để tới thiết bị kế tiếp trên mạng cục bộ.\nTrong ví dụ, GET dùng để đọc trang, POST dùng để gửi biểu mẫu. Giả sử cả hai yêu cầu HTTP đều dài 100 byte. Chỉ phần đầu được ghi trên phong bì. TCP và IPv4 không có tùy chọn. Hai máy cùng mạng Ethernet, bỏ qua bắt tay và chia đoạn. Nếu đi qua bộ định tuyến, khung Ethernet sẽ được tạo lại ở mỗi chặng.\nMô hình Internet năm tầng gồm ứng dụng, vận chuyển, mạng, liên kết và vật lý. Tầng ứng dụng đảm nhiệm vai trò của ba tầng trên cùng trong mô hình OSI bảy tầng. Tầng vật lý đưa các bit của khung lên đường truyền.',
 quiz:['Trong ví dụ này, lớp nào ghi cổng đích 80?',['Ethernet','IP','TCP'],2,'TCP ghi cổng nguồn và cổng đích. IP mang địa chỉ máy, còn Ethernet mang địa chỉ MAC.'],
 params:[sel('verb','Yêu cầu','GET','POST'),hidden('hdr')],
-sim({verb,hdr}){
-const content=verb?'POST /form':'GET /index',names=['HTTP','TCP','IP','Ethernet'],values=[content,'51234 → 80','192.0.2.1 → 192.0.2.2','MAC A → MAC B'],fills=[amber,mint,sky,p('coral')];
+sim({verb}){
+const bytes=[100,120,140,158],content=verb?'POST /form':'GET /index',names=['HTTP','TCP','IP','Ethernet'],values=[content,'51234 → 80','192.0.2.1 → 192.0.2.2','MAC A → MAC B']
 return [0,1,2,3,3,2,1,0].map((depth,i)=>{
- const x=i<4?139:382,y=75;
- let art=street(111,410,y)+t(70,24,'Máy gửi')+t(450,24,'Máy nhận')+tag(260,21,150,i===4?'Đã nhận':i>4?'Mở gói':'Đóng gói',carbon)
- +click('hdr',1-hdr,'Xem thông tin gói',glide(mail(x,y,1.2),i===4?-243:0,0,.44),true)
- +t(260,151,hdr?values[depth]:'Chạm phong bì để xem dữ liệu',17,hdr?jade:mute)
- for(let q=3;q>=0;q--){
-  let pos=18+(3-q)*114,w=484-(3-q)*114,top=176+(3-q)*10,h=116-(3-q)*20;
-  art+=q>depth?box(pos,top,w,h,'#fff4d665',11,'#bb9f72',1.5):raised(pos,top,w,h,fills[q],q===depth?ink:'#315362',4)
-  let fg=q>depth?mute:ink
-  art+=t(pos+(q?58:71),230,names[q],19,fg,750)+t(pos+(q?58:71),252,['Yêu cầu','Cổng','Địa chỉ','MAC'][q],16,fg,500)
- }
- return Object.assign(frame(art,i<4?depth:4,[`Trình duyệt soạn yêu cầu ${content}. Nhấn vào phong bì để xem nội dung.`,'TCP thêm cổng 51234 của trình duyệt và cổng 80 của máy chủ.','IP ghi địa chỉ nguồn 192.0.2.1 và đích 192.0.2.2.','Ethernet bọc gói IP trong khung gửi từ MAC A đến MAC B.','Máy B nhận được khung, kiểm tra địa chỉ MAC và tính toàn vẹn.','Bỏ lớp Ethernet. IP kiểm tra địa chỉ đích rồi chuyển dữ liệu lên TCP.','TCP kiểm tra đoạn và dùng cổng 80 để tìm đúng dịch vụ.',`Máy chủ web đọc yêu cầu ${content}. Các lớp ngoài đã hoàn thành nhiệm vụ.`][i],names[depth],depth+' lớp bọc',i<4?'Nguồn A':'Đích B'),{state:{depth,info:values[depth],names}})
+ return Object.assign(netFrame(i<4?depth:4,[`Trình duyệt soạn yêu cầu ${content}. Nhấn vào phong bì để xem nội dung.`,'TCP thêm 20 byte chứa cả cổng nguồn 51234 và cổng đích 80. Đoạn dài 120 byte.','IPv4 thêm 20 byte chứa địa chỉ nguồn và đích. Gói dài 120 + 20 = 140 byte.','Ethernet thêm 14 byte đầu và 4 byte kiểm tra cuối. Khung dài 140 + 18 = 158 byte.','Máy B nhận được khung, kiểm tra địa chỉ MAC và tính toàn vẹn.','Bỏ lớp Ethernet. IP kiểm tra địa chỉ đích rồi chuyển dữ liệu lên TCP.','TCP kiểm tra đoạn và dùng cổng 80 để tìm đúng dịch vụ.',`Máy chủ web đọc yêu cầu ${content}. Các lớp ngoài đã hoàn thành nhiệm vụ.`][i],names[depth],bytes[depth]+' B',i<4?'Nguồn A':'Đích B'),{state:{depth,info:values[depth],bytes:bytes[depth],names}})
 })
 }}
 lessons[12]={
@@ -84,27 +55,8 @@ sim({dest}){
  [1,'Học thêm '+peer+' ở cổng '+port+'. Lần này đã biết đường tới A.'],
  [3,'Chỉ cổng 1 nhận khung trả lời. Không cần phát tràn.']
  ].map(([line,msg],i)=>{
- const coords=[[73,76],[73,234],[278,234]],hx=230,hy=100;
- let art=raised(13,24,317,270,'#d4dfbf','#a5ad7d',6,33)+tree(115,162,.75)+tree(307,69,.75)+tree(193,264,.83)+tree(216,268,.5)
  let lit=i<2?[0]:i<4?[1,2]:i<6?[port-1]:[0]
- coords.forEach(([x,y],j)=>{
- let d=`M${x} ${y}L${hx} ${hy}`,on=lit.includes(j);
- art+=path(d,'none',ink,10)+path(d,'none',on?gold:'#8fa99d',5)+ (on?path(d,'none','#fff5bf',2,'stroke-dasharray="6 8"'):'')
- })
- coords.forEach(([x,y],j)=>{
- const name='ABC'[j]
- art+=lcd(x,y,.99,name)
- if(lit.includes(j)){
- let frac=[.34,.56,.51,.32,.36,.51,.37][i],old=[.34,.34,.96,.51,.32,.36,.96][i],dx=hx-x,dy=hy-y
- art+=glide(mail(x+dx*frac,y+dy*frac,.83),(old-frac)*dx,(old-frac)*dy)
- }
- if(i===3&&j)art+=dot(x+33,y-24,13,name===peer?jade:rust)+t(x+33,y-18,name===peer?'✓':'×',20,'white')
- })
- art+=hub(hx,hy,1.1)+t(226,55,'Switch',18)+arr(3,j=>dot([163,193,277][j],[62,153,152][j],14,ink)+t([163,193,277][j],[68,159,158][j],j+1,17,cream))
- art+=raised(345,27,161,263)+box(345,27,161,44,carbon,10)+t(425,55,'Bảng MAC',19,cream)
- +t(387,102,'Máy',16,mute)+t(465,102,'Cổng',16,mute)+arr(3,j=>path(`M358 ${113+40*j}h135`,'none','#d2b58b',1)+t(387,141+40*j,'ABC'[j],19)+t(465,141+40*j,j===0&&i>0||j===port-1&&i>=5?j+1:'—',19,j===0&&i>0||j===port-1&&i>=5?jade:mute))
- +tag(425,259,124,i<4?'A → '+peer:peer+' → A',i===6?jade:carbon)
- return Object.assign(frame(art,line,msg,'Đã học '+(i===0?0:i<5?1:2)+'/3',i===2||i===3?'2 cổng ra':i===6?'1 cổng ra':'Cùng VLAN'),{state:{lit,peer,port}})
+ return Object.assign(netFrame(line,msg,'Đã học '+(i===0?0:i<5?1:2)+'/3',i===2||i===3?'2 cổng ra':i===6?'1 cổng ra':'Cùng VLAN'),{state:{lit,peer,port,copies:i>=4?1:i>=2?2:0}})
  })
 }}
 lessons[13]={
@@ -117,27 +69,9 @@ quiz:['A = 192.168.1.10 và B = 192.168.2.20 cùng mạng khi nào?',['Chỉ ở
 params:[{name:'n',label:'Tiền tố /',min:16,max:24,value:24,step:1},{name:'b',label:'Nhóm 3 của B',min:0,max:255,step:1,value:2}],
 sim({n,b}){
  const mask=256-2**(24-n),aN=1&mask,bN=b&mask,same=aN===bN,
- fmt=x=>'192.168.'+x+'.0',bin=x=>x.toString(2).padStart(8,'0');
+ fmt=x=>'192.168.'+x+'.0'
  return [`Cả hai máy dùng /${n}. Hai nhóm đầu chiếm 16 bit. So thêm ${n-16} bit ở nhóm thứ ba.`,`Giữ ${n} bit đầu của A và đặt các bit còn lại về 0. Địa chỉ mạng là ${fmt(aN)}.`,`Làm tương tự với B. Mạng của B là ${fmt(bN)}.`,same?'Hai tiền tố khớp nhau. A có thể gửi trực tiếp cho B trên cùng liên kết.':'Hai tiền tố khác nhau. A gửi khung Ethernet cho bộ định tuyến để đi tiếp.'].map((msg,i)=>{
- let art=raised(12,38,496,61,'#d7dfb6','#99a977',6,21)+tree(32,62,.63)+tree(492,91,.62)+road(108,411,69,i===3)+lcd(73,66,.92,'A')+lcd(446,66,.92,'B')
- if(i===3&&!same) art+=router(260,67,1)+t(260,30,'Bộ định tuyến',17)
- else art+=tag(260,37,169,i===3?'Cùng mạng':'Tiền tố /'+n,i===3?jade:carbon)
- art+=glide(mail(i===3?(same?383:178):124,68,.8),i===3?(same?-259:-54):0)
- art+=t(119,137,'16 bit đầu',16,mute)+t(300,137,'8 bit nhóm 3',16,mute)+t(463,137,'Nhóm 4',16,mute)
- ;[[1,10],[b,20]].forEach(([v,last],j)=>{
- let y=149+j*57
- art+=tag(31,y+22,36,j?'B':'A',carbon)+raised(60,y,118,42,mint,'#318674',3,8)+t(119,y+28,'192.168.',20)
- for(let q=0;q<8;q++){
- let back=q<n-16,qx=188+q*28.5,wrong=back&&i===3&&(bin(1)[q]!==bin(b)[q]);
- art+=raised(qx,y,26,42,wrong?p('coral'):back?mint:tile,wrong?rust:back?'#318674':'#c7aa77',3,5)
- +t(qx+13,y+28,bin(v)[q],20)
- }
- art+=raised(426,y,73,42,tile,'#c7aa77',3,8)+t(462,y+28,'.'+last,20)
- })
- art+=i===3?tag(260,283,278,same?'✓  Cùng tiền tố':'!  Khác tiền tố',same?jade:rust):
- i===0?box(76,273,16,16,mint,3)+t(104,287,'Phần mạng',16,ink,600,'start')+box(268,273,16,16,tile,3,'#bb9560')+t(296,287,'Phần máy',16,ink,600,'start'):
- bubble(260,282,(i===1?'Mạng A   ':'Mạng B   ')+fmt(i===1?aN:bN)+'/'+n,300)
- return Object.assign(frame(art,i,msg,'A 192.168.1.10','B 192.168.'+b+'.20','/'+n),{state:{aN,bN,same,mask}})
+ return Object.assign(netFrame(i,msg,'A 192.168.1.10','B 192.168.'+b+'.20','/'+n),{state:{aN,bN,same,mask}})
  })
 }}
 lessons[14]={
@@ -162,20 +96,7 @@ sim({cache,wait}){
  ]
  return states.map(([line,msg,pos,ttl,look],i)=>{
  const response=pos===2||pos===3,external=pos===2||pos===4
- let art=raised(12,56,496,79,'#d4dfb6','#94aa77',6,24)+tree(32,80,.58)+tree(114,127,.63)+tree(209,89,.72)+tree(406,79,.56)+tree(484,129,.6)
- +road(pos===3?219:105,pos===3?105:219,95,!external)+road(pos===4?301:413,pos===4?413:301,95,external)
- +lcd(66,91,1)+rack(260,88,1.04)+rack(452,84,.79)+rack(432,100,.84)
- +t(66,32,'Máy tính')+t(260,32,'Máy phân giải')+t(446,32,'Cụm DNS')
- +glide(mail([119,191,339,136,381][pos],94,.93,response?mint:amber),[0,-72,64,72,-75][pos])
- +tag(external?356:165,156,164,response?'192.0.2.8':'lab.example',response?jade:carbon)
- +path('M260 126v56','none',ink,2,'stroke-dasharray="4 5"')
- +raised(42,181,436,109,tile,'#c5a478',5,16)
- +t(67,214,'BỘ ĐỆM',15,mute,750,'start')+t(67,246,ttl?'lab.example  →  192.0.2.8':cache?'Đã tắt':i>=5?'Bản ghi hết hạn':'Chưa có bản ghi',19,ttl?jade:ink,700,'start')
- +box(67,264,265,10,'#d8cfb8',5)+box(67,264,265*ttl/30,10,mint,5)
- +dot(408,236,42,carbon)+dot(408,236,36,cream)+dot(408,236,31,'none','#d4c8ad',4)
- +`<circle cx="408" cy="236" r="31" fill="none" stroke="${jade}" stroke-width="5" stroke-dasharray="${194.8*ttl/30} 196" transform="rotate(-90 408 236)"/>`
- +t(408,232,'TTL',14,mute)+t(408,252,ttl+'s',20)
- return Object.assign(frame(art,line,msg,'Lần hỏi '+(i<5?1:2),'Tra ngoài '+look,i<5?'0 giây':'Sau '+wait+' giây'),{state:{pos,ttl,look,response,external}})
+ return Object.assign(netFrame(line,msg,'Lần hỏi '+(i<5?1:2),'Tra ngoài '+look,i<5?'0 giây':'Sau '+wait+' giây'),{state:{pos,ttl,look,response,external}})
  })
 }}
 lessons[15]={
@@ -190,23 +111,7 @@ sim({drop}){
  let lost=[1,-1,0,2][drop],received=[false,false,false],frames=[],retry=0,ack=0;
  function make(line,msg,step=-1,phase=0){
  const firstGap=received.indexOf(false);ack=firstGap===-1?300:firstGap*100;
- let art=lcd(58,45,.88)+rack(457,47,.88)+t(58,103,'Bên gửi')+t(457,103,'Bên nhận')+
- tag(260,28,182,phase===4?'Hết giờ chờ':phase===5?'Truyền lại':'ACK '+ack,phase===4?rust:ack===300?jade:carbon)
- +road(389,130,70,phase===3)+path('M58 120v126M458 120v126','none','#938365',5)
- if(phase===3)art+=glide(mail(166,70,.84,mint),197)
- for(let j=0;j<3;j++){
- let y=132+53*j,miss=j===lost&&!received[j]&&(step>=j||retry),active=j===step;
- let bytes=j*100+'–'+(j*100+99);
- art+=road(107,409,y,active)+tag(60,y,99,bytes,active?amber:carbon,active?ink:cream)
- +tag(457,y,105,received[j]?'✓ '+bytes:miss?'Thiếu':'Chờ',received[j]?jade:miss?rust:'#657778')
- if(active&&phase!==3&&phase!==4){
- let mx=phase===1?172:phase===5?372:miss?260:377
- art+=glide(mail(mx,y,.9,phase===5?mint:amber),(phase===1||phase===5?115:172)-mx)
- }
- if(miss&&phase!==5&&!(active&&phase===1))art+=dot(260,y,18,rust)+t(260,y+8,'×',27,cream)
- }
- art+=t(12,287,'Dữ liệu',16,ink,600,'start')+arr(3,j=>tag(161+137*j,282,128,j*100+'–'+(j*100+99),!received[j]?'#daceb3':j*100<ack?jade:amber,received[j]&&j*100<ack?cream:ink))
- frames.push(Object.assign(frame(art,line,msg,'ACK '+ack,'Đã nhận '+received.filter(Boolean).length+'/3','Gửi lại '+retry),{state:{received:[...received],step,phase,lost,ack,retry}}))
+ frames.push(Object.assign(netFrame(line,msg,'ACK '+ack,'Đã nhận '+received.filter(Boolean).length+'/3','Gửi lại '+retry),{state:{received:[...received],step,phase,lost,ack,retry}}))
  }
  make(0,'Ba đoạn TCP đã sẵn sàng. Mỗi nhãn ghi vị trí byte đầu và cuối của đoạn.')
  for(let j=0;j<3;j++){
@@ -588,7 +493,7 @@ sim({channels,diag}){
 }}
 
 const aliases={
- 11:'Encapsulation HTTP TCP IPv4 Ethernet',12:'MAC switch VLAN forwarding',13:'CIDR subnet subnet mask IPv4',
+ 11:'OSI TCP/IP Encapsulation HTTP TCP IPv4 Ethernet',12:'MAC switch VLAN forwarding',13:'CIDR subnet subnet mask IPv4',
  14:'Domain Name System cache TTL',15:'TCP retransmission ACK SACK',
  21:'Agent environment state action',22:'Breadth-first search',23:'Depth-first search',
  24:'A-star heuristic Manhattan',25:'Game tree alpha-beta pruning cắt tỉa',

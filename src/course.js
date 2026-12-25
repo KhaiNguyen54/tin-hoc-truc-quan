@@ -1,7 +1,7 @@
 const curriculum=[
 ['Luồng dữ liệu trong bộ xử lý','Số nhị phân, đại số Boolean, lập trình cơ bản','Patterson & Hennessy, Computer Organization and Design RISC-V Edition · chương 2, 4, 5.','Viết vòng lặp cộng 16 phần tử bằng RV32I. Ghi địa chỉ từng lần đọc và số lệnh thực thi. So sánh cách bố trí dữ liệu liên tiếp với bước nhảy 64 byte khi cache có 4 dòng, mỗi dòng 16 byte.','Phân biệt số lệnh với số chu kỳ. Nêu chính sách ghi, trạng thái cache ban đầu và các phụ thuộc dữ liệu trước khi tính CPI.'],
 ['Tài nguyên và tính đồng thời','Con trỏ, hàng đợi, thời gian CPU, điều kiện tranh chấp','Arpaci-Dusseau & Arpaci-Dusseau, Operating Systems: Three Easy Pieces · Virtualization và Concurrency.','Lập biểu đồ thời gian cho ba tiến trình có cặp (đến, thời lượng) là (0,8), (1,4), (2,2). Tính thời gian phản hồi, thời gian chờ trung bình của FCFS và SRTF.','Bỏ qua phí chuyển ngữ cảnh, FCFS có thời gian chờ 0, 7, 10. SRTF cho chạy P1, P2, P3, P2, P1 với các mốc 0, 1, 2, 4, 7, 14. Thời gian chờ lần lượt là 6, 2, 0.'],
-['Truyền dữ liệu đầu cuối','Nhị phân, hàng đợi, xác suất cơ bản','Kurose & Ross, Computer Networking: A Top-Down Approach · chương 1–6. RFC 9293 về TCP và RFC 5681 về kiểm soát tắc nghẽn.','Một luồng TCP truyền trên đường 100 Mb/s với RTT 40 ms. Ước lượng cửa sổ để sử dụng hết đường truyền. So kết quả khi RTT tăng gấp đôi.','Tích băng thông và độ trễ bằng 4 triệu bit, tức 500 000 byte. RTT gấp đôi cần xấp xỉ 1 triệu byte. Đây là giới hạn lý tưởng khi bỏ qua tiêu đề, mất gói và nút thắt khác.'],
+['Truyền dữ liệu đầu cuối','Nhị phân, hàng đợi, xác suất cơ bản','Kurose & Ross, Computer Networking: A Top-Down Approach · chương 1–7. RFC 9293 về TCP và RFC 5681 về kiểm soát tắc nghẽn.','Một luồng TCP truyền trên đường 100 Mb/s với RTT 40 ms. Ước lượng cửa sổ để sử dụng hết đường truyền. So kết quả khi RTT tăng gấp đôi.','Tích băng thông và độ trễ bằng 4 triệu bit, tức 500 000 byte. RTT gấp đôi cần xấp xỉ 1 triệu byte. Đây là giới hạn lý tưởng khi bỏ qua tiêu đề, mất gói và nút thắt khác.'],
 ['Chứng minh và phân tích thuật toán','Đệ quy, ký hiệu tiệm cận, quy nạp','Cormen, Leiserson, Rivest & Stein, Introduction to Algorithms, ấn bản 4 · phân tích thuật toán, sắp xếp, quy hoạch động, tham lam, đồ thị và khớp chuỗi.','So sánh bốn kiểu đầu vào gồm tăng, giảm, ngẫu nhiên và nhiều khóa trùng. Với mỗi thuật toán, đo phép so sánh, lần ghi, độ sâu ngăn xếp. Giải thích bằng bất biến vòng lặp hoặc truy hồi.','Phân biệt chi phí một lần chạy với cận xấu nhất. Quicksort chốt cuối gặp dãy tăng có tổng n(n−1)/2 phép so sánh. Merge sort cân bằng vẫn có Θ(log n) tầng.'],
 ['Tác tử, suy luận và quyết định','Đồ thị có trọng số, xác suất có điều kiện và truy hồi','Russell & Norvig, Artificial Intelligence: A Modern Approach, ấn bản 4 · tìm kiếm, trò chơi, CSP, logic, lập kế hoạch, suy luận xác suất, quyết định tuần tự và robot.','Cho robot đi bốn hướng với phí 1. Chứng minh khoảng cách Manhattan là heuristic nhất quán. Kiểm tra điều gì thay đổi khi cho phép đi chéo với phí 1.','Mỗi bước ngang hoặc dọc làm Manhattan giảm tối đa 1, nên h(u) ≤ 1 + h(v). Khi đi chéo, từ (1,1) đến (0,0) chỉ mất 1 dù h = 2. Có thể dùng khoảng cách Chebyshev trong trường hợp này.'],
 ['Huấn luyện và kiểm chứng mô hình','Đạo hàm nhiều biến, xác suất, đại số tuyến tính và lập trình mảng','James, Witten, Hastie, Tibshirani & Taylor, An Introduction to Statistical Learning with Applications in Python. Bishop, Pattern Recognition and Machine Learning. Sutton & Barto, Reinforcement Learning: An Introduction, ấn bản 2.','Chọn một tập dữ liệu có nhãn. Chia tập kiểm thử trước khi điền giá trị thiếu, chuẩn hóa hay chọn biến. So sánh mô hình cơ sở với ít nhất hai họ mô hình. Dùng 5 nếp trên tập huấn luyện để chọn siêu tham số và chỉ đánh giá tập kiểm thử khi đã chốt.','Nộp mã và hạt giống ngẫu nhiên, mô tả biến mục tiêu, kết quả từng nếp, trung bình và độ phân tán, cùng ít nhất ba mẫu dự đoán sai. Kiểm tra rò rỉ dữ liệu. Với chuỗi thời gian hãy chia theo mốc thời gian, với dữ liệu lặp theo người hãy chia theo nhóm.'],
@@ -20,11 +20,11 @@ const mlGroups=[
  ['Mô hình chuỗi và trạng thái ẩn',[117,118,119,120]],
  ['Học tăng cường',[121,122,123,89,90,124]]
 ]
-const groupsByChapter={3:algoGroups,4:aiGroups,5:mlGroups,6:dlGroups}
-for(const [family,ids] of [...algoGroups,...aiGroups,...mlGroups,...dlGroups])for(let i of ids)if(lessons[i])lessons[i].family=family
+const groupsByChapter={2:netGroups,3:algoGroups,4:aiGroups,5:mlGroups,6:dlGroups}
+for(const [family,ids] of [...netGroups,...algoGroups,...aiGroups,...mlGroups,...dlGroups])for(let i of ids)if(lessons[i])lessons[i].family=family
 function study(initial=0){
  const [title,need,reading,task,solution]=curriculum[chapter]
- const projects=({3:algoProjects,4:aiProjects,6:dlProjects})[chapter]
+ const projects=({2:netProjects,3:algoProjects,4:aiProjects,6:dlProjects})[chapter]
  const projectGroup=projects?groupsByChapter[chapter].findIndex(([,ids])=>ids.includes(index)):-1
  const [topic,project,guide]=projectGroup<0?[title,task,solution]:projects[projectGroup]
  const guided=!!groupsByChapter[chapter]
@@ -41,6 +41,13 @@ function study(initial=0){
  paragraphs.slice(1).map(paragraph).join('')+
  '<h4>Kiến thức nền</h4>'+paragraph(need)+'<h4>Đọc thêm</h4>'+paragraph(reading)
  if(guided)article.querySelector('.readNext').onclick=()=>show(1)
+ if(chapter===2){
+  const links=article.querySelector('.studyLinks')
+  links.insertAdjacentHTML('beforeend','<button class="termsOpen">Tra thuật ngữ '+icon('book')+'</button>')
+  links.querySelector('.termsOpen').onclick=()=>termDialog()
+  netTrial(article)
+  links.after(article.querySelector('.netTrial'))
+ }
  if(L.complexity)article.querySelector('.costLink').onclick=()=>show(2)
  if(practice[index]){
  const [problem,solution]=practice[index]

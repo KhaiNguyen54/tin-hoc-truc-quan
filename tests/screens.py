@@ -15,7 +15,7 @@ with sync_playwright() as p:
  for w,h in [(1366,768),(360,740)]:
   page.set_viewport_size(dict(width=w,height=h))
   for i in ev("order"):
-   r=ev("""i=>{go(i);let a=[]
+   r=ev("""async i=>{await go(i);let a=[]
    if(document.body.scrollWidth>innerWidth)a.push("wide")
    if(innerWidth>940&&document.body.scrollHeight>innerHeight+6)a.push("tall "+document.body.scrollHeight)
    if(!$('graphic').querySelector('canvas')||!studio.objects.some(o=>o.userData.drop))a.push('no model')

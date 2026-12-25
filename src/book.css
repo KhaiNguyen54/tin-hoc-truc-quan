@@ -375,3 +375,30 @@ body{background-size:auto 100lvh;background-color:#be8247}
  .benchRows>div{font-size:11px}
  .readingbar button{min-width:0;padding:0 1px;font-size:12px}
 }
+/* Inline explanations and the short path through the network chapter. */
+.term{display:inline;font:inherit;color:#115f5a;text-decoration:underline dotted;text-underline-offset:.21em}
+#chapter .routeOpen{color:#175953;letter-spacing:0;gap:.16em;font-size:1.1cqw;padding:.26em .65em;border-radius:2em;background:#e0ebdb}
+#panel .routeShortcut{color:#185f55;background:#e0ebdb;grid-column:1/-1}
+#content .routeItem{display:flex;justify-content:flex-start;text-align:left;white-space:normal;gap:13px;border:1px solid #dcccae;padding:12px;margin:.5em 0;border-radius:11px;width:100%;color:#184c4c}
+.routeItem b{flex:none;border-radius:50%;background:#165e59;color:white;width:30px;line-height:30px;text-align:center}
+.routeItem small{display:block;font-weight:400;color:#3a4748;margin-top:3px}
+.routeItem svg{margin-left:auto}
+.routeCount{font-size:.93em;color:var(--rust)}
+.fullCourse,.continueNet,.termsOpen{color:var(--teal)}
+#content .continueNet{display:flex;white-space:normal;text-align:left;margin-top:10px}
+.lexicon dl{overflow-wrap:anywhere}
+.lexicon h3{font:700 20px var(--serif);color:var(--teal)}
+.lexicon dt{font-weight:700;color:var(--rust)}
+.lexicon dd{margin:.25em 0 1em}
+.lexicon input.search{position:sticky;top:0}
+.reading .netTrial{padding:16px 18px;background:#e5ecdc;border-radius:12px;margin:6px 0 18px}
+.reading .netTrial h4{margin-top:0}
+.reading .netTrial small{display:block;margin-top:.8em;color:#3c5354}
+#content .netTrial button{white-space:normal}
+#tip:has(button){pointer-events:auto}
+@media(max-width:940px){
+ #chapter .routeOpen{font-size:clamp(11px,3.15cqw,16px);min-height:32px}
+ #chapter:has(.routeOpen){letter-spacing:0;flex-wrap:wrap;gap:5px}
+ .routeItem small{font-size:.9em}
+ #panel .routeShortcut{font-size:14px}
+}
