@@ -35,11 +35,16 @@ assert.deepEqual(courses[4],aiGroups.flatMap(group=>group[1]),'Missing AI lesson
 assert.equal(aiGroups.length,aiProjects.length)
 assert.deepEqual(courses[3],algoGroups.flatMap(group=>group[1]),'Missing algorithm lesson')
 assert.equal(algoGroups.length,algoProjects.length)
+const archIds=new Set(courses[0])
+assert.deepEqual(courses[0],archGroups.flatMap(g=>g[1]))
+assert.equal(archGroups.length,archProjects.length)
+assert.equal(archPath.length,7)
+for(const [id] of archPath)assert.ok(archIds.has(id))
 const osIds=new Set(courses[1])
 assert.deepEqual(courses[1],osGroups.flatMap(g=>g[1]))
 assert.equal(osGroups.length,osProjects.length)
 for(const [id] of osPath)assert.ok(osIds.has(id))
-for(const id of osIds){
+for(const id of [...archIds,...osIds]){
  const l=lessons[id], [key,v,hint]=l.trial,p=l.params.find(x=>x.name===key)
  assert.ok(hint&&p&&p.value!==v,'No alternate scenario '+id)
  assert.ok(p.options?p.options[v]:v>=p.min&&v<=p.max&&(v-p.min)%(p.step||1)===0,'Invalid scenario '+id)
@@ -55,7 +60,7 @@ for(const id of netIds){
  assert.ok(p.options?p.options[v]:v>=p.min&&v<=p.max&&(v-p.min)%(p.step||1)===0,'Invalid scenario '+id)
  assert.ok(l.formula||netExamples[id]?.[0])
 }
-for(const id of courses.slice(1).flat()){
+for(const id of order){
  const l=lessons[id],note=notebook(id)
  assert.equal(typeof models[id],'function','3D model '+id)
  assert.ok(note.paragraphs.length&&note.formula&&note.steps.length===3,'Study content '+id)
@@ -69,16 +74,17 @@ const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-7,x+' differs from '+y)
 for(const name of ['Memory','Storage','Sync','Core'])require('./os'+name+'.cjs')({assert,last,near,lessons})
 for(const name of ['Link','Internet','Transport','Application'])require('./net'+name+'.cjs')({assert,last,near})
 // Every row links to a real lesson with measurable results for the same workload.
-for(const id of osIds){
+for(const id of [...archIds,...osIds]){
  const v=Object.fromEntries(lessons[id].params.map(p=>[p.name,p.value]))
- const bench=osComparison(id,v)
+ const bench=archIds.has(id)?archComparison(id,v):osComparison(id,v)
  if(!bench)continue
  for(const [target,name,extra] of bench.items){
-  assert.ok(osIds.has(target))
+  assert.ok((archIds.has(id)?archIds:osIds).has(target))
   const [label,x,y]=bench.metric(last(target,{...bench.inputs,...extra}))
   assert.ok(label&&Number.isFinite(x)&&Number.isFinite(y)&&x>=0&&y>=0,name)
  }
 }
+require('./architecture.cjs')({assert,near,last,lessons,archIds,archComparison})
 near(last(101).pred,6.5)
 assert.deepEqual(last(102).q,[5,8])
 near(last(103).mu,2)
@@ -440,8 +446,9 @@ for(let i of order){
  if(!f.length)throw Error('empty')
  for(let j=0;j<f.length;j++){
  let frame=f[j]
- if(osIds.has(i)||aiIds.has(i)||algoIds.has(i)||netIds.has(i))checkGeometry(i,pp,j,frame)
- if(!frame.msg||!frame.stats.length||frame.line>=l.code.length||frame.line<0||/undefined|NaN|Infinity/.test(frame.msg+frame.stats))throw Error('bad data '+frame.msg+' '+frame.stats)
+ if(archIds.has(i)||osIds.has(i)||aiIds.has(i)||algoIds.has(i)||netIds.has(i))checkGeometry(i,pp,j,frame)
+ const listing=f[0].program?.lines||f[0].listing||l.code
+ if(!frame.msg||!frame.stats.length||frame.line>=listing.length||frame.line<0||/undefined|NaN|Infinity/.test(frame.msg+frame.stats))throw Error('bad data '+frame.msg+' '+frame.stats)
  if(frame.score instanceof Function&&!isFinite(frame.score(1,1)))throw Error('bad score')
  }
  tot+=f.length;sims++

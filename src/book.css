@@ -413,3 +413,36 @@ body{background-size:auto 100lvh;background-color:#be8247}
  .labLink span{display:none}
  header .brand{left:54%;font-size:4.25cqw}
 }
+
+/* RV32I programs are bounded but can be longer than the printed sample. */
+.code button[data-line]{display:block;width:100%;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;color:#125b56;font-weight:inherit;outline-offset:-2px}
+.code button[data-line]:is(:hover,:focus-visible){transform:none;text-decoration:underline;text-underline-offset:2px}
+.code div:has(button[data-line]):not(.lit):hover{background:#d8eee7}
+.code div:has(button[data-line])::before{color:#126560}
+#editRV:not([hidden]){display:inline-flex;gap:.4em;color:var(--teal);font-weight:700;font-size:1.12cqw;padding:.58cqw .86cqw;border:1px solid #a6c9bc;background:#eaf3e8;border-radius:.65cqw;margin-top:.54cqw}
+.rvHint{display:none}
+#editRV:not([hidden])+.rvHint{display:inline-block;margin-left:1cqw;color:#645039;font-size:1.08cqw}
+#lesson .code:has(+ #editRV:not([hidden])){max-height:14.86cqw;overflow:auto}
+#big #labCode{max-height:26vh;overflow:auto}
+#panel.rvEditor{width:760px}
+.rvEditor textarea{display:block;width:100%;border:1px solid #b5b098;border-radius:10px;background:#fffdf7;padding:12px 15px;font:15px/1.5 'DejaVu Sans Mono',monospace;color:var(--ink);resize:vertical;min-height:96px}
+.rvEditor .rvStatus{color:var(--teal);font-weight:700;margin-bottom:10px}
+.rvEditor #rvError{color:#963219;font-weight:600;margin:8px 0;overflow-wrap:anywhere}
+.rvActions{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 16px}
+.rvActions button+button{color:var(--teal);text-decoration:underline}
+.rvEditor details{padding:12px 0;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+.rvEditor summary{font-weight:700;cursor:pointer;color:var(--teal)}
+.rvEditor details[open] summary{margin-bottom:10px}
+.rvEditor input{width:7em;font-size:16px;padding:6px;border-radius:7px;background:ivory;border:1px solid var(--rule)}
+.rvCells{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:6px}
+.rvCells span{display:grid;gap:2px;background:#f6ecd5;border:1px solid var(--rule);border-radius:8px;padding:7px 10px;font:14px/1.4 monospace}
+.rvCells span.changed{background:#ffdfa0;border-color:#bd7b2e}
+.rvCells small{color:#564936}
+.rvList>div{display:grid;grid-template-columns:4em 7em 1fr;border-top:1px solid var(--rule);font:14px/1.5 monospace;padding:6px}
+@media(max-width:940px){
+ #editRV:not([hidden]){font-size:14px;min-height:42px;border-radius:8px;padding:6px 12px;margin:0 0 10px}
+ #editRV:not([hidden])+.rvHint{font-size:13px;margin:0 1cqw 10px}
+ #lesson .code:has(+ #editRV:not([hidden])){max-height:50cqw}
+ .rvEditor textarea{font-size:16px}
+}
+#editRV[hidden]{display:none}

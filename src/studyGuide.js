@@ -1,5 +1,6 @@
-// Both chapters share navigation and exercises. Study paths are shorter than the full course.
+// Study paths are shorter than the full course.
 const guides={
+ 0:{path:archPath,terms:archTerms,hash:'#kien-truc-may-tinh-nhap-mon',intro:'Khi chạy một vòng lặp, CPU lấy lệnh ở đâu, tính gì và lưu kết quả vào đâu?' },
  1:{path:osPath,terms:osTerms,hash:'#he-dieu-hanh-nhap-mon',intro:'Từ khi mở ứng dụng đến lúc đọc tệp, máy tính chia việc như thế nào?'},
  2:{path:netPath,terms:netTerms,hash:'#mang-nhap-mon',intro:'Từ lúc gõ địa chỉ đến khi nhận trang web, một gói tin đi qua những đâu?'}
 }
@@ -67,5 +68,45 @@ function termDialog(word=''){
  else{
   content.insertAdjacentHTML('afterbegin','<button class="termsOpen">'+icon('left')+' Trở về lý thuyết</button>')
   content.firstChild.onclick=()=>study()
+ }
+}
+
+function addLessonComparison(article,anchor){
+ const spec=chapter===0?archComparison(index,values):osComparison(index,values)
+ if(!spec)return
+ const {title,columns,items,inputs,note,metric}=spec
+ const box=document.createElement('details')
+ box.className='osBench'
+ box.innerHTML='<summary>'+title+'</summary><div aria-live="polite"></div>'
+ anchor.before(box)
+ const body=box.lastChild
+ box.ontoggle=async()=>{
+  if(!box.open||body.querySelector('.benchRows'))return
+  body.textContent='Đang tính…'
+  try{await Promise.all(items.map(([id])=>loadLesson(id)))}catch{
+   body.textContent='Chưa tải được mô phỏng. Đóng rồi mở bảng để thử lại.'
+   return
+  }
+  if(!article.isConnected||!box.isConnected||!panel.open)return
+  const results=items.map(([id,name,extra])=>{
+   const l=lessons[id]
+   const params=Object.fromEntries(l.params.map(p=>[p.name,extra?.[p.name]??inputs[p.name]??p.value]))
+   const [detail,x,y]=metric(l.sim(params).at(-1).state)
+   return {id,name,params,detail,x,y}
+  })
+  const maxima=['x','y'].map(k=>Math.max(1,...results.map(r=>r[k])))
+  const meter=(x,k)=>'<span class="opMeter" style="--size:'+100*x/maxima[k]+'%">'+String(+x.toFixed(2)).replace('.',',')+'</span>'
+  body.innerHTML='<p>'+esc(note)+'</p><p class="readHint">Chọn một hàng để xem kết quả trên mô hình 3D. Bấm bước trước để xem lại cách tính.</p>'+
+   '<div class="benchRows"><div><b>'+(chapter===0?'Cấu hình':'Thuật toán')+'</b><b>'+columns[0]+'</b><b>'+columns[1]+'</b></div>'+
+   results.map(r=>'<button><span>'+r.name+'<small>'+esc(r.detail)+'</small></span>'+meter(r.x,0)+meter(r.y,1)+'</button>').join('')+'</div>'
+  all('button',body).forEach((b,i)=>b.onclick=async()=>{
+   const {id,params}=results[i]
+   panel.close()
+   await go(id)
+   if(index!==id)return
+   studio.tools.set(params)
+   studio.tools.jump(frames.length-1)
+   if(small.matches&&!big.open)$('lab').scrollIntoView()
+  })
  }
 }

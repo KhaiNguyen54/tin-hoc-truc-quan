@@ -1,5 +1,5 @@
 const curriculum=[
-['Luồng dữ liệu trong bộ xử lý','Số nhị phân, đại số Boolean, lập trình cơ bản','Patterson & Hennessy, Computer Organization and Design RISC-V Edition · chương 2, 4, 5.','Viết vòng lặp cộng 16 phần tử bằng RV32I. Ghi địa chỉ từng lần đọc và số lệnh thực thi. So sánh cách bố trí dữ liệu liên tiếp với bước nhảy 64 byte khi cache có 4 dòng, mỗi dòng 16 byte.','Phân biệt số lệnh với số chu kỳ. Nêu chính sách ghi, trạng thái cache ban đầu và các phụ thuộc dữ liệu trước khi tính CPI.'],
+['Luồng dữ liệu trong bộ xử lý','Bắt đầu từ phép chia lấy dư và lũy thừa của 2. Các bài hợp ngữ dùng RV32I, mỗi lệnh dài 4 byte.','Patterson & Hennessy, Computer Organization and Design RISC-V Edition, chương 1–6. RISC-V International, The RISC-V Instruction Set Manual, tập I và II. Quy ước gọi hàm theo RISC-V ELF psABI.','Viết vòng lặp cộng 16 phần tử bằng RV32I. Ghi địa chỉ từng lần đọc và số lệnh thực thi. So sánh cách bố trí dữ liệu liên tiếp với bước nhảy 64 byte khi cache có 4 dòng, mỗi dòng 16 byte.','Phân biệt số lệnh với số chu kỳ. Nêu chính sách ghi, trạng thái cache ban đầu và các phụ thuộc dữ liệu trước khi tính CPI.'],
 ['Tài nguyên và tính đồng thời','Bắt đầu với chương trình, CPU và RAM. Các ví dụ dùng số nhỏ, 1 ms bằng một phần nghìn giây.','Arpaci-Dusseau & Arpaci-Dusseau, Operating Systems: Three Easy Pieces · Virtualization và Concurrency.','Lập biểu đồ thời gian cho ba tiến trình có cặp (đến, thời lượng) là (0,8), (1,4), (2,2). Tính thời gian phản hồi, thời gian chờ trung bình của FCFS và SRTF.','Bỏ qua phí chuyển ngữ cảnh, FCFS có thời gian chờ 0, 7, 10. SRTF cho chạy P1, P2, P3, P2, P1 với các mốc 0, 1, 2, 4, 7, 14. Thời gian chờ lần lượt là 6, 2, 0.'],
 ['Truyền dữ liệu đầu cuối','Nhị phân, hàng đợi, xác suất cơ bản','Kurose & Ross, Computer Networking: A Top-Down Approach · chương 1–7. RFC 9293 về TCP và RFC 5681 về kiểm soát tắc nghẽn.','Một luồng TCP truyền trên đường 100 Mb/s với RTT 40 ms. Ước lượng cửa sổ để sử dụng hết đường truyền. So kết quả khi RTT tăng gấp đôi.','Tích băng thông và độ trễ bằng 4 triệu bit, tức 500 000 byte. RTT gấp đôi cần xấp xỉ 1 triệu byte. Đây là giới hạn lý tưởng khi bỏ qua tiêu đề, mất gói và nút thắt khác.'],
 ['Chứng minh và phân tích thuật toán','Đệ quy, ký hiệu tiệm cận, quy nạp','Cormen, Leiserson, Rivest & Stein, Introduction to Algorithms, ấn bản 4 · phân tích thuật toán, sắp xếp, quy hoạch động, tham lam, đồ thị và khớp chuỗi.','So sánh bốn kiểu đầu vào gồm tăng, giảm, ngẫu nhiên và nhiều khóa trùng. Với mỗi thuật toán, đo phép so sánh, lần ghi, độ sâu ngăn xếp. Giải thích bằng bất biến vòng lặp hoặc truy hồi.','Phân biệt chi phí một lần chạy với cận xấu nhất. Quicksort chốt cuối gặp dãy tăng có tổng n(n−1)/2 phép so sánh. Merge sort cân bằng vẫn có Θ(log n) tầng.'],
@@ -20,11 +20,11 @@ const mlGroups=[
  ['Mô hình chuỗi và trạng thái ẩn',[117,118,119,120]],
  ['Học tăng cường',[121,122,123,89,90,124]]
 ]
-const groupsByChapter={1:osGroups,2:netGroups,3:algoGroups,4:aiGroups,5:mlGroups,6:dlGroups}
-for(const [family,ids] of [...osGroups,...netGroups,...algoGroups,...aiGroups,...mlGroups,...dlGroups])for(let i of ids)if(lessons[i])lessons[i].family=family
+const groupsByChapter={0:archGroups,1:osGroups,2:netGroups,3:algoGroups,4:aiGroups,5:mlGroups,6:dlGroups}
+for(const [family,ids] of [...archGroups,...osGroups,...netGroups,...algoGroups,...aiGroups,...mlGroups,...dlGroups])for(let i of ids)if(lessons[i])lessons[i].family=family
 function study(initial=0){
  const [title,need,reading,task,solution]=curriculum[chapter]
- const projects=({1:osProjects,2:netProjects,3:algoProjects,4:aiProjects,6:dlProjects})[chapter]
+ const projects=({0:archProjects,1:osProjects,2:netProjects,3:algoProjects,4:aiProjects,6:dlProjects})[chapter]
  const projectGroup=projects?groupsByChapter[chapter].findIndex(([,ids])=>ids.includes(index)):-1
  const [topic,project,guide]=projectGroup<0?[title,task,solution]:projects[projectGroup]
  const guided=!!groupsByChapter[chapter]
@@ -47,7 +47,7 @@ function study(initial=0){
   links.querySelector('.termsOpen').onclick=()=>termDialog()
   guidedTrial(article)
   links.after(article.querySelector('.netTrial'))
- if(chapter===1)addOSComparison(article,article.querySelector('.netTrial'))
+ if(chapter===0||chapter===1)addLessonComparison(article,article.querySelector('.netTrial'))
  }
  if(L.complexity)article.querySelector('.costLink').onclick=()=>show(2)
  if(practice[index]){
@@ -63,6 +63,7 @@ function study(initial=0){
  }
  function trace(){
  const args=L.params.filter(p=>!p.hidden).map(p=>esc(p.label)+' = '+esc(p.options?p.options[values[p.name]]:values[p.name]))
+ if(values.source)args.push('Mã hợp ngữ đã chỉnh sửa')
  const changed=guided&&L.params.some(p=>values[p.name]!==p.value)
  let compare=''
  if(changed){
@@ -71,8 +72,8 @@ function study(initial=0){
  compare='<h4>Kết quả ở bước cuối</h4><div class="compare">'+row('Mẫu ban đầu',sample)+row('Đang chọn',frames)+'</div>'
  }
  article.innerHTML='<h3>Dữ liệu hiện tại</h3><p>'+args.join(' · ')+'</p>'+compare+
- '<p>Chọn một bước để mở mô hình tại thời điểm đó.</p>'+frames.map((f,i)=>'<button class="trace" aria-current="'+(pos===i)+'"><b>'+i+'</b><span>'+esc(f.msg)+'<code>'+esc(L.code[f.line]||'')+'</code><small>'+f.stats.map(esc).join(' · ')+'</small></span></button>').join('')
- if(chapter===1)addOSComparison(article,article.querySelector('.trace').previousElementSibling)
+ '<p>Chọn một bước để mở mô hình tại thời điểm đó.</p>'+frames.map((f,i)=>'<button class="trace" aria-current="'+(pos===i)+'"><b>'+i+'</b><span>'+esc(f.msg)+'<code>'+esc(currentCode()[f.line]||'')+'</code><small>'+f.stats.map(esc).join(' · ')+'</small></span></button>').join('')
+ if(chapter===0||chapter===1)addLessonComparison(article,article.querySelector('.trace').previousElementSibling)
  all('.trace',article).forEach((b,i)=>b.onclick=()=>{panel.close();studio.tools.jump(i);if(small.matches&&!big.open)$('lab').scrollIntoView()})
  }
  function show(tab){

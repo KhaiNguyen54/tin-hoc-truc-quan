@@ -1,4 +1,4 @@
-/* 3D laboratory for architecture, assembly and operating systems.
+/* 3D laboratory for operating systems.
    Each mesh is scaled in teaching-board units. Only the numerical frame
    snapshot and the current user parameters determine the scene. */
 ;(()=>{
@@ -84,115 +84,6 @@ function kit(d,yaw=-8,tilt=39,center=.85,width=13.7){
   tag(5.18,.29,z+.74,n,.395,light,navy)
  }
  return {chip,led,route,slider,block,lock,timeline}
-}
-
-models[1]=(d,{v},k,{state:{sum,bit}})=>{
- const {box,cyl,ball,line,group,tag,set}=d,{led}=kit(d,-7,45,.81)
- d.hint('Kéo cần về phía đèn để bật, về phía bạn để tắt.')
- box(0,.34,-2.17,6.45,.68,.88,night)
- box(0,.69,-2.17,6.1,.06,.69,metal)
- tag(0,.94,-2.17,(k===10?'Kết quả':'Tổng')+'   '+sum,.68,lime,night)
- repeat(8,j=>{
-  const weight=1<<(7-j),on=!!(v&weight),x=(j-3.5)*1.33,active=bit===7-j
-  const toggle=()=>set('v',v^weight)
-  const dock=group(x,0,.48,{name:'Đổi bit '+(7-j),click:toggle})
-  box(0,.12,0,1.19,.24,3.39,active?gold:night,dock)
-  box(0,.27,0,1.03,.17,3.18,active?brass:metal,dock)
-  box(0,.365,.39,.71,.066,1.7,night,dock)
-  led(0,-1.1,on?gold:'#446572',.42,dock)
-  tag(0,.99,-1.44,weight,.49,active?night:light,active?gold:navy,dock)
-  tag(0,.53,1.77,on?1:0,.56,on?night:white,on?gold:navy,dock)
-  const g=group(x,.41,on?.24:1.43,{id:'lever'+j,name:'Bit '+(7-j),click:toggle,drop:(X,Y,Z)=>set('v',Z<.84?v|weight:v&~weight)})
-  box(0,.21,0,.86,.38,.92,on?gold:silver,g)
-  repeat(3,i=>box(0,.41,(i-1)*.17,.61,.054,.062,on?brass:metal,g))
- })
-}
-models[2]=(d,{op,start},k)=>{
- const {chip,route,slider}=kit(d,-5,47,.63)
- d.hint('Kéo núm chọn địa chỉ PC. Nhấn thẻ lệnh để đổi ADD hoặc SUB.')
- const pc=[256,264,512][start]+(k===5?4:0),s=op?'SUB':'ADD',r=op?2:8
- route([[-2.84,-1.53],[-1.25,-1.53]],k===1)
- route([[1.17,-1.53],[2.81,-1.53]],k===2)
- route([[3.97,-.56],[3.97,.46]],k===3)
- route([[2.8,1.49],[1.32,1.49]],k===4)
- chip(-4,-1.53,'PC','0x'+pc.toString(16).toUpperCase(),!k||k===5,blue,{name:'Chọn địa chỉ kế',click:()=>d.set('start',(start+1)%3)})
- chip(0,-1.53,'Bộ nhớ',s,k===1,orange,{name:'Đổi lệnh',click:()=>d.set('op',1-op)})
- chip(4,-1.53,'Giải mã',k<2?'?':op?'−':'+',k===2,purple)
- chip(4,1.49,'ALU',k<3?'5, 3':'5 '+(op?'−':'+')+' 3 = '+r,k===3,lime)
- chip(0,1.49,'Đích x3',k>=4?r:0,k===4,blue)
- slider(1.15,3,start,'start',['0x100','0x108','0x200'],'Địa chỉ PC',-3.52,1.34)
- const g=d.group(...[[-4,.76,-.28],[0,.76,-.28],[4,.76,-.28],[4,.76,.36],[0,.76,.36],[-4,.76,-.28]][k],{id:'word'})
- d.ball(0,0,0,.195,gold,g)
-}
-models[3]=(d,p,k)=>{
- const {chip,route}=kit(d,-6,38,1.67)
- d.hint('Kéo tay nắm x1 hoặc x2 lên xuống để đổi toán hạng.')
- for(const [i,key] of ['a','b'].entries()){
-  const x=-4.52+i*2.46,value=p[key]
-  d.cyl(x,.22,0,.96,.44,night);d.cyl(x,.48,0,.82,.1,silver)
-  const h=1.58+value*.013
-  d.cyl(x,.52+h/2,0,.62,h,i?turq:blue)
-  const g=d.group(x,h+.54,0,{name:'Sửa x'+(i+1),id:key,click:()=>d.set(key,value+1),plane:'xy',drop:(X,Y)=>d.set(key,(Y-2.12)/.013)})
-  d.cyl(0,.01,0,.78,.29,k===i+1?orange:gold,g)
-  d.cyl(0,.18,0,.65,.1,brass,g)
-  d.tag(0,.54,0,'x'+(i+1)+' = '+value,.53,night,light,g)
-  d.tag(x,.5,1.43,i?'B':'A',.55,light,navy)
-  const z=i?2.18:-2.18
-  route([[x,z*.56],[x,z],[1.05,z],[1.05,z*.57]],k===i+1||k===3)
- }
- route([[2.21,0],[3.23,0]],k===4)
- d.cyl(1.03,.55,0,1.14,1.1,night)
- d.cyl(1.03,1.11,0,1.07,.35,k===3?gold:orange)
- d.cyl(1.03,1.32,0,.88,.14,deep)
- d.tag(1.03,1.88,0,'ALU',.5,light,navy)
- d.tag(1.03,1.19,.88,k>=3?p.a+p.b:'+',.64,night,gold)
- chip(4.39,0,'x3',k===4?p.a+p.b:0,k===4,blue)
-}
-models[4]=(d,{off,val},k)=>{
- const {chip,block,route}=kit(d,-6,49,.65)
- d.hint('Kéo thẻ x3 sang một hàng RAM hoặc nhấn vào ô nhớ.')
- const source=chip(-4,-1.57,'x3',val,k===2,blue,{name:'Chọn hàng ghi',drop:(x,y,z)=>d.set('off',4*snap((z+1.74)/1.74,3))})
- chip(-4,1.64,'x4',k===3?val:0,k===3,lime)
- for(const z of [-1.57,1.64]){
-  const row=off/4*1.74-1.74,pts=[[-2.82,z],[-2.49,z],[-2.49,row],[-2.13,row]]
-  if(z<0?k!==3:k===3)route(z<0?pts:pts.reverse(),k>=2)
- }
- repeat(3,i=>{
-  const z=(i-1)*1.74,selected=i*4===off
-  const select={name:'Chọn hàng '+i,click:()=>d.set('off',i*4)}
-  const g=d.group(1.73,0,z,select)
-  d.box(0,.14,0,7.51,.28,1.48,selected?gold:deep,g)
-  d.tag(-2.81,.55,0,'0x'+(256+4*i).toString(16),.47,selected?night:white,selected?gold:navy,g)
-  repeat(4,j=>{
-   const byte=selected&&k>=2?(val>>>(8*j))&255:0
-   block(.48+j*1.38,.28,z,1.28,1.23,selected?(k>=2?lime:gold):metal,byte,select,.46)
-  })
- })
-}
-models[5]=(d,{n},k,{state:{v},line})=>{
- const {chip,route}=kit(d,-6,41,.8)
- d.hint('Kéo nút tròn quanh đĩa số để chọn N ban đầu.')
- const cx=-2.78
- d.cyl(cx,.19,0,2.64,.38,night)
- d.cyl(cx,.41,0,2.49,.13,metal)
- const at=i=>[cx+Math.cos(Math.PI*(i-1)*2/9-Math.PI/2)*1.93,Math.sin(Math.PI*(i-1)*2/9-Math.PI/2)*1.93]
- repeat(9,j=>{
-  const [x,z]=at(j+1)
-  const g=d.group(x,.5,z,{name:'N = '+(j+1),click:()=>d.set('n',j+1)})
-  d.cyl(0,.09,0,.48,.19,j<v?turq:deep,g)
-  d.tag(0,.28,0,j+1,.47,white,navy,g)
- })
- const [x,z]=at(n)
- d.line([cx,.61,0],[x,.72,z],.095,brass)
- const g=d.group(x,.84,z,{id:'dial',name:'N ban đầu',click:()=>d.set('n',n%9+1),drop:(X,Y,Z)=>d.set('n',(Math.round((Math.atan2(Z,X-cx)+Math.PI/2)*9/(2*Math.PI))+9)%9+1)})
- d.cyl(0,0,0,.54,.29,gold,g);d.tag(0,.17,0,n,.51,night,gold,g)
- d.cyl(cx,.74,0,1,.54,deep);d.tag(cx,1.08,0,'x5 = '+v,.58,lime,night)
- chip(2.43,-1.49,'ADDI','x5 − 1',line===1,blue,{click:()=>d.jump(Math.min(k+1,2*n+1))},2.66)
- chip(2.43,1.39,'BNE','x5 ≠ 0',line===2,orange,{},2.66)
- route([[2.43,-.52],[2.43,.39]],line===2)
- route([[3.92,1.39],[4.92,1.39],[4.92,-1.49],[3.86,-1.49]],line===2&&!!v)
- route([[1.05,1.39],[.42,1.39],[.42,2.44]],line===3||line===2&&!v)
- d.tag(.52,.4,2.58,'Ra',.45,night,line===3?gold:white)
 }
 
 // Match the parameter form when changing data directly in a guided OS scene.
@@ -312,49 +203,12 @@ models[10]=osModel((d,{addr,dest},k)=>{
  d.tag(-.33,.56,2.12,k===4?'RAM '+(1024*dest+offset):'Lệch '+offset,.51,night,k===4?gold:light)
 })
 
-models[36]=(d,{bypass,indep},k,{state:{slots,names,next},line})=>{
- const {block,slider}=kit(d,-5,47,.76)
- d.hint('Kéo núm để bật chuyển tiếp. Chạm một tầng để tiến bước.')
- const X=j=>(j-2)*2.16
- const toggle={click:()=>d.set('indep',1-indep),name:'Đổi chuỗi lệnh'}
- names.forEach((name,j)=>{
-  const g=block((j-1.5)*2.72,0,-1.91,2.61,1.43,colors[j],null,toggle,.3)
-  d.tag(0,.57,-.31,'I'+(j+1)+'  '+name.split(' ')[0],.45,night,white,g)
-  d.tag(0,.49,.37,name.split(' ')[1],.44,night,light,g)
- })
- d.box(0,.13,.23,10.98,.26,1.92,night)
- repeat(5,j=>{
-  const x=X(j),id=slots[j],bub=line===1&&j===2
-  d.box(x,.34,.24,2.03,.21,1.6,bub?orange:metal)
-  if(id)block(x,.45,.22,1.78,1.22,colors[id-1],'I'+id,{id:'I'+id,name:names[id-1],click:()=>d.jump(k+1)},.36,false,.51)
-  else if(bub)d.tag(x,.79,.22,'Chờ',.48,night,gold)
-  const g=d.group(x,.41,1.28,{name:'Tiến một chu kỳ',click:()=>d.jump(k+1)})
-  d.tag(0,0,0,['IF','ID','EX','MEM','WB'][j],.48,white,navy,g)
- })
- d.tag(-1.7,.35,2.29,'Chuyển tiếp',.49,white,navy)
- slider(2.06,2,bypass,'bypass',['Bật','Tắt'],'Chuyển tiếp',2.04,1.84)
-}
 function references(d,block,refs,index){
  const w=10.58/refs.length
  refs.forEach((v,i)=>{
   const c=i===index?gold:i<index?turq:metal
   block((i-(refs.length-1)/2)*w,0,-2.02,w-.04,1.19,c,v,{click:()=>d.jump(i+1),name:'Truy cập '+(i+1)},.48,i===index,.45)
  })
-}
-models[37]=(d,{way},k,{state:{refs,index,lines,target,hit,ways}})=>{
- const {block,slider,led}=kit(d,-5,44,.78)
- d.hint('Kéo núm đổi số đường. Chạm địa chỉ để xem lần truy cập đó.')
- references(d,block,refs,index)
- repeat(4,i=>{
-  const x=(i-1.5)*2.65,sel=target===i,col=sel?(hit?lime:orange):metal
-  const g=block(x,0,.06,2.36,1.96,col,null,{name:'Đổi tổ chức cache',click:()=>d.set('way',1-way)},.69,sel)
-  d.tag(0,1,-.42,'Tập '+Math.floor(i/ways),.46,white,navy,g)
-  d.tag(0,.94,.51,lines[i]===null?'Trống':'Khối '+lines[i],.46,night,sel?gold:light,g)
-  repeat(4,j=>d.box((j-1.5)*.48,.36,1.04,.3,.38,.18,lines[i]===null?night:brass,g))
- })
- led(-4.64,1.99,target===-1?metal:hit?lime:orange)
- d.tag(-3.01,.46,2.12,target===-1?'Cache':hit?'Trúng':'Trượt',.54,night,light)
- slider(1.92,2,way,'way',['Trực tiếp','Hai đường'],'Số đường',2.03,2.72)
 }
 models[38]=osModel((d,{policy},k,{state:{total,left,active,timeline:ids,finish}})=>{
  const {slider,timeline}=kit(d,-6,37,1.58)

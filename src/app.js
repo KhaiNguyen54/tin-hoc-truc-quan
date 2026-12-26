@@ -26,7 +26,7 @@ const icons={
 }
 function icon(id){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[id]+'" '+(['play','pause'].includes(id)?'style="fill:currentColor"':'')+'/></svg>'}
 const subjects=['Kiến trúc máy tính và hợp ngữ','Hệ điều hành','Mạng máy tính','Thiết kế thuật toán','Trí tuệ nhân tạo','Máy học','Học sâu']
-const courses=[[1,2,3,4,5,36,37],osGroups.flatMap(g=>g[1]),netGroups.flatMap(g=>g[1]),algoGroups.flatMap(g=>g[1]),aiGroups.flatMap(g=>g[1]),mlGroups.flatMap(g=>g[1]),dlGroups.flatMap(g=>g[1])].map(ids=>ids.filter(i=>lessons[i]))
+const courses=[archGroups.flatMap(g=>g[1]),osGroups.flatMap(g=>g[1]),netGroups.flatMap(g=>g[1]),algoGroups.flatMap(g=>g[1]),aiGroups.flatMap(g=>g[1]),mlGroups.flatMap(g=>g[1]),dlGroups.flatMap(g=>g[1])].map(ids=>ids.filter(i=>lessons[i]))
 const order=courses.flat(),number=i=>order.indexOf(i)+1,total=order.length
 let studio
 const symbol=['cpu','pc','net','bars','bot','chart','deep','mark'],color=['#396b9b','#618d69','#c77d2c','#15726e','#815b97','#c55b44','#3e81a3','#a0493a']
@@ -126,13 +126,53 @@ $('mark').onclick=()=>{
 }
 $('tabs').innerHTML=subjects.map((s,i)=>'<button style="--tab:'+color[i]+'" aria-label="'+s+'" title="'+s+'">'+icon(symbol[i])+'</button>').join('')
 all('#tabs button').forEach((b,i)=>b.onclick=()=>i===chapter?toc(i):go(courses[i][0]))
+$('editRV').onclick=()=>L.edit?.()
+let printedCode
+function currentCode(){return frames[0].program?.lines||frames[0].listing||L.code}
+function renderCode(code){
+ printedCode=code
+ const visited=L.edit?new Set(frames.slice(1).map(f=>f.line)):null
+ $('code').innerHTML=code.map((s,i)=>{
+  let text=esc(s)
+  if(visited?.has(i))text='<button data-line="'+i+'" title="Tới lần thực thi tiếp theo của dòng này">'+text+'</button>'
+  else if(!visited)text=text.replace(/\b(for|in|while|def|if|else|return|and|or|not|then|end)\b/g,'<strong>$1</strong>').replace(/\b(range|len|abs|min|max|sum)\b/g,'<em>$1</em>')
+  return '<div data-n="'+(i+1)+'">'+text+'</div>'
+ }).join('')
+ if(big.open)$('labCode').innerHTML=$('code').innerHTML
+}
+// The same source line can appear many times in a loop or recursive call.
+for(const block of [$('code'),$('labCode')])block.onclick=e=>{
+ const button=e.target.closest('button[data-line]')
+ if(!button||!L.edit)return
+ const line=+button.dataset.line
+ const next=frames.findIndex((f,i)=>i>pos&&f.line===line)
+ const step=next<0?frames.findIndex((f,i)=>i>0&&f.line===line):next
+ if(step<=0)return
+ studio.tools.jump(step)
+ if(small.matches&&!big.open)toast('Bước '+step+' · '+frames[step].msg)
+}
+function highlightCode(block,line){
+ const active=block.children[line]
+ const old=block.querySelector('.lit')
+ if(old!==active){
+  old?.classList.remove('lit')
+  active?.classList.add('lit')
+ }
+ if(L.edit)revealLine(block)
+}
+function revealLine(block){
+ const active=block.querySelector('.lit')
+ if(!active||block.scrollHeight<=block.clientHeight)return
+ const y=active.getBoundingClientRect().top-block.getBoundingClientRect().top
+ if(y<0||y+active.offsetHeight>block.clientHeight)block.scrollTop+=y-block.clientHeight/2
+}
 function renderLesson(){
  L=lessons[index];chapter=courses.findIndex(c=>c.includes(index))
  $('more').firstChild.textContent=groupsByChapter[chapter]?'Lý thuyết & tính tay ':'Đọc sâu hơn '
  updateMark()
  all('#tabs button').forEach((b,i)=>b.setAttribute('aria-current',i===chapter))
  $('chapter').innerHTML='Chương '+pad(chapter+1)+' <span>◆</span> '+subjects[chapter]
- $('lesson').classList.toggle('dense',[6,8,9,13,22,23,24,25,35].includes(index)||index>=36);$('lesson').classList.toggle('roomy',[1,2,4,5,10,11,15,16,17,18,20,21,27,28,32].includes(index));$('name').classList.toggle('long',L.title.length>=26);update('name',L.title);document.title=L.title+' · Tin học trực quan'
+ $('lesson').classList.toggle('dense',[6,8,9,13,22,23,24,25,35].includes(index)||chapter===0||index>=36);$('lesson').classList.toggle('roomy',[10,11,15,16,17,18,20,21,27,28,32].includes(index));$('name').classList.toggle('long',L.title.length>=26);update('name',L.title);document.title=L.title+' · Tin học trực quan'
  const text=guides[chapter]?guidedText():esc
  if(guides[chapter]){
   $('chapter').innerHTML+=' <button class="routeOpen">Lộ trình 7 bài '+icon('right')+'</button>'
@@ -140,7 +180,7 @@ function renderLesson(){
  }
  $('intro').innerHTML=text(L.intro);$('steps').innerHTML=L.steps.map(s=>'<li>'+text(s)+'</li>').join('')
  all('#lesson .term').forEach(b=>b.onclick=()=>termDialog(b.textContent))
- $('code').innerHTML=L.code.map((s,i)=>'<div data-n="'+(i+1)+'">'+esc(s).replace(/\b(for|in|while|def|if|else|return|and|or|not|then|end)\b/g,'<strong>$1</strong>').replace(/\b(range|len|abs|min|max|sum)\b/g,'<em>$1</em>')+'</div>').join('')
+ $('editRV').hidden=!L.edit
  const [q,choices,correct,why]=L.quiz
  update('question',q)
  $('choices').className=choices.some(z=>z.length>28)?'stacked':''
@@ -158,7 +198,7 @@ function renderLesson(){
  update('figure','Hình '+(chapter+1)+'.'+(courses[chapter].indexOf(index)+1)+'  ·  '+L.title)
  $('progress').innerHTML='<b>Bài '+pad(number(index))+' / '+total+'</b><i><u style="width:'+number(index)/total*100+'%"></u></i>'+icon('book')
  label($('progress'),'Mục lục · Bài '+number(index)+' trên '+total)
- $('prev').disabled=index===1;$('forward').disabled=index===order.at(-1)
+ $('prev').disabled=index===order[0];$('forward').disabled=index===order.at(-1)
  defaults()
 }
 function defaults(){values=Object.fromEntries(L.params.map(p=>[p.name,p.value]));inputs();calc()}
@@ -203,7 +243,12 @@ function commit(force=false){
  }
  return true
 }
-function calc(where=0){stop();frames=L.sim({...values});pos=Math.min(where,frames.length-1);draw()}
+function calc(where=0){stop();frames=L.sim({...values});pos=Math.min(where,frames.length-1)
+ if(L.edit||printedCode!==currentCode())renderCode(currentCode())
+ if(L.edit){
+  update('editRV',values.source?'Mã đã sửa · Xem máy và chỉnh lệnh':'Sửa lệnh và xem thanh ghi')
+ }
+ draw()}
 function draw(){
  const frame=frames[pos]
  if(!studio)studio=makeStudio()
@@ -212,8 +257,8 @@ function draw(){
  $('caption').classList.toggle('long',frame.msg.length>92);update('counter','Bước '+pos+' / '+(frames.length-1))
  $('caption').innerHTML=icon('info')+'<span>'+esc(frame.msg)+'</span>'
  $('back').disabled=!pos;$('next').disabled=pos===frames.length-1
- all('#code div').forEach((d,i)=>d.classList.toggle('lit',frame.line===i))
- if(big.open)syncBig()
+ highlightCode($('code'),frame.line)
+ if(big.open)highlightCode($('labCode'),frame.line)
  if(pos===frames.length-1)stop();$('play').disabled=frames.length<2;playLabel()
 }
 $('plus').onclick=()=>studio.zoom(1.2)
@@ -244,6 +289,7 @@ $('preset').onclick=()=>{defaults();ping()}
 function syncBig(){
  $('labTitle').textContent=L.title
  $('labCode').innerHTML=$('code').innerHTML
+ if(L.edit)revealLine($('labCode'))
 }
 $('zoom').onclick=()=>{
  if(big.open){big.close();restoreLab();return}
@@ -258,10 +304,12 @@ big.onclose=restoreLab
 const originalAlgo=[16,17,18,49,50,19,20]
 const originalAI=[21,22,23,24,25,42,43]
 const originalDL=[31,32,33,34,35,44,45,46,47,48]
-const originalThree=[...courses[0],6,7,8,9,10,38,39,11,12,13,14,15,40,41]
+const originalArch=[1,2,3,4,5,36,37]
+const originalThree=[...originalArch,6,7,8,9,10,38,39,11,12,13,14,15,40,41]
 const originalFour=[...originalThree,...originalAlgo]
 const fifthEdition=[...originalThree,...courses.slice(3).flat()]
 const sixthEdition=[...originalThree.slice(0,14),...courses.slice(2).flat()]
+const seventhEdition=[...originalArch,...courses.slice(1).flat()]
 const oldPrefix=[...originalFour,...originalAI,...courses[5]]
 const fourthEdition=[...originalFour,...courses.slice(4).flat()]
 const previousEdition=[...oldPrefix,...originalDL]
@@ -270,7 +318,7 @@ const firstEdition=previousEdition.filter(id=>id<=100)
 function route(){
  const slug=location.hash.slice(1)
  const numberSlug=slug.match(/^lesson-(\d+)$/)
- return numberSlug?(firstEdition[+numberSlug[1]-1]??previousEdition[+numberSlug[1]-1]??thirdEdition[+numberSlug[1]-1]??fourthEdition[+numberSlug[1]-1]??fifthEdition[+numberSlug[1]-1]??sixthEdition[+numberSlug[1]-1]??order[+numberSlug[1]-1]):Number(slug.match(/^bai-(\d+)$/)?.[1])
+ return numberSlug?(firstEdition[+numberSlug[1]-1]??previousEdition[+numberSlug[1]-1]??thirdEdition[+numberSlug[1]-1]??fourthEdition[+numberSlug[1]-1]??fifthEdition[+numberSlug[1]-1]??sixthEdition[+numberSlug[1]-1]??seventhEdition[+numberSlug[1]-1]??order[+numberSlug[1]-1]):Number(slug.match(/^bai-(\d+)$/)?.[1])
 }
 // Share in-flight requests and ignore stale completions after navigation.
 const fetching=new Map()

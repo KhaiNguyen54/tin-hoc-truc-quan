@@ -42,6 +42,11 @@ def embed(f):
 # Each pack registers its own lessons and 3D scenes. The shared catalog stores
 # titles and search aliases only, so a search never fetches unrelated subjects.
 packs = {
+    "arch-numbers": "arch/numbers arch/logic",
+    "arch-riscv": "arch/machine arch/isa arch/formats arch/assembly",
+    "arch-cpu": "arch/cpu arch/pipeline",
+    "arch-memory": "arch/cacheEngine arch/cache arch/memory",
+    "arch-io": "arch/machine arch/cacheEngine arch/io arch/parallel",
     "process": "osProcess",
     "scheduling": "osScheduling",
     "memory": "osMemory",
@@ -60,7 +65,7 @@ packs = {
     "services": "netApplication",
 }
 engine = read("engine")
-shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse studyGuide course")
+shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse arch/course arch/terms studyGuide course")
 app = read("app")
 # Restrict the lab bundle to our own local sources. Neither build loads any AI weights.
 lab_files = "python domain arrays math trees grid network paths scatter optimizer intent plan scene story downloads model cache threads study assistant ui".split()
@@ -74,7 +79,12 @@ web_app = app.replace("/*lab-url*/null",json.dumps(lab_url))
 offline_app = app.replace("/*lab-embedded*/",lab_code.replace("</script",r"<\/script"))
 
 three = read("three.min")
-blocks = {name:read(files) for name,files in packs.items()}
+# Keep shared board helpers private to each lazily requested architecture pack.
+def lesson_pack(name, files):
+    if name.startswith("arch-"):
+        return ";(()=>{\n"+read("arch/kit "+files)+"\n})()"
+    return read(files)
+blocks = {name:lesson_pack(name,files) for name,files in packs.items()}
 
 # A single offline file uses the same source as the web modules.
 full = "\n;\n".join([engine, *blocks.values(), shared])
