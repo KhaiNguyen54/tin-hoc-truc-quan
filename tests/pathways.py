@@ -94,8 +94,30 @@ def follow_paths(browser, width, height):
         assert ev("content.querySelector('.roadHero progress').value") == 1
         click("#close")
         page.wait_for_function("!panel.open && !isStudyLink(location.hash)")
+    # Select a different stage or unit before the initial toggle event runs.
+    # On a fast tap the default group used to close the learner's selection.
+    assert ev("""async()=>{
+      for(let at=0;at<courses.length;at++){
+        for(const level of ['stage','unit']){
+          showRoadmap(at,false)
+          const current=content.querySelector('.stage[open]')
+          const other=content.querySelector('.stage:not([open])')
+          const stage=level==='stage'?other:current
+          const unit=stage.querySelector('.unit:not([open])')
+          if(!unit)continue
+          stage.open=true
+          unit.open=true
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+          if(!unit.open||!stage.open||all('.stage[open]').length!==1||
+             all('.unit[open]',stage).length!==1||!unit.querySelector('.roadLesson').getClientRects().length)
+            throw Error('Lost selection '+at+' '+level)
+        }
+      }
+      panel.close()
+      return true
+    }""")
     assert not errors, errors
-    print("Seven paths, 28 milestones, introductions and saved progress", width, flush=True)
+    print("Seven paths, 28 milestones, quick selection and saved progress", width, flush=True)
     page.close()
 
 

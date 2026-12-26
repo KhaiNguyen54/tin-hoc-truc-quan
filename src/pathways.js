@@ -167,11 +167,18 @@ function showRoadmap(at=-1,link=true){
   panels[i].querySelector('summary').focus({preventScroll:true})
   content.querySelector('.stageTabs').scrollIntoView({block:'start'})
  })
- for(const group of [panels,...panels.map(s=>all('.unit',s))]){
-  group.forEach(section=>section.ontoggle=()=>{
-   if(!section.isConnected)return
-   if(section.open)choose(group,section)
+ const groups=[panels,...panels.map(s=>all('.unit',s))]
+ groups.forEach((group,i)=>group.forEach(section=>{
+  // An initially open <details> also queues a toggle. It must not close
+  // the learner's more recent choice before the first paint.
+  let wasOpen=section.open
+  const nativeGroup='name' in section
+  if(nativeGroup)section.name='roadmap-group-'+i
+  section.ontoggle=()=>{
+   if(!section.isConnected||wasOpen===section.open)return
+   wasOpen=section.open
+   if(!nativeGroup&&wasOpen)choose(group,section)
    if(group===panels)sync()
-  })
- }
+  }
+ }))
 }
