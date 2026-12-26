@@ -43,8 +43,8 @@ with sync_playwright() as pw:
     assert ev("frames.at(-1).state.ids") == [1, 2, 0, 3, 4]
     page.set_viewport_size({"width":360, "height":740})
     for lesson_id in ev("courses[3]"):
-        problems = ev("""id=>{
-            go(id)
+        problems = ev("""async id=>{
+            await go(id)
             $('more').click()
             let errors=[]
             for(const tab of all('.readingbar button')){

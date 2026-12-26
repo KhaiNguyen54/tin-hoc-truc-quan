@@ -15,13 +15,16 @@ with sync_playwright() as pw:
         page.set_default_timeout(15000)
         page.add_init_script("""
             localStorage.setItem('tinhoc3d.v1',JSON.stringify({
-              marks:[21,21,9999,false,"4"], passed:{}, voice:"bad", large:0
+              marks:[21,21,9999,false,"4"], passed:{}, voice:"bad", large:0,
+              recent:[21,550,9999,null,21,68,"31"], last:9999
             }))
         """)
         page.goto(url + "#bai-217")
         ev = page.evaluate
         assert ev("!!studio.renderer") == gpu
         assert ev("prefs.marks") == [21] and ev("prefs.passed") == []
+        assert ev("prefs.recent") == [None, None, None, None, 217, 68, None]
+        assert ev("prefs.last") == 217
         assert not ev("prefs.voice")
         assert ev("""()=>{
             for (const i of [218,217,219,217]) go(i)
@@ -62,10 +65,21 @@ with sync_playwright() as pw:
               ext.loseContext()
             }""")
             page.wait_for_function("!run&&studio.renderer.getContext().isContextLost()")
+            page.wait_for_function("all('#graphic canvas').length===2")
+            ev("go(558)")
+            page.wait_for_function("index===558 && !run")
+            ev("$('next').click()")
+            assert ev("""()=>{
+              const backup=$('graphic').lastElementChild
+              const data=backup.getContext('2d').getImageData(0,0,backup.width,backup.height)
+              return pos===1 && data.data.some(c=>c>0) &&
+                  backup.style.pointerEvents==='none' && studio.canvas.style.opacity==='0'
+            }""")
             before = ev("pos")
-            page.wait_for_timeout(250)
             ev("ext.restoreContext()")
-            page.wait_for_function("window.restored && studio.renderer.info.render.calls>0")
+            page.wait_for_function("""window.restored && !studio.renderer.getContext().isContextLost()
+                && studio.renderer.info.render.calls>0 && all('#graphic canvas').length===1
+                && studio.canvas.style.opacity===''""")
             assert ev("pos") == before
             ev("$('next').click()")
             assert ev("pos") == before+1

@@ -1,15 +1,15 @@
 // Stable lesson IDs are separate from the reading order.
 const dlGroups=[
- ['Nơ-ron và mạng truyền thẳng',[31,32,163,33,164,34,165]],
+ ['Nơ-ron và mạng truyền thẳng',[31,568,32,163,33,164,34,569,165]],
  ['Khởi tạo, chuẩn hóa và điều chuẩn',[166,167,168,45]],
  ['Tối ưu và ổn định huấn luyện',[169,170,44,171,172,173]],
- ['Tích chập và thị giác máy tính',[35,133,134,135,136,137,138,139,140,141,142]],
- ['Mạng hồi tiếp và chuỗi',[143,144,145,46,146,147]],
- ['Biểu diễn từ và Transformer',[148,47,149,150,151,152]],
- ['Tinh chỉnh và giải mã ngôn ngữ',[174,175,176,179,180]],
+ ['Tích chập và thị giác máy tính',[35,133,134,135,136,137,138,139,140,141,142,576]],
+ ['Mạng hồi tiếp và chuỗi',[143,144,145,46,146,147,575]],
+ ['Biểu diễn từ và Transformer',[570,148,47,149,150,572,151,152,571]],
+ ['Tinh chỉnh và giải mã ngôn ngữ',[174,175,573,176,179,180]],
  ['Mô hình sinh và khuếch tán',[48,153,154,155,156,157,158]],
  ['Đồ thị và học biểu diễn',[159,160,161,162]],
- ['Học tăng cường sâu',[177,178]]
+ ['Học tăng cường sâu',[177,178,574]]
 ]
 const dlProjects=[
  ['Kiểm tra gradient bằng sai phân','Tự cài mạng XOR hai nơ-ron ẩn như trong bài MLP. Cố định lớp ẩn, đặt w = b = 0 và dùng BCE trung bình trên bốn mẫu. Kiểm tra đạo hàm theo w bằng [L(w+ε) − L(w−ε)]/(2ε). Thử ε từ 10⁻² đến 10⁻⁸ và ghi sai số.','Đạo hàm theo w bằng −0,25. Khi ε quá nhỏ, phép trừ hai số gần nhau gây mất chữ số có nghĩa. Nộp bảng sai số, công thức giải tích và dự đoán của từng mẫu sau 5 vòng học.'],

@@ -2,45 +2,55 @@
 const guides={
  0:{path:archPath,terms:archTerms,hash:'#kien-truc-may-tinh-nhap-mon',intro:'Khi chạy một vòng lặp, CPU lấy lệnh ở đâu, tính gì và lưu kết quả vào đâu?' },
  1:{path:osPath,terms:osTerms,hash:'#he-dieu-hanh-nhap-mon',intro:'Từ khi mở ứng dụng đến lúc đọc tệp, máy tính chia việc như thế nào?'},
- 2:{path:netPath,terms:netTerms,hash:'#mang-nhap-mon',intro:'Từ lúc gõ địa chỉ đến khi nhận trang web, một gói tin đi qua những đâu?'}
+ 2:{path:netPath,terms:netTerms,hash:'#mang-nhap-mon',intro:'Từ lúc gõ địa chỉ đến khi nhận trang web, một gói tin đi qua những đâu?'},
+ 3:{path:algoPath,terms:algoTerms,hash:'#thuat-toan-nhap-mon',intro:'Làm thế nào biết một cách giải đúng và cần bao nhiêu thao tác?'},
+ 4:{path:aiPath,terms:aiTerms,hash:'#ai-nhap-mon',intro:'Khi có nhiều lựa chọn và thông tin chưa đầy đủ, tác tử nên quyết định thế nào?'},
+ 5:{path:mlPath,terms:mlTerms,hash:'#may-hoc-nhap-mon',intro:'Một dự đoán được học từ đâu và làm thế nào đánh giá trên dữ liệu mới?'},
+ 6:{path:dlPath,terms:dlTerms,hash:'#hoc-sau-nhap-mon',intro:'Tín hiệu đi qua mạng thế nào và sai số giúp sửa từng trọng số ra sao?'}
 }
+let quickCourse=-1
 for(const g of Object.values(guides)){
- const names=Object.keys(g.terms).sort((a,b)=>b.length-a.length)
- g.pattern=new RegExp('(?<![\\p{L}\\d])('+names.join('|')+')(?![\\p{L}\\d])','gu')
+ const names=Object.keys(g.terms).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))
+ // Keep the leading boundary separate for browsers without lookbehind.
+ g.pattern=new RegExp('(^|[^\\p{L}\\d])('+names.join('|')+')(?![\\p{L}\\d])','gu')
 }
 function studyPath(at=chapter){
- const {path,intro}=guides[at]
+ const {path,intro,hash}=guides[at]
+ studyLink(hash)
  const completed=path.filter(([id])=>prefs.passed.includes(id)).length
  dialog('Lộ trình '+path.length+' bài nhập môn','<p>'+intro+' Chọn một bài, thử trả lời rồi bấm <b>Từng bước</b>. Chạm vào từ gạch chân để xem nghĩa.</p>'+
  '<div class="routeCount">Đã trả lời đúng '+completed+' / '+path.length+' câu dự đoán</div>'+
  path.map(([id,q],i)=>'<button class="routeItem" aria-current="'+(id===index)+'"><b>'+(prefs.passed.includes(id)?'✓':i+1)+'</b><span>'+esc(lessons[id].title)+'<small>'+esc(q)+'</small></span>'+icon('right')+'</button>').join('')+
+ '<button class="openCourseMap">Lộ trình từ cơ bản đến nâng cao '+icon('right')+'</button>'+
  '<button class="fullCourse">Xem cả '+courses[at].length+' bài '+subjects[at]+' '+icon('book')+'</button>','path')
- all('.routeItem',content).forEach((b,i)=>b.onclick=()=>{panel.close();go(path[i][0])})
+ all('.routeItem',content).forEach((b,i)=>b.onclick=()=>{quickCourse=at;panel.close();go(path[i][0])})
+ content.querySelector('.openCourseMap').onclick=()=>showRoadmap(at)
  content.querySelector('.fullCourse').onclick=()=>toc(at)
 }
 function afterQuiz(){
- const {path}=guides[chapter],i=path.findIndex(([id])=>id===index)
+ const {path}=guides[chapter],i=quickCourse===chapter?path.findIndex(([id])=>id===index):-1
  const following=courses[chapter][courses[chapter].indexOf(index)+1]
  const next=i>=0?path[i+1]?.[0]:following
  content.insertAdjacentHTML('beforeend','<button class="continueNet">'+(next?(i>=0?'Nhập môn · ':'Bài tiếp · ')+esc(lessons[next].title):'Xem lại lộ trình')+icon('right')+'</button>')
- content.lastChild.onclick=()=>{if(!next)return studyPath();panel.close();go(next)}
+ content.lastChild.onclick=()=>{if(!next)return i>=0?studyPath():showRoadmap(chapter);panel.close();go(next)}
  if(following&&following!==next){
   content.insertAdjacentHTML('beforeend','<button class="continueCourse">Theo mục lục · '+esc(lessons[following].title)+icon('right')+'</button>')
-  content.lastChild.onclick=()=>{panel.close();go(following)}
+  content.lastChild.onclick=()=>{quickCourse=-1;panel.close();go(following)}
  }
 }
 function guidedText(){
  const {pattern}=guides[chapter],seen=new Set()
- return s=>esc(s).replace(pattern,word=>{
-  if(seen.has(word))return word
+ return s=>esc(s).replace(pattern,(match,prefix,word)=>{
+  if(seen.has(word))return match
   seen.add(word)
-  return '<button class="term" aria-label="Giải thích '+word+'">'+word+'</button>'
+  return prefix+'<button class="term" aria-label="Giải thích '+word+'">'+word+'</button>'
  })
 }
 function guidedTrial(article){
- const [key,v,hint]=L.trial||netTry[index],p=L.params.find(a=>a.name===key)
+ const [key,v,hint,caption]=trialFor(index),p=L.params.find(a=>a.name===key)
+ const choice=caption||p.label+' · '+(p.options?.[v]??String(v).replace(/^(\-?\d+)\./,'$1,'))
  article.insertAdjacentHTML('beforeend','<section class="netTrial"><h4>Thử một thay đổi</h4><p>'+esc(hint)+'</p>'+
- '<button class="primary">Thử với '+esc(p.label)+' · '+esc(p.options?.[v]??v)+' '+icon('play')+'</button>'+
+ '<button class="primary">Thử với '+esc(choice)+' '+icon('play')+'</button>'+
  '<small>Thay một thông số từ bộ dữ liệu mẫu. Dùng Từng bước để theo dõi, hoặc bấm số bước để đối chiếu kết quả.</small></section>')
  article.querySelector('.netTrial button').onclick=()=>{
   panel.close()
@@ -55,7 +65,7 @@ function termDialog(word=''){
  dialog('Tra thuật ngữ · '+subjects[chapter],'<input type="search" class="search" placeholder="Tìm tên hoặc ý nghĩa…" aria-label="Tìm thuật ngữ"><dl></dl>','lexicon')
  const list=content.querySelector('dl'),field=content.querySelector('input')
  const words=Object.keys(terms).sort((a,b)=>a.localeCompare(b))
- const local=new Set([L.title,L.intro,...L.steps,L.detail].join(' ').match(pattern))
+ const local=new Set(Array.from([L.title,L.intro,...L.steps,L.detail].join(' ').matchAll(pattern),m=>m[2]))
  const show=()=>{
   const q=normalizeTitle(field.value)
   const matched=words.filter(t=>normalizeTitle(t+' '+terms[t]).includes(q))

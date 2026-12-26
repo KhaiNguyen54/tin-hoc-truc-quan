@@ -1,16 +1,17 @@
 // IDs are stable across editions. The array order is the suggested reading path.
 const aiGroups=[
- ['Tác tử và tìm kiếm trên đồ thị',[21,22,23,182,183,181,184,24,185,186]],
+ ['Tác tử và tìm kiếm trên đồ thị',[21,22,23,182,183,181,184,24,552,185,186]],
  ['Tìm kiếm cục bộ và tiến hóa',[187,188,189,190,191,192]],
  ['Trò chơi và tương tác chiến lược',[25,217,220,218,219,221,222]],
  ['Thỏa mãn ràng buộc',[43,193,194,195,196]],
  ['Logic và suy diễn',[197,198,199,200,201,202]],
  ['Biểu diễn tri thức',[204,203]],
- ['Lập kế hoạch tự động',[223,224,225,226,227]],
- ['Xác suất và suy luận chính xác',[205,206,207,208,209]],
+ ['Lập kế hoạch tự động',[223,224,225,226,227,553,555]],
+ ['Xác suất và suy luận chính xác',[205,206,207,208,209,554]],
  ['Lấy mẫu và lọc trạng thái',[210,211,212,213]],
  ['Ra quyết định khi có bất định',[214,42,228,215,216]],
- ['Robot và phối hợp đa tác tử',[229,230,231]]
+ ['Robot và phối hợp đa tác tử',[229,230,231]],
+ ['Truy xuất và kiểm tra bằng chứng',[556,557,558]]
 ]
 const aiExamples={
  21:['A(s) = {a ∣ T(s,a) nằm trong lưới và không bị chặn}','Tại C3 có bốn ô kề là C2, D3, C4 và B3.','C2 là tường. Còn 4 − 1 = 3 hành động hợp lệ.','Chọn sang phải nên T(C3, phải) = D3. Trên lưới 5 × 5 với một tường có 24 vị trí hợp lệ.'],
@@ -32,5 +33,6 @@ const aiProjects=[
  ['Chẩn đoán từ bằng chứng','Vẽ mạng hai nguyên nhân độc lập cùng gây một quan sát. Tính xác suất hậu nghiệm bằng liệt kê rồi khử biến. Kiểm tra khi biết thêm một nguyên nhân.','Nộp bảng xác suất có điều kiện với từng hàng tổng 1. Hai phép chính xác phải trả cùng kết quả. Kiểm tra quan hệ độc lập trước và sau khi quan sát nút hội tụ.'],
  ['Độ tin cậy của phép lấy mẫu','Dùng mạng mưa và vòi tưới. So sánh ước lượng với kết quả liệt kê trên nhiều dãy mẫu. Ghi số mẫu bị bỏ, sai số tuyệt đối và cỡ mẫu hiệu dụng.','Khi bằng chứng hiếm, tỉ lệ giữ mẫu có thể rất thấp. Nếu tổng trọng số bằng 0 phải báo chưa ước lượng được. Với Gibbs, báo cách khởi tạo và kiểm tra tự tương quan.'],
  ['Hành động khi có thêm thời gian','Trong hành lang ba ô, thay p và số lượt còn lại. Vẽ bảng hành động tối ưu theo ô và lượt. Xét thêm cảm biến cho biết trạng thái với một mức phí.','Ở p = 0,75 ô 2 chuyển từ dừng sang đi khi có 2 lượt. Dùng cùng bảng cũ cho mọi ô. Giá trị thông tin hoàn hảo là cận trên cho phí cảm biến có thể chấp nhận.'],
- ['Qua điểm nghẽn','Cho hai robot đi ngược chiều. Thử cả hai thứ tự ưu tiên và hai vị trí ô tránh. Xây bảng (thời gian, A, B) và đánh dấu xung đột.','Lịch khả thi phải tránh cả trùng đỉnh lẫn tráo cạnh. Lịch mẫu mất 7 nhịp. Nếu đổi vị trí ô tránh khiến thuật toán thất bại, hãy thử đổi ưu tiên trước khi kết luận không có nghiệm.']
+ ['Qua điểm nghẽn','Cho hai robot đi ngược chiều. Thử cả hai thứ tự ưu tiên và hai vị trí ô tránh. Xây bảng (thời gian, A, B) và đánh dấu xung đột.','Lịch khả thi phải tránh cả trùng đỉnh lẫn tráo cạnh. Lịch mẫu mất 7 nhịp. Nếu đổi vị trí ô tránh khiến thuật toán thất bại, hãy thử đổi ưu tiên trước khi kết luận không có nghiệm.'],
+ ['Từ truy vấn đến nguồn kiểm chứng','Với kho bốn đoạn A, B, C, D của bài RAG, hãy xếp theo hai nguồn lần lượt là ABC và BCD. Hợp nhất với c = 10, thử k = 1, 2, 3. Trả lời có trích đoạn cho từng ý.','RRF xếp B, C, A, D. Ở k = 1 chỉ có B không liên quan nên cần báo thiếu bằng chứng. Ở k = 2 biết tầng 2 nhờ C. Ở k = 3 bổ sung 8 giờ từ A, P@3 = 2/3 và R@3 = 1. Không nguồn nào xác nhận miễn phí.']
 ]

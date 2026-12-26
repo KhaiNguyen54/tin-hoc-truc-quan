@@ -1,7 +1,7 @@
 // Standalone pencil-and-paper cases. The live trace follows the current lab inputs.
 const mlExamples={
 26:['w = (1/n) Σ(yᵢ/xᵢ),  MAE = (1/m) Σ|yⱼ − wxⱼ|',
- 'Hai căn học có diện tích 40 và 50 m², giá 760 và 1 050 triệu đồng. Giữ riêng căn 60 m² giá 1 260 triệu.',
+ 'Hai căn hộ có diện tích 40 và 50 m², giá 760 và 1 050 triệu đồng. Giữ riêng căn 60 m² giá 1 260 triệu.',
  'Đơn giá là 760/40 = 19 và 1 050/50 = 21. Mỗi căn có trọng số bằng nhau nên w = 20.',
  'Dự báo căn giữ riêng là 60×20 = 1 200 triệu. Sai số tuyệt đối bằng 60 triệu. Chỉ mở nhãn 1 260 sau khi dự báo.'],
 27:['ŷ = wx + b,  L = (y − ŷ)²','Cho x = 3, y = 9, w = 2, b = 1.','Thế số cho ŷ = 2×3+1 = 7. Phần dư y − ŷ = 2.','L = 2² = 4. Nếu chỉ tăng b thêm 1, dự báo thành 8 và L giảm còn 1.'],
@@ -106,6 +106,8 @@ function notebook(id){
  }
  const isStep=s=>/^(Bước )?\d+\. /.test(s)
  const steps=paragraphs.filter(isStep).map(s=>s.replace(/^(Bước )?\d+\. /,''))
- const lead=paragraphs.find(s=>s.startsWith('Ví dụ '))||''
- return {formula:lesson.formula||lesson.code.join('\n'),steps,lead,paragraphs:paragraphs.filter(s=>s!==lead&&!isStep(s))}
+ const theory=paragraphs.filter(s=>!isStep(s))
+ // A paragraph beginning with “Ví dụ” can also specify model assumptions.
+ const lead=theory.length>2&&theory.find(s=>s.startsWith('Ví dụ '))||''
+ return {formula:lesson.formula||lesson.code.join('\n'),steps,lead,paragraphs:theory.filter(s=>s!==lead)}
 }

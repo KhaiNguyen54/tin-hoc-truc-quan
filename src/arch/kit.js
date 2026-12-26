@@ -1,4 +1,4 @@
-// This file runs in the private scope of an architecture lesson pack.
+// Shared by the independently loaded board and workshop modules.
 // Simulations are pure. Models read a snapshot and send edits to the same
 // parameter store as the form, so stepping backwards never replays mutations.
 const range=n=>Array.from({length:n},(_,i)=>i)

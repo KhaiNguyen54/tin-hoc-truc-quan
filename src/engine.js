@@ -5,11 +5,16 @@ function makeStudio(){
  const halt=()=>host?host.stop():stop()
  function mount(next){
   if(host===next)return
-  halt();cancelAnimationFrame(raf);cancelAnimationFrame(paintFrame);paintFrame=0
+  halt();cancelHover();cancelAnimationFrame(raf);cancelAnimationFrame(paintFrame);paintFrame=0
   touches.clear();active=null;last=-1;host=next
  }
  const T=THREE,V=T.Vector3,vec=(...a)=>new V(...a),scene=new T.Scene(),camera=new T.OrthographicCamera(-7,7,4,-4,.1,180)
- let canvas=document.createElement('canvas'),renderer,root=new T.Group(),last=-1,home,az,el,target,mag,contextLost=false,active,raf=0,paintFrame=0,track=[],nth=0,prev=new Map()
+ // Both renderers use the same world transforms. Update them once per paint
+ // and only revisit the label sprites after screen-space layout.
+ scene.matrixWorldAutoUpdate=false
+ let canvas=document.createElement('canvas'),renderer,root=new T.Group(),last=-1,home,az,el,target,mag,contextLost=false,active,raf=0,paintFrame=0,track=[],prev=new Map()
+ const mobile=matchMedia('(max-width: 940px), (pointer: coarse)').matches||navigator.deviceMemory<=4
+ let fallback
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),rad=Math.PI/180
  try{if(!canvas.getContext("webgl2",{alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:"low-power"})&&!canvas.getContext("webgl",{alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:"low-power"}))throw Error("Canvas");renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'})
  renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -18,17 +23,18 @@ function makeStudio(){
  canvas.setAttribute('aria-label','Cảnh 3D. Phím mũi tên để xoay, dấu cộng và trừ để thu phóng, phím 0 để đặt lại góc nhìn.')
  const light=(x,y,z,c,p)=>{let l=new T.DirectionalLight(c,p);l.position.set(x,y,z);scene.add(l);return l}
  const sun=light(-5,11,6,0xfff1d9,2.05)
- sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.019;sun.shadow.bias=-.00035
+ sun.castShadow=true;const shadowSize=mobile?512:1024
+ sun.shadow.mapSize.set(shadowSize,shadowSize);sun.shadow.normalBias=.019;sun.shadow.bias=-.00035
  Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:.2,far:32});sun.shadow.camera.updateProjectionMatrix()
  light(6,6,-6,0xc3efff,1.35);light(4,3,6,0xffeeee,.57)
  scene.add(root,new T.HemisphereLight(0xfffcf0,0xd5c8b1,1.62))
- const objects=[],materials=new Map(),geoms=new Map(),sprites=new Map()
+ const objects=[],targets=new Set(),tracked=new Set(),tags=[],materials=new Map(),geoms=new Map(),sprites=new Map()
  function attach(obj,x,y,z,parent){obj.position.set(x,y,z);(parent||root).add(obj);return obj}
  function group(x,y,z,options={},parent){
  const g=attach(new T.Group(),x,y,z,parent);g.userData=options
- if(options.click||options.drop||options.name)objects.push(g)
+ if(options.click||options.drop||options.name){objects.push(g);targets.add(g)}
  const id=options.id||options.name
- if(id&&!track.some(q=>q.key===id))track.push({g,key:id,goal:g.position.clone()})
+ if(id&&!tracked.has(id)){tracked.add(id);track.push({g,key:id,goal:g.position.clone()})}
  return g
  }
  function mesh(shape,c,x,y,z,parent){
@@ -53,10 +59,10 @@ function makeStudio(){
  return mesh(geo,c,x,y,z,parent)
  }
  function ball(x,y,z,r,c,parent){
- const o=mesh(cached('sphere',()=>new T.SphereGeometry(1,renderer?32:10,renderer?20:7)),c,x,y,z,parent);o.scale.setScalar(r);return o
+ const o=mesh(cached('sphere',()=>new T.SphereGeometry(1,renderer?(mobile?18:28):10,renderer?(mobile?12:18):7)),c,x,y,z,parent);o.scale.setScalar(r);return o
  }
  function cyl(x,y,z,r,h,c,parent){
- const o=mesh(cached('cyl',()=>new T.CylinderGeometry(1,1,1,renderer?40:12)),c,x,y,z,parent);o.scale.set(r,h,r);return o
+ const o=mesh(cached('cyl',()=>new T.CylinderGeometry(1,1,1,renderer?(mobile?20:32):12)),c,x,y,z,parent);o.scale.set(r,h,r);return o
  }
  function line(a,b,r,c,parent){
  const start=vec(...a),delta=vec(...b).sub(start),len=delta.length(),mid=start.addScaledVector(delta,.5)
@@ -67,12 +73,13 @@ function makeStudio(){
  if(!sprites.has(key)){
  let cv=document.createElement('canvas'),ctx=cv.getContext('2d'),font='bold 66px Arial,sans-serif';ctx.font=font
  cv.width=Math.ceil(ctx.measureText(String(text)).width)+44;cv.height=96;ctx.font=font
- if(bg){ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(0,0,cv.width,96,23);ctx.fill()}
+ if(bg){ctx.fillStyle=bg;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(0,0,cv.width,96,23);else ctx.rect(0,0,cv.width,96);ctx.fill()}
  ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(text),cv.width/2,50)
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace
  sprites.set(key,new T.SpriteMaterial({map:tex,depthTest:false,depthWrite:false,transparent:true}))
  }
  const m=sprites.get(key),s=new T.Sprite(m);s.scale.set(h*m.map.image.width/96,h,1);s.renderOrder=8
+ tags.push({sprite:s,anchor:vec(x,y,z),point:vec(),w:s.scale.x/2,h:h/2})
  return attach(s,x,y,z,parent)
  }
  function base(){
@@ -103,51 +110,103 @@ function makeStudio(){
  // Bound the drawing buffer even on high-DPI displays and large projectors.
  function resize(redraw=true){
  const {clientWidth:cw,clientHeight:ch}=canvas
- if(!canvas.isConnected||!cw||!ch||!home||contextLost)return
- const budget=renderer?2500000:760000
- const scale=Math.min(2.25,Math.max(devicePixelRatio,1.7),Math.sqrt(budget/(cw*ch)))
+ if(!canvas.isConnected||!cw||!ch||!home)return
+ const surface=fallback||canvas
+ const budget=renderer&&!fallback?(mobile?1250000:2500000):(mobile?420000:760000)
+ const scale=Math.min(mobile?2:2.25,Math.max(devicePixelRatio,1.7),Math.sqrt(budget/(cw*ch)))
  const w=Math.max(1,Math.floor(cw*scale)),h=Math.max(1,Math.floor(ch*scale))
- if(canvas.width!==w||canvas.height!==h){
- if(renderer)renderer.setSize(w,h,false);else{canvas.width=w;canvas.height=h}
+ if(surface.width!==w||surface.height!==h){
+ if(renderer&&!fallback)renderer.setSize(w,h,false);else{surface.width=w;surface.height=h}
  redraw=true
  }
  if(redraw)paint()
  }
- new ResizeObserver(()=>resize(false)).observe(canvas)
+ if(window.ResizeObserver)new ResizeObserver(()=>resize(false)).observe(canvas)
+ else window.addEventListener('resize',()=>resize(false))
  if(renderer){
  canvas.addEventListener('webglcontextlost',event=>{
  event.preventDefault();contextLost=true;halt()
  cancelAnimationFrame(raf);cancelAnimationFrame(paintFrame);paintFrame=0
  touches.clear();active=null
+ // Preserve controls on the original canvas while WebGL is unavailable.
+ fallback=document.createElement('canvas')
+ fallback.setAttribute('aria-hidden','true')
+ fallback.style.cssText='position:absolute;inset:0;pointer-events:none;width:100%;height:100%'
+ canvas.after(fallback)
+ canvas.style.opacity=0
+ resize()
  })
  // Three.js reinitializes the GL state before our listener. Rebuild the current step.
  canvas.addEventListener('webglcontextrestored',()=>{
- contextLost=false;prev.clear();requestAnimationFrame(()=>{if(host||L)build()})
+ fallback?.remove();fallback=null;canvas.style.opacity=''
+ contextLost=false;prev.clear();pixels=rgba=depth=null
+ requestAnimationFrame(()=>{if(host||L)build()})
  })
  }
  // A camera-only movement does not invalidate the directional-light shadow map.
  function invalidateShadows(){if(renderer)renderer.shadowMap.needsUpdate=true}
  function requestPaint(){
- if(!paintFrame&&!contextLost)paintFrame=requestAnimationFrame(paint)
+ if(!paintFrame)paintFrame=requestAnimationFrame(paint)
  }
  function reset(){az=home.yaw;el=home.elevation;mag=1;target=vec(0,home.y,0);paint()}
+ // Work in orthographic camera units. Always start at the authored anchor,
+ // never at a previous adjustment. Both renderers use the same placement.
+ const inverseParent=new T.Matrix4()
+ function placeLabels(width,height){
+  if(!tags.length)return
+  for(let i=0;i<tags.length;i++){
+   const {sprite,anchor,point,w,h}=tags[i]
+   const parent=sprite.parent.matrixWorld
+   point.copy(anchor).applyMatrix4(parent).applyMatrix4(camera.matrixWorldInverse)
+   const x=point.x,y=point.y,limitX=width/2-w-.025,limitY=height/2-h-.025
+   let px=x,py=y
+   if(mag<=1){
+    if(Math.abs(x)-limitX<.3)px=clamp(px,-limitX,limitX)
+    if(Math.abs(y)-limitY<.3)py=clamp(py,-limitY,limitY)
+   }
+   // A small overlap can be resolved by moving to the closest free edge.
+   // Keep labels near the object even when the camera is at a grazing angle.
+   for(let j=0;j<i;j++){
+    const t=tags[j],u=t.point.x,v=t.point.y
+    if(Math.abs(u-px)>=w+t.w-.009||Math.abs(v-py)>=h+t.h-.009)continue
+    let score=1.25
+    const tryPlace=(a,b)=>{
+     const cost=(a-x)**2+(b-y)**2
+     if(cost>=score||Math.abs(a)>limitX||Math.abs(b)>limitY)return
+     for(let l=0;l<=j;l++){
+      const left=tags[l]
+      if(Math.abs(left.point.x-a)<w+left.w-.009&&Math.abs(left.point.y-b)<h+left.h-.009)return
+     }
+     px=a;py=b;score=cost
+    }
+    const dx=w+t.w+.025,dy=h+t.h+.025,originX=px,originY=py
+    tryPlace(originX,v-dy);tryPlace(originX,v+dy);tryPlace(u-dx,originY);tryPlace(u+dx,originY)
+   }
+   point.x=px;point.y=py
+   if(px===x&&py===y)sprite.position.copy(anchor)
+   else sprite.position.copy(point).applyMatrix4(camera.matrixWorld).applyMatrix4(inverseParent.copy(parent).invert())
+   sprite.updateMatrixWorld()
+  }
+ }
  function paint(){
  cancelAnimationFrame(paintFrame);paintFrame=0
- if(!target||!canvas.width||contextLost)return
- let a=az*rad,b=el*rad,w=home.width/mag,h=w*canvas.height/canvas.width
+ const surface=fallback||canvas
+ if(!target||!surface.width||!surface.height)return
+ let a=az*rad,b=el*rad,w=home.width/mag,h=w*surface.height/surface.width
  Object.assign(camera,{left:-w/2,right:w/2,top:h/2,bottom:-h/2});camera.updateProjectionMatrix()
  camera.position.set(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(46).add(target)
  camera.lookAt(target);camera.updateMatrixWorld()
- if(renderer)renderer.render(scene,camera);else software()
+ scene.updateMatrixWorld()
+ placeLabels(w,h)
+ if(renderer&&!fallback)renderer.render(scene,camera);else software(surface)
  }
  // Software projection for browsers that disable WebGL. Both use the same 3D meshes and raycaster.
  let pixels,rgba,depth
  // Rasterize one triangle at a time. Reuse projected vertices across meshes and
  // frames instead of retaining a second copy of every triangle until draw time.
  const vertices=[],normal=vec(),edge=vec(),tint=new T.Color(),meshMatrix=new T.Matrix4()
- function software(){
- const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,labels=[]
- scene.updateMatrixWorld()
+ function software(surface){
+ const ctx=surface.getContext('2d'),w=surface.width,h=surface.height
  const proj=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
  if(pixels?.width!==w||pixels.height!==h){
  pixels=ctx.createImageData(w,h)
@@ -156,7 +215,6 @@ function makeStudio(){
  }else rgba.fill(0)
  depth.fill(Infinity)
  root.traverseVisible(o=>{
- if(o.isSprite){labels.push([o,o.getWorldPosition(vec()).project(camera)]);return}
  if(!o.isMesh)return
  const geo=o.geometry,p=geo.attributes.position,idx=geo.index?.array
  meshMatrix.multiplyMatrices(proj,o.matrixWorld)
@@ -188,18 +246,23 @@ function makeStudio(){
  }
  })
  ctx.putImageData(pixels,0,0)
- for(const [s,p] of labels){let u=w/(camera.right-camera.left),a=s.scale.x*u,b=s.scale.y*u;ctx.drawImage(s.material.map.image,(p.x+1)*w/2-a/2,(1-p.y)*h/2-b/2,a,b)}
+ const units=w/(camera.right-camera.left)
+ for(const {sprite,point} of tags){
+  const a=sprite.scale.x*units,b=sprite.scale.y*units
+  ctx.drawImage(sprite.material.map.image,(w-a)/2+point.x*units,(h-b)/2-point.y*units,a,b)
+ }
  }
  function keyIsRod(g){return String(g.userData.id||'').startsWith('rod')}
  function build(){
  const id=host?host.id():index
  const surface=host?host.surface:$('graphic')
- cancelAnimationFrame(raf);touches.clear();active=null;objects.length=0;root.clear()
+ cancelAnimationFrame(raf);cancelHover();touches.clear();active=null;objects.length=0;root.clear()
+ tags.length=0;tracked.clear();targets.clear()
  if(sprites.size>220||last!==id){sprites.forEach(m=>{m.map.dispose();m.dispose()});sprites.clear()}
  if(geoms.size>230||last!==id){geoms.forEach(g=>g.dispose());geoms.clear()}
  if(last!==id)prev.clear()
  if(materials.size>160||last!==id){materials.forEach(m=>m.dispose());materials.clear()}
- if(canvas.parentElement!==surface)surface.replaceChildren(canvas)
+ if(canvas.parentElement!==surface){surface.replaceChildren(canvas);if(fallback)canvas.after(fallback)}
  view();hint('Kéo nền để xoay, cuộn để thu phóng.');track=[]
  if(host)host.render(tools)
  else models[index](tools,{...values},pos,frames[pos])
@@ -208,7 +271,7 @@ function makeStudio(){
  resize()
  const moves=track.filter(({key,goal})=>prev.has(key)&&goal.distanceTo(prev.get(key))>.01).map(a=>({...a,start:prev.get(a.key)}))
  prev=new Map(track.map(a=>[a.key,a.goal]))
- if(!contextLost&&!reduced()&&moves.length){
+ if(!contextLost&&!reduced()&&moves.length&&!document.hidden){
  let t0=performance.now()
  function slide(t){let q=clamp((t-t0)/415,0,1),f=q*q*(3-2*q)
  for(let {g,goal,start} of moves){g.position.lerpVectors(start,goal,f);if(keyIsRod(g)&&goal.x!==start.x)g.position.z+=Math.sin(Math.PI*f)*(goal.x>start.x?1:-1)}
@@ -221,32 +284,69 @@ function makeStudio(){
  function hit(e){
  ray(e)
  const hits=rc.intersectObjects(objects,true)
- for(let {object:o} of hits){while(o&&o!==root){if(objects.includes(o))return o;o=o.parent}}
+ for(let {object:o} of hits){while(o&&o!==root){if(targets.has(o))return o;o=o.parent}}
  }
- function pinch(){let [a,b]=[...touches.values()];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+ let hoverFrame=0,hoverEvent
+ function cancelHover(){
+  cancelAnimationFrame(hoverFrame);hoverFrame=0;hoverEvent=null
+  canvas.style.cursor='grab'
+ }
+ function hover(){
+  hoverFrame=0
+  if(!hoverEvent||active)return
+  const o=hit(hoverEvent)
+  canvas.style.cursor=o?'pointer':'grab'
+  canvas.title=o?.userData.name||(host?host.hintText:$('modelHint').textContent)
+ }
+ canvas.onpointerleave=()=>{if(!active)cancelHover()}
+ function pinch(){
+  const [a,b]=touches.values()
+  return {dist:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),
+   x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}
+ }
  const zoom=z=>{mag=clamp(z,.5,3.8);requestPaint()}
  canvas.oncontextmenu=e=>e.preventDefault()
  canvas.onwheel=e=>{e.preventDefault();zoom(mag*Math.exp(-e.deltaY*.0018))};canvas.ondblclick=reset
  canvas.onpointerdown=e=>{
- e.preventDefault();canvas.focus({preventScroll:true});halt();cancelAnimationFrame(raf);track.forEach(({g,goal})=>g.position.copy(goal));invalidateShadows();scene.updateMatrixWorld();requestPaint();canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)
- if(touches.size>=2){if(active?.o)active.o.position.copy(active.origin);active={dist:Math.max(1,pinch()),mag};return}
+ e.preventDefault();cancelHover();canvas.focus({preventScroll:true});halt();cancelAnimationFrame(raf)
+ track.forEach(({g,goal})=>g.position.copy(goal));invalidateShadows();scene.updateMatrixWorld();requestPaint()
+ if(touches.size>=2)return
+ try{canvas.setPointerCapture(e.pointerId)}catch{return}
+ touches.set(e.pointerId,e)
+ if(touches.size===2){
+  if(active?.o)active.o.position.copy(active.origin)
+  active={...pinch(),mag,target:target.clone()}
+  return
+ }
  const pan=e.shiftKey||e.button===2,o=pan?null:hit(e)
  active={x:e.clientX,y:e.clientY,pan,o,az,el,target:target.clone()}
  if(o){
  let p=o.getWorldPosition(vec()),n=o.userData.plane==='xy'?vec(0,0,1):vec(0,1,0)
  if(Math.abs(n.dot(rc.ray.direction))<.16)n=camera.getWorldDirection(vec())
  const plane=new T.Plane().setFromNormalAndCoplanarPoint(n,p)
- active.plane=plane;active.offset=p.clone().sub(ray(e).intersectPlane(plane,vec()));active.origin=o.position.clone()
+ active.plane=plane;active.offset=p.clone().sub(ray(e).intersectPlane(plane,vec())||p);active.origin=o.position.clone()
  }
  canvas.style.cursor='grabbing'
  }
  canvas.onpointermove=e=>{
- if(!active){if(e.buttons)return;const o=hit(e);canvas.style.cursor=o?'pointer':'grab';canvas.title=o?.userData.name||(host?host.hintText:$('modelHint').textContent);return}
+ if(!active){
+  if(e.buttons||e.pointerType==='touch')return
+  hoverEvent=e
+  if(!hoverFrame)hoverFrame=requestAnimationFrame(hover)
+  return
+ }
  if(!touches.has(e.pointerId))return
  touches.set(e.pointerId,e)
- if(active.dist){if(touches.size===2)zoom(active.mag*pinch()/active.dist);return}
+ if(active.dist){
+  const p=pinch()
+  zoom(active.mag*p.dist/active.dist)
+  const u=home.width/(mag*Math.max(1,canvas.clientWidth))
+  const dx=(p.x-active.x)*u,dy=(p.y-active.y)*u
+  target.copy(active.target).add(vec(-dx,dy,0).applyQuaternion(camera.quaternion))
+  return
+ }
  let dx=e.clientX-active.x,dy=e.clientY-active.y
- if(Math.hypot(dx,dy)<3&&!active.moved)return
+ if(Math.hypot(dx,dy)<(e.pointerType==='touch'?7:3)&&!active.moved)return
  active.moved=true
  let o=active.o
  if(o?.userData.drop){
@@ -258,13 +358,19 @@ function makeStudio(){
  }else{az=active.az-dx*.44;el=clamp(active.el+dy*.38,-84,88)}
  requestPaint()
  }
- canvas.onpointerup=canvas.onpointercancel=e=>{
- touches.delete(e.pointerId);canvas.style.cursor='grab'
+ canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{
+ if(!touches.delete(e.pointerId))return
+ canvas.style.cursor='grab'
  if(!active)return
+ if(active.dist){
+  const [remaining]=touches.values()
+  active=remaining?{x:remaining.clientX,y:remaining.clientY,az,el}:null
+  return
+ }
  const {o,moved,origin}=active;active=null
  if(o){
  invalidateShadows()
- if(e.type==='pointercancel'){o.position.copy(origin);paint();return}
+ if(e.type!=='pointerup'){o.position.copy(origin);paint();return}
  if(!moved&&o.userData.click)o.userData.click()
  else if(moved&&o.userData.drop){let v=o.position.toArray();o.position.copy(origin);o.userData.drop(...v);if(o.parent)requestPaint()}
  else if(!moved&&o.userData.name)toast(o.userData.name)

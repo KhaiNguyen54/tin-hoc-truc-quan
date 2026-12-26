@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     page.wait_for_selector('.routeItem')
     page.locator('.routeItem').first.click()
     assert page.url.endswith('#bai-11')
-    assert ev('index===11 && courses[2].length===70 && netGroups.length===17')
+    assert ev('index===11 && courses[2].length===77 && netGroups.length===17')
     assert ev('!!lessons[11].sim && !lessons[342].sim && !lessons[56].sim')
     page.click('#lesson .term:text-is("TCP")')
     assert page.locator('.lexicon dt').first.inner_text()=='TCP'
@@ -56,7 +56,7 @@ with sync_playwright() as pw:
             for (const t of tabs){t.click();if(wide())return t.textContent}
             tabs[0].click()
             content.querySelector('.netTrial button').click()
-            const [key,v]=netTry[index]
+            const [key,v]=trialFor(index)
             if(values[key]!==v||pos!==0||panel.open)return 'trial'
             $('counter').click()
             if(!content.querySelector('.compare')||wide())return 'comparison'

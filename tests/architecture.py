@@ -17,7 +17,7 @@ def check(browser, gpu):
     page.goto(url + "#kien-truc-may-tinh-nhap-mon")
     page.wait_for_selector(".routeItem")
     assert ev("!!studio.renderer") == gpu
-    assert ev("index===428 && courses[0].length===100 && archGroups.length===21")
+    assert ev("index===428 && courses[0].length===107 && archGroups.length===21")
     assert ev("all('.routeItem').length===7 && $('prev').disabled")
     if not standalone:
         assert ev("!!lessons[1].sim && !lessons[3].sim && !lessons[6].sim")
@@ -37,7 +37,7 @@ def check(browser, gpu):
     click(".continueNet")
     assert "7 / 7" in page.inner_text(".routeCount")
     click(".fullCourse")
-    assert ev("all('.lessons h4').length===21 && all('.lessons .tocBtn').length===100")
+    assert ev("all('.lessons h4').length===21 && all('.lessons .tocBtn').length===107")
     page.fill(".search", "giai thua")
     page.locator(".lessons button").first.click()
     wait("index===472")

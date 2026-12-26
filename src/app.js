@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id), all=(selector,root=document)=>[...root.querySelectorAll(selector)]
 const icons={
+ route:'M6 8a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z M18 21a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z M9 5.5h8a3.25 3.25 0 1 1 0 6.5H7a3.25 3.25 0 1 0 0 6.5h8',
  flask:'M9 3h6M10 3v6l-6 9a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-9V3M7 14h10M10 17h.1M14 18h.1',
  book:'M12 6C8 3 5 3 2 4v15c3-1 6-1 10 2 4-3 7-3 10-2V4c-3-1-6-1-10 2v15',
  muted:'M11 4 5 9H2v6h3l6 5z M16 9l6 6m0-6-6 6',
@@ -32,11 +33,13 @@ let studio
 const symbol=['cpu','pc','net','bars','bot','chart','deep','mark'],color=['#396b9b','#618d69','#c77d2c','#15726e','#815b97','#c55b44','#3e81a3','#a0493a']
 const pad=n=>String(n).padStart(2,'0'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const storeKey='tinhoc3d.v1'
-let prefs={marks:[],passed:[],voice:false,reduced:false,large:false}
+let prefs={marks:[],passed:[],recent:[],last:null,voice:false,reduced:false,large:false}
 try{
  const saved=JSON.parse(localStorage.getItem(storeKey)||'{}')
  for(const key of ['marks','passed'])if(Array.isArray(saved?.[key]))prefs[key]=[...new Set(saved[key].filter(id=>order.includes(id)))]
  for(const key of ['voice','reduced','large'])prefs[key]=saved?.[key]===true
+ if(order.includes(saved?.last))prefs.last=saved.last
+ if(Array.isArray(saved?.recent))prefs.recent=courses.map((ids,i)=>ids.includes(saved.recent[i])?saved.recent[i]:null)
 }catch{}
 const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify(prefs))}catch{}}
 const small=matchMedia('(max-width:940px)'),reduced=()=>prefs.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -59,7 +62,9 @@ document.onfullscreenchange=()=>label($('expand'),document.fullscreenElement?'Th
 const panel=$('panel'),content=$('content'),big=$('big')
 function dialog(title,html,kind=''){
  stop();panel.className=kind;update('panelTitle',title);content.innerHTML=html
- if(!panel.open)panel.showModal();panel.scrollTop=0
+ if(!panel.open)panel.showModal()
+ else if(!panel.contains(document.activeElement))$('close').focus({preventScroll:true})
+ panel.scrollTop=0
 }
 $('close').onclick=()=>panel.close()
 for(const d of [panel,big])d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})
@@ -76,6 +81,7 @@ const searchIndex=new Map(courses.flatMap((ids,chapter)=>ids.map(i=>{
  return [i,normalizeTitle([title,family,subjects[chapter],alias].join(' '))]
 })))
 function toc(at=chapter){
+ quickCourse=-1
  dialog('Mục lục · '+total+' bài','<div class="subjects"></div><div class="lessons"></div>','toc')
  const buttons=content.firstChild,body=content.lastChild
  buttons.innerHTML=[...subjects,'Đã đánh dấu'].map((s,c)=>'<button class="tocBtn" aria-current="'+(at===c)+'"><i style="background:'+color[c]+'">'+icon(symbol[c])+'</i>'+s+'</button>').join('')
@@ -88,8 +94,8 @@ function toc(at=chapter){
  if(guides[at]){
   const start=document.createElement('button')
   start.className='routeShortcut'
-  start.textContent='Lộ trình 7 bài cho người mới'
-  start.onclick=()=>studyPath(at);buttons.append(start)
+  start.textContent='Lộ trình từ cơ bản đến nâng cao'
+  start.onclick=()=>showRoadmap(at);buttons.append(start)
  }
  if(groupsByChapter[at]){
  const sel=document.createElement('select');sel.className='groupSelect';sel.setAttribute('aria-label','Chuyển nhóm bài học')
@@ -115,6 +121,24 @@ function toc(at=chapter){
  all('button',body).forEach((b,n)=>b.onclick=()=>{panel.close();go(ids[n])})
 }
 $('menu').onclick=$('progress').onclick=()=>toc()
+$('paths').onclick=()=>showRoadmap()
+function rememberLesson(){
+ if(!L||prefs.last===index&&prefs.recent[chapter]===index)return
+ prefs.recent[chapter]=prefs.last=index;save()
+}
+function isStudyLink(hash){
+ return hash==='#lo-trinh'||courseRoutes.some((_,i)=>courseHash(i)===hash||guides[i].hash===hash)
+}
+function studyLink(hash){
+ if(location.hash===hash)return
+ try{history[isStudyLink(location.hash)?'replaceState':'pushState'](null,'',hash)}catch{}
+}
+function leaveMap(){
+ if(L&&isStudyLink(location.hash)){
+  try{history.replaceState(null,'','#bai-'+index)}catch{}
+ }
+}
+panel.addEventListener('close',()=>{if(!panel.open)leaveMap()})
 function updateMark(){
  const marked=prefs.marks.includes(index);$('mark').setAttribute('aria-pressed',marked)
  label($('mark'),marked?'Bỏ đánh dấu':'Đánh dấu bài')
@@ -175,7 +199,7 @@ function renderLesson(){
  $('lesson').classList.toggle('dense',[6,8,9,13,22,23,24,25,35].includes(index)||chapter===0||index>=36);$('lesson').classList.toggle('roomy',[10,11,15,16,17,18,20,21,27,28,32].includes(index));$('name').classList.toggle('long',L.title.length>=26);update('name',L.title);document.title=L.title+' · Tin học trực quan'
  const text=guides[chapter]?guidedText():esc
  if(guides[chapter]){
-  $('chapter').innerHTML+=' <button class="routeOpen">Lộ trình 7 bài '+icon('right')+'</button>'
+  $('chapter').innerHTML+=' <button class="routeOpen">Nhập môn 7 bài '+icon('right')+'</button>'
   $('chapter').querySelector('.routeOpen').onclick=()=>studyPath()
  }
  $('intro').innerHTML=text(L.intro);$('steps').innerHTML=L.steps.map(s=>'<li>'+text(s)+'</li>').join('')
@@ -300,45 +324,77 @@ function restoreLab(){
  if(big.open||$('lab').parentNode!==big)return
  document.querySelector('.spread').append($('lab'));$('zoom').innerHTML=icon('zoom');label($('zoom'),'Phóng to mô phỏng');studio.resize()}
 big.onclose=restoreLab
-// Preserve historical numbered links when the algorithm and AI chapters expand.
-const originalAlgo=[16,17,18,49,50,19,20]
-const originalAI=[21,22,23,24,25,42,43]
-const originalDL=[31,32,33,34,35,44,45,46,47,48]
-const originalArch=[1,2,3,4,5,36,37]
-const originalThree=[...originalArch,6,7,8,9,10,38,39,11,12,13,14,15,40,41]
-const originalFour=[...originalThree,...originalAlgo]
-const fifthEdition=[...originalThree,...courses.slice(3).flat()]
-const sixthEdition=[...originalThree.slice(0,14),...courses.slice(2).flat()]
-const seventhEdition=[...originalArch,...courses.slice(1).flat()]
-const oldPrefix=[...originalFour,...originalAI,...courses[5]]
-const fourthEdition=[...originalFour,...courses.slice(4).flat()]
-const previousEdition=[...oldPrefix,...originalDL]
-const thirdEdition=[...oldPrefix,...courses[6]]
-const firstEdition=previousEdition.filter(id=>id<=100)
+// Preserve historical #lesson-N bookmarks from all eight earlier editions.
+// The current book uses stable #bai-ID anchors, independent of course order.
+const legacyNumbers=[
+ 1,2,3,4,5,36,37,6,7,8,9,10,38,39,11,12,13,14,15,40,41,16,17,18,
+ 49,50,19,20,21,22,23,24,25,42,43,26,27,28,29,30,85,86,51,52,53,54,55,56,
+ 87,88,96,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,98,99,100,72,92,91,
+ 73,74,75,76,93,77,78,79,80,95,97,81,82,83,84,94,89,90,31,32,33,34,35,44,
+ 45,46,47,48,113,114,115,81,82,83,116,84,94,130,131,132,117,118,119,120,121,122,123,89,
+ 90,124,31,32,33,34,35,44,45,46,47,48,45,169,170,44,171,172,173,35,133,134,135,136,
+ 137,138,139,140,141,142,143,144,145,46,146,147,148,47,149,150,151,152,174,175,176,179,180,48,
+ 153,154,155,156,157,158,159,160,161,162,177,178,166,167,168,45,169,170,44,171,172,173,35,133,
+ 134,135,136,137,138,139,140,141,142,143,144,145,46,146,147,148,47,149,150,151,152,174,175,176,
+ 179,180,48,153,154,155,156,157,158,159,160,161,162,177,178,90,124,31,32,163,33,164,34,165,
+ 166,167,168,45,169,170,44,171,172,173,35,133,134,135,136,137,138,139,140,141,142,143,144,145,
+ 46,146,147,148,47,149,150,151,152,174,175,176,179,180,48,153,154,155,156,157,158,159,160,161,
+ 162,177,178,122,123,89,90,124,31,32,163,33,164,34,165,166,167,168,45,169,170,44,171,172,
+ 173,35,133,134,135,136,137,138,139,140,141,142,143,144,145,46,146,147,148,47,149,150,151,152,
+ 174,175,176,179,180,48,153,154,155,156,157,158,159,160,161,162,177,178,84,94,130,131,132,117,
+ 118,119,120,121,122,123,89,90,124,31,32,163,33,164,34,165,166,167,168,45,169,170,44,171,
+ 172,173,35,133,134,135,136,137,138,139,140,141,142,143,144,145,46,146,147,148,47,149,150,151,
+ 152,174,175,176,179,180,48,153,154,155,156,157,158,159,160,161,162,177,178,73,111,74,75,76,
+ 112,93,77,78,79,80,95,97,113,114,115,81,82,83,116,84,94,130,131,132,117,118,119,120,
+ 121,122,123,89,90,124,31,32,163,33,164,34,165,166,167,168,45,169,170,44,171,172,173,35,
+ 133,134,135,136,137,138,139,140,141,142,143,144,145,46,146,147,148,47,149,150,151,152,174,175,
+ 176,179,180,48,153,154,155,156,157,158,159,160,161,162,177,178,
+]
 function route(){
- const slug=location.hash.slice(1)
- const numberSlug=slug.match(/^lesson-(\d+)$/)
- return numberSlug?(firstEdition[+numberSlug[1]-1]??previousEdition[+numberSlug[1]-1]??thirdEdition[+numberSlug[1]-1]??fourthEdition[+numberSlug[1]-1]??fifthEdition[+numberSlug[1]-1]??sixthEdition[+numberSlug[1]-1]??seventhEdition[+numberSlug[1]-1]??order[+numberSlug[1]-1]):Number(slug.match(/^bai-(\d+)$/)?.[1])
+ const slug=location.hash.slice(1),n=Number(slug.match(/^lesson-(\d+)$/)?.[1])
+ return n?legacyNumbers[n-1]??order[n-1]:Number(slug.match(/^bai-(\d+)$/)?.[1])
 }
 // Share in-flight requests and ignore stale completions after navigation.
 const fetching=new Map()
+// The modules replace catalog entries. Keep the original URL and family for
+// retrying an interrupted load and only touch lessons from that one module.
+const assetsByLesson=lessons.map(l=>({pack:l?.pack,family:l?.family}))
+const packMembers=new Map()
+assetsByLesson.forEach(({pack},id)=>{
+ if(!pack)return
+ if(!packMembers.has(pack))packMembers.set(pack,[])
+ packMembers.get(pack).push(id)
+})
+function loadAsset(file,ready){
+ if(fetching.has(file))return fetching.get(file)
+ const script=document.createElement('script')
+ script.src=(document.documentElement.hasAttribute('data-cpu')?'../':'')+file
+ let timeout
+ const pending=new Promise((resolve,reject)=>{
+  timeout=setTimeout(()=>reject(Error('Tải quá lâu')),18000)
+  script.onerror=()=>reject(Error('Lỗi kết nối'))
+  script.onload=()=>{
+   try{if(ready())resolve();else reject(Error('Thiếu nội dung'))}catch(error){reject(error)}
+  }
+ }).finally(()=>{
+  clearTimeout(timeout)
+  script.onerror=script.onload=null
+  fetching.delete(file);script.remove()
+ })
+ fetching.set(file,pending)
+ document.head.append(script)
+ return pending
+}
 function loadLesson(n){
- const {pack,sim}=lessons[n]
- if(sim)return
- if(!fetching.has(pack)){
-  const script=document.createElement('script')
-  script.src=(document.documentElement.hasAttribute('data-cpu')?'../':'')+pack
-  const pending=new Promise((resolve,reject)=>{
-   script.onerror=reject
-   script.onload=()=>{
-    for(const groups of Object.values(groupsByChapter))for(const [family,ids] of groups)for(const i of ids)lessons[i].family=family
-    lessons[n].sim&&models[n]?resolve():reject()
-   }
-  }).finally(()=>{fetching.delete(pack);script.remove()})
-  fetching.set(pack,pending)
-  document.head.append(script)
- }
- return fetching.get(pack)
+ if(lessons[n].sim&&models[n])return
+ const {pack}=assetsByLesson[n]
+ return loadAsset(pack,()=>{
+  for(const i of packMembers.get(pack)){
+   if(!lessons[i]?.sim||!models[i])return false
+   lessons[i].family=assetsByLesson[i].family
+  }
+  return true
+ })
 }
 let mobileTurn,request=0
 async function go(n,hash=true){
@@ -349,13 +405,14 @@ async function go(n,hash=true){
   update('name',lessons[n].title)
   update('intro','Đang tải mô phỏng…')
  }
- if(!lessons[n].sim){
+ if(!lessons[n].sim||!models[n]){
   stop()
   const wait=setTimeout(()=>{if(ticket===request)toast('Đang tải '+lessons[n].title+'…')},450)
   try{await loadLesson(n)}catch{
    if(ticket===request){
-    dialog('Chưa tải được bài','<p>Kiểm tra kết nối để tiếp tục học '+esc(lessons[n].title)+'.</p><button class="primary">Thử lại</button>')
-    content.querySelector('button').onclick=()=>{panel.close();go(n,hash)}
+    dialog('Chưa tải được bài','<p>Kiểm tra kết nối để tiếp tục học '+esc(lessons[n].title)+'. Nếu sách vừa cập nhật, hãy tải lại trang.</p><button class="primary">Thử lại</button> <button class="reloadPage">Tải lại trang</button>')
+    content.querySelector('.primary').onclick=()=>{panel.close();if(hash)go(n);else openRoute()}
+    content.querySelector('.reloadPage').onclick=()=>location.reload()
     if(!L){
      update('intro','Chưa tải được mô phỏng. Hãy kiểm tra kết nối rồi thử lại.')
      clearTimeout(toastTimer)
@@ -370,7 +427,7 @@ async function go(n,hash=true){
  }
  if(!L){document.querySelector('.shell').inert=false;update('tip','')}
  if(L&&index===n){
-  if(hash&&location.hash===guides[chapter]?.hash)try{history.replaceState(null,'','#bai-'+n)}catch{}
+  if(hash){leaveMap();rememberLesson()}
   return
  }
  stop();document.querySelector('.turn')?.remove();mobileTurn?.cancel()
@@ -387,6 +444,8 @@ async function go(n,hash=true){
  }
  const old=flip&&clone($(rev?'lesson':'lab')),fixed=flip&&clone($(rev?'lab':'lesson'))
  index=n;renderLesson()
+ if(chapter!==quickCourse||!guides[chapter].path.some(([id])=>id===index))quickCourse=-1
+ if(hash||location.hash.startsWith('#bai-')||location.hash.startsWith('#lesson-'))rememberLesson()
  if(hash){try{history.pushState(null,'','#bai-'+index)}catch{}}
  if(flip){
  let turn=document.createElement('div');turn.className='turn';turn.setAttribute('aria-hidden','true')
@@ -404,18 +463,19 @@ const labURL=/*lab-url*/null
 /*lab-embedded*/
 function loadLab(){
  if(aiLab)return Promise.resolve()
- if(!labLoading){
-  const script=document.createElement('script')
-  script.src=(document.documentElement.hasAttribute('data-cpu')?'../':'')+labURL
-  labLoading=new Promise((resolve,reject)=>{
-   script.onerror=reject
-   script.onload=()=>aiLab?resolve():reject()
-   document.head.append(script)
-  }).finally(()=>{script.remove();labLoading=null})
- }
+ if(!labLoading)labLoading=loadAsset(labURL,()=>!!aiLab).finally(()=>{labLoading=null})
  return labLoading
 }
 async function openRoute(){
+ if(!globalThis.THREE){
+  document.querySelector('.shell').inert=true
+  const retry=()=>location.reload()
+  dialog('Chưa tải được thư viện 3D','<p>Kiểm tra kết nối rồi tải lại trang để mở sách.</p><button class="primary">Tải lại trang</button>')
+  content.querySelector('.primary').onclick=retry
+  $('tip').innerHTML='<button id="retryPage">Tải lại trang</button>'
+  $('retryPage').onclick=retry
+  return
+ }
  if(panel.open)panel.close()
  if(big.open)big.close()
  restoreLab()
@@ -445,7 +505,14 @@ async function openRoute(){
   labOpened=false;aiLab.leave()
   if(L)draw()
  }
- const guide=Object.values(guides).find(g=>g.hash===location.hash),n=route()
+ const hash=location.hash,at=courseRoutes.findIndex((_,i)=>courseHash(i)===hash)
+ if(hash==='#lo-trinh'||at>=0){
+  const dest=L?index:at<0?17:prefs.recent[at]||courses[at][0]
+  await go(dest,false)
+  if(L&&hash===location.hash)showRoadmap(at,false)
+  return
+ }
+ const guide=Object.values(guides).find(g=>g.hash===hash),n=route()
  await go(guide?guide.path[0][0]:lessons[n]?n:17,false)
  if(guide&&index===guide.path[0][0]&&L&&location.hash===guide.hash)studyPath()
 }

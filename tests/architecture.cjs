@@ -1,4 +1,4 @@
-// Reference calculations and properties for all 100 architecture lessons.
+// Reference calculations and properties for all architecture lessons.
 module.exports=({assert,near,last,lessons,archIds,archComparison})=>{
  const steps=(id,v={})=>{
   const l=lessons[id]
@@ -33,7 +33,7 @@ module.exports=({assert,near,last,lessons,archIds,archComparison})=>{
    assert.equal(!!last(id).stopReason,id===464)
   }
  }
- assert.equal(archIds.size,100)
+ assert.equal(archIds.size,107)
  assert.equal(benches,21)
  assert.equal(editors,21)
  equal(428,{bytes:24,t:6})

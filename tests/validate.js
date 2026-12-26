@@ -55,15 +55,40 @@ assert.deepEqual(courses[2],netGroups.flatMap(g=>g[1]))
 assert.equal(netGroups.length,netProjects.length)
 for(const [id] of netPath)assert.ok(netIds.has(id))
 for(const id of netIds){
- const [key,v,hint]=netTry[id],l=lessons[id],p=l.params.find(x=>x.name===key)
+ const [key,v,hint]=trialFor(id),l=lessons[id],p=l.params.find(x=>x.name===key)
  assert.ok(hint&&p&&p.value!==v,'No alternate scenario '+id)
  assert.ok(p.options?p.options[v]:v>=p.min&&v<=p.max&&(v-p.min)%(p.step||1)===0,'Invalid scenario '+id)
  assert.ok(l.formula||netExamples[id]?.[0])
 }
+assert.equal(courseRoutes.length,courses.length)
+assert.equal(mlProjects.length,mlGroups.length)
+for(const [at,ids] of courses.entries()){
+ const stages=courseStages(at),intro=guides[at].path.map(([id])=>id)
+ assert.equal(stages.length,4)
+ assert.equal(courseRoutes[at].stages.at(-1)[0],groupsByChapter[at].length)
+ assert.deepEqual(stages.flatMap(s=>s.ids),ids,'Incomplete study path '+at)
+ assert.ok(stages.every(s=>s.ids.length&&s.title&&s.goal&&s.question&&s.answer))
+ assert.ok(courseRoutes[at].needs.every(id=>order.includes(id)))
+ assert.equal(new Set(intro).size,7)
+ assert.ok(intro.every(id=>ids.includes(id)))
+}
 for(const id of order){
  const l=lessons[id],note=notebook(id)
  assert.equal(typeof models[id],'function','3D model '+id)
- assert.ok(note.paragraphs.length&&note.formula&&note.steps.length===3,'Study content '+id)
+ assert.ok(note.paragraphs.length>=2&&note.formula&&note.steps.length===3,'Study content '+id)
+ const [key,value,reason,caption]=trialFor(id),p=l.params.find(a=>a.name===key)
+ assert.ok(p&&reason&&p.value!==value,'Experiment '+id)
+ if(p.hidden)assert.ok(caption&&key==='goal'&&value>=0&&value<25&&!(l.params.find(a=>a.name==='walls').value&(1<<value)),'Grid placement '+id)
+ else if(p.options)assert.ok(p.options[value],'Option '+id)
+ else if(p.pattern)assert.ok(new RegExp(p.pattern).test(value),'Example input '+id)
+ else{
+  const step=(value-p.min)/(p.step||1)
+  assert.ok(value>=p.min&&value<=p.max&&Math.abs(step-Math.round(step))<1e-6,'Parameter bounds '+id)
+ }
+ const args=Object.fromEntries(l.params.map(a=>[a.name,a.value]))
+ const sample=l.sim({...args}),alternate=l.sim({...args,[key]:value})
+ assert.ok(firstTraceChange(l,sample,alternate)>=0,'Unchanged experiment '+id)
+ assert.equal(firstTraceChange(l,sample,sample),-1)
  assert.ok(l.quiz[1][l.quiz[2]]&&l.quiz[3]&&l.params.length,'Interaction '+id)
 }
 function last(id,updates={}){
@@ -85,6 +110,7 @@ for(const id of [...archIds,...osIds]){
  }
 }
 require('./architecture.cjs')({assert,near,last,lessons,archIds,archComparison})
+require('./workshops.cjs')({assert,near,last,lessons})
 near(last(101).pred,6.5)
 assert.deepEqual(last(102).q,[5,8])
 near(last(103).mu,2)
@@ -406,7 +432,7 @@ for(let a=1;a<=8;a++)for(let c=0;c<=7;c++){
  const {intervals,total}=last(288,{a,c})
  near(total,Array.from({length:8},(_,i)=>i).filter(i=>intervals.some(([l,r])=>i>=l&&i<r)).length)
 }
-// Run every algorithm and AI scene against a small headless drawing interface, including
+// Run every lesson scene against a small headless drawing interface, including
 // intermediate frames. Browser tests cover real meshes, raycasting and gestures.
 const aiIds=new Set(courses[4])
 for(const id of aiIds)assert.ok(lessons[id].formula||aiExamples[id]?.[0],'AI formula '+id)
@@ -446,9 +472,9 @@ for(let i of order){
  if(!f.length)throw Error('empty')
  for(let j=0;j<f.length;j++){
  let frame=f[j]
- if(archIds.has(i)||osIds.has(i)||aiIds.has(i)||algoIds.has(i)||netIds.has(i))checkGeometry(i,pp,j,frame)
+ checkGeometry(i,pp,j,frame)
  const listing=f[0].program?.lines||f[0].listing||l.code
- if(!frame.msg||!frame.stats.length||frame.line>=listing.length||frame.line<0||/undefined|NaN|Infinity/.test(frame.msg+frame.stats))throw Error('bad data '+frame.msg+' '+frame.stats)
+ if(!frame.msg||!Number.isInteger(frame.line)||!frame.stats.length||frame.line>=listing.length||frame.line<0||/undefined|NaN|Infinity/.test(frame.msg+frame.stats))throw Error('bad data '+frame.msg+' '+frame.stats)
  if(frame.score instanceof Function&&!isFinite(frame.score(1,1)))throw Error('bad score')
  }
  tot+=f.length;sims++

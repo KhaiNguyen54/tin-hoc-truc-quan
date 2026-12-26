@@ -6,10 +6,11 @@ const sortGroups=[
 ]
 const sortIds=sortGroups.flatMap(g=>g[1])
 const algoGroups=[
- ['Đo chi phí và phân tích truy hồi',[271,272]],
+ ['Đo chi phí và phân tích truy hồi',[271,542,543,272]],
  ['Tìm kiếm và xử lý dãy',[16,18,273,274,275,276]],
  ...sortGroups,
  ['Chia để trị và chọn phần tử',[277,279,280]],
+ ['Tra cứu và cập nhật dữ liệu',[544,545,546,547]],
  ['Tham lam và lập lịch',[19,268,269,270]],
  ['Quy hoạch động trên dãy và bảng',[258,20,259,260,278,261,262,263]],
  ['Quy hoạch động trên khoảng, lưới và tập',[264,265,266,267]],
@@ -17,9 +18,10 @@ const algoGroups=[
  ['Duyệt và cấu trúc đồ thị',[245,246,247,248,249]],
  ['Đường đi ngắn nhất',[250,251,252]],
  ['Tập rời và cây khung',[253,254,255]],
- ['Luồng và ghép cặp',[256,257]],
- ['Tìm mẫu trong chuỗi',[284,285,286]],
- ['Hình học tính toán và quét sự kiện',[287,288]]
+ ['Luồng và ghép cặp',[256,549,257]],
+ ['Tìm mẫu trong chuỗi',[284,285,286,548]],
+ ['Hình học tính toán và quét sự kiện',[287,288]],
+ ['Xấp xỉ và quy dẫn',[550,551]]
 ]
 const algoProjects=[
  ['Từ phép đếm tới bậc tăng','Tính chính xác C(n) = n(n+1)/2 và T(n) = 2T(n/2)+n với T(1)=1 cho n bằng 2, 4, 8 và 16. So tỉ số khi gấp đôi n.','Khi n = 8, C = 36 còn T = 32. C(2n)/C(n) tiến đến 4, T(2n)/T(n) tiến đến 2. Ghi rõ phép toán đơn vị.'],
@@ -28,6 +30,7 @@ const algoProjects=[
  ['Chọn cách sắp theo dữ liệu','So Merge, Quick, Quick ba miền, Heap và Tree trên dãy tăng và dãy toàn khóa bằng. Lập bảng ngăn xếp, số lần so và số lần ghi.','Với chốt cuối và phép so nhỏ hơn nghiêm ngặt, hai dãy đều làm Quick thường tách 0 và n−1. Kiểm tra một lượt phân hoạch của Quick ba miền khi mọi phần tử bằng nhau.'],
  ['Tách chi phí phân phối','Dùng Counting, Radix và Bucket trên [5,1,4,2,8]. Lập riêng bảng đếm, vị trí đầu ra và số lần ghi. Sau đó chạy Radix với [25,11,24,12,18].','Kết quả hai chữ số là [11,12,18,24,25]. Đừng kết luận thuật toán có 0 phép so khóa là miễn phí. Đo thêm số lần duyệt và kích thước bảng đếm.'],
  ['Một dãy, hai loại truy vấn','Dùng [5,1,4,2,8] để tìm phần tử hạng 3 và đếm nghịch thế. Thử lại khi dãy đã sắp.','Đáp án ban đầu là 4 và 4. Đầu vào tăng không còn nghịch thế nhưng hạng 3 vẫn là 4. Phân biệt truy hồi giữ một phần với truy hồi xử lý hai nửa.'],
+ ['Cập nhật tổng đoạn','Cho dãy [3,1,4,2] đánh số từ 1. Tăng phần tử 3 thêm 2 rồi tính tổng từ 2 đến 4. So đường cập nhật cây Fenwick và cây đoạn.','Giá trị mới ở 3 là 6, tổng cần hỏi 1 + 6 + 2 = 9. Fenwick tăng ô 3 và 4. Cây đoạn cập nhật lá 3, đoạn [3,4] và gốc [1,4].'],
  ['Giới hạn của tham lam','Cho ba việc [1,3), [2,5), [3,4) có điểm 2,8,2. Tối đa hóa số việc, tối đa hóa điểm và xếp tất cả với ít phòng nhất.','Chọn hai việc ngắn để tối đa số việc, chỉ chọn việc giữa để được 8 điểm. Có hai việc đồng thời nên cần và đủ hai phòng.'],
  ['Từ bài toán con đến nghiệm','Với cân nặng [2,3,4], điểm [3,4,5], sức chứa 6, điền bảng ba lô 0/1 và không giới hạn. Thử nén còn một hàng.','Bản 0/1 đạt 8 bằng 2+4, bản lặp đạt 9 bằng ba lần 2. Khi cập nhật theo từng món, quét sức chứa giảm cho 0/1 và tăng cho bản lặp.'],
  ['Thiết kế thứ tự điền bảng','So sánh thứ tự tính theo độ dài đoạn trong nhân chuỗi ma trận và theo số phần tử trong tập của Held–Karp. Vẽ đồ thị phụ thuộc với n = 4.','Đoạn chỉ phụ thuộc đoạn ngắn hơn, trạng thái đường đi phụ thuộc tập bớt một đỉnh. Báo riêng số trạng thái và số lựa chọn trên mỗi trạng thái.'],
@@ -37,7 +40,8 @@ const algoProjects=[
  ['Hai cách dựng cây khung','Trên cùng đồ thị vô hướng liên thông, sắp các cạnh để chạy Kruskal rồi đổi gốc chạy Prim. Ghi cạnh được lấy và tổng trọng số.','Mỗi cây phải có V−1 cạnh, không chu trình và có cùng trọng số tối ưu. Khi có cạnh đồng trọng số, tập cạnh kết quả có thể khác nhau.'],
  ['Ghép cặp bằng luồng','Nối nguồn tới mỗi sinh viên và mỗi đề tài tới đích với sức chứa 1. Nối các cặp hợp lệ với cùng sức chứa. Tìm ghép cực đại.','Mỗi đường tăng thêm 1 cặp. Một cạnh ngược cho phép gỡ cặp cũ. Chứng minh tối ưu bằng một lát cắt có sức chứa bằng luồng tìm được.'],
  ['Đo hiệu quả tái sử dụng ký tự','Tìm ABAC trong ABABAC bằng ba phương pháp. Ghi so sánh văn bản, tiền xử lý và bộ nhớ riêng biệt.','Cả ba trả 2. Bản trực tiếp so 9 lần, KMP quét văn bản 7 lần ngoài dựng π. Hàm Z đo trên cả chuỗi ghép.'],
- ['Trường hợp biên hình học','Tìm bao lồi khi ba điểm liên tiếp thẳng hàng. Sau đó tính độ phủ của [0,3), [3,5), [1,4). Mô tả cách xử lý dấu bằng.','Nếu loại các điểm nằm giữa cạnh, chỉ giữ hai đầu khi thẳng hàng. Độ phủ là 5. Các thay đổi bộ đếm tại cùng mốc được gộp trước khi xét đoạn kế.']
+ ['Trường hợp biên hình học','Tìm bao lồi khi ba điểm liên tiếp thẳng hàng. Sau đó tính độ phủ của [0,3), [3,5), [1,4). Mô tả cách xử lý dấu bằng.','Nếu loại các điểm nằm giữa cạnh, chỉ giữ hai đầu khi thẳng hàng. Độ phủ là 5. Các thay đổi bộ đếm tại cùng mốc được gộp trước khi xét đoạn kế.'],
+ ['Chứng nhận và cận','Đồ thị sao có tâm A nối bốn lá. Hãy đưa ra một phủ đỉnh tối ưu, một tập độc lập lớn nhất và đối chiếu phép xấp xỉ bằng ghép cặp.','Một cạnh bất kỳ cho cận dưới 1. Chọn A đạt 1 nên tối ưu. Bốn lá là tập độc lập lớn nhất. Lấy cả hai đầu của một cạnh cho phủ cỡ 2, gấp đôi tối ưu.']
 ]
 const algoExamples={
  16:['C = i+1 khi gặp lần đầu ở i, C = n khi vắng mặt','Tìm 4 trong [5,1,4,2,8]. Tại i = 0, 5 ≠ 4.','Tại i = 1, 1 ≠ 4. Đã so hai lần.','Tại i = 2, 4 = 4. Dừng với chỉ số 2 sau 2+1 = 3 lần.'],

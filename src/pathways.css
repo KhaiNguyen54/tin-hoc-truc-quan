@@ -1,0 +1,105 @@
+/* Course atlas inside the same paper dialog as the reading notebook. */
+#paths{width:auto;padding:0 1.15cqw}
+#panel.roadmap{width:800px}
+.roadmap .dialogHeader{position:sticky;top:0;z-index:2;background:var(--speck),var(--paper)}
+.roadmap #content{padding-top:14px}
+.roadmap button,.roadmap summary{white-space:normal;text-align:left;overflow-wrap:anywhere}
+.roadmap button,.roadmap summary,.path button{line-height:1.4}
+.roadmap strong{display:block}
+.roadmap .ico{flex:none}
+.roadmap small{font-size:.85em;font-weight:500}
+.roadmap summary{cursor:pointer;font-weight:600}
+.roadmap summary:focus-visible{outline:3px solid #228eb4;outline-offset:2px}
+.roadmap progress{display:block;flex:1;min-width:0;width:100%;height:7px;appearance:none;border:0;border-radius:8px;overflow:hidden;background:#dcd4be;color:var(--teal);accent-color:var(--teal)}
+.roadmap progress::-webkit-progress-bar{background:#dcd4be}
+.roadmap progress::-webkit-progress-value{background:var(--teal);border-radius:8px}
+.roadmap progress::-moz-progress-bar{background:var(--teal)}
+.roadIntro{margin:0;font-size:.94em}
+.roadSubjects{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.roadSubject,.stage{border:1px solid #d7c7a4;border-radius:13px;background:#fffaf0bd}
+.roadSubject{padding:14px 11px;justify-content:flex-start;align-items:flex-start;gap:10px}
+.roadSubject>span{min-width:0;flex:1}
+.roadSubject>span>span,.roadHero>div,.roadTools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.roadSubject>span>span{margin-top:8px}
+.roadSubject>span>small{display:block;color:#43575a;margin-top:3px}
+.roadSubject i,.stage>summary b,.roadLesson i{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--tone);color:white;flex:none}
+.roadSubject>.ico{width:1em;color:#746044}
+.roadSubject:hover,.unit>summary:hover,.roadLesson:hover,.stage>summary:hover{background:#f7eed8}
+.roadTools{margin:-6px 0 8px;gap:6px}
+.roadTools button,.roadPrep summary,.milestone summary{color:var(--teal);font-size:.94em}
+.roadHero{padding:18px 20px;background:#e1eee3;border:1px solid #a5c9b6;border-radius:13px}
+.roadHero strong{font:bold 1.41em/1.3 var(--serif);color:#164e49}
+.roadHero>div{margin:9px 0 13px}
+.roadHero button,#panel .openCourseMap{background:#105d56;color:#fffaf0;border-radius:8px;padding:10px 16px;justify-content:flex-start}
+#panel .openCourseMap{grid-column:1/-1;text-align:left;white-space:normal;margin:6px 0}
+.roadPrep{padding:0 8px}
+.roadPrep summary{padding:12px 0}
+.stage{margin-top:11px;overflow:clip}
+.stage[open]{border-color:#8ab5a9;background:#fffcf4}
+.stage>summary,.unit>summary{display:flex;align-items:center;gap:13px;list-style:none;padding:14px}
+.stage>summary::-webkit-details-marker,.unit>summary::-webkit-details-marker{display:none}
+.stage>summary b{background:#e6dac0;color:#76562e;border-radius:50%;font-weight:700}
+.stage[open]>summary b{background:#15655b;color:#fff}
+.stage[open]>summary>.ico{transform:rotate(90deg)}
+.stage>summary small{display:block;font-weight:700;color:var(--rust);font-size:.75em;text-transform:uppercase;letter-spacing:.09em}
+.stage>summary strong{font:bold 1.24em/1.25 var(--serif);color:#183f44}
+.stageScore{font-size:.86em;flex:none;width:70px;text-align:right;margin-left:auto}
+.stageScore progress{margin-top:5px}
+.stage section{padding:0 18px 16px}
+.stage section>p{margin:0;color:#40575a}
+.unit{border-top:1px solid #e4d7bd}
+.unit>summary{padding:12px 6px;color:#155651}
+.unit>summary:before{content:'+';width:1em;flex:none;text-align:center}
+.unit[open]>summary:before{content:'−'}
+.unit>summary small{color:#695538;flex:none;margin-left:auto}
+.roadLesson{width:100%;justify-content:space-between;border-radius:7px;padding:7px 10px 7px 30px;font-weight:500;font-size:.95em}
+.roadLesson i{border-radius:50%;width:24px;height:24px;background:#d1edda;color:var(--teal)}
+.roadLesson .ico{width:17px;height:17px}
+.milestone{margin-top:12px;padding:14px 17px 6px;border-radius:10px;background:#fbf0d5}
+.milestone strong{color:var(--rust)}
+#content .milestone p{margin:6px 0}
+.milestone summary{padding:10px 0}
+.roadmap :is(.unit, .stage){scroll-margin-top:90px}
+@media(max-width:940px){
+ #paths{font-size:3.35cqw;min-width:18cqw;padding:0 2cqw}
+ #paths .ico{display:none}
+ header .brand{left:48%;font-size:4.1cqw}
+ .roadHero{padding:13px}
+ .roadHero strong{font-size:1.25em}
+ .roadHero>div{gap:8px}
+ .roadHero>div small{font-size:.8em}
+ .roadHero button{width:100%}
+}
+@media(max-width:680px){
+ header .brand{display:none}
+ .bookLinks{flex:1}
+ #paths{margin-left:1.3cqw;min-width:20cqw}
+ .roadSubjects{grid-template-columns:1fr;gap:8px}
+ .roadSubject{padding:11px}
+ .roadSubject>span>span{margin-top:5px}
+ .roadmap .dialogHeader{gap:6px}
+ .roadmap .dialogHeader h2{font-size:19px}
+ .stage>summary,.unit>summary{padding:12px 8px;gap:8px}
+ .stage>summary strong{font-size:1.09em}
+ .stage>summary b{width:29px;height:29px;font-size:.9em}
+ .stage>summary .ico{width:16px}
+ .stageScore{width:46px;font-size:.78em}
+ .stage section{padding:0 10px 10px}
+ .roadLesson{padding-left:19px}
+ .milestone{padding:10px 12px 5px}
+}
+.firstDiff{width:100%;margin-top:8px;border:1px solid #86afa4;color:#155651;background:#e1eee3;border-radius:10px;padding:8px 12px;white-space:normal}
+
+.roadResume{padding:14px;gap:12px;background:#155651;color:#fffdf5;border-radius:13px;justify-content:space-between}
+.roadResume>span{flex:1}
+.roadResume small{display:block;color:#d0efe3;margin-bottom:4px}
+.roadResume:hover{background:#104844}
+.stageTabs{display:grid;grid-template-columns:repeat(4,1fr);padding:3px;gap:3px;background:#ebdfc7;border-radius:11px;margin-top:10px;scroll-margin-top:84px}
+.stageTabs button{border-radius:8px;color:#574730;font-size:.94em;padding:4px}
+.stageTabs button[aria-pressed=true]{background:#155651;color:#fff}
+.stageTabs button:hover:not([aria-pressed=true]){background:var(--paper)}
+@media(max-width:480px){
+ .stageTabs button{font-size:clamp(11px,3.4vw,14px);text-align:center;padding:2px 0}
+ .stageTabs{scroll-margin-top:92px}
+ .roadResume{padding:10px 14px}
+}

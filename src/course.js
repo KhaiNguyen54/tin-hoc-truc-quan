@@ -8,23 +8,34 @@ const curriculum=[
 ['Tối ưu và biểu diễn học sâu','Nhân ma trận, đạo hàm hàm hợp, gradient và xác thực mô hình','Goodfellow, Bengio & Courville, Deep Learning · chương 6–10 và 14. Vaswani và cộng sự, Attention Is All You Need (2017).','Kiểm chứng lan truyền ngược bằng sai phân trung tâm. Với L(w) = (2w−3)², tính gradient tại w = 1 và so với [L(w+ε)−L(w−ε)]/(2ε) cho ε = 0,001.','Gradient đúng là −4. Với hàm bậc hai, sai phân trung tâm khớp trong số học chính xác. Khi kiểm tra mạng lớn, tắt dropout, tránh điểm gãy của ReLU và quan sát sai số làm tròn khi ε quá nhỏ.']
 ]
 const mlGroups=[
- ['Nền tảng và đánh giá',[26,27,28,29,30,85,86]],
- ['Tiền xử lý và chọn mô hình',[125,126,127,128,129]],
- ['Hồi quy, tối ưu và bất định',[51,101,52,53,54,55,56,102,103,104,105,106,87,88,96]],
+ ['Nền tảng và đánh giá',[26,27,559,28,29,30,561,85,86,562]],
+ ['Tiền xử lý và chọn mô hình',[560,125,126,127,128,129,563]],
+ ['Hồi quy, tối ưu và bất định',[51,101,52,53,54,55,56,102,103,104,105,106,87,88,96,565,567]],
  ['Phân loại và biên quyết định',[57,107,58,59,60,61,62,63,64,108]],
  ['Cây quyết định và học tổ hợp',[65,66,67,68,69,70,71,98,99,100]],
  ['Phân cụm và ước lượng mật độ',[72,92,91,109,110,73,111,74,75,76,112,93]],
  ['Giảm chiều và phân rã ma trận',[77,78,79,80,95,97,113,114,115]],
  ['Bất thường, gợi ý và luật kết hợp',[81,82,83,116,84,94]],
- ['Học bán giám sát và giải thích mô hình',[130,131,132]],
- ['Mô hình chuỗi và trạng thái ẩn',[117,118,119,120]],
+ ['Học bán giám sát và giải thích mô hình',[130,131,132,566]],
+ ['Mô hình chuỗi và trạng thái ẩn',[564,117,118,119,120]],
  ['Học tăng cường',[121,122,123,89,90,124]]
 ]
 const groupsByChapter={0:archGroups,1:osGroups,2:netGroups,3:algoGroups,4:aiGroups,5:mlGroups,6:dlGroups}
 for(const [family,ids] of [...archGroups,...osGroups,...netGroups,...algoGroups,...aiGroups,...mlGroups,...dlGroups])for(let i of ids)if(lessons[i])lessons[i].family=family
+// Compare exactly what a reader sees, including a rewritten assembly listing.
+function firstTraceChange(lesson,baseline,actual){
+ const listing=seq=>seq[0].program?.lines||seq[0].listing||lesson.code
+ const before=listing(baseline),after=listing(actual)
+ for(let i=0;i<actual.length;i++){
+  const a=baseline[i],b=actual[i]
+  if(!a||a.line!==b.line||before[a.line]!==after[b.line]||a.msg!==b.msg||
+     a.stats.length!==b.stats.length||a.stats.some((s,j)=>s!==b.stats[j]))return i
+ }
+ return actual.length<baseline.length?actual.length-1:-1
+}
 function study(initial=0){
  const [title,need,reading,task,solution]=curriculum[chapter]
- const projects=({0:archProjects,1:osProjects,2:netProjects,3:algoProjects,4:aiProjects,6:dlProjects})[chapter]
+ const projects=[archProjects,osProjects,netProjects,algoProjects,aiProjects,mlProjects,dlProjects][chapter]
  const projectGroup=projects?groupsByChapter[chapter].findIndex(([,ids])=>ids.includes(index)):-1
  const [topic,project,guide]=projectGroup<0?[title,task,solution]:projects[projectGroup]
  const guided=!!groupsByChapter[chapter]
@@ -65,16 +76,21 @@ function study(initial=0){
  const args=L.params.filter(p=>!p.hidden).map(p=>esc(p.label)+' = '+esc(p.options?p.options[values[p.name]]:values[p.name]))
  if(values.source)args.push('Mã hợp ngữ đã chỉnh sửa')
  const changed=guided&&L.params.some(p=>values[p.name]!==p.value)
- let compare=''
+ let compare='',first=-1
  if(changed){
  const sample=L.sim(Object.fromEntries(L.params.map(p=>[p.name,p.value])))
  const row=(title,seq)=>'<div><b>'+title+'</b><span>'+seq.at(-1).stats.map(esc).join(' · ')+'</span></div>'
  compare='<h4>Kết quả ở bước cuối</h4><div class="compare">'+row('Mẫu ban đầu',sample)+row('Đang chọn',frames)+'</div>'
+ first=firstTraceChange(L,sample,frames)
+ if(first>=0)compare+='<button class="firstDiff">Xem khác biệt đầu tiên · Bước '+first+icon('right')+'</button>'
+ else compare+='<p class="readHint">Ở dữ liệu này, các bước và chỉ số hiển thị vẫn giống mẫu ban đầu.</p>'
  }
  article.innerHTML='<h3>Dữ liệu hiện tại</h3><p>'+args.join(' · ')+'</p>'+compare+
  '<p>Chọn một bước để mở mô hình tại thời điểm đó.</p>'+frames.map((f,i)=>'<button class="trace" aria-current="'+(pos===i)+'"><b>'+i+'</b><span>'+esc(f.msg)+'<code>'+esc(currentCode()[f.line]||'')+'</code><small>'+f.stats.map(esc).join(' · ')+'</small></span></button>').join('')
  if(chapter===0||chapter===1)addLessonComparison(article,article.querySelector('.trace').previousElementSibling)
- all('.trace',article).forEach((b,i)=>b.onclick=()=>{panel.close();studio.tools.jump(i);if(small.matches&&!big.open)$('lab').scrollIntoView()})
+ const openFrame=i=>{panel.close();studio.tools.jump(i);if(small.matches&&!big.open)$('lab').scrollIntoView()}
+ if(first>=0)article.querySelector('.firstDiff').onclick=()=>openFrame(first)
+ all('.trace',article).forEach((b,i)=>b.onclick=()=>openFrame(i))
  }
  function show(tab){
  buttons.forEach((b,i)=>b.setAttribute('aria-current',i===tab))

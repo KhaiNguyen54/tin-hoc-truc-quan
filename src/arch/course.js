@@ -2,7 +2,7 @@
 const archGroups=[
  ['Máy tính lưu và truyền gì?',[428,1,429,430,513]],
  ['Số nguyên và phần lẻ',[431,432,433,434]],
- ['Dấu phẩy động IEEE 754',[435,436,437,514]],
+ ['Dấu phẩy động IEEE 754',[435,436,437,514,521]],
  ['Từ cổng logic đến mạch tổ hợp',[438,516,439,440,441]],
  ['Mạch tuần tự và đồng hồ',[442,443,444,445]],
  ['Khối số học và logic',[446,447,448,449,515,450]],
@@ -15,12 +15,12 @@ const archGroups=[
  ['Thiết kế bộ xử lý',[475,476,477,478]],
  ['Đo hiệu năng và năng lượng',[479,480,481,482]],
  ['Đường ống và xung đột',[483,36,484,485,486]],
- ['Dự đoán và thực thi nhiều lệnh',[487,488,489,490]],
- ['Tổ chức và chính sách cache',[491,37,492,519,493,494]],
- ['Từ địa chỉ đến ô nhớ vật lý',[495,496,497,498]],
+ ['Dự đoán và thực thi nhiều lệnh',[487,522,488,489,490]],
+ ['Tổ chức và chính sách cache',[491,37,492,519,493,494,523,524]],
+ ['Từ địa chỉ đến ô nhớ vật lý',[495,496,497,498,525]],
  ['Dịch địa chỉ và đặc quyền',[499,500,501,502]],
  ['Vào ra và truyền dữ liệu',[503,504,505,506]],
- ['Song song, nhất quán và thực hành',[507,520,508,509,510,511,512]]
+ ['Song song, nhất quán và thực hành',[507,520,526,508,509,510,511,527,512]]
 ]
 const archPath=[
  [428,'CPU, bộ nhớ và thiết bị trao đổi với nhau thế nào?'],

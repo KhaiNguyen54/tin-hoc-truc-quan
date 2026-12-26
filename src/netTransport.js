@@ -521,6 +521,7 @@ lab(353,'Báo nghẽn chủ động ECN','Explicit Congestion Notification ECT C
  'q = số gói chờ|đầy → bỏ|q ≥ K → đánh dấu hoặc bỏ|CE → ACK có ECE|giảm cửa sổ, báo CWR',
  'Trong mô hình, báo nghẽn khi q ≥ K, cwnd mới = max(2, ⌊cwnd/2⌋) MSS khi nhận ECE',
  ['ECN cho phép router đánh dấu CE trong tiêu đề IP thay vì loại gói hỗ trợ ECN khi báo nghẽn sớm. Nếu hàng đầy thì gói vẫn bị loại. Máy nhận TCP phản hồi cờ ECE và bên gửi dùng CWR báo đã phản ứng.',
+ 'Hai bit ECN ở IP biểu diễn Not-ECT, ECT(0), ECT(1) hoặc CE. Khi hai đầu đã thỏa thuận ECN, ECT báo gói có thể nhận dấu. Router đổi ECT thành CE khi gặp nghẽn sớm. Tín hiệu phản hồi cần đi ngược về đúng bên gửi.',
  'Ví dụ TCP kiểu Reno với ECN cổ điển theo RFC 3168, cwnd ban đầu 10 MSS, chỉ xét một tín hiệu trong một cửa sổ. Ngưỡng cố định 4 là quy tắc hàng đợi minh họa. Nhánh mất gói dừng trước khi TCP phát hiện mất.'],
  ['Có 5 gói chờ trong 8 chỗ. Ngưỡng báo là 4, gói mới hỗ trợ ECN.',
  '5 ≥ 4 nhưng 5 < 8. Router đánh dấu CE và đưa vào hàng, số gói lên 6.',

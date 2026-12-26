@@ -446,3 +446,27 @@ body{background-size:auto 100lvh;background-color:#be8247}
  .rvEditor textarea{font-size:16px}
 }
 #editRV[hidden]{display:none}
+
+/* Leave the entire model available for touch, even near its right edge. */
+@media(max-width:560px){
+ #stage3,#big #stage3{flex-direction:column;align-items:center}
+ #stage3 #graphic,#big #stage3 #graphic{width:108%;flex:none}
+ #cam,#big #cam{position:static;display:flex;gap:8px;align-self:center}
+ #cam button,#big #cam button{width:44px;height:40px;border-radius:9px;font-size:19px}
+ #help3,#jump,#more,#counter{min-height:36px}
+ #help3,#jump,#more{font-size:clamp(11px,3.45vw,15px)}
+ #zoom{min-width:36px;min-height:36px}
+ #params label{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ #params label :is(input,select){min-width:0}
+ #playback,#big #playback{display:grid;grid-template-columns:1fr 1fr 2.1fr 1fr 1.18fr;gap:clamp(3px,1.1vw,6px);align-self:stretch}
+ #lab #playback button,#big #lab #playback button{width:100%;min-width:0;max-width:none;padding:0;gap:.25em}
+ #lab #playback #play,#big #lab #playback #play{min-width:0!important}
+ #playback #speed{font-size:.91em}
+ .code div{font-size:clamp(11px,3.17cqw,15px)}
+ .large .code div{font-size:clamp(12px,3.6cqw,17px)}
+ .large :is(#steps,#question,#caption){font-size:clamp(16px,4.4cqw,21px)}
+ #intro{text-wrap:pretty}
+}
+@media(max-width:359px){
+ #playback #play .ico,.lineHead #more .ico{display:none}
+}

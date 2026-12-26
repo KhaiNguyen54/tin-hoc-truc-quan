@@ -14,7 +14,7 @@ template = (src/"book.html").read_text()
 leaves = template.split('<div class="spread">')[1].split('</section></div>')[0]
 leaf_ids = re.findall(r'id="(\w+)"', leaves)
 css = re.sub(r'#('+'|'.join(leaf_ids)+r')\b', r':is(#\1,[data-copy="\1"])',
-             (src/"book.css").read_text())
+             (src/"book.css").read_text()+"\n"+(src/"pathways.css").read_text())
 licenses = "\n".join(f.read_text() for f in sorted(src.glob("*LICENSE*")))
 
 def read(names):
@@ -47,6 +47,13 @@ packs = {
     "arch-cpu": "arch/cpu arch/pipeline",
     "arch-memory": "arch/cacheEngine arch/cache arch/memory",
     "arch-io": "arch/machine arch/cacheEngine arch/io arch/parallel",
+    "arch-performance": "workshop/architecture",
+    "os-kernel": "workshop/systems",
+    "net-path": "workshop/network",
+    "algo-index": "workshop/algorithms",
+    "ai-evidence": "workshop/ai",
+    "ml-audit": "workshop/ml",
+    "dl-inference": "workshop/dl",
     "process": "osProcess",
     "scheduling": "osScheduling",
     "memory": "osMemory",
@@ -64,8 +71,16 @@ packs = {
     "transport": "netTransport",
     "services": "netApplication",
 }
-engine = read("engine")
-shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse arch/course arch/terms studyGuide course")
+# Both the original boards and the new lab packs share one set of primitives.
+# Private closures keep subject-specific simulation names out of global scope.
+primitives = ("range,fmt,bits,hex,sign,num,opt,frame,quiz,lines,lab,"
+              "ink,teal,slate,steel,cream,white,gold,copper,mint,orange,blue,purple,red,colors,"
+              "xx,between,board,walk,rack,stepsView,meters,posts,station,link,matrix,sequence,"
+              "stepPick,maxId,totalOfValues,meanOf,labelPct")
+kit = ("const workshopKit=(()=>{\n"+read("arch/kit workshop/scene")
+       +"\nreturn {"+primitives+"}\n})();")
+engine = read("engine")+"\n"+kit
+shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse arch/course arch/terms learningGuides pathways studyGuide course")
 app = read("app")
 # Restrict the lab bundle to our own local sources. Neither build loads any AI weights.
 lab_files = "python domain arrays math trees grid network paths scatter optimizer intent plan scene story downloads model cache threads study assistant ui".split()
@@ -79,11 +94,16 @@ web_app = app.replace("/*lab-url*/null",json.dumps(lab_url))
 offline_app = app.replace("/*lab-embedded*/",lab_code.replace("</script",r"<\/script"))
 
 three = read("three.min")
-# Keep shared board helpers private to each lazily requested architecture pack.
+questions = json.loads((src/"workshop/questions.json").read_text())
 def lesson_pack(name, files):
-    if name.startswith("arch-"):
-        return ";(()=>{\n"+read("arch/kit "+files)+"\n})()"
-    return read(files)
+    if name.startswith("arch-") or files.startswith("workshop/"):
+        return ";(({"+primitives+"})=>{\n"+read(files)+"\n})(workshopKit)"
+    source = read(files)
+    # Ship the experiment questions with their own subject, outside the main bundle.
+    if name in questions:
+        prompts = json.dumps(questions[name],ensure_ascii=False)
+        source += "\n;for(const [id,text] of Object.entries("+prompts+"))lessons[id].experiment=text"
+    return source
 blocks = {name:lesson_pack(name,files) for name,files in packs.items()}
 
 # A single offline file uses the same source as the web modules.
@@ -94,7 +114,7 @@ Path("Mo-phong.html").write_text(offline+"\n<!-- "+licenses.replace("--","—")+
 Path("public/Mo-phong.html").write_bytes(Path("Mo-phong.html").read_bytes())
 
 # Collect actual registered IDs using Node, also used in CI for validation.
-collect = ["'use strict';const lessons=[],models=[],catalog=[];"]
+collect = ["'use strict';const lessons=[],models=[],catalog=[];",kit]
 for name,source in blocks.items():
     url = publish(name+".js","'use strict';\n"+source)
     collect.extend([source, "lessons.forEach(({title,alias},i)=>{catalog[i]??={title,alias,pack:'"+url+"'}})"])

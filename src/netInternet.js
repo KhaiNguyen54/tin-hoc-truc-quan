@@ -397,6 +397,7 @@ lab(320,'Chuyển mạch nhãn MPLS','label switched path LSP LFIB push swap pop
  'push(outer)|swap(LFIB[outer])|pop()|forward_IP()',
  'Một mục nhãn = 20 + 3 + 1 + 8 = 32 bit\nKích thước = L_IP + 4 × số nhãn (byte)',
  ['Một mục MPLS gồm giá trị nhãn, trường lớp lưu lượng TC, bit đáy chồng S và TTL. Nhãn thường chỉ có ý nghĩa cục bộ. Hai liên kết liên tiếp có thể mang nhãn khác nhau cho cùng một lớp chuyển tiếp FEC.',
+ 'Router biên vào phân loại gói theo FEC rồi gắn nhãn. Trong lõi, bảng LFIB ánh xạ nhãn đến sang cổng ra và thao tác trên đỉnh chồng nhãn. Nếu có nhiều nhãn, bóc nhãn ngoài có thể để lộ một nhãn khác thay vì tiêu đề IP.',
  'Ví dụ dùng một nhãn trên đường đã thiết lập sẵn. Router áp chót bóc nhãn (PHP) nên biên ra nhận lại gói IP. Tra cứu nhãn không tự đảm bảo chất lượng dịch vụ. Cần tính cả phần tăng thêm khi kiểm tra MTU.'],
  ['Gói IP 1000 byte được đẩy nhãn 20. Kích thước mới 1000 + 32/8 = 1004 byte.','LFIB ánh xạ 20 → 120. Đổi nhãn nhưng vẫn chỉ có một mục, giữ nguyên 1004 byte.','Router áp chót bóc 4 byte. Biên ra nhận 1000 byte.'],
  ['Hai nhãn thêm bao nhiêu byte?',['4','8','20'],1,'Hai mục, mỗi mục 32 bit, là 64 bit tức 8 byte.'],
