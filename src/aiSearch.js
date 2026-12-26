@@ -697,8 +697,9 @@
        const add=tau.map((a,j)=>4*choices.filter(x=>x===j).length/lens[j])
        const next=tau.map((a,j)=>(1-rho)*a+add[j])
        const explain=j=>'τ'+(j?'B':'A')+'′ ≈ '+fmt(1-rho)+'×'+fmt(tau[j])+' + '+fmt(add[j])+' ≈ '+fmt(next[j])
+       const calculation=explain(0)+'. '+explain(1)+'.'
        tau=next
-       emit(3,explain(0)+'. '+explain(1)+'.')
+       emit(3,calculation)
        emit(4,'P(A) sau vòng '+t+' là '+fmt(probability(),4)+', P(B) là '+fmt(1-probability(),4)+'. '+(t===4?'Kết thúc sau 12 lượt kiến.':'Dùng cho ba kiến tiếp theo.'))
      }
      return out

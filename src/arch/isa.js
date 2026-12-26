@@ -6,18 +6,19 @@ function machineBoard(b,p,k,s){
  const reg=(n,fallback)=>n===undefined?fallback:'x'+n+' · '+abi[n]
  b.chip(-4.18,-1.72,2.3,'PC',hex(pc),stopReason?orange:blue,b.go(k-1))
  b.chip(-1.41,-1.72,2.49,reg(rs1,'Nguồn'),rs1===undefined?'—':short(s.inputs?.[0]??regs[rs1]),mint,b.go(k-1))
- b.chip(1.42,-1.72,2.43,name.toUpperCase(),hex(oldpc),gold,b.go(k+1))
+ b.chip(1.42,-1.72,2.43,name.toUpperCase(),s.pending?.label??hex(oldpc),gold,b.go(k+1))
  b.chip(4.2,-1.72,2.42,reg(dest,'Đích'),dest===undefined?'—':short(regs[dest]),written?orange:purple,b.go(k+1))
  b.wire([[-4.15,-1.72],[4.15,-1.72]],!!k)
  b.wire([[1.4,-1.02],[1.4,-.41],[0,-.41],[0,.38]],!!access,access?.write?orange:mint)
- const start=between(focus&~3,0,ramSize-8)
+ const region=s.pending??access
+ const start=between((region?.addr??focus)&~3,0,ramSize-8)
  for(const j of range(8)){
-  const addr=start+j,on=access&&addr>=access.addr&&addr<access.addr+access.len
+  const addr=start+j,on=region&&addr>=region.addr&&addr<region.addr+region.len
   const action={name:'Tìm lần ghi tại '+hex(addr),click:()=>{
    const i=frames.findLastIndex((f,h)=>h<=k&&f.state.access?.write&&addr>=f.state.access.addr&&addr<f.state.access.addr+f.state.access.len)
    b.jump(i<0?0:i)
   }}
-  const g=b.tile(xx(j,8),.38,1.23,hex(mem[addr],2).slice(2),on?access.write?orange:mint:steel,action,on?.62:.37)
+  const g=b.tile(xx(j,8),.38,1.23,hex(mem[addr],2).slice(2),on?s.pending?gold:access.write?orange:mint:steel,action,on?.62:.37)
   b.label(0,.51,.75,hex(addr).slice(2),.39,ink,g,1.25)
  }
 }
@@ -36,7 +37,7 @@ function openRV(sample){
  const {regs,mem,pc,oldpc,focus,word,written,access,stopReason}=state
  const prev=frames[pos-1]?.state
  const bytes=(data,i,n)=>Array.from(data.subarray(i,i+n),b=>hex(b,2).slice(2)).join(' ')
- const delta=written?'x'+written+' ('+abi[written]+') '+prev.regs[written]+' → '+regs[written]:
+ const delta=state.pending?frames[pos].msg:written?'x'+written+' ('+abi[written]+') '+prev.regs[written]+' → '+regs[written]:
   access?.write?'RAM '+hex(access.addr)+' · '+bytes(prev.mem,access.addr,access.len)+' → '+bytes(mem,access.addr,access.len):
   pos?'PC '+hex(oldpc)+' → '+hex(pc):'Trạng thái ban đầu'
  const regRows=(r)=>abi.map((name,j)=>'<span'+(state.written===j?' class="changed"':'')+'><b>x'+j+' · '+name+'</b>'+r[j]+'<small>'+hex(r[j],8)+'</small></span>').join('')

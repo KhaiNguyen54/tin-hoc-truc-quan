@@ -13,11 +13,20 @@ function checkWeb(){
   const context=vm.createContext()
   vm.runInContext(core,context)
   vm.runInContext(fs.readFileSync('public/'+file,'utf8'),context)
-  const loaded=vm.runInContext('({lessons,models})',context)
+  const loaded=vm.runInContext('({lessons,models,notebook,sortIds,sortComparison})',context)
+  if(loaded.sortIds.some(id=>catalog[id].pack===file)){
+   const benchmark=loaded.sortComparison('2, 2, 1, 3, 4')
+   if(benchmark.length!==19||benchmark.some(r=>r.sorted.join()!=='1,2,2,3,4'))
+    throw Error('Incomplete sorting benchmark in '+file)
+  }
   for(const [id,l] of catalog.entries())if(l?.pack===file){
    if(l.title!==loaded.lessons[id].title||!loaded.lessons[id].sim||!loaded.models[id]||
-      l.reading||!loaded.lessons[id].reading?.trim())
+      l.reading||l.review||!loaded.lessons[id].reading?.trim()||!loaded.lessons[id].review?.solution)
     throw Error('Incomplete web module '+file+' for lesson '+id)
+   const {params,sim,review}=loaded.lessons[id]
+   const values=Object.fromEntries(params.map(p=>[p.name,review.inputs[p.name]??p.value]))
+   if(!sim(values)[review.step]||loaded.notebook(id).steps.length!==3)
+    throw Error('Cannot open exercise '+id+' directly in '+file)
   }
  }
 }
@@ -502,7 +511,7 @@ for(let i of order){
  let vs=a.pattern?['1 1 1 1 1','5 4 3 2 1','1, 2, 3, 4, 5']:a.options?a.options.map((_,i)=>i):[a.min,a.max,a.value]
  opts=opts.flatMap(x=>vs.map(y=>({...x,[a.name]:y})))
  }
- for(const x of [p,...opts]){
+ for(const x of [p,l.review.inputs,...opts]){
  let pp={...p,...x}
  try{
  const f=frames=l.sim(pp)

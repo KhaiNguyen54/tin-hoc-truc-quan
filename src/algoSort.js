@@ -5,11 +5,6 @@
  const letters='ABCDE'
  const identity=r=>r.v+letters[r.id]
  const summary=a=>'['+a.map(r=>r.v).join(', ')+']'
- const param=wide=>({
-   name:'a',label:'Dãy số',value:wide?'25, 11, 24, 12, 18':'5, 1, 4, 2, 8',
-   pattern:wide?'^\\s*[1-9][0-9]?(?:[ ,]+[1-9][0-9]?){4}\\s*$':'^\\s*[1-9](?:[ ,]+[1-9]){4}\\s*$',
-   hint:'Nhập 5 số từ 1 đến '+(wide?99:9)+', cách nhau bằng dấu phẩy hoặc khoảng trắng.'
- })
  const note=(theory,lead,b1,b2,b3,more,ref)=>[theory,'Ví dụ '+lead,'Bước 1. '+b1,'Bước 2. '+b2,'Bước 3. '+b3,more,'Đọc thêm '+ref+'.'].join('\n')
  const knuth='Knuth, The Art of Computer Programming, tập 3, mục 5.2.'
  const clrs='Cormen, Leiserson, Rivest và Stein, Introduction to Algorithms, ấn bản 4, chương '
@@ -33,7 +28,7 @@
    return {get a(){return a},replace(b){a=b},compare,emit,swap,store,finish}
  }
  function register(id,lesson,sort,model=conveyor){
-   lessons[id]={...lesson,params:[param(id===238)],sim:({a})=>sort(recorder(a))}
+   lessons[id]={...lesson,params:[algoArray(id===238)],sim:({a})=>sort(recorder(a))}
    models[id]=(d,p,k,f)=>model(d,p,f.state,id)
  }
  register(232,{

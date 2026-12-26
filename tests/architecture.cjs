@@ -92,6 +92,16 @@ module.exports=({assert,near,last,lessons,archIds,archComparison})=>{
  equal(444,{count:2})
  equal(445,{min:8,f:125,slack:2})
  equal(2,{pc:260,word:0x002081b3,x3:8})
+ for(const id of [3,4,464]){
+  const [start,preview,done]=state(id)
+  assert.equal(preview.pc,start.pc)
+  assert.deepEqual(preview.regs,start.regs)
+  assert.deepEqual(preview.mem,start.mem)
+  assert.ok(preview.pending && !done.pending)
+  const custom=state(id,{source:'add x5,x1,x2'})
+  assert.equal(custom.length,2)
+  assert.equal(custom[1].count,1)
+ }
  assert.equal(reg(3,3),8)
  assert.equal(reg(451,5),9)
  assert.deepEqual([...last(452).regs.slice(7,9)],[1,0])

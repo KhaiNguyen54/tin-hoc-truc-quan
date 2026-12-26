@@ -132,8 +132,10 @@ lab(358,'Phân mảnh và dồn bộ nhớ','compaction relocation phân mảnh 
  const size=[3,4,2],at=[0,5,12],f=[]
  let copied=0
  const gaps=()=>at.map((a,i)=>[a+size[i],(at[i+1]??16)-a-size[i]])
- const add=(l,m,start=-1)=>f.push(step(l,m,['Còn '+(7-(start>=0?n:0))+' KiB','Chép '+copied+' KiB'],{at:[...at],size,copied,start}))
+ const add=(l,m,start=-1,largest=null)=>f.push(step(l,m,['Còn '+(7-(start>=0?n:0))+' KiB','Chép '+copied+' KiB'],{at:[...at],size,copied,start,largest}))
  add(0,'Ba khoảng trống 2, 3, 2 KiB. Tổng trống 7 KiB.')
+ const largest=gaps().reduce((a,b)=>a[1]>=b[1]?a:b)
+ add(1,'Vùng lớn nhất bắt đầu ở '+largest[0]+' KiB, dài '+largest[1]+' KiB. So với yêu cầu '+n+' KiB.',-1,largest)
  const fit=()=>gaps().find(([,len])=>len>=n)?.[0]??-1
  if(fit()>=0)add(1,'Có chỗ tại '+fit()+' KiB. Cấp ngay, không cần dời khối.',fit())
  else if(move||n>7)add(1,n>7?'Yêu cầu lớn hơn tổng trống. Dồn cũng không đủ.':'Vùng lớn nhất chỉ 3 KiB, không được dồn.')
@@ -156,6 +158,7 @@ lab(358,'Phân mảnh và dồn bộ nhớ','compaction relocation phân mảnh 
   tag(d,(1-n)*dx/2,.26,1.21,a,ink,g)
  }
  s.at.forEach((x,i)=>block(i,x,s.size[i],[blue,violet,blue][i],'PQR'[i]))
+ if(s.largest)block(3,...s.largest,gold,s.largest[1]+' KiB trống')
  if(s.start>=0)block(3,s.start,p.n,mint,'Mới')
 })
 lab(359,'Hệ khối đôi Buddy','buddy allocator split coalesce internal fragmentation XOR',
@@ -208,19 +211,22 @@ lab(360,'Phân đoạn và kiểm tra biên','segmentation base limit bounds che
  ['Đoạn dài 32 byte, độ lệch cuối hợp lệ?',['31','32','33'],0,'Byte đầu có độ lệch 0, byte thứ 32 có độ lệch 31.'],
  [slider('off','Độ lệch',42,0,128),choice('seg','Đoạn','Dữ liệu','Mã','Ngăn xếp')],['off',64,'Độ lệch bằng đúng chiều dài đoạn. MMU có thực hiện phép cộng không?'],({off,seg})=>{
  const base=[1200,512,2048][seg],limit=[64,128,32][seg],ok=off<limit,pa=ok?base+off:null
- const f=[],add=(l,m)=>f.push(step(l,m,['Nền '+base,'Dài '+limit,'Lệch '+off],{base,limit,ok,pa}))
+ const f=[],add=(l,m,stage)=>f.push(step(l,m,['Nền '+base,'Dài '+limit,'Lệch '+off],{base,limit,ok,pa:stage==='read'?pa:null,stage}))
  add(0,'Tra bảng đoạn, lấy địa chỉ nền '+base+' và giới hạn '+limit+' byte.')
- add(1,ok?off+' < '+limit+' nên đọc được.':off+' ≥ '+limit+'. Dừng trước khi đọc RAM.')
- if(ok)add(2,'Địa chỉ vật lý '+base+' + '+off+' = '+pa+'.')
+ add(1,'Độ lệch hợp lệ từ 0 đến '+(limit-1)+'. Vùng này chiếm các địa chỉ '+base+' đến '+(base+limit-1)+'.','bounds')
+ add(1,ok?off+' < '+limit+' nên đọc được.':off+' ≥ '+limit+'. Dừng trước khi đọc RAM.','check')
+ if(ok)add(2,'Địa chỉ vật lý '+base+' + '+off+' = '+pa+'.','read')
  return f
 },(d,p,k,s,t)=>{
  d.view(0,40,1.05,14)
- heading(d,k===0?'Độ lệch '+p.off:s.ok?k===1?'Trong giới hạn':'PA = '+s.pa:'Vi phạm giới hạn',k&&!s.ok?red:paper)
+ const bound=s.stage==='bounds',failed=s.stage==='check'&&!s.ok
+ heading(d,!k?'Độ lệch '+p.off:bound?'Địa chỉ '+s.base+'…'+(s.base+s.limit-1):failed?'Vi phạm giới hạn':s.stage==='read'?'PA = '+s.pa:'Trong giới hạn',failed?red:paper)
  chips(d,t,[['Dữ liệu',0],['Mã',1],['Ngăn xếp',2]].map(([n,i])=>[n,p.seg===i?gold:ice,[1200,512,2048][i]+' + '+[64,128,32][i]+' B']),-1.52,'seg')
  const width=9.6*s.limit/128
  d.box(0,.18,.89,9.8,.31,.72,ink)
  d.box(-4.8+width/2,.4,.89,width,.24,.7,blue)
- marker(d,-4.8+p.off*9.6/128,.91,.89,p.off,!k?gold:s.ok?mint:red)
+ const offset=bound?s.limit-1:p.off
+ marker(d,-4.8+offset*9.6/128,.91,.89,offset,!k||bound?gold:s.ok?mint:red)
 })
 lab(361,'Phân trang hai cấp','multilevel paging page directory page table VPN PTE PFN offset',
  'Thay một bảng trang lớn bằng thư mục và các bảng con. Ba nhóm bit địa chỉ dẫn tới byte cần đọc.',

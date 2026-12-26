@@ -124,10 +124,13 @@ def follow_paths(browser, width, height):
 def recover(browser):
     page = browser_page(browser, 360, 740)
     page.route("**/ml-audit-*.js", lambda route: route.abort(), times=1)
-    page.goto(url + "#bai-562")
+    page.goto(url + "#thu-suc-562")
     page.wait_for_selector(".reloadPage")
     page.click("#content .primary")
-    page.wait_for_function("index===562&&!!L&&!panel.open")
+    page.wait_for_function("index===562&&!!L&&panel.open&&!!content.querySelector('.reviewAnswers')")
+    assert page.evaluate("content.textContent.includes(L.review.question)")
+    page.click("#close")
+    page.wait_for_function("!panel.open&&location.hash==='#bai-562'")
     ev = page.evaluate
     assert ev("!document.querySelector('.shell').inert")
     assert ev("lessons[563].family && fetching.size===0")
@@ -148,7 +151,8 @@ def recover(browser):
     page.route("**/three-*.js", lambda route: route.abort(), times=1)
     page.goto(url + "#bai-558")
     page.wait_for_selector("#retryPage")
-    page.click("#content .primary")
+    with page.expect_navigation(wait_until="domcontentloaded"):
+        page.click("#content .primary")
     page.wait_for_function("index===558 && !!studio")
     page.close()
     page = browser_page(browser, 320, 640)
@@ -156,13 +160,15 @@ def recover(browser):
     page.goto(url + "#bai-17")
     page.wait_for_selector("#retryBook")
     assert page.evaluate("document.querySelector('.shell').inert")
-    page.click("#retryBook")
+    with page.expect_navigation(wait_until="domcontentloaded"):
+        page.click("#retryBook")
     page.wait_for_function("index===17 && !!studio")
     page.route("**/ml-audit-*.js", lambda route: route.abort(), times=1)
     page.evaluate("go(567)")
     page.wait_for_selector(".reloadPage")
     assert page.evaluate("index===17")
-    page.click(".reloadPage")
+    with page.expect_navigation(wait_until="domcontentloaded"):
+        page.click(".reloadPage")
     page.wait_for_function("location.hash==='#bai-567' && index===567 && !!studio")
     assert not errors, errors
     print("Recovered interrupted script, first load, navigation, retired module and 3D library", flush=True)

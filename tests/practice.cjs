@@ -58,13 +58,37 @@ module.exports=({assert,lessons,order,guides})=>{
   [44,[0,s=>s.t===1 && Math.abs(s.next-4.5)<1e-6]],
   [35,[1,s=>s.S===3 && s.F.slice(0,3).every(v=>v===1)]],
  ])
+ const references=require('./practice-answers.json')
+ const prompts=new Set(),explanations=new Set(),titles=new Set()
+ const aco=lessons[192].sim({len:9,rho:.5})
+ assert.equal(lessons[192].review.solution[1][0],5)
+ assert.deepEqual(aco[5].state.tau,[3.5,.5])
+ assert.ok(aco[5].msg.includes('0,5×1 + 3 ≈ 3,5'),'Pheromone update uses previous quantity')
+ let count=0
+ // These traces separate calculation from its effect on the visible machine.
+ const intermediate=new Map([
+  [3,s=>s.pending.sum===5 && s.regs[0]===0 && s.count===0],
+  [4,s=>s.pending.label==='01 02 00 00' && s.mem[0x108]===0 && s.count===0],
+  [464,s=>s.pending.addr===66 && s.pending.len===2 && s.regs[6]===0 && !s.access],
+  [24,s=>s.estimate.dx===4 && s.estimate.dy===4 && s.h===8 && !s.seen.length],
+  [321,s=>s.routes.join()==='1' && s.count===0],
+  [325,s=>s.processing && s.time===40],
+  [358,s=>s.largest.join()==='9,3' && s.start===-1],
+  [360,s=>s.stage==='bounds' && s.limit===64 && s.pa===null]
+ ])
  const starter=Object.values(guides).flatMap(g=>g.path.map(([id])=>id))
  for(const id of starter)assert.ok(cases.has(id),'Missing starter problem '+id)
  for(const id of order){
-  const {review:r,params,sim}=lessons[id]
-  if(!r&&!cases.has(id))continue
-  assert.ok(r?.title&&r.question&&r.why&&r.limit&&r.inputs,'Incomplete exercise '+id)
-  assert.ok(r.choices[r.answer]&&new Set(r.choices).size===3)
+  const {review:r,params,sim,quiz}=lessons[id]
+  assert.ok(r?.title?.trim()&&r.question?.trim()&&r.inputs,'Incomplete exercise '+id)
+  assert.ok(!prompts.has(r.question)&&r.question!==quiz[0],'Repeated exercise '+id)
+  prompts.add(r.question)
+  assert.ok(!titles.has(r.title),'Repeated exercise title '+id)
+  titles.add(r.title)
+  assert.ok(Number.isInteger(r.answer)&&r.choices[r.answer]&&r.choices.length===3&&
+   new Set(r.choices.map(s=>s.trim()).filter(Boolean)).size===3,'Options '+id)
+  assert.ok(r.solution?.length>=3,'Missing solution '+id)
+  assert.ok(params.some(p=>Object.hasOwn(r.inputs,p.name)&&p.value!==r.inputs[p.name]),'Same as default '+id)
   for(const [key,v] of Object.entries(r.inputs)){
    const p=params.find(a=>a.name===key)
    assert.ok(p,'Unknown exercise input in '+id)
@@ -77,11 +101,30 @@ module.exports=({assert,lessons,order,guides})=>{
    }
   }
   const values=Object.fromEntries(params.map(p=>[p.name,r.inputs[p.name]??p.value]))
-  const frame=sim(values)[r.step]
-  assert.ok(frame,'Unknown exercise step '+id)
-  if(!cases.has(id))continue // Additional workshop cases in workshops.cjs
+  const trace=sim(values)
+  let prev=-1,links=0
+  for(const [step,explanation] of r.solution){
+   assert.ok(explanation.trim().length>=15,'Missing explanation '+id)
+   assert.ok(!explanations.has(explanation),'Repeated explanation '+id)
+   explanations.add(explanation)
+   assert.ok(Number.isInteger(step)&&step>prev&&trace[step],'Unknown or unordered checkpoint '+id+' / '+step)
+   prev=step
+   links++
+  }
+  assert.ok(links>=3&&r.solution.at(-1)[0]===r.step,'Last checkpoint '+id)
+  count+=links
+  if(intermediate.has(id))assert.ok(intermediate.get(id)(trace[r.solution[1][0]].state),'Intermediate state '+id)
+  const frame=trace[r.step]
+  if(references[id]){
+   const [expected,visible]=references[id]
+   assert.equal(r.choices[r.answer],expected,'Unexpected answer '+id)
+   assert.ok(visible&&[frame.msg,...frame.stats].join(' ').includes(visible),'Expected simulation evidence for '+id+' / '+visible)
+  }else assert.ok(cases.has(id)||[527,534,536,543,554,567,572].includes(id),'Missing numerical reference '+id)
+  if(!cases.has(id))continue // The seven advanced reference cases are in workshops.cjs.
   const [answer,check]=cases.get(id)
   assert.equal(answer,r.answer,'Wrong choice '+id)
   assert.ok(check(frame.state||frame,frame),'Inconsistent exercise simulation '+id)
  }
+ for(const id in references)assert.ok(lessons[id]?.review,'Unknown answer fixture '+id)
+ console.log('practice',prompts.size,'lessons,',explanations.size,'explanations,',count,'linked steps')
 }

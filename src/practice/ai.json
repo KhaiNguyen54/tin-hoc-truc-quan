@@ -2,138 +2,854 @@
   "21": {
     "title": "Thử một hành động bị chặn",
     "question": "Robot ở C3, ô C2 ngay phía trên là tường. Robot nhận lệnh đi lên. Trong mô hình này, sau một lượt nó ở đâu?",
-    "choices": [
-      "C2",
-      "C3",
-      "C4"
-    ],
+    "choices": ["C2","C3","C4"],
     "answer": 1,
-    "why": "Đi lên từ C3 sẽ tới C2. Cảm biến báo tường nên bộ chuyển trạng thái từ chối bước đi. Vị trí sau lượt vẫn là C3.",
     "limit": "Tác tử không tự đổi sang một hướng khác trong ví dụ này. Bỏ tường ở C2 rồi thử lại để thấy cùng lệnh cho kết quả khác.",
-    "inputs": {
-      "move": 3
-    },
-    "step": 6
+    "inputs": {"move":3},
+    "step": 6,
+    "solution": [
+      [0,"Cột C giữ nguyên khi đi lên. Từ hàng 3 trừ đi một hàng, ô định đến là C2."],
+      [1,"Đối chiếu ô C2 với bản đồ vật cản. Tường khiến lệnh lên không hợp lệ."],
+      [6,"Tác tử chỉ nhận một lệnh. Dù còn ba hướng khác có thể đi, nó không tự đổi hướng nên vẫn ở C3."]
+    ]
   },
   "22": {
     "title": "Khôi phục đường đi bằng ô cha",
     "question": "Trên lưới trống 5 × 5, xuất phát ở A5 và cần đến A1. Mỗi lượt chỉ được đi ngang hoặc dọc một ô. Đường BFS ngắn nhất có mấy bước?",
-    "choices": [
-      "5 bước",
-      "8 bước",
-      "4 bước"
-    ],
+    "choices": ["5 bước","8 bước","4 bước"],
     "answer": 2,
-    "why": "Đường thẳng gồm A5, A4, A3, A2, A1. Có 5 ô nhưng chỉ 4 cạnh nối giữa chúng. Mỗi bước giảm số hàng nhiều nhất 1 nên không thể ngắn hơn.",
     "limit": "BFS tối ưu số cạnh khi chi phí của mỗi cạnh như nhau. Số ô đã xét khi tìm kiếm còn phụ thuộc thứ tự thăm láng giềng.",
-    "inputs": {
-      "mode": 1,
-      "walls": 0,
-      "goal": 0
-    },
-    "step": 15
+    "inputs": {"mode":1,"walls":0,"goal":0},
+    "step": 15,
+    "solution": [
+      [1,"BFS bắt đầu tại A5 với khoảng cách 0. Mỗi lần đi lên chỉ giảm được một số hàng nên cần ít nhất 5 − 1 = 4 bước."],
+      [10,"Đi dọc cột A qua A4, A3, A2 hết 3 bước. Khi lấy A2 khỏi hàng đợi, BFS thêm A1 ở tầng kế tiếp."],
+      [15,"Đường A5 → A4 → A3 → A2 → A1 có 5 ô nhưng chỉ có 4 cạnh. Nó đạt đúng cận dưới 4 bước."]
+    ]
+  },
+  "23": {
+    "title": "Đi sâu dọc biên",
+    "question": "DFS khởi hành ở A5, ưu tiên đi lên rồi sang phải trên hai biên trống. Khi gặp E1 lần đầu, ngăn xếp đường đi chứa mấy ô nếu giữ cả đầu và đích?",
+    "choices": ["8 ô","5 ô","9 ô"],
+    "answer": 2,
+    "solution": [
+      [4,"Dọc cột A, ngăn xếp chứa A5, A4, A3, A2, A1. Bốn lần đi đã tạo đường gồm 5 ô."],
+      [8,"Từ A1 đi qua B1, C1, D1 rồi E1. Thêm đúng 4 ô vì A1 đã nằm trong ngăn xếp."],
+      [9,"Không có lần lùi nào trên đường này. Tổng cộng 5 + 4 = 9 ô, tương ứng 8 cạnh."]
+    ],
+    "inputs": {"order":1},
+    "step": 9
   },
   "24": {
     "title": "Ước lượng tại điểm xuất phát",
     "question": "Trên lưới trống chỉ đi ngang dọc, từ A5 đến E1, mỗi bước tốn 1. A* dùng khoảng cách Manhattan. Giá trị f tại A5 mới khởi hành bằng bao nhiêu?",
-    "choices": [
-      "8",
-      "4",
-      "0"
-    ],
+    "choices": ["8","4","0"],
     "answer": 0,
-    "why": "Chưa di chuyển nên chi phí đã trả g bằng 0. Từ A đến E lệch 4 cột, từ hàng 5 đến hàng 1 lệch 4 hàng. Tổng h bằng 8. Cộng g với h được 8.",
     "limit": "Không có vật cản nên h đúng bằng độ dài ngắn nhất. Nếu cho phép đi chéo với chi phí 1 thì cùng công thức Manhattan có thể ước lượng quá cao.",
-    "inputs": {
-      "mode": 1,
-      "walls": 0,
-      "goal": 4
-    },
-    "step": 1
+    "inputs": {"mode":1,"walls":0,"goal":4},
+    "step": 2,
+    "solution": [
+      [0,"Công thức xếp ưu tiên của A* là f = g + h. Ở ô xuất phát, chưa đi cạnh nào nên g = 0."],
+      [1,"Từ A tới E lệch 4 cột, từ 5 tới 1 lệch 4 hàng. Không đi chéo nên h = 4 + 4 = 8."],
+      [2,"Thay vào công thức được f(A5) = 0 + 8 = 8. Đây là điểm ưu tiên lúc lấy ô đầu tiên ra xét."]
+    ]
   },
   "25": {
     "title": "Giữ được ít nhất bao nhiêu điểm?",
     "question": "MAX chọn trái hoặc phải rồi MIN chọn một lá. Hai lá trái có điểm 7 và 5. Hai lá phải có điểm 6 và 9. Nếu cả hai chơi tối ưu, MAX nên chọn gì?",
-    "choices": [
-      "Trái, bảo đảm 7",
-      "Phải, bảo đảm 9",
-      "Phải, bảo đảm 6"
-    ],
+    "choices": ["Trái, bảo đảm 7","Phải, bảo đảm 9","Phải, bảo đảm 6"],
     "answer": 2,
-    "why": "MIN sẽ để lại điểm thấp hơn ở mỗi nhánh. Nhánh trái chỉ còn 5, nhánh phải còn 6. MAX lấy số lớn hơn trong hai mức bảo đảm nên chọn phải.",
     "limit": "Nếu đối thủ chọn ngẫu nhiên theo xác suất đã biết, cần tính kỳ vọng cho các nhánh ngẫu nhiên. Minimax ở đây giả sử MIN luôn giảm điểm của MAX.",
-    "inputs": {
-      "a": 7,
-      "b": 6
-    },
-    "step": 4
+    "inputs": {"a":7,"b":6},
+    "step": 4,
+    "solution": [
+      [1,"Nếu MAX rẽ trái, MIN chọn điểm nhỏ hơn trong 7 và 5. Nhánh trái chỉ bảo đảm 5 điểm."],
+      [2,"Nếu MAX rẽ phải, MIN cũng giảm điểm xuống min(6, 9) = 6. MAX không thể buộc MIN chọn 9."],
+      [4,"MAX so hai mức bảo đảm. Vì max(5, 6) = 6 nên đi phải là tối ưu."]
+    ]
   },
   "42": {
     "title": "Cập nhật Bellman lần thứ hai",
     "question": "Dừng nhận ngay 4 điểm. Nếu thử, xác suất 1/2 nhận 10 điểm rồi kết thúc, còn lại mất 1 điểm và quay về. Hệ số chiết khấu 0,8. Cho V₁ = 4,5. V₂ bằng bao nhiêu?",
-    "choices": [
-      "4,5",
-      "7,5",
-      "6,3"
-    ],
+    "choices": ["4,5","7,5","6,3"],
     "answer": 2,
-    "why": "Nhánh quay về có giá trị −1 + 0,8 × 4,5 = 2,6. Trung bình hai nhánh thử là (10 + 2,6) chia 2 bằng 6,3. So với dừng nhận 4, chọn thử.",
     "limit": "6,3 là giá trị sau hai lượt cập nhật. Chạy tới cuối để đối chiếu với nghiệm cố định 7,5 trong bài.",
-    "inputs": {
-      "prob": 50,
-      "gamma": 80
-    },
-    "step": 5
+    "inputs": {"prob":50,"gamma":80},
+    "step": 5,
+    "solution": [
+      [3,"Dùng V₁ = 4,5 cho lần quay về. Chỉ giá trị tương lai bị chiết khấu, nên phần này còn 0,8 × 4,5 = 3,6."],
+      [4,"Thử trượt nhận −1 + 3,6 = 2,6. Thử thành công nhận 10 rồi dừng, nên kỳ vọng thử là 0,5 × 10 + 0,5 × 2,6 = 6,3."],
+      [5,"Bellman chọn giá trị lớn hơn giữa dừng và thử. V₂ = max(4, 6,3) = 6,3."]
+    ]
   },
   "43": {
     "title": "Tắt đường chéo của mạng",
     "question": "Bốn trạm nối thành vòng A–B–C–D–A, không có đường chéo. Hai trạm nối trực tiếp phải khác kênh. Theo thứ tự A, B, C, D, cách gán nào thỏa mãn?",
-    "choices": [
-      "1, 2, 2, 1",
-      "1, 2, 1, 2",
-      "1, 1, 2, 2"
-    ],
+    "choices": ["1, 2, 2, 1","1, 2, 1, 2","1, 1, 2, 2"],
     "answer": 1,
-    "why": "Đặt A vào kênh 1 thì B phải dùng kênh 2. C quay lại kênh 1 và D dùng kênh 2. Kiểm tra cạnh cuối D–A cũng thấy hai kênh khác nhau.",
     "limit": "Nếu nối thêm đường chéo A–C, hai trạm cùng kênh 1 sẽ xung đột. Khi đó xuất hiện tam giác nên hai kênh không còn đủ.",
-    "inputs": {
-      "channels": 2,
-      "diag": 1
-    },
-    "step": 5
+    "inputs": {"channels":2,"diag":1},
+    "step": 5,
+    "solution": [
+      [2,"Cố định A dùng kênh 1. Cạnh A–B buộc B dùng kênh 2 vì chỉ có hai kênh."],
+      [4,"B–C buộc C dùng kênh 1. Tiếp theo C–D buộc D dùng kênh 2."],
+      [5,"Kiểm tra cạnh khép vòng D–A. Hai đầu mang 2 và 1, nên cách gán 1, 2, 1, 2 thỏa cả bốn cạnh."]
+    ]
+  },
+  "181": {
+    "title": "Giá thật của đường vòng",
+    "question": "UCS có hai đường từ S tới G. Các cạnh qua A giá 3 và 8, các cạnh qua B, C giá 1, 1 và 3. Khi lấy G khỏi hàng đợi, chi phí nào được xác nhận?",
+    "choices": ["11","5","3"],
+    "answer": 1,
+    "solution": [
+      [6,"UCS ưu tiên chi phí đã đi. Sau S, B có giá 1 thấp hơn giá 3 của A nên được lấy trước."],
+      [8,"Qua B cập nhật C với 1 + 1 = 2. Đi tiếp tới G cho ứng viên 2 + 3 = 5."],
+      [16,"Qua A tốn 3 + 8 = 11 nên không cải thiện giá 5. Khi G được lấy ra, đường S → B → C → G được xác nhận với giá 5."]
+    ],
+    "inputs": {"ag":8},
+    "step": 16
+  },
+  "182": {
+    "title": "Đếm lại gốc mỗi lượt",
+    "question": "IDS duyệt S có hai con A, B. Nút C là con đầu của A. Tăng giới hạn từ 0 từng đơn vị và kiểm tra đích khi thăm nút. Tới C cần mấy lượt kiểm tra, kể cả lặp?",
+    "choices": ["7","4","6"],
+    "answer": 0,
+    "solution": [
+      [3,"Ở giới hạn 0 chỉ kiểm tra S một lần. Chưa được xuống tới A."],
+      [10,"Ở giới hạn 1, duyệt lại S rồi A, B. Đủ 1 + 3 = 4 lần mà vẫn chưa tới C."],
+      [15,"Ở giới hạn 2 đi S → A → C và dừng ngay. Thêm 3 lần, tổng 4 + 3 = 7 dù chỉ có 4 nút khác nhau."]
+    ],
+    "inputs": {"goal":0},
+    "step": 15
+  },
+  "183": {
+    "title": "Nối hai biên tìm kiếm",
+    "question": "BFS hai chiều không bật cầu nối. Hai biên gặp nhau tại D qua S → B → D và F → D. Ghép lại được đường dài bao nhiêu cạnh tới F?",
+    "choices": ["4 cạnh","2 cạnh","3 cạnh"],
+    "answer": 2,
+    "solution": [
+      [5,"Từ đích F, bước ngược tới D tốn 1 cạnh. Ghi khoảng cách lùi dB(D) = 1."],
+      [10,"Từ S qua B tới D tốn 2 cạnh. Cộng khoảng cách hai phía tại chính D được 2 + 1 = 3."],
+      [11,"Đảo chiều đoạn truy vết phía đích thành D → F. Đường S → B → D → F có 3 cạnh, không cần thêm cạnh để nối D với chính nó."]
+    ],
+    "inputs": {"goal":1},
+    "step": 11
+  },
+  "184": {
+    "title": "Cái giá của ước lượng nhỏ",
+    "question": "Tìm kiếm tham lam có h(A) = 1, h(B) = 4, h(G) = 0. Qua A tốn 3 + 8, qua B rồi C tốn 1 + 1 + 3. Thuật toán trả nhiều hơn tối ưu bao nhiêu?",
+    "choices": ["11","3","6"],
+    "answer": 2,
+    "solution": [
+      [5,"Hàng đợi so h nên A đứng trước B dù cạnh tới A đắt hơn."],
+      [9,"Từ A sinh G với h = 0. G được lấy trước B và thuật toán dừng với chi phí thực 3 + 8 = 11."],
+      [10,"Đường qua B và C chỉ tốn 1 + 1 + 3 = 5. Phần chi thêm là 11 − 5 = 6."]
+    ],
+    "inputs": {"ag":8},
+    "step": 10
+  },
+  "185": {
+    "title": "Ngưỡng kế tiếp của IDA*",
+    "question": "IDA* bắt đầu với T = 3. Giá trị f nhỏ nhất bị cắt ở hai lượt đầu lần lượt là 4 và 5. Lời giải có f = 5 và mọi nút trên đường đều có f ≤ 5. Tìm được đích ở lượt nào?",
+    "choices": ["Lượt 2","Lượt 5","Lượt 3"],
+    "answer": 2,
+    "solution": [
+      [6,"Lượt đầu duyệt các nút có f ≤ 3. Mức bị cắt nhỏ nhất là 4 nên lần tiếp theo dùng T = 4."],
+      [14,"Lượt hai vẫn cắt đích vì 5 > 4. Trong các giá trị vượt ngưỡng, chọn 5 làm T kế tiếp."],
+      [23,"Lượt ba cho phép f = T = 5. Cả đường tới G đều nằm trong ngưỡng nên dừng ở lượt 3."]
+    ],
+    "inputs": {"ag":8},
+    "step": 23
+  },
+  "186": {
+    "title": "Khi nào được dừng ở đích?",
+    "question": "A* trọng số dùng f = g + 2h. Vừa sinh G giá 11, còn B có g = 1, h = 4. Qua B tới C rồi G tốn thêm 1 và 3. Nếu chỉ dừng khi lấy G, kết quả là gì?",
+    "choices": ["11 qua A","9 qua B","5 qua B, C"],
+    "answer": 2,
+    "solution": [
+      [8,"G có h = 0 nên f(G) = 11. Vừa ghi G vào hàng đợi chưa đủ để dừng."],
+      [9,"B có f = 1 + 2 × 4 = 9 < 11 nên được lấy trước. Đường mới qua B và C cho g(G) = 1 + 1 + 3 = 5."],
+      [16,"Cập nhật G từ 11 xuống 5 rồi lấy G. Kết quả là 5 qua B, C. Trọng số chỉ nhân h, không nhân chi phí đường đi."]
+    ],
+    "inputs": {"ag":8},
+    "step": 16
+  },
+  "187": {
+    "title": "Mức tăng tích lũy",
+    "question": "Leo đồi từ x = 8, sau đó khởi động lại tại 5. Điểm H tại x = 5, 6, 7, 8 lần lượt là 6, 9, 8, 5. Kỷ lục sau hai lượt tăng bao nhiêu so với vị trí ban đầu?",
+    "choices": ["3 điểm","4 điểm","9 điểm"],
+    "answer": 1,
+    "solution": [
+      [2,"Từ x = 8 đi tới 7 làm H tăng từ 5 lên 8, tức tăng 3."],
+      [4,"Từ 7 đi tới 6 tăng thêm 9 − 8 = 1. Cả 5 và 7 đều thấp hơn 6 nên dừng leo."],
+      [12,"Khởi động ở 5 cũng dẫn về 6. Kỷ lục vẫn là 9, tăng 9 − 5 = 4 điểm so với lúc đầu."]
+    ],
+    "inputs": {"start":8},
+    "step": 12
+  },
+  "188": {
+    "title": "Chấp nhận bước xuống dốc",
+    "question": "Khi tối đa hóa H, lượt 4 đề xuất đi từ 7 có H = 8 tới 8 có H = 5. Với T = 2,048 và số rút u = 0,1, quyết định nào đúng?",
+    "choices": ["Ở 7 vì mất 3 điểm","Sang 8 vì u < 0,231","Sang 8 với xác suất 1"],
+    "answer": 1,
+    "solution": [
+      [13,"Tính điểm mới trừ điểm cũ được Δ = 5 − 8 = −3. Bước đi làm xấu kết quả nên cần phép thử xác suất."],
+      [14,"Xác suất chấp nhận bằng exp(Δ/T) = exp(−3/2,048) ≈ 0,23111."],
+      [15,"Vì 0,1 < 0,23111, thuật toán chấp nhận chuyển sang 8. Điểm hiện tại giảm còn 5, kỷ lục vẫn được giữ riêng."]
+    ],
+    "inputs": {"start":8},
+    "step": 15
+  },
+  "189": {
+    "title": "Bước hợp lệ trong Tabu",
+    "question": "Ở x = 5, danh sách cấm là [7, 6]. Có thể sang 4 đạt 3 điểm hoặc 6 đạt 9 điểm. Kỷ lục là 9, chỉ phá cấm khi vượt kỷ lục. Bước tiếp theo đi đâu?",
+    "choices": ["Đến 6, giữ kỷ lục 9","Đến 4, giữ kỷ lục 9","Đến 4, hạ kỷ lục còn 3"],
+    "answer": 1,
+    "solution": [
+      [9,"Lọc hai hàng xóm theo danh sách [7, 6]. Vị trí 4 hợp lệ, 6 tạm bị cấm."],
+      [10,"Kiểm tra ngoại lệ. Điểm 9 tại 6 chỉ bằng kỷ lục, chưa đủ điều kiện lớn hơn 9."],
+      [12,"Đi tới 4 dù điểm hiện thời chỉ là 3. Kỷ lục vẫn là 9 vì max(9, 3) = 9."]
+    ],
+    "inputs": {"start":8},
+    "step": 12
+  },
+  "190": {
+    "title": "Độ thích nghi sau lai",
+    "question": "Giữ hai bố mẹ 1100, 0011 và thêm hai con lai một điểm sau bit thứ 3, không đột biến. Nếu F đếm bit 1 thì F trung bình của bốn cá thể bằng bao nhiêu?",
+    "choices": ["1,5","3","2"],
+    "answer": 2,
+    "solution": [
+      [1,"Hai bố mẹ đều có hai bit 1. Phần đóng góp được giữ lại là 2 + 2 = 4."],
+      [2,"Trao đổi bit cuối của 110·0 và 001·1 được 1101 và 0010. Hai con có điểm 3 và 1."],
+      [4,"Không có đột biến nên tổng điểm là 4 + 3 + 1 = 8. Chia 4 cá thể được 2, còn 3 chỉ là điểm cao nhất."]
+    ],
+    "inputs": {"cut":3},
+    "step": 4
+  },
+  "191": {
+    "title": "Hạt nào chạm đích?",
+    "question": "PSO có các hạt ở −3, 0, 4 và vận tốc vừa tính 5,25, 3, 0. Chặn vận tốc trong [−4,4]. Với hàm mất mát (x − 3)², hạt nào đạt sai số 0 sau một bước?",
+    "choices": ["Hạt 1","Hạt 3","Hạt 2"],
+    "answer": 2,
+    "solution": [
+      [2,"Vận tốc 5,25 vượt trần 4, hai vận tốc còn lại hợp lệ. Dùng bộ vận tốc 4, 3, 0."],
+      [5,"Cộng theo từng hạt được −3 + 4 = 1, 0 + 3 = 3 và 4 + 0 = 4."],
+      [6,"Bình phương độ lệch tới 3 lần lượt cho 4, 0, 1. Hạt 2 đạt đích và cập nhật vị trí tốt nhất của bầy thành 3."]
+    ],
+    "inputs": {"target":3},
+    "step": 6
+  },
+  "192": {
+    "title": "Mùi sau một vòng kiến",
+    "question": "Hai tuyến A, B dài 4 và 9 có mùi ban đầu bằng 1, trọng số τ/L². Ba kiến rút 0,2, 0,6 và 0,8, chọn A nếu u < P(A). Bay hơi 50%, mỗi kiến gửi 4/L. Xác suất chọn A ở vòng kế gần bao nhiêu?",
+    "choices": ["83,51%","97,26%","87,50%"],
+    "answer": 1,
+    "solution": [
+      [1,"Từ trọng số 1/16 và 1/81, chuẩn hóa được P(A) = 81/(81 + 16) ≈ 0,8351."],
+      [5,"Ba số rút đều nhỏ hơn 0,8351. Cả ba kiến đi A, nên τA mới bằng 0,5 × 1 + 3 × 4/4 = 3,5. Tuyến B còn 0,5."],
+      [6,"Dùng mùi mới để tính (3,5/16)/(3,5/16 + 0,5/81) = 567/583 ≈ 97,26%."]
+    ],
+    "inputs": {"len":9},
+    "step": 6
+  },
+  "193": {
+    "title": "Phá hòa bằng bậc",
+    "question": "Các miền A,C là {2,3}, B,D là {1,2}. B nối với cả ba nút, ngoài ra chỉ có cạnh A–C. Dùng MRV, phá hòa bằng bậc và thử ca nhỏ trước. Hai biến được chọn đầu là gì?",
+    "choices": ["A rồi C","B rồi A","B rồi D"],
+    "answer": 2,
+    "solution": [
+      [0,"Cả bốn miền đều có hai giá trị. Quy tắc ít giá trị còn lại nhất chưa phân biệt được chúng."],
+      [1,"Chọn B vì B có 3 láng giềng chưa gán, nhiều nhất. Gán giá trị nhỏ nhất cho B là 1."],
+      [3,"Gạch 1 khỏi miền D khiến D chỉ còn {2}. A và C vẫn có hai lựa chọn nên MRV chọn D tiếp theo."]
+    ],
+    "inputs": {"s":2},
+    "step": 3
+  },
+  "194": {
+    "title": "Giữ lại lựa chọn cho láng giềng",
+    "question": "B có thể nhận 1 hoặc 2 và phải khác A, C, D. Miền A, C là {2,3}, miền D là {1,2}. Theo LCV, nên gán gì cho B và loại bao nhiêu lựa chọn ở láng giềng?",
+    "choices": ["Gán 1, loại 1","Gán 2, loại 3","Gán 1, loại 3"],
+    "answer": 0,
+    "solution": [
+      [1,"Đếm số lần mỗi ứng viên xuất hiện trong miền của ba nút kề, vì gán B sẽ xóa đúng các lần đó."],
+      [2,"Giá trị 1 chỉ nằm trong miền D, gây mất 1 lựa chọn. Giá trị 2 nằm ở cả A, C, D nên gây mất 3."],
+      [3,"LCV ưu tiên thiệt hại nhỏ hơn. Gán B = 1, chỉ loại 1 khỏi D và giữ nguyên hai miền còn lại."]
+    ],
+    "inputs": {"s":2},
+    "step": 3
+  },
+  "195": {
+    "title": "Miền nào bị xóa hết?",
+    "question": "Ràng buộc X < Y < Z có X = 3, Z = 4, Y thuộc {1,2,3,4}. AC-3 xét Y → X rồi Y → Z. Sau hai lần lọc, Y còn những giá trị nào?",
+    "choices": ["Miền rỗng","Chỉ 4","Chỉ 3"],
+    "answer": 0,
+    "solution": [
+      [4,"Trên cung Y → X, cần một giá trị X nhỏ hơn Y. Với X = 3, chỉ Y = 4 có hỗ trợ."],
+      [6,"Trên cung Y → Z, ứng viên 4 cần một Z lớn hơn 4. Vì Z cố định bằng 4, xóa nốt ứng viên này."],
+      [7,"Miền Y còn 0 giá trị. Điều này xác nhận vô nghiệm vì không có số nguyên nằm giữa 3 và 4."]
+    ],
+    "inputs": {"first":3},
+    "step": 7
+  },
+  "196": {
+    "title": "Một lần sửa bàn cờ",
+    "question": "Sáu hậu nằm trên hàng 1 ở sáu cột. Chuyển hậu cột 4 xuống hàng 5, nơi nó không xung đột với hậu nào. Còn mấy cặp tấn công nhau?",
+    "choices": ["5 cặp","15 cặp","10 cặp"],
+    "answer": 2,
+    "solution": [
+      [0,"Ban đầu mọi cặp cùng hàng nên có 6 × 5 / 2 = 15 cặp. Chia đôi để không đếm cả hai chiều."],
+      [2,"Hậu cột 4 liên quan đến 5 cặp cũ. Trong bảng điểm, hàng 5 có điểm 0 nên không tạo cặp mới."],
+      [4,"Sau khi chuyển còn 15 − 5 + 0 = 10 cặp. Kiểm tra lại với năm hậu cùng hàng được 5 × 4 / 2 = 10."]
+    ],
+    "inputs": {"n":6},
+    "step": 4
+  },
+  "197": {
+    "title": "Đếm phản ví dụ",
+    "question": "Cơ sở tri thức gồm P → Q, Q → R và ¬P. Trong tám bộ giá trị P,Q,R, có bao nhiêu bộ thỏa cơ sở tri thức nhưng làm câu hỏi P sai?",
+    "choices": ["3","4","1"],
+    "answer": 0,
+    "solution": [
+      [0,"Dữ kiện ¬P buộc P = 0. Khi đó P → Q luôn đúng, còn 4 cách chọn Q,R."],
+      [4,"Luật Q → R chỉ loại cặp (1,0). Còn các bộ PQR là 000, 001, 011."],
+      [9,"Cả ba bộ đều có P = 0 nên đều là phản ví dụ. Cơ sở tri thức không kéo theo P."]
+    ],
+    "inputs": {"fact":2},
+    "step": 9
+  },
+  "198": {
+    "title": "Hợp giải tới mâu thuẫn",
+    "question": "Từ ¬P ∨ Q, ¬Q ∨ R và Q, thêm ¬R để kiểm tra hệ quả R. Dùng Q với tuyển thứ hai rồi hợp giải kết quả với ¬R. Ta thu được gì?",
+    "choices": ["Chỉ còn ¬Q","Tuyển rỗng □","Tuyển ¬P ∨ R"],
+    "answer": 1,
+    "solution": [
+      [0,"Giả sử phủ định kết luận, tức thêm ¬R. Nếu suy ra mâu thuẫn thì mọi mô hình ban đầu đều thỏa R."],
+      [4,"Hợp giải Q với ¬Q ∨ R trên cặp Q, ¬Q. Phần còn lại chỉ có R."],
+      [10,"Hai tuyển đơn vị R và ¬R triệt tiêu, không còn literal nào. Tuyển rỗng □ cho thấy giả sử ¬R bất khả thi."]
+    ],
+    "inputs": {"fact":1},
+    "step": 10
+  },
+  "199": {
+    "title": "Thiếu một tiền đề",
+    "question": "Chỉ biết P, có các luật P ∧ Q → R, R → S, S ∧ Q → T, T → R và không luật nào sinh Q. Khi suy diễn tiến dừng, kết luận nào về T là hợp lệ?",
+    "choices": ["Đã suy ra T","Đã suy ra ¬T","Chưa suy ra T"],
+    "answer": 2,
+    "solution": [
+      [1,"Ban đầu chỉ P nằm trong hàng đợi. Khi lấy P, kiểm tra các luật có P ở vế trái."],
+      [2,"Luật sinh R cần 2 tiền đề, xử lý P mới giảm bộ đếm còn 1. Thiếu Q nên không đưa R vào hàng đợi."],
+      [3,"Không có sự kiện mới để kích hoạt chuỗi tới T. Chưa suy ra T cũng không đủ căn cứ để khẳng định ¬T."]
+    ],
+    "inputs": {"base":1},
+    "step": 3
+  },
+  "200": {
+    "title": "Không tự dùng đích làm chứng cứ",
+    "question": "Chỉ biết P. Để chứng minh T cần S và Q. Có R → S, U → S, P ∧ Q → R, T → R, không có cách sinh Q hay U. Khi truy ngược T → S → R → T, phải làm gì?",
+    "choices": ["Dùng lại T để xác nhận R","Ghi nhận ¬T từ vòng lặp","Ngắt nhánh lặp, T chưa được chứng minh"],
+    "answer": 2,
+    "solution": [
+      [5,"Truy ngược từ T qua S đến R. Cách dùng P ∧ Q mới có P, không chứng minh được Q."],
+      [8,"Luật T → R lại đòi chính T đang chờ chứng minh. Nếu nhận T ở đây, ta đã giả định điều cần chứng minh."],
+      [18,"Ngắt nhánh lặp và xét U → S. U cũng thiếu, nên chưa chứng minh được T. Việc tìm kiếm thất bại không suy ra ¬T."]
+    ],
+    "inputs": {"base":1},
+    "step": 18
+  },
+  "201": {
+    "title": "Phép thế ít ràng buộc nhất",
+    "question": "Coi x, y là biến và A là hằng. Phép hợp nhất tổng quát nhất của R(x,y) và R(A,y) là gì?",
+    "choices": ["{x ↦ A}","{x ↦ A, y ↦ A}","{y ↦ A}"],
+    "answer": 0,
+    "solution": [
+      [1,"Vị từ R có cùng tên và hai đối số. Tách thành hai phương trình x = A và y = y."],
+      [4,"Phương trình thứ nhất buộc x nhận hằng A. Phép thế này không ảnh hưởng tới y."],
+      [6,"Hai vế y = y đã giống nhau. Chỉ cần {x ↦ A}, để y tự do thì kết quả tổng quát hơn ép y = A."]
+    ],
+    "inputs": {"left":1},
+    "step": 6
+  },
+  "202": {
+    "title": "Hai nhánh cùng mâu thuẫn",
+    "question": "Cho bốn tuyển P ∨ Q, ¬P ∨ Q, P ∨ ¬Q, ¬P ∨ ¬Q và tuyển ¬Q ∨ R. Sau khi đặt biến thuần R = 1, còn bao nhiêu cách gán P,Q thỏa đồng thời?",
+    "choices": ["0","1","2"],
+    "answer": 0,
+    "solution": [
+      [7,"R = 1 làm tuyển cuối đúng. Thử P = 0 thì tuyển thứ nhất đòi Q, tuyển thứ ba lại đòi ¬Q. Nhánh này mâu thuẫn."],
+      [13,"Quay lui và thử P = 1. Tuyển thứ hai đòi Q còn tuyển thứ tư đòi ¬Q. Lại xuất hiện tuyển rỗng."],
+      [15,"Hai giá trị của P đã bao quát mọi phép gán. Không còn cách gán P,Q thỏa công thức nên DPLL kết luận UNSAT."]
+    ],
+    "inputs": {"mode":1},
+    "step": 15
+  },
+  "203": {
+    "title": "Trọng tâm của tốc độ quạt",
+    "question": "Ở 40 °C và độ ẩm 60%, tập mờ gộp chỉ có độ thuộc khác 0 ở hai mức tốc độ. Mức 75% có độ thuộc 0,5 và mức 100% có độ thuộc 1. Tốc độ giải mờ theo trọng tâm là bao nhiêu?",
+    "choices": ["87,5%","100%","91,67%"],
+    "answer": 2,
+    "solution": [
+      [7,"Chỉ hai mức 75 và 100 còn trọng số dương, lần lượt 0,5 và 1. Tổng độ thuộc là 1,5."],
+      [8,"Nhân từng tốc độ với độ thuộc của nó. Tổng có trọng số bằng 75 × 0,5 + 100 × 1 = 137,5."],
+      [9,"Chia tổng có trọng số cho tổng độ thuộc được 137,5 / 1,5 ≈ 91,67%. Mức 100 ảnh hưởng gấp đôi mức 75."]
+    ],
+    "inputs": {"temp":40},
+    "step": 9
+  },
+  "204": {
+    "title": "Tra cứu có giá trị sai",
+    "question": "Mi thuộc lớp Cá. Lớp Cá khai báo trực tiếp Bay = sai. Mô hình dừng ở khai báo gần nhất. Phải xét bao nhiêu lớp để biết Mi có bay được không?",
+    "choices": ["2 lớp, kết quả sai","1 lớp, kết quả sai","1 lớp, chưa xác định"],
+    "answer": 1,
+    "solution": [
+      [0,"Bắt đầu từ cạnh thành viên Mi → Cá, nên lớp đầu tiên cần tra cứu là Cá."],
+      [1,"Tại Cá đã có thuộc tính Bay với giá trị sai. Một giá trị sai vẫn là một khai báo hợp lệ."],
+      [2,"Dừng sau 1 lớp và kế thừa Bay = sai cho Mi. Chỉ khi thiếu khai báo mới phải đi tiếp lên lớp cha."]
+    ],
+    "inputs": {"kind":2},
+    "step": 2
   },
   "205": {
     "title": "Cảnh báo đúng trong bao nhiêu trường hợp?",
     "question": "Trong 1 000 ngày, 10% có mưa. Máy báo mưa trong 80% ngày mưa và cũng báo nhầm trong 20% ngày khô. Khi máy báo mưa, xác suất thực sự có mưa khoảng bao nhiêu?",
-    "choices": [
-      "30,77%",
-      "80%",
-      "10%"
-    ],
+    "choices": ["30,77%","80%","10%"],
     "answer": 0,
-    "why": "Trong 100 ngày mưa có 80 cảnh báo đúng. Trong 900 ngày khô có 180 cảnh báo nhầm. Tổng là 260 cảnh báo. Xác suất cần tìm bằng 80 chia 260, xấp xỉ 30,77%.",
     "limit": "80% là xác suất nhận cảnh báo khi đã biết trời mưa. Câu hỏi đảo chiều điều kiện, nên phải tính cả tỷ lệ ngày mưa ban đầu.",
-    "inputs": {
-      "p": 0.1,
-      "fp": 0.2
-    },
+    "inputs": {"p":0.1,"fp":0.2},
+    "step": 4,
+    "solution": [
+      [2,"Trong 1 000 ngày có 100 ngày mưa và 900 ngày khô. Số lần báo đúng khi mưa là 100 × 0,8 = 80."],
+      [3,"Báo nhầm thêm 900 × 0,2 = 180 lần. Giới hạn mẫu vào 80 + 180 = 260 ngày có cảnh báo."],
+      [4,"Trong 260 ngày đó có 80 ngày mưa. Tỷ lệ 80/260 ≈ 30,77% khác với độ nhạy 80% của máy."]
+    ]
+  },
+  "206": {
+    "title": "Gộp các trường hợp có mưa",
+    "question": "Bốn xác suất đồng thời với W = 1 theo thứ tự RS = 00, 01, 10, 11 là 0,007, 0,048, 0,504 và 0,2352. Biết W = 1, xác suất R = 1 gần bằng bao nhiêu?",
+    "choices": ["93,07%","73,92%","79,42%"],
+    "answer": 0,
+    "solution": [
+      [4,"Giữ hai cột có R = 1 và cộng qua mọi S. Tử số P(R = 1, W = 1) bằng 0,504 + 0,2352 = 0,7392."],
+      [5,"Cộng cả bốn cột để tính xác suất bằng chứng W = 1. Kết quả là 0,007 + 0,048 + 0,7392 = 0,7942."],
+      [6,"Chuẩn hóa trong tập đã biết W = 1, được 0,7392 / 0,7942 ≈ 0,9307, tức 93,07%."]
+    ],
+    "inputs": {"p":0.8},
+    "step": 6
+  },
+  "207": {
+    "title": "Có mở đường hội tụ không?",
+    "question": "R và S độc lập, cùng là cha của W chưa quan sát. Biết P(R) = 0,2, P(S) = 0,3. Quan sát riêng S = 1 làm xác suất R = 1 tăng bao nhiêu điểm phần trăm?",
+    "choices": ["6 điểm","10 điểm","0 điểm"],
+    "answer": 2,
+    "solution": [
+      [2,"Khi chưa quan sát W hoặc hậu duệ, đường R → W ← S bị chặn. Xác suất R ban đầu là 20%."],
+      [3,"Do độc lập, xác suất R và S cùng đúng là 0,2 × 0,3 = 0,06. Chia cho P(S) = 0,3 được 0,2."],
+      [4,"So với trước khi biết S, chênh lệch là 20 − 20 = 0 điểm phần trăm. Quan sát một nút cha không mở nút hội tụ."]
+    ],
+    "inputs": {"e":1},
+    "step": 4
+  },
+  "208": {
+    "title": "Chuẩn hóa sau khi khử biến",
+    "question": "Sau khi khử C và nhân với bằng chứng W, hai tích ứng với R = 0 là 0,01035 và 0,0504. Với R = 1 là 0,5877 và 0,07546. P(R = 1 khi đã biết W) gần bằng bao nhiêu?",
+    "choices": ["66,32%","91,61%","72,39%"],
+    "answer": 1,
+    "solution": [
+      [6,"Khử S bằng cách cộng riêng từng hàng. u(0) = 0,01035 + 0,0504 = 0,06075 và u(1) = 0,5877 + 0,07546 = 0,66316."],
+      [7,"Cộng hai khối chưa chuẩn hóa được Z = 0,06075 + 0,66316 = 0,72391."],
+      [8,"Chia khối R = 1 cho Z. Hậu nghiệm là 0,66316 / 0,72391 ≈ 91,61%."]
+    ],
+    "inputs": {"cloud":0.9},
+    "step": 8
+  },
+  "209": {
+    "title": "Gộp hai thông điệp cảm biến",
+    "question": "Xác suất mưa ban đầu là 0,73. Hai cảm biến độc lập có điều kiện theo thời tiết gửi các cặp xác suất bằng chứng (0,2 và 0,9), (0,1 và 0,7), mỗi cặp theo thứ tự khô rồi mưa. Hậu nghiệm mưa là bao nhiêu?",
+    "choices": ["73,00%","98,84%","63,00%"],
+    "answer": 1,
+    "solution": [
+      [1,"Nhân từng cặp theo cùng trạng thái. Khi khô, tích là 0,2 × 0,1 = 0,02. Khi mưa, tích là 0,9 × 0,7 = 0,63."],
+      [5,"Nhân tiếp với tiên nghiệm. Khối mưa bằng 0,73 × 0,63 = 0,4599 và khối khô bằng 0,27 × 0,02 = 0,0054."],
+      [6,"Chia khối mưa cho tổng hai khối. Hậu nghiệm bằng 0,4599 / 0,4653 ≈ 98,84%."]
+    ],
+    "inputs": {"cloud":0.9},
+    "step": 6
+  },
+  "210": {
+    "title": "Mẫu số sau khi loại",
+    "question": "Trong 8 lần rút, 2 mẫu không phù hợp bằng chứng W. Cả 6 mẫu được giữ đều có R = 1. Nếu xác suất chính xác là 93,07%, sai lệch tuyệt đối của ước lượng loại bỏ là bao nhiêu?",
+    "choices": ["18,07 điểm phần trăm","6,93 điểm phần trăm","25 điểm phần trăm"],
+    "answer": 1,
+    "solution": [
+      [8,"Loại các mẫu không thỏa W trước khi tính tỷ lệ. Còn 8 − 2 = 6 mẫu hợp lệ."],
+      [9,"Có 6 mẫu R = 1 trong 6 mẫu hợp lệ nên ước lượng là 6/6 = 100%. Tỷ lệ 6/8 chỉ cho biết phần mẫu được giữ."],
+      [10,"Lấy trị tuyệt đối của 100 − 93,07 được 6,93 điểm phần trăm. Mẫu nhỏ có thể cho kết quả cực đoan."]
+    ],
+    "inputs": {"p":0.8},
+    "step": 10
+  },
+  "211": {
+    "title": "Chia cho tổng trọng số",
+    "question": "Sau 8 mẫu, tổng trọng số nhóm R = 1 là 5,64 và nhóm R = 0 là 0,10. Ước lượng xác suất R = 1 theo trọng số gần bằng bao nhiêu?",
+    "choices": ["70,50%","93,07%","98,26%"],
+    "answer": 2,
+    "solution": [
+      [5,"Mỗi mẫu đóng góp trọng số bằng khả năng quan sát bằng chứng. Tử số chỉ cộng phần của nhóm R = 1."],
+      [8,"Mẫu số gồm cả hai nhóm. Tổng trọng số là 5,64 + 0,10 = 5,74 dù có tới 8 mẫu."],
+      [9,"Chia 5,64 cho 5,74 được 0,98258 ≈ 98,26%. Chia cho 8 sẽ bỏ qua bước chuẩn hóa trọng số."]
+    ],
+    "inputs": {"p":0.8},
+    "step": 9
+  },
+  "212": {
+    "title": "Đếm mẫu Gibbs sau khởi động",
+    "question": "Sáu lượt Gibbs kết thúc với RS là 11, 10, 10, 11, 10, 10. Loại lượt đầu để khởi động. Phân số nào dùng để ước lượng xác suất R = 1?",
+    "choices": ["5/5","6/6","4/5"],
+    "answer": 0,
+    "solution": [
+      [3,"Bỏ trạng thái 11 của lượt đầu, không đưa nó vào tử hay mẫu. Còn 6 − 1 = 5 lượt."],
+      [12,"Xét chữ số đầu của mỗi cặp. Cả 10 lẫn 11 đều biểu diễn R = 1, dù S khác nhau."],
+      [19,"Năm cặp được giữ đều có R = 1. Tỷ lệ cần ghi là 5/5 = 100%. Các lượt lặp trạng thái vẫn được tính."]
+    ],
+    "inputs": {"p":0.8},
+    "step": 19
+  },
+  "213": {
+    "title": "Định vị sau lấy mẫu lại",
+    "question": "Bộ lọc hạt lấy mẫu lại 6 lần với trọng số mới bằng nhau. Hai mốc đầu sao chép vị trí 5, bốn mốc sau sao chép vị trí 6. Trung bình vị trí mới gần bằng bao nhiêu?",
+    "choices": ["5,667","5,603","5,5"],
+    "answer": 0,
+    "solution": [
+      [11,"Hai mốc đầu cho hai bản sao ở vị trí 5, góp 2 × 5 = 10 vào tổng tọa độ."],
+      [15,"Bốn mốc còn lại góp 4 × 6 = 24. Giữ cả các bản sao vì số lần xuất hiện phản ánh trọng số trước đó."],
+      [16,"Sau lấy mẫu lại, mỗi hạt nặng 1/6. Trung bình là (10 + 24)/6 = 5,6667, làm tròn thành 5,667."]
+    ],
+    "inputs": {"y":6},
+    "step": 16
+  },
+  "214": {
+    "title": "Chi phí của dự báo vô ích",
+    "question": "Mang áo tốn 2, không mang khi mưa tốn 10 và khi khô tốn 0. Xác suất mưa ban đầu 95%, sau hai tín hiệu lần lượt 99,35% và 80,85%. Nếu mua dự báo giá 0,5 thì lợi ích ròng là bao nhiêu?",
+    "choices": ["−0,5","0,1","0,5"],
+    "answer": 0,
+    "solution": [
+      [0,"Chưa mua dự báo, không mang áo tốn kỳ vọng 10 × 0,95 = 9,5. Mang áo chỉ tốn 2 nên chọn mang."],
+      [3,"Cả hai hậu nghiệm đều lớn hơn ngưỡng 2/10 = 0,2. Dù dự báo thế nào vẫn mang áo với chi phí 2."],
+      [5,"Dự báo tiết kiệm 2 − 2 = 0 trước phí. Trừ phí mua tin còn −0,5 nên bỏ qua dự báo này."]
+    ],
+    "inputs": {"p":0.95},
+    "step": 5
+  },
+  "215": {
+    "title": "Giá trị của chính sách đổi trạm",
+    "question": "Tại A đổi sang B được 0, tại B đổi sang A được 3. Nếu luôn đổi và γ = 0,95 thì giá trị dài hạn tại A xấp xỉ bao nhiêu?",
+    "choices": ["30,769","29,231","60"],
+    "answer": 1,
+    "solution": [
+      [10,"Viết hai phương trình Bellman cho chính sách đang xét. V(A) = 0,95V(B), còn V(B) = 3 + 0,95V(A)."],
+      [11,"Thế phương trình thứ hai vào thứ nhất được V(A) = 2,85 + 0,9025V(A). Chuyển vế còn 0,0975V(A) = 2,85."],
+      [14,"Chia 2,85 cho 0,0975 được V(A) ≈ 29,231. V(B) cao hơn vì nhận ngay phần thưởng 3."]
+    ],
+    "inputs": {"gamma":0.95},
+    "step": 14
+  },
+  "216": {
+    "title": "Có nên tốn một lượt để nghe?",
+    "question": "Xác suất nguy hiểm bên trái là 0,99. Mở cửa an toàn được 10, mở nhầm mất 100. Nghe tốn 1 rồi đạt giá trị 9,9416 với xác suất 0,941, còn lại 0. Nếu bỏ đi được 0 thì chọn gì?",
+    "choices": ["Nghe trước, được kỳ vọng 8,355","Mở phải ngay, được kỳ vọng 8,9","Bỏ đi, được 0"],
+    "answer": 1,
+    "solution": [
+      [2,"Mở phải cho 0,99 × 10 − 0,01 × 100 = 8,9. Mở trái cho 0,01 × 10 − 0,99 × 100 = −98,9."],
+      [5,"Nếu nghe trước, trừ chi phí rồi lấy trung bình hai kết quả. Giá trị là −1 + 0,941 × 9,9416 + 0,059 × 0 ≈ 8,355."],
+      [6,"So 8,9 với 8,355, 0 và −98,9. Mở phải ngay là lựa chọn có kỳ vọng cao nhất."]
+    ],
+    "inputs": {"belief":0.99},
+    "step": 6
+  },
+  "217": {
+    "title": "Bỏ qua lá nào?",
+    "question": "Gốc MAX xét hai nút MIN theo thứ tự A(9,5) rồi B(2,9). Alpha–Beta cần đọc bao nhiêu trong bốn lá để xác định giá trị gốc?",
+    "choices": ["4 lá","3 lá","2 lá"],
+    "answer": 1,
+    "solution": [
+      [4,"Đọc đủ hai lá A được min(9, 5) = 5. Tại MAX cập nhật cận dưới α thành 5."],
+      [7,"Lá đầu của B cho cận trên β = 2. Dù lá sau cao đến đâu, MIN bên B cũng có thể giữ điểm không quá 2."],
+      [9,"Vì 2 ≤ 5 nên bỏ lá 9 ở B. Đã đọc 2 + 1 = 3 lá và gốc vẫn nhận 5."]
+    ],
+    "inputs": {"a":9},
+    "step": 9
+  },
+  "218": {
+    "title": "Cơ hội thay cho đối thủ",
+    "question": "Mỗi nhánh có hai kết quả đồng xác suất. A trả 9 hoặc 5, B trả 2 hoặc 9. Chọn nhánh có kỳ vọng cao hơn thì hơn nhánh kia bao nhiêu?",
+    "choices": ["1,5 điểm","3 điểm","0 điểm"],
+    "answer": 0,
+    "solution": [
+      [2,"Với nút cơ hội, tính trung bình có trọng số. Kỳ vọng A là 0,5 × 9 + 0,5 × 5 = 7."],
+      [4,"Kỳ vọng B là 0,5 × 2 + 0,5 × 9 = 5,5. Hai nhánh cùng điểm tối đa nhưng khác kỳ vọng."],
+      [5,"Gốc chọn A vì 7 > 5,5. Lợi thế trung bình là 7 − 5,5 = 1,5 điểm."]
+    ],
+    "inputs": {"a":9},
+    "step": 5
+  },
+  "219": {
+    "title": "Cập nhật điểm mô phỏng",
+    "question": "Trước lượt MCTS thứ 8, A có 1 điểm sau 3 lần thăm. UCT của A, B lần lượt 2,749 và 2,592. Rút u = 0,33, A được 1 điểm nếu u < 0,4. Điểm trung bình mới của A là bao nhiêu?",
+    "choices": ["0,25","0,5","0,667"],
+    "answer": 1,
+    "solution": [
+      [22,"So hai điểm UCT. Thuật toán chọn A vì 2,749 lớn hơn 2,592."],
+      [23,"Số rút 0,33 nhỏ hơn ngưỡng 0,4. Lượt mô phỏng này góp 1 điểm cho A."],
+      [24,"Cộng cả điểm và số lần thăm. Trung bình mới là (1 + 1)/(3 + 1) = 0,5."]
+    ],
+    "inputs": {"c":3},
+    "step": 24
+  },
+  "220": {
+    "title": "Đổi góc nhìn hai lần",
+    "question": "Negamax có hai nhánh A(9,5) và B(2,9). Lá ghi điểm của người ở gốc. Sau khi đối thủ tối ưu hóa lợi ích của họ, điểm tại gốc bằng bao nhiêu?",
+    "choices": ["−2","9","5"],
+    "answer": 2,
+    "solution": [
+      [2,"Đối thủ nhìn hai lá A thành −9 và −5. Điểm tốt nhất với họ là max(−9, −5) = −5."],
+      [4,"Ở B, đối thủ đạt max(−2, −9) = −2. Hai số này đều đang theo góc nhìn đối thủ."],
+      [5,"Đổi dấu khi trở về gốc rồi lấy max(5, 2) = 5. Gốc chọn A."]
+    ],
+    "inputs": {"a":9},
+    "step": 5
+  },
+  "221": {
+    "title": "Giá trị chiến lược hỗn hợp",
+    "question": "Trò chơi tổng bằng 0 có hai ô đường chéo trả 8 và 2 cho bên hàng. Hai ô còn lại trả 0. Khi cả hai chơi hỗn hợp cân bằng, bên hàng nhận kỳ vọng bao nhiêu?",
+    "choices": ["1,6","5","0,2"],
+    "answer": 0,
+    "solution": [
+      [1,"Gọi p là xác suất đi hàng đầu. Muốn đối thủ không có lợi khi đổi cột, giải 8p = 2(1 − p), được p = 0,2."],
+      [2,"Tương tự, để hai hàng cho cùng kỳ vọng, bên cột dùng q = 0,2 cho cột trái. Cả hai xác suất đều nằm trong (0,1)."],
+      [3,"Chọn bất kỳ cột nào cũng cho bên hàng kỳ vọng 8 × 0,2 = 2 × 0,8 = 1,6. Đây là giá trị trò chơi."]
+    ],
+    "inputs": {"a":8},
+    "step": 3
+  },
+  "222": {
+    "title": "Đếm đề xuất bị từ chối",
+    "question": "A và B ưu tiên X, C ưu tiên Y. Phòng X xếp A trước B, B chọn Z sau X. Nếu A, B, C lần lượt đề xuất và người bị từ chối xếp lại cuối hàng, cần bao nhiêu đề xuất?",
+    "choices": ["3","4","5"],
+    "answer": 1,
+    "solution": [
+      [6,"A đề xuất với X. B cũng đề xuất với X nhưng X giữ A vì ưu tiên A hơn. Đã có 2 đề xuất."],
+      [9,"B trở lại cuối hàng. C đề xuất với Y đang trống, nâng tổng lên 3."],
+      [14,"B không thử lại X mà chuyển sang Z đang trống. Đề xuất thứ 4 hoàn thành cả ba cặp."]
+    ],
+    "inputs": {"x":1},
+    "step": 14
+  },
+  "223": {
+    "title": "Đếm hành động tối thiểu",
+    "question": "Robot ở nhà, hàng nằm trong kho. Về đưa robot tới kho, Nhặt cần ở kho, Đi đưa robot tới nhà, Giao cần ở nhà và cầm hàng. Mỗi hành động tốn 1. Chi phí nhỏ nhất để giao là bao nhiêu?",
+    "choices": ["3","2","4"],
+    "answer": 2,
+    "solution": [
+      [2,"Ban đầu robot không ở kho nên chưa thể Nhặt. Phải dùng Về một lần, từ trạng thái NH sang KH."],
+      [5,"Nhặt chuyển KH sang KC. Muốn giao ở nhà, còn phải Đi từ kho về nhà trong khi đang cầm hàng."],
+      [14,"Thực hiện Giao sau khi Đi. Bốn hành động Về → Nhặt → Đi → Giao đều bắt buộc, nên chi phí tối thiểu là 4."]
+    ],
+    "inputs": {"site":1},
+    "step": 14
+  },
+  "224": {
+    "title": "Tính ngược trước khi nhặt",
+    "question": "Mục tiêu đã giao hàng đòi Giao ở nhà khi cầm hàng. Truy ngược tiếp qua Đi từ kho tới nhà, rồi qua Nhặt. Trước hành động Nhặt phải có gì?",
+    "choices": ["Ở nhà, đang cầm hàng","Ở kho, đang cầm hàng","Ở kho, hàng trong kho"],
+    "answer": 2,
+    "solution": [
+      [2,"Hồi quy qua Giao thay mục tiêu đã giao bằng điều kiện ở nhà và cầm hàng, ký hiệu NC."],
+      [5,"Đi chỉ thay đổi vị trí. Trước khi Đi cần ở kho và đã cầm hàng, ký hiệu KC."],
+      [8,"Nhặt tạo ra việc cầm hàng. Thay nó bằng điều kiện hàng còn trong kho và robot ở kho, tức KH."]
+    ],
+    "inputs": {"site":1},
+    "step": 8
+  },
+  "225": {
+    "title": "Hai sự kiện riêng rẽ",
+    "question": "Ban đầu có bánh và chưa ăn. Ăn làm mất bánh, lò bị khóa nên không thể nướng lại. Ở tầng 2 của Graphplan, có thể đồng thời có bánh và đã ăn không?",
+    "choices": ["Có, vì cả hai xuất hiện ở tầng 1","Không, hai sự kiện còn loại trừ nhau","Có, nếu thực hiện Giữ song song với Ăn"],
+    "answer": 1,
+    "solution": [
+      [1,"Hành động Ăn xóa sự kiện Có bánh mà hành động Giữ cần. Hai hành động loại trừ nhau."],
+      [2,"Ở tầng 1 có thể thấy cả hai sự kiện ở hai phương án khác nhau. Cạnh mutex cho biết chưa thể đạt chúng cùng lúc."],
+      [4,"Tới tầng 2, lò khóa nên không có cách phục hồi bánh sau khi ăn. Cặp mục tiêu vẫn loại trừ nhau."]
+    ],
+    "inputs": {"oven":1},
+    "step": 4
+  },
+  "226": {
+    "title": "Chi phí bị đếm hai lần",
+    "question": "Lấy chìa tốn 5, mở hai cửa lần lượt tốn thêm 1 và 3. Chìa dùng lại được. h_add cộng chi phí từng mục tiêu riêng lẻ sẽ cao hơn kế hoạch thật bao nhiêu?",
+    "choices": ["8","5","14"],
+    "answer": 1,
+    "solution": [
+      [1,"Để chỉ mở cửa A, phải lấy chìa rồi mở. Chi phí 5 + 1 = 6."],
+      [2,"Để chỉ mở cửa B cũng cần chìa, chi phí 5 + 3 = 8. Do đó h_add = 6 + 8 = 14."],
+      [4,"Làm chung chỉ lấy chìa một lần, hết 5 + 1 + 3 = 9. Phần đếm thừa là 14 − 9 = 5."]
+    ],
+    "inputs": {"key":5},
+    "step": 4
+  },
+  "227": {
+    "title": "Chỉ tính nhiệm vụ nguyên thủy",
+    "question": "HTN tách nhiệm vụ giao hàng thành Chuẩn bị và Giao. Khi robot ở nhà và hàng ở kho, Chuẩn bị tách tiếp thành Về, Nhặt, Đi. Có bao nhiêu hành động nguyên thủy phải thực thi?",
+    "choices": ["5","4","6"],
+    "answer": 1,
+    "solution": [
+      [1,"Nút gốc mô tả mục tiêu tổng quát và được phân rã thành hai nhiệm vụ. Giao là một hành động có thể thực thi."],
+      [2,"Thay nhiệm vụ Chuẩn bị bằng ba lá Về, Nhặt, Đi. Bản thân nút Chuẩn bị không phát sinh thao tác riêng."],
+      [7,"Đếm 3 lá chuẩn bị và 1 lá giao được 4 hành động. Sau khi chạy đủ bốn, hàng đã giao."]
+    ],
+    "inputs": {"site":1},
+    "step": 7
+  },
+  "228": {
+    "title": "Khi phần thưởng lan tới ô đầu",
+    "question": "Hành lang 1 → 2 → 3 → đích đi chắc chắn, mỗi bước mất 1. Đích cho 8, dừng tại chỗ được 2. Ban đầu ba ô có giá trị 0. Sau mấy lượt cập nhật đồng thời thì đi từ ô 1 tốt hơn dừng lần đầu tiên?",
+    "choices": ["1 lượt","2 lượt","3 lượt"],
+    "answer": 2,
+    "solution": [
+      [4,"Lượt 1, ô 3 nhận max(2, 8 − 1) = 7. Hai ô trước chỉ có thể so −1 với 2 nên đều chọn dừng."],
+      [9,"Lượt 2, ô 2 nhận 7 − 1 = 6. Ô 1 vẫn dùng giá trị 2 của ô 2 ở lượt trước, nên đi chỉ được 1."],
+      [18,"Lượt 3, đi từ ô 1 đạt 6 − 1 = 5 > 2. Cần ba lượt vì mỗi lượt chỉ truyền được thông tin qua một cạnh."]
+    ],
+    "inputs": {"prob":100},
+    "step": 18
+  },
+  "229": {
+    "title": "Một vòng dịch xác suất",
+    "question": "Trên vòng A → B → C → D → A, xác suất ban đầu là 40%, 30%, 20%, 10%. Robot chắc chắn tiến một ô rồi thấy vàng. Cảm biến cho khả năng 0,8 ở A,C và 0,2 ở B,D. Hậu nghiệm tại C là bao nhiêu?",
+    "choices": ["54,55%","30%","24%"],
+    "answer": 0,
+    "solution": [
+      [1,"Dịch toàn bộ khối xác suất sang ô kế. Phân phối dự báo tại A, B, C, D trở thành 10%, 40%, 30%, 20%."],
+      [2,"Nhân khả năng cảm biến được trọng số 0,08 ở A, 0,08 ở B, 0,24 ở C, 0,04 ở D. Tổng là 0,44."],
+      [3,"Ô C có trọng số lớn nhất. Sau chuẩn hóa, P(C) = 0,24 / 0,44 ≈ 54,55%."]
+    ],
+    "inputs": {"p":100},
+    "step": 3
+  },
+  "230": {
+    "title": "Giới hạn độ dài cạnh RRT",
+    "question": "Cây chỉ có gốc (0,0). Mẫu đầu là (3,0), bước tối đa ε = 2 và đoạn đi không chạm vật cản. RRT thêm đỉnh nào?",
+    "choices": ["Đỉnh (3,0)","Đỉnh (2,0)","Đỉnh (1,0)"],
+    "answer": 1,
+    "solution": [
+      [1,"Gốc là láng giềng gần nhất. Vectơ tới mẫu là (3,0) với độ dài 3."],
+      [2,"Chỉ được tiến min(2, 3) = 2. Nhân vectơ hướng với 2/3 cho độ dời (2,0)."],
+      [3,"Đoạn từ gốc tới (2,0) hợp lệ nên thêm đỉnh này với cha là gốc. Mẫu nằm xa hơn giới hạn một đơn vị."]
+    ],
+    "inputs": {"h":1.5},
+    "step": 3
+  },
+  "231": {
+    "title": "Tránh đổi chỗ trên một cạnh",
+    "question": "B ưu tiên đi từ 5 về 0, A đi ngược từ 0 tới 5. Hốc tránh P nối ô 2. Mỗi nhịp đi một cạnh, cấm chung ô và đổi chỗ trực tiếp. Nếu B đi thẳng, cả hai xong sau bao nhiêu nhịp?",
+    "choices": ["5 nhịp","6 nhịp","7 nhịp"],
+    "answer": 2,
+    "solution": [
+      [4,"Sau 2 nhịp B ở 3, A ở 2. Nhịp kế B vào 2, nên A không thể chờ tại 2 hay đổi chỗ với B."],
+      [5,"A vào P ở nhịp 3, trở lại 2 ở nhịp 4 khi B đã tới 1. Đường tránh thêm hai cạnh so với đi thẳng."],
+      [9,"A tới 3, 4, 5 ở các nhịp 5, 6, 7. B đã xong ở nhịp 5 nên thời gian chung là max(5, 7) = 7."]
+    ],
+    "inputs": {"lead":1,"bay":2},
+    "step": 9
+  },
+  "552": {
+    "title": "Kiểm tra tính nhất quán",
+    "question": "Các cạnh S→A, S→B, A→G, B→G có giá lần lượt 2, 3, 2, 2. Cho h(S,A,B,G) = (4,2,2,0). Có bao nhiêu cạnh vi phạm h(u) ≤ c(u,v) + h(v)?",
+    "choices": ["0","1","3"],
+    "answer": 0,
+    "solution": [
+      [2,"Xét phần dư c + h(v) − h(u). Với S→A, ta có 2 + 2 − 4 = 0. Dấu bằng vẫn thỏa."],
+      [4,"Với S→B, phần dư là 3 + 2 − 4 = 1. Hai cạnh vào G cùng cho 2 + 0 − 2 = 0."],
+      [6,"Bốn phần dư là 0, 1, 0, 0. Không giá trị nào âm nên có 0 cạnh vi phạm."]
+    ],
+    "inputs": {"a":2},
+    "step": 6
+  },
+  "553": {
+    "title": "Bảo đảm cho mọi kết quả",
+    "question": "Robot có thể đi vòng mất 5 phút hoặc thử cửa mất 1 phút. Nếu cửa khóa thì không còn lối dự phòng. Với yêu cầu chắc chắn tới đích, chọn kế hoạch nào?",
+    "choices": ["Đi vòng, bảo đảm 5 phút","Thử cửa, bảo đảm 1 phút","Thử cửa rồi đi vòng nếu khóa"],
+    "answer": 0,
+    "solution": [
+      [1,"Thử cửa có một kết quả thuận lợi là đi qua sau 1 phút. Cần kiểm tra cả trường hợp bất lợi."],
+      [3,"Nút AND yêu cầu kế hoạch tiếp nối cho mọi kết quả. Nhánh cửa khóa bế tắc nên cả phương án thử cửa bị loại."],
+      [4,"Tại nút OR chỉ còn đi vòng là khả thi trong mọi tình huống. Thời gian bảo đảm bằng 5 phút."]
+    ],
+    "inputs": {"backup":1},
     "step": 4
   },
   "554": {
     "title": "Hai nhóm đơn có cùng độ khó chưa?",
     "question": "A nhận 40% đơn dễ, B nhận 80%. Trong từng nhóm, A đạt 90% và 50%, B đạt 80% và 40%. Khi cả hai cùng xử lý 30% đơn dễ, A hơn B bao nhiêu điểm phần trăm?",
-    "choices": [
-      "−6 điểm",
-      "6 điểm",
-      "10 điểm"
-    ],
+    "choices": ["−6 điểm","6 điểm","10 điểm"],
     "answer": 2,
-    "why": "Quan sát gộp cho A 66% và B 72%, nên chênh −6 điểm. Chuẩn hóa về 30% đơn dễ cho A 27 + 35 = 62% và B 24 + 28 = 52%. A hơn 10 điểm.",
     "limit": "Chênh lệch giữ nguyên khi đổi cơ cấu đích vì trong ví dụ này A hơn B đúng 10 điểm ở cả hai mức. Nếu độ khó chưa chặn đủ đường gây nhiễu, chênh sau chuẩn hóa chưa chứng minh tác động nhân quả.",
-    "inputs": {
-      "easy": 40,
-      "share": 30
-    },
+    "inputs": {"easy":40,"share":30},
+    "step": 4,
+    "solution": [
+      [1,"Theo cơ cấu cũ, A đạt 0,4 × 90 + 0,6 × 50 = 66%, B đạt 0,8 × 80 + 0,2 × 40 = 72%. Tỷ lệ đơn dễ khác nhau."],
+      [3,"Đưa cả hai về 30% dễ và 70% khó. A đạt 0,3 × 90 + 0,7 × 50 = 62%, B đạt 0,3 × 80 + 0,7 × 40 = 52%."],
+      [4,"Trừ trên cùng cơ cấu được 62 − 52 = 10 điểm phần trăm nghiêng về A. Kết quả đảo chiều so với chênh lệch gộp −6 điểm."]
+    ]
+  },
+  "555": {
+    "title": "Hai nhánh cùng găng",
+    "question": "A mất 2 giờ. Sau A, B và C chạy song song mỗi việc 5 giờ. D đợi cả hai rồi chạy 1 giờ. Có thể lùi lúc bắt đầu B tối đa bao lâu mà vẫn giữ giờ hoàn thành sớm nhất?",
+    "choices": ["0 giờ","1 giờ","5 giờ"],
+    "answer": 0,
+    "solution": [
+      [2,"B và C sớm nhất cùng chạy từ giờ 2 đến giờ 7. D xong sớm nhất ở giờ 7 + 1 = 8."],
+      [4,"Tính lùi từ giờ 8. D phải bắt đầu muộn nhất lúc 7 nên B phải bắt đầu muộn nhất lúc 7 − 5 = 2."],
+      [5,"Độ dự trữ bằng lúc bắt đầu muộn trừ lúc bắt đầu sớm, tức 2 − 2 = 0 giờ. Cũng như C, B nằm trên đường găng."]
+    ],
+    "inputs": {"right":5},
+    "step": 5
+  },
+  "556": {
+    "title": "Tần suất cao vẫn xếp sau",
+    "question": "BM25 dùng điểm IDF × 2,5tf/(tf + K), IDF = ln 8 ≈ 2,07944. Tài liệu A có tf = 3, K = 3. B có tf = 1, K = 0,75. Tài liệu nào dẫn đầu và hơn khoảng bao nhiêu điểm?",
+    "choices": ["A hơn 0,371","B hơn 2,971","B hơn 0,371"],
+    "answer": 2,
+    "solution": [
+      [2,"Thay số cho A được 2,07944 × 7,5/6 ≈ 2,5993. Từ xuất hiện nhiều nhưng K cũng lớn."],
+      [3,"Với B, điểm bằng 2,07944 × 2,5/1,75 ≈ 2,9706. Độ dài được chuẩn hóa qua K nhỏ hơn."],
+      [4,"Lấy điểm của B trừ A được 2,9706 − 2,5993 = 0,3713. B hơn khoảng 0,371 điểm."]
+    ],
+    "inputs": {"norm":1},
+    "step": 4
+  },
+  "557": {
+    "title": "Cộng điểm theo thứ hạng",
+    "question": "RRF có c = 0. Hai nguồn trả về A, B, C và B, C, D. Mỗi vị trí r đóng góp 1/r, tài liệu vắng mặt được 0. B hơn A bao nhiêu điểm sau hợp nhất?",
+    "choices": ["0,5","1,5","0,167"],
+    "answer": 0,
+    "solution": [
+      [1,"Nguồn thứ nhất cho A đứng đầu 1 điểm, B đứng thứ hai được 1/2 điểm."],
+      [3,"Nguồn thứ hai cho B thêm 1 điểm và không thêm gì cho A. Tổng của B là 1/2 + 1 = 1,5."],
+      [4,"A vẫn được 1 điểm. B đứng trên A với chênh lệch 1,5 − 1 = 0,5."]
+    ],
+    "inputs": {"c":0},
+    "step": 4
+  },
+  "558": {
+    "title": "Phân biệt truy xuất và dẫn nguồn",
+    "question": "Trong kho chỉ có A và C liên quan. RAG lấy A, B, C rồi chỉ trả lời hai ý đều có nguồn. Bộ ba độ chính xác truy xuất, độ bao phủ truy xuất và tỷ lệ ý có căn cứ là gì?",
+    "choices": ["100% · 66,7% · 100%","66,7% · 100% · 100%","66,7% · 100% · 66,7%"],
+    "answer": 1,
+    "solution": [
+      [1,"Trong 3 đoạn lấy về có 2 đoạn liên quan, nên độ chính xác P@3 = 2/3 ≈ 66,7%."],
+      [2,"Kho chỉ có 2 đoạn cần tìm và cả hai đều được lấy về, nên độ bao phủ R@3 = 2/2 = 100%."],
+      [4,"Đánh giá riêng câu trả lời. Cả 2 ý đều có nguồn nên tỷ lệ có căn cứ là 2/2 = 100% dù có một đoạn nhiễu trong ngữ cảnh."]
+    ],
+    "inputs": {"safe":1},
     "step": 4
   }
 }

@@ -300,12 +300,18 @@ function board(d,p,s,agent=false){
  chip(d,2.91,.36,2.11,'Chạm ô để sửa tường',.456)
  }else{
  const found=trail.length>1,astar=s.which==='astar',dfs=s.which==='dfs'
- chip(d,2.9,.81,-2.18,found?'Đường tới đích':astar?'A* · Điểm f':dfs?'Ngăn xếp':'Hàng đợi',.52)
+ chip(d,2.9,.81,-2.18,found?'Đường tới đích':s.estimate?'Manhattan · h':astar?'A* · Điểm f':dfs?'Ngăn xếp':'Hàng đợi',.52)
  const list=found?trail:s.list
  if(found){
  chip(d,2.91,.55,-1.11,idx(start)+' → '+idx(goal),.54,green)
  bot(d,2.92,.31,.38,1.04)
  chip(d,2.91,.53,1.92,(trail.length-1)+' bước',.60,green)
+ }else if(s.estimate){
+ const {dx,dy}=s.estimate
+ chip(d,2.91,.55,-1.1,'Ngang · '+dx+' cột',.49,ice)
+ chip(d,2.91,.55,-.12,'Dọc · '+dy+' hàng',.49,ice)
+ chip(d,2.91,.55,.92,'h = '+dx+' + '+dy+' = '+s.h,.55,green)
+ chip(d,2.91,.52,2.14,idx(start)+' → '+idx(goal),.46,navy)
  }else{
  const dist=v=>Math.abs(v%5-goal%5)+Math.abs(Math.floor(v/5)-Math.floor(goal/5))
  const y=astar?-.57:-1.23

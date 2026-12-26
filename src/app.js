@@ -72,6 +72,7 @@ $('prefs').onclick=()=>{
  addProgressTools()
 }
 $('more').onclick=()=>study()
+$('challenge').onclick=openReview
 $('counter').onclick=()=>study(L.complexity?3:groupsByChapter[chapter]?2:1)
 const normalizeTitle=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').trim()
 const searchIndex=new Map(courses.flatMap((ids,chapter)=>ids.map(i=>{
@@ -139,6 +140,9 @@ function leaveMap(){
 panel.addEventListener('close',()=>{
  if(panel.open)return
  leaveMap()
+ if(panel.classList.contains('challengeDialog')&&location.hash==='#thu-suc-'+index){
+  try{history.replaceState(null,'','#bai-'+index)}catch{}
+ }
  // Object handlers can retain the old frame and its meshes after navigation.
  if(panel.classList.contains('sceneDialog'))content.replaceChildren()
 })
@@ -194,6 +198,7 @@ function revealLine(block){
  if(y<0||y+active.offsetHeight>block.clientHeight)block.scrollTop+=y-block.clientHeight/2
 }
 function renderLesson(){
+ reviewReturn=null
  L=lessons[index];chapter=courses.findIndex(c=>c.includes(index))
  $('more').firstChild.textContent=groupsByChapter[chapter]?'Lý thuyết & tính tay ':'Đọc sâu hơn '
  updateMark()
@@ -285,6 +290,7 @@ function calc(where=0,prepared){stopPlayback();frames=prepared||L.sim({...values
 function draw(){
  const frame=frames[pos]
  if(!studio)studio=makeStudio()
+ if(reviewReturn||!$('reviewWalk').hidden)syncReviewWalk()
  studio.build()
  $('stats').innerHTML=frame.stats.map(str=>'<span>'+esc(str).replace(/([0-9]+([,.][0-9]+)?(\/[0-9]+)?)$/,'<b>$1</b>')+'</span>').join('')
  $('caption').classList.toggle('long',frame.msg.length>92);update('counter','Bước '+pos+' / '+(frames.length-1))
@@ -362,7 +368,7 @@ const legacyNumbers=[
 ]
 function route(){
  const slug=location.hash.slice(1),n=Number(slug.match(/^lesson-(\d+)$/)?.[1])
- return n?legacyNumbers[n-1]??order[n-1]:Number(slug.match(/^bai-(\d+)$/)?.[1])
+ return n?legacyNumbers[n-1]??order[n-1]:Number(slug.match(/^(?:bai|thu-suc)-(\d+)$/)?.[1])
 }
 // Share in-flight requests and ignore stale completions after navigation.
 const fetching=new Map()
@@ -399,12 +405,16 @@ function loadAsset(file,ready){
  document.head.append(script)
  return pending
 }
+function lessonReady(id){
+ const lesson=lessons[id]
+ return lesson?.sim&&models[id]&&lesson.reading&&lesson.review?.solution?.length
+}
 function loadLesson(n){
- if(lessons[n].sim&&models[n])return
+ if(lessonReady(n))return
  const {pack}=assetsByLesson[n]
  return loadAsset(pack,()=>{
   for(const i of packMembers.get(pack)){
-   if(!lessons[i]?.sim||!models[i])return false
+   if(!lessonReady(i))return false
    lessons[i].family=assetsByLesson[i].family
   }
   return true
@@ -419,7 +429,7 @@ async function go(n,hash=true){
   update('name',lessons[n].title)
   update('intro','Đang tải mô phỏng…')
  }
- if(!lessons[n].sim||!models[n]){
+ if(!lessonReady(n)){
   stopPlayback()
   const wait=setTimeout(()=>{if(ticket===request)toast('Đang tải '+lessons[n].title+'…')},450)
   try{await loadLesson(n)}catch{
@@ -465,7 +475,7 @@ async function go(n,hash=true){
  index=n
  const resumed=renderLesson()
  if(chapter!==quickCourse||!guides[chapter].path.some(([id])=>id===index))quickCourse=-1
- if(hash||location.hash.startsWith('#bai-')||location.hash.startsWith('#lesson-'))rememberLesson()
+ if(hash||route()===index)rememberLesson()
  if(hash){try{history.pushState(null,'','#bai-'+index)}catch{}}
  if(flip){
  let turn=document.createElement('div');turn.className='turn';turn.setAttribute('aria-hidden','true')
@@ -536,6 +546,7 @@ async function openRoute(){
  const guide=Object.values(guides).find(g=>g.hash===hash),n=route()
  await go(guide?guide.path[0][0]:lessons[n]?n:17,false)
  if(guide&&index===guide.path[0][0]&&L&&location.hash===guide.hash)studyPath()
+ if(L&&index===n&&hash==='#thu-suc-'+n&&location.hash===hash)openReview()
 }
 window.onhashchange=openRoute
 document.addEventListener('keydown',e=>{

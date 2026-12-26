@@ -104,7 +104,7 @@ function termDialog(word=''){
  const words=Object.keys(terms).sort((a,b)=>a.localeCompare(b))
  const notes=notebook(index)
  const local=new Set()
- for(const s of [L.title,L.intro,...L.steps,L.detail,L.reading,notes.formula,...notes.steps,L.review?.question,L.review?.why]){
+ for(const s of [L.title,L.intro,...L.steps,L.detail,L.reading,notes.formula,...notes.steps,L.review.question,...L.review.solution.map(([,text])=>text),L.review.limit]){
   if(!s)continue
   for(const m of s.matchAll(pattern)){
    const term=lookup.get(m[2])

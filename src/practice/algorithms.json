@@ -2,134 +2,1010 @@
   "16": {
     "title": "Có hai lần xuất hiện",
     "question": "Tìm 4 từ trái sang phải trong dãy [5, 2, 4, 4, 9]. Dừng ở kết quả đầu tiên. Với chỉ số bắt đầu từ 0, thuật toán trả về gì và đã so sánh mấy phần tử?",
-    "choices": [
-      "Chỉ số 2 sau 3 lần",
-      "Chỉ số 3 sau 4 lần",
-      "Chỉ số 2 sau 2 lần"
-    ],
+    "choices": ["Chỉ số 2 sau 3 lần","Chỉ số 3 sau 4 lần","Chỉ số 2 sau 2 lần"],
     "answer": 0,
-    "why": "5 khác 4, rồi 2 khác 4. Lần so sánh thứ ba gặp 4 ở chỉ số 2. Thuật toán dừng nên chưa cần đọc số 4 kế tiếp.",
     "limit": "Để tìm tất cả vị trí thì phải tiếp tục đến cuối dãy. Trường hợp xấu nhất của tìm tuyến tính vẫn cần xét n phần tử.",
-    "inputs": {
-      "a": "5, 2, 4, 4, 9",
-      "x": 4
-    },
-    "step": 4
+    "inputs": {"a":"5, 2, 4, 4, 9","x":4},
+    "step": 4,
+    "solution": [
+      [1,"Chỉ số bắt đầu từ 0. So sánh thứ nhất đọc a[0] = 5, chưa phải 4."],
+      [2,"Đọc a[1] = 2, lần so sánh thứ hai cũng chưa khớp. Tiếp tục tới chỉ số 2."],
+      [4,"So sánh thứ ba gặp a[2] = 4 nên trả về 2. Đã tìm lần xuất hiện đầu tiên, không cần xét số 4 ở chỉ số 3."]
+    ]
   },
   "17": {
     "title": "Đếm lần đổi chỗ qua nghịch thế",
     "question": "Sắp tăng dãy [3, 1, 4, 2, 5] bằng nổi bọt. Chỉ đổi hai phần tử liền kề khi phần tử trước lớn hơn phần tử sau. Có tổng cộng bao nhiêu lần đổi chỗ?",
-    "choices": [
-      "2 lần",
-      "3 lần",
-      "10 lần"
-    ],
+    "choices": ["2 lần","3 lần","10 lần"],
     "answer": 1,
-    "why": "Ba cặp sai thứ tự là (3, 1), (3, 2) và (4, 2). Mỗi lần đổi hai phần tử liền kề sai thứ tự xóa đúng một cặp. Sau 3 lần đổi chỗ, dãy đã tăng.",
     "limit": "Mô hình này chạy đủ 4 lượt với 10 lần so sánh. Một phép so sánh có thể giữ nguyên hai phần tử, nên hai bộ đếm khác nhau.",
-    "inputs": {
-      "a": "3, 1, 4, 2, 5"
-    },
-    "step": 26
+    "inputs": {"a":"3, 1, 4, 2, 5"},
+    "step": 26,
+    "solution": [
+      [7,"Trong lượt đầu, đổi (3, 1) rồi (4, 2). Dãy thành [1, 3, 2, 4, 5], bộ đếm đổi chỗ là 2."],
+      [15,"Lượt sau chỉ còn (3, 2) sai thứ tự. Đổi cặp này được [1, 2, 3, 4, 5]."],
+      [26,"Hai lượt cuối không thêm lần đổi nào. Tổng 2 + 1 = 3, đúng bằng số nghịch thế ban đầu vì mỗi lần đổi kề xóa một nghịch thế."]
+    ]
   },
   "18": {
     "title": "Lúc nào biết khóa không tồn tại?",
     "question": "Tìm 7 trong [1, 2, 4, 5, 8]. Chỉ số từ 0, đoạn tìm kiếm gồm cả hai đầu và chỉ số giữa được làm tròn xuống. Cặp biên nào kết thúc việc tìm?",
-    "choices": [
-      "L = 3 và R = 4",
-      "L = 4 và R = 4",
-      "L = 4 và R = 3"
-    ],
+    "choices": ["L = 3 và R = 4","L = 4 và R = 4","L = 4 và R = 3"],
     "answer": 2,
-    "why": "So với 4 ở giữa, cần tìm bên phải nên L thành 3. So tiếp với 5, L thành 4. Giá trị 8 quá lớn nên R lùi về 3. L lớn hơn R, đoạn không còn phần tử nào.",
     "limit": "Khi L bằng R thì vẫn còn một phần tử phải xét. Quy tắc này dựa trên đoạn đóng và dãy đã sắp xếp tăng dần.",
-    "inputs": {
-      "x": 7,
-      "z": 0
-    },
-    "step": 7
+    "inputs": {"x":7,"z":0},
+    "step": 7,
+    "solution": [
+      [2,"Trên [0, 4], chỉ số giữa là 2. Vì a[2] = 4 < 7, đặt L = 2 + 1 = 3."],
+      [4,"Trên [3, 4], chỉ số giữa làm tròn xuống là 3. Có a[3] = 5 < 7 nên L = 4."],
+      [7,"Xét a[4] = 8 > 7, đặt R = 4 − 1 = 3. L = 4 lớn hơn R = 3 nên đoạn tìm kiếm rỗng."]
+    ]
   },
   "19": {
     "title": "Hai buổi kết thúc cùng giờ",
     "question": "Phòng trống từ đầu ngày. Ba yêu cầu là A [1,3), B [2,3), C [4,5). Xét buổi kết thúc sớm nhất trước, nếu hòa thì xét A trước B. Lịch nào được chọn?",
-    "choices": [
-      "A và C",
-      "A và B",
-      "B và C"
-    ],
+    "choices": ["A và C","A và B","B và C"],
     "answer": 0,
-    "why": "A và B cùng kết thúc lúc 3. Theo quy tắc xử lý hòa, chọn A. B bắt đầu lúc 2 khi phòng còn bận nên phải bỏ qua. C bắt đầu lúc 4 nên được chọn.",
     "limit": "B và C cũng đạt hai buổi nếu xử lý hòa theo thứ tự khác. Chọn kết thúc sớm nhất tối ưu số lượng buổi, không bảo đảm tổng giá trị lớn nhất khi giá trị mỗi buổi khác nhau.",
-    "inputs": {
-      "s": 4,
-      "b": 3
-    },
-    "step": 10
+    "inputs": {"s":4,"b":3},
+    "step": 10,
+    "solution": [
+      [3,"A và B cùng kết thúc lúc 3. Phá hòa bằng cách xét A trước, phòng đang trống nên chọn A."],
+      [6,"B bắt đầu lúc 2, sớm hơn thời điểm phòng trống là 3. Bị trùng giờ nên bỏ B."],
+      [10,"C bắt đầu lúc 4 ≥ 3, nhận C và cập nhật giờ trống thành 5. Lịch cuối gồm A và C."]
+    ]
   },
   "20": {
     "title": "Truy vết cách đổi tiền",
     "question": "Có vô hạn đồng mệnh giá 1, 3 và 4. Dùng bảng số đồng ít nhất để đổi đúng 8. Từ ô 8, đi theo lựa chọn tối ưu sẽ gặp những ô nào?",
-    "choices": [
-      "8 → 5 → 2 → 1 → 0",
-      "8 → 4 → 0",
-      "8 → 7 → 4 → 0"
-    ],
+    "choices": ["8 → 5 → 2 → 1 → 0","8 → 4 → 0","8 → 7 → 4 → 0"],
     "answer": 1,
-    "why": "Ba lựa chọn đầu đưa về 7, 5 hoặc 4, cần lần lượt 2, 2 hoặc 1 đồng nữa. Chọn đồng 4 hai lần. Từ ô 8 trừ 4 đến ô 4 rồi trừ 4 về ô 0.",
     "limit": "Muốn truy vết cách đổi cần lưu lựa chọn hoặc kiểm tra lại các ô trước. Nếu số lượng từng đồng bị giới hạn thì trạng thái quy hoạch động cần phản ánh giới hạn đó.",
-    "inputs": {
-      "n": 8,
-      "k": 0
-    },
-    "step": 9
+    "inputs": {"n":8,"k":0},
+    "step": 9,
+    "solution": [
+      [7,"Để đổi 8, thử bỏ một đồng 1, 3 hoặc 4. Còn 7, 5 hoặc 4, tương ứng cần 2, 2 hoặc 1 đồng nữa."],
+      [8,"Tính dp[8] = 1 + min(2, 2, 1) = 2. Chọn đồng 4 để lùi từ ô 8 về ô 4."],
+      [9,"Ô 4 chỉ cần một đồng 4, đưa số còn thiếu về 0. Truy vết hoàn chỉnh là 8 → 4 → 0."]
+    ]
   },
   "49": {
     "title": "Tách số so sánh ở lượt trộn cuối",
     "question": "Khi sắp [2, 5, 1, 3, 4], lượt trộn cuối ghép [1, 2, 5] với [3, 4]. Các lượt trước đã dùng 3 phép so sánh khóa. Cả quá trình cần bao nhiêu phép so sánh khóa?",
-    "choices": [
-      "4 phép",
-      "8 phép",
-      "7 phép"
-    ],
+    "choices": ["4 phép","8 phép","7 phép"],
     "answer": 2,
-    "why": "So 1 với 3 rồi 2 với 3, lấy 1 và 2. So 5 với 3 rồi 5 với 4, lấy 3 và 4. Đoạn phải hết, chỉ cần chép 5. Cộng 4 phép vừa dùng với 3 phép trước được 7.",
     "limit": "Chép phần còn lại vẫn tốn công ghi dữ liệu nhưng không cần so sánh hai khóa. Đổi đầu vào sẽ thay đổi số so sánh cụ thể.",
-    "inputs": {
-      "a": "2, 5, 1, 3, 4"
-    },
+    "inputs": {"a":"2, 5, 1, 3, 4"},
+    "step": 20,
+    "solution": [
+      [15,"So 1 với 3, rồi 2 với 3. Hai lần chọn đầu trái làm đoạn trái chỉ còn 5."],
+      [17,"So 5 với 3 rồi 5 với 4. Hai lần lấy đầu phải, đoạn phải hết. Chép 5 mà không so thêm."],
+      [20,"Lượt cuối dùng 2 + 2 = 4 phép so sánh. Cộng 3 phép đã dùng ở các lượt trước được 7."]
+    ]
+  },
+  "50": {
+    "title": "Chốt cuối trên dãy tăng",
+    "question": "Quicksort chọn chốt cuối, so mỗi khóa còn lại với chốt đúng một lần mỗi lần phân hoạch. Với [1, 2, 3, 4, 5] cần bao nhiêu phép so sánh khóa?",
+    "choices": ["4","10","7"],
+    "answer": 1,
+    "solution": [
+      [5,"Chốt 5 lớn nhất, so với 4 khóa. Nó đã đúng vị trí cuối nên đoạn trái còn 4 phần tử."],
+      [10,"Chốt 4 tiếp tục là lớn nhất, thêm 3 phép. Hai đoạn còn lại dài 3 rồi 2, cũng chỉ co một phần tử mỗi lần."],
+      [18,"Tổng 4 + 3 + 2 + 1 = 10, đúng bằng 5 × 4 / 2. Đây là dạng phân hoạch lệch nhất."]
+    ],
+    "inputs": {"a":"1, 2, 3, 4, 5"},
+    "step": 18
+  },
+  "232": {
+    "title": "Vị trí của hai khóa bằng nhau",
+    "question": "Selection Sort đổi đầu đoạn với cực tiểu đầu tiên, chỉ thay ứng viên nếu gặp khóa nhỏ hơn. Sắp [2A, 2B, 1C, 3D, 4E] theo phần số. Hai khóa 2 xếp thế nào và có mấy lần ghi vào mảng?",
+    "choices": ["2A trước 2B, 2 lần ghi","2B trước 2A, 2 lần ghi","2B trước 2A, 4 lần ghi"],
+    "answer": 1,
+    "solution": [
+      [4,"Lượt đầu giữ 2A khi gặp 2B bằng nó, sau đó phát hiện 1C ở ô 2 nhỏ nhất."],
+      [7,"Đổi 1C và 2A dùng hai lần ghi, tạo [1C, 2B, 2A, 3D, 4E]. Hai khóa 2 đã đảo thứ tự tương đối."],
+      [23,"Các đoạn sau đều đúng thứ tự, không đổi ô với chính nó. Tổng chỉ 2 lần ghi và 2B vẫn đứng trước 2A."]
+    ],
+    "inputs": {"a":"2, 2, 1, 3, 4"},
+    "step": 23
+  },
+  "233": {
+    "title": "Đếm cả lần đặt lại khóa",
+    "question": "Insertion Sort chèn [2A, 2B, 1C, 3D, 4E] theo phần số. Chỉ dịch khóa lớn hơn, luôn ghi khóa đang chèn kể cả khi giữ vị trí. Tổng số ghi vào mảng là bao nhiêu?",
+    "choices": ["6","2","4"],
+    "answer": 0,
+    "solution": [
+      [3,"2B bằng 2A nên không dịch 2A. Vẫn ghi lại 2B, tốn 1 lần."],
+      [9,"Chèn 1C phải dịch 2B và 2A sang phải rồi đặt 1C vào ô 0. Thêm 3 lần ghi, A vẫn trước B."],
+      [16,"3D và 4E mỗi khóa cần một lần đặt lại. Tổng 1 + 3 + 1 + 1 = 6 lần ghi."]
+    ],
+    "inputs": {"a":"2, 2, 1, 3, 4"},
+    "step": 16
+  },
+  "234": {
+    "title": "Đổi ngay khi gặp phần tử nhỏ hơn",
+    "question": "Sắp [5, 4, 3, 2, 1] bằng đổi chỗ trực tiếp. Với mỗi i, quét j > i và đổi ngay nếu a[j] nhỏ hơn a[i]. Mỗi đổi ghi hai ô. Tổng mấy lần ghi?",
+    "choices": ["10","20","4"],
+    "answer": 1,
+    "solution": [
+      [9,"Giữ vị trí 0, lần lượt gặp 4, 3, 2, 1 đều nhỏ hơn khóa đang giữ. Đổi 4 lần, còn đuôi [5, 4, 3, 2]."],
+      [17,"Vị trí 1 tiếp tục đổi 3 lần. Hai vị trí sau còn lần lượt 2 và 1 lần đổi."],
+      [28,"Tổng 4 + 3 + 2 + 1 = 10 lần đổi. Mỗi lần ghi hai ô, được 20 lần ghi."]
+    ],
+    "inputs": {"a":"5, 4, 3, 2, 1"},
+    "step": 28
+  },
+  "235": {
+    "title": "Trạng thái trước lượt h = 1",
+    "question": "Shell Sort dùng bước nhảy 2 rồi 1 trên [5, 4, 3, 2, 1]. Ngay sau lượt h = 2, dãy là gì?",
+    "choices": ["[3, 2, 5, 4, 1]","[1, 4, 3, 2, 5]","[1, 2, 3, 4, 5]"],
+    "answer": 2,
+    "solution": [
+      [4,"Chèn 3 tại ô 2 vào nhóm chẵn đã có 5. Dãy trở thành [3, 4, 5, 2, 1]."],
+      [8,"Chèn 2 vào nhóm lẻ [4, 2] cho [3, 2, 5, 4, 1]."],
+      [14,"Chèn 1 vào nhóm chẵn bằng cách dịch 5 rồi 3. Hai nhóm chẵn [1, 3, 5] và lẻ [2, 4] xen kẽ thành dãy tăng."]
+    ],
+    "inputs": {"a":"5, 4, 3, 2, 1"},
+    "step": 14
+  },
+  "236": {
+    "title": "Lần lấy cực đại đầu tiên",
+    "question": "Heap Sort vun đống cực đại từ dưới lên trên [4, 1, 3, 2, 5], chỉ số từ 0. Ngay sau khi đổi gốc với ô cuối lần đầu, trước khi vun lại, mảng là gì?",
+    "choices": ["[5, 4, 3, 2, 1]","[4, 2, 3, 1, 5]","[1, 4, 3, 2, 5]"],
+    "answer": 2,
+    "solution": [
+      [3,"Vun nút 1, hai con là 2 và 5. Đổi 1 với 5 được [4, 5, 3, 2, 1]."],
+      [7,"Ở gốc đổi 4 với 5. Nút 4 đã lớn hơn hai con 2, 1 nên đống là [5, 4, 3, 2, 1]."],
+      [10,"Đổi gốc 5 với 1 ở ô cuối. Mảng tạm là [1, 4, 3, 2, 5], chỉ bốn ô đầu cần vun lại."]
+    ],
+    "inputs": {"a":"4, 1, 3, 2, 5"},
+    "step": 10
+  },
+  "237": {
+    "title": "Điền kết quả từ phải sang trái",
+    "question": "Counting Sort ổn định sắp [3A, 1B, 3C, 2D, 1E] vào B đánh chỉ số từ 0. Hai bản ghi 3A và 3C nằm ở đâu theo thứ tự đó?",
+    "choices": ["B[3] và B[4]","B[4] và B[3]","B[2] và B[3]"],
+    "answer": 0,
+    "solution": [
+      [14,"Tần số các khóa 1, 2, 3 là 2, 1, 2. Cộng dồn được 2, 3, 5. Duyệt ngược, 1E nhận ô 1."],
+      [17,"Đặt 2D ở ô 2 rồi gặp 3C trước 3A. Giảm C[3] từ 5 xuống 4 và ghi 3C ở ô 4. Đặt tiếp 1B ở ô 0."],
+      [18,"Khi tới 3A, giảm C[3] từ 4 xuống 3 nên ghi ở ô 3. Hai khóa bằng nhau giữ nguyên thứ tự A trước C."]
+    ],
+    "inputs": {"a":"3, 1, 3, 2, 1"},
+    "step": 18
+  },
+  "238": {
+    "title": "Sau lượt hàng đơn vị",
+    "question": "Radix Sort LSD xử lý [42, 13, 32, 24, 11] theo chữ số từ thấp lên, mỗi lượt ổn định. Dãy sau đúng lượt đầu là gì?",
+    "choices": ["[11, 32, 42, 13, 24]","[11, 13, 24, 32, 42]","[11, 42, 32, 13, 24]"],
+    "answer": 2,
+    "solution": [
+      [2,"Tách chữ số hàng đơn vị bằng phép lấy dư 10. Hai số đầu có chữ số 2 và 3."],
+      [5,"Cả dãy có chữ số 2, 3, 2, 4, 1. Nhóm 1 chỉ chứa 11, nhóm 2 chứa 42 trước 32 do lượt sắp ổn định."],
+      [20,"Nối nhóm theo thứ tự 1, 2, 3, 4 được [11, 42, 32, 13, 24]. Chưa sắp theo hàng chục."]
+    ],
+    "inputs": {"a":"42, 13, 32, 24, 11"},
     "step": 20
+  },
+  "239": {
+    "title": "Chỉ so sánh bên trong thùng",
+    "question": "Chia [9, 2, 8, 5, 1] vào các thùng 1…3, 4…6, 7…9. Sắp chèn trong từng thùng. Tổng số phép so sánh giữa hai khóa là bao nhiêu?",
+    "choices": ["3","2","5"],
+    "answer": 1,
+    "solution": [
+      [5,"Phân theo ⌊(x − 1) / 3⌋ được [2, 1], [5], [9, 8]. Việc tính chỉ số không so hai khóa."],
+      [10,"Thùng đầu chỉ cần so 1 với 2. Thùng giữa có một phần tử nên không cần so."],
+      [20,"Thùng cuối so 8 với 9 một lần. Nối ba thùng đã sắp mà không cần so thêm, tổng 1 + 0 + 1 = 2."]
+    ],
+    "inputs": {"a":"9, 2, 8, 5, 1"},
+    "step": 20
+  },
+  "240": {
+    "title": "Đưa phần tử nhỏ nhất về đầu",
+    "question": "Cocktail Sort quét xuôi rồi ngược trên [2, 3, 4, 5, 1], bỏ phần tử đã cố định sau mỗi chiều. Sau một cặp lượt, số 1 ở chỉ số nào và tổng số lần ghi khi kết thúc là bao nhiêu?",
+    "choices": ["Chỉ số 3, 2 lần ghi","Chỉ số 0, 4 lần ghi","Chỉ số 0, 8 lần ghi"],
+    "answer": 2,
+    "solution": [
+      [6,"Lượt xuôi chỉ đổi 5 và 1 cho [2, 3, 4, 1, 5], cố định 5 ở cuối."],
+      [14,"Quét ngược, 1 lần lượt đổi với 4, 3 và 2. Nó về ô 0, dãy đã tăng."],
+      [20,"Không phát sinh đổi chỗ nữa. Bốn lần đổi nhân hai ô ghi mỗi lần bằng 8 lần ghi."]
+    ],
+    "inputs": {"a":"2, 3, 4, 5, 1"},
+    "step": 20
+  },
+  "241": {
+    "title": "Dãy tăng trước khi khoảng cách về 1",
+    "question": "Comb Sort trên [4, 5, 3, 1, 2] bắt đầu g = 5, mỗi lượt cập nhật g = max(1, ⌊g/1,3⌋). Dừng ở g = 1 khi không đổi. Tổng mấy so sánh?",
+    "choices": ["2","6","9"],
+    "answer": 2,
+    "solution": [
+      [5,"Bước đầu g = 3. Hai cặp (4, 1) và (5, 2) đều đổi, dãy thành [1, 2, 3, 4, 5]."],
+      [10,"Thu g xuống 2. So 5 − 2 = 3 cặp, không đổi nhưng g vẫn lớn hơn 1."],
+      [18,"Thu g xuống 1, so đủ 4 cặp kề và dừng. Tổng 2 + 3 + 4 = 9 phép."]
+    ],
+    "inputs": {"a":"4, 5, 3, 1, 2"},
+    "step": 18
+  },
+  "242": {
+    "title": "Lùi một bước sau khi đổi",
+    "question": "Gnome Sort bắt đầu i = 1 trên [1, 3, 2, 4, 5]. Cặp đúng thì tăng i, sai thì đổi và lùi một vị trí. Tổng số lần so sánh khóa là bao nhiêu?",
+    "choices": ["6","4","5"],
+    "answer": 0,
+    "solution": [
+      [4,"So 1 với 3, rồi 3 với 2. Cặp thứ hai sai, đổi thành [1, 2, 3, 4, 5] và lùi i về 1."],
+      [5,"Kiểm tra lại 1 với 2 rồi 2 với 3 để xác nhận tiền tố sau khi đổi. Tổng tạm 4 phép."],
+      [13,"Cuối cùng so 3 với 4 và 4 với 5, thêm 2 phép. Tổng 2 + 2 + 2 = 6."]
+    ],
+    "inputs": {"a":"1, 3, 2, 4, 5"},
+    "step": 13
+  },
+  "243": {
+    "title": "Dãy đã tăng vẫn cần tìm vị trí chèn",
+    "question": "Chèn nhị phân [1, 2, 3, 4, 5] với đoạn [lo, hi), giữa làm tròn xuống. Khi khóa mới ≥ khóa giữa, đặt lo = giữa + 1. Cần mấy phép so sánh khóa?",
+    "choices": ["4","10","6"],
+    "answer": 2,
+    "solution": [
+      [6,"Chèn 2 vào đoạn dài 1 xét ô 0. Chèn 3 vào đoạn dài 2 xét ô 1. Hai lần này mỗi lần chỉ so một khóa."],
+      [10,"Đối với 4, xét lần lượt chỉ số 1 rồi 2 để đi hết đoạn [0, 3), thêm 2 phép."],
+      [15,"Chèn 5 xét 2 rồi 3, thêm 2 phép. Tổng 1 + 1 + 2 + 2 = 6 lần, dù không phải dịch khóa nào."]
+    ],
+    "inputs": {"a":"1, 2, 3, 4, 5"},
+    "step": 15
+  },
+  "244": {
+    "title": "Một miền bằng chốt",
+    "question": "Dãy có năm số 3. Quicksort ba miền lấy phần tử đầu làm chốt. Với mỗi phần tử còn lại, thử < trước rồi > nếu cần. Có mấy so sánh khóa và mấy lần ghi đổi chỗ?",
+    "choices": ["4 so sánh, 0 ghi","8 so sánh, 0 ghi","10 so sánh, 8 ghi"],
+    "answer": 1,
+    "solution": [
+      [1,"Bốn phần tử còn lại đều bằng chốt. Mỗi phần tử phải qua cả hai phép thử vì phép < sai."],
+      [11,"Cả bốn đều vào vùng bằng. Vùng này mở rộng bằng cách tăng chỉ số, không cần hoán đổi."],
+      [14,"Hai vùng nhỏ và lớn đều rỗng nên hết đệ quy. Số so sánh là 4 × 2 = 8 và số ghi là 0."]
+    ],
+    "inputs": {"a":"3, 3, 3, 3, 3"},
+    "step": 14
+  },
+  "245": {
+    "title": "Đếm đường ít cạnh nhất",
+    "question": "Đồ thị vô hướng có AB, AC, BD, CD, CE, DF, EF. Từ B đến F có mấy đường ngắn nhất và dài bao nhiêu cạnh?",
+    "choices": ["2 đường dài 2 cạnh","1 đường dài 3 cạnh","1 đường dài 2 cạnh"],
+    "answer": 2,
+    "solution": [
+      [5,"Khởi tạo B ở lớp 0. Hai láng giềng A và D cùng vào lớp 1."],
+      [11,"Từ A đi được C, từ D đi được C và F. F được gán khoảng cách 1 + 1 = 2."],
+      [19,"Trong hai đỉnh lớp 1 chỉ D nối thẳng tới F. Vậy đường ngắn nhất duy nhất là B → D → F, dài 2 cạnh."]
+    ],
+    "inputs": {"start":1},
+    "step": 19
+  },
+  "246": {
+    "title": "Cạnh quay về tổ tiên",
+    "question": "DFS trên đồ thị có hướng 6 đỉnh. Khi B → D → C còn trên ngăn xếp, xét cạnh C → B. Đây là loại cạnh gì và đồng hồ cuối bằng bao nhiêu nếu tăng một khi vào và một khi ra mỗi đỉnh?",
+    "choices": ["Cung cây, 6","Cung ngược, 12","Cung chéo, 12"],
+    "answer": 1,
+    "solution": [
+      [4,"Đỉnh B được vào trước D và C. Khi C đang xét các cạnh, B là tổ tiên chưa kết thúc."],
+      [11,"C → B dẫn về đỉnh xám, tạo cung ngược và khép chu trình B → D → C → B."],
+      [20,"Mỗi đỉnh được vào và ra đúng một lần, kể cả đỉnh thuộc cây DFS khác. Toàn bộ đồng hồ tăng 2 × 6 = 12."]
+    ],
+    "inputs": {"start":1},
+    "step": 20
+  },
+  "247": {
+    "title": "Khi Kahn không còn đỉnh để lấy",
+    "question": "Đồ thị có bậc vào ban đầu của A…F là (0, 2, 2, 1, 1, 2). Chỉ có hai cung ra khỏi A là A → B, A → C. Kahn xuất được mấy đỉnh trước khi dừng?",
+    "choices": ["3","6","1"],
+    "answer": 2,
+    "solution": [
+      [1,"Chỉ A có bậc vào 0 nên hàng ban đầu có đúng một đỉnh."],
+      [4,"Xuất A rồi bỏ hai cung. B và C cùng giảm từ 2 về 1, ba đỉnh D, E, F giữ nguyên bậc vào dương."],
+      [5,"Hàng rỗng sau khi xuất 1 trong 6 đỉnh. Phần còn lại có chu trình nên không tồn tại thứ tự tô pô đầy đủ."]
+    ],
+    "inputs": {"loop":1},
+    "step": 5
+  },
+  "248": {
+    "title": "Một cung một chiều giữa hai chu trình",
+    "question": "Có chu trình A → B → C → A và D → E → F → D, nối thêm B → D. Kosaraju chia ra bao nhiêu thành phần liên thông mạnh?",
+    "choices": ["2","1","3"],
+    "answer": 0,
+    "solution": [
+      [7,"Chạy DFS từ B và ghi khi thoát. Xét các đỉnh theo thứ tự thoát giảm dần B, D, E, F, C, A trên đồ thị đảo."],
+      [11,"Cung nối đổi thành D → B nên từ B chỉ đi được trong chu trình đảo của A, B, C. Đây là thành phần đầu."],
+      [16,"Từ D lấy thêm D, E, F. Đồ thị gốc không có đường quay từ D về B nên hai nhóm không thể nhập lại. Có 2 thành phần mạnh."]
+    ],
+    "inputs": {"start":1},
+    "step": 16
+  },
+  "249": {
+    "title": "Hai tam giác chung một đường nối",
+    "question": "Đồ thị vô hướng gồm hai tam giác ABC, DEF nối nhau duy nhất bằng BD. Có bao nhiêu cạnh cầu và đỉnh khớp?",
+    "choices": ["2 cầu, 1 đỉnh khớp","1 cầu, 2 đỉnh khớp","1 cầu, 0 đỉnh khớp"],
+    "answer": 1,
+    "solution": [
+      [12,"Bắt đầu DFS tại B. D dẫn vào tam giác DEF, không có cạnh quay tới tổ tiên của D. Bỏ D sẽ tách E, F."],
+      [14,"low[D] = 4 > tin[B] = 1 nên BD là cầu. Mỗi cạnh trong tam giác có đường thay thế qua đỉnh thứ ba."],
+      [16,"Gốc B có hai cây con DFS nên cũng là đỉnh khớp. Chỉ có cầu BD và hai đỉnh khớp B, D."]
+    ],
+    "inputs": {"start":1},
+    "step": 16
+  },
+  "250": {
+    "title": "Cập nhật nhãn qua đường ngắn hơn",
+    "question": "Các cung AB, AC, CB, BD, CD, CE, DE lần lượt nặng 6, 2, 8, 3, 6, 9, 1. Đường ngắn nhất từ A tới E là gì?",
+    "choices": ["A → C → D → E giá 9","A → B → D → E giá 10","A → C → E giá 11"],
+    "answer": 0,
+    "solution": [
+      [10,"Chốt A rồi C vì d(C) = 2 < 6. Qua C, d(D) = 2 + 6 = 8, d(E) tạm bằng 2 + 9 = 11."],
+      [14,"Chốt B với 6. Đi từ B tới D sẽ tốn 6 + 3 = 9 nên giữ nhãn 8 qua C."],
+      [20,"Chốt D và hạ nhãn E còn 8 + 1 = 9. Truy cha từ E cho D, C, A nên đường đi là A → C → D → E."]
+    ],
+    "inputs": {"w":8},
+    "step": 20
+  },
+  "251": {
+    "title": "Chu trình dương có cải thiện đường đi?",
+    "question": "Các cung AB, AC, BC, CD, DB, DE nặng lần lượt 2, 7, 3, 3, 1, 2. Từ A, Bellman–Ford cho nhãn cuối của E bằng bao nhiêu?",
+    "choices": ["12","Âm vô hạn","10"],
+    "answer": 2,
+    "solution": [
+      [6,"Ban đầu C có thể đến trực tiếp với 7. Qua B tốn 2 + 3 = 5 nên hạ d(C) xuống 5."],
+      [9,"Từ C suy ra d(D) = 5 + 3 = 8. Vòng B → C → D → B có tổng 3 + 3 + 1 = 7 dương nên đi thêm chỉ tăng chi phí."],
+      [14,"Tới E qua D tốn 8 + 2 = 10. Lượt quét tiếp theo không còn cải thiện, đích có nhãn hữu hạn 10."]
+    ],
+    "inputs": {"w":3},
+    "step": 14
+  },
+  "252": {
+    "title": "Hai đường bằng giá trong Floyd–Warshall",
+    "question": "Có AB = 3, AC = 9, BC = 8, BD = 7, CD = 1, DA = 4 là các cung có hướng. Xét trung gian theo A, B, C, D và chỉ thay nếu giảm thật sự. Bảng giữ đường nào từ A đến D?",
+    "choices": ["A → C → D, giá 10","A → B → C → D, giá 12","A → B → D, giá 10"],
+    "answer": 2,
+    "solution": [
+      [8,"Chưa có cung AD. Cho B làm trung gian, D[A,D] giảm từ vô cực xuống 3 + 7 = 10, bước kế là B."],
+      [9,"Qua B đến C cần 3 + 8 = 11 nên giữ AC giá 9. Khi xét C, ứng viên tới D bằng 9 + 1 = 10."],
+      [17,"Giá mới bằng giá cũ nên không thay đường. Xét D cũng không giảm thêm, giữ A → B → D."]
+    ],
+    "inputs": {"w":8},
+    "step": 17
+  },
+  "253": {
+    "title": "Nén đường có làm đổi nhóm?",
+    "question": "DSU có F trỏ E, E trỏ A và A là gốc. Dùng nén đường đầy đủ. Hai lần find(F) liên tiếp phải đi qua bao nhiêu liên kết cha, không tính bước kiểm tra gốc?",
+    "choices": ["2 rồi 1","2 rồi 2","1 rồi 0"],
+    "answer": 0,
+    "solution": [
+      [13,"Lần đầu đi từ F tới E rồi E tới A. Có 2 liên kết tới gốc."],
+      [14,"Khi trả kết quả, đặt cha của F thành A. E đã trỏ thẳng tới A, không phải đổi."],
+      [15,"Lần kế chỉ cần F → A, tức 1 liên kết. Gốc đại diện và tập phần tử vẫn như cũ."]
+    ],
+    "inputs": {"query":5,"compress":1},
+    "step": 15
+  },
+  "254": {
+    "title": "Bỏ cạnh ngắn đã tạo chu trình",
+    "question": "Kruskal xét BC1, AB2, EF2, DE3, AC4, CE6, DF7, CD8, BD10 trên sáu đỉnh. Chữ số là trọng số. Cây khung nhỏ nhất có tổng bao nhiêu?",
+    "choices": ["14","12","15"],
+    "answer": 0,
+    "solution": [
+      [8,"Chọn BC, AB, EF, DE vì mỗi cạnh nối hai nhóm. Tổng 1 + 2 + 2 + 3 = 8. Còn hai nhóm ABC và DEF."],
+      [10,"AC có giá 4 nhưng A và C đã nối qua B. Thêm AC tạo chu trình nên phải bỏ."],
+      [13,"CE giá 6 nối hai nhóm. Có 5 cạnh cho 6 đỉnh, tổng 8 + 6 = 14. Các cạnh sau không cần xét."]
+    ],
+    "inputs": {"w":10},
+    "step": 13
+  },
+  "255": {
+    "title": "Chọn cạnh vượt biên trong Prim",
+    "question": "Prim xuất phát từ B với cạnh BC1, BA2, AC4, BD5, CE6, CD8, DE3, DF7, EF2. Tổng trọng số sau khi nối đủ sáu đỉnh là bao nhiêu?",
+    "choices": ["13","11","14"],
+    "answer": 0,
+    "solution": [
+      [10,"Từ B chọn BC giá 1 rồi AB giá 2. Nhóm {A, B, C} có chi phí 3 và AC đã nằm bên trong."],
+      [16,"Trong các cạnh nối ra ngoài, BD giá 5 rẻ hơn CE giá 6 và CD giá 8. Từ D, thêm DE giá 3. Tổng hiện tại là 11."],
+      [20,"Nối F qua EF giá 2 thay cho DF giá 7. Tổng 1 + 2 + 5 + 3 + 2 = 13."]
+    ],
+    "inputs": {"start":1},
+    "step": 20
+  },
+  "256": {
+    "title": "Cung ngược giải phóng đường cũ",
+    "question": "Sức chứa SA, SB, AC, AD, BC, CT, DT lần lượt 2, 2, 4, 2, 2, 2, 2. Đã gửi 2 theo S → A → C → T. Cho phép dùng mạng dư, luồng cực đại bằng bao nhiêu?",
+    "choices": ["2","4","6"],
+    "answer": 1,
+    "solution": [
+      [6,"Đường đầu bão hòa SA và CT. Cung ngược C → A trong mạng dư có sức chứa 2 do AC đã mang 2."],
+      [13,"Đẩy thêm 2 qua S → B → C → A → D → T. Đi ngược AC hủy 2 trên cạnh cũ để chuyển phần này sang AD."],
+      [15,"Đạt 2 + 2 = 4. Lát cắt chỉ chứa S có tổng sức chứa SA + SB = 4 nên không thể tăng hơn."]
+    ],
+    "inputs": {"ac":4},
+    "step": 15
+  },
+  "257": {
+    "title": "Hai người cùng cần một đề tài",
+    "question": "A và B chỉ nhận được X, C nhận được Y hoặc Z. Mỗi người và đề tài ghép tối đa một lần. Ghép lớn nhất có mấy cặp?",
+    "choices": ["3","2","1"],
+    "answer": 1,
+    "solution": [
+      [6,"Ghép A với X trước. Khi xét B, muốn lấy X phải chuyển A sang một đề tài khác nhưng A không có lựa chọn đó."],
+      [11,"Ghép C với Y được cặp thứ hai, để lại B chưa ghép và Z chưa sử dụng."],
+      [12,"Trong {A, B} tối đa chỉ một người nhận X. C đóng góp tối đa một cặp nữa, nên 2 vừa đạt được vừa là cận trên."]
+    ],
+    "inputs": {"ay":0},
+    "step": 12
+  },
+  "258": {
+    "title": "Đếm cả những lần gọi trúng bộ nhớ",
+    "question": "F(0) = 0, F(1) = 1. Khi tính F(8), hàm có ghi nhớ chỉ mở hai lời gọi con lần đầu gặp mỗi n ≥ 2, đếm cả lần gọi trúng. Nếu đệ quy thường tốn 67 lần gọi, tiết kiệm bao nhiêu?",
+    "choices": ["52 lần","58 lần","46 lần"],
+    "answer": 0,
+    "solution": [
+      [0,"Bắt đầu bằng một lần gọi F(8). Chỉ bảy đối số từ 2 đến 8 cần mở thêm nhánh con."],
+      [29,"Mỗi đối số đó phát sinh hai lời gọi. Các lần trúng chỉ trả về, nên tổng số lần vào hàm là 1 + 7 × 2 = 15."],
+      [30,"Kết quả vẫn là F(8) = 21. So với 67 lần gọi, tiết kiệm 67 − 15 = 52 lần."]
+    ],
+    "inputs": {"n":8},
+    "step": 30
+  },
+  "259": {
+    "title": "Không lặp lại vật trong ba lô",
+    "question": "Sức chứa 8. Ba vật (khối lượng, giá trị) là A(2,3), B(3,4), C(4,7), mỗi vật được lấy tối đa một lần. Tập tối ưu là gì?",
+    "choices": ["A + B, giá 7","B + C, giá 11","C + C, giá 14"],
+    "answer": 1,
+    "solution": [
+      [12,"Ở sức chứa 4, chỉ xét A và B thì không thể lấy cả hai. Chọn B cho giá 4."],
+      [24,"Với sức chứa 8, bỏ C thì lấy A và B được 7. Lấy C còn 4 chỗ nên thêm được giá 4 từ hàng trước."],
+      [25,"Chọn max(7, 7 + 4) = 11. Truy vết có B và C, nặng 7, dư 1. Không thể dùng C lần hai."]
+    ],
+    "inputs": {"cap":8},
+    "step": 25
+  },
+  "260": {
+    "title": "Cho phép lấy lại cùng loại",
+    "question": "Sức chứa 8, có vô hạn A(2,3), B(3,5), C(4,6) theo thứ tự khối lượng và giá trị. Lợi ích lớn nhất bằng bao nhiêu?",
+    "choices": ["12","13","11"],
+    "answer": 1,
+    "solution": [
+      [12,"Với sức chứa 4, hai A được 6 và tốt hơn một B giá 5. Với sức 5, A + B được 8."],
+      [16,"Thêm một B nữa từ cùng hàng ở sức 5 được 5 + 8 = 13 tại sức 8. Bốn A chỉ được 12."],
+      [25,"Nếu lấy C, còn sức 4 chỉ thêm tối đa 6. So 6 + 6 với 13, chọn A + B + B, vừa nặng 8."]
+    ],
+    "inputs": {"cap":8},
+    "step": 25
+  },
+  "261": {
+    "title": "Dãy tăng có thể bỏ qua phần tử",
+    "question": "Trong [3, 1, 2, 5, 8, 4, 7], dãy con tăng nghiêm ngặt không nhất thiết liền nhau có độ dài lớn nhất bao nhiêu?",
+    "choices": ["5","4","3"],
+    "answer": 1,
+    "solution": [
+      [3,"Với mỗi vị trí, lấy 1 cộng độ dài lớn nhất ở vị trí trước có giá trị nhỏ hơn. Bốn kết quả đầu là 1, 1, 2, 3."],
+      [4,"Số 8 nối sau 1, 2, 5 được độ dài 4. Số 4 tới sau chỉ nối được dãy dài 2 để tạo độ dài 3."],
+      [7,"Số 7 có thể nối sau 5 hoặc 4, cho độ dài 4. Max của [1, 1, 2, 3, 4, 3, 4] bằng 4."]
+    ],
+    "inputs": {"x":8},
+    "step": 7
+  },
+  "262": {
+    "title": "Chọn ký tự theo đúng thứ tự",
+    "question": "X = ABAC, Y = ACBA. Tìm độ dài dãy con chung dài nhất, cho phép bỏ ký tự nhưng không đổi thứ tự. Kết quả là bao nhiêu?",
+    "choices": ["3","4","2"],
+    "answer": 0,
+    "solution": [
+      [7,"Có thể ghép A đầu của X với A đầu của Y, rồi B ở vị trí 2 của X với B ở vị trí 3 của Y."],
+      [12,"Ghép A tiếp theo ở vị trí 3 của X và 4 của Y. Ta xây được ABA dài 3."],
+      [17,"Muốn có độ dài 4, cả hai chuỗi dài 4 phải trùng hoàn toàn. Chúng khác nhau nên 3 vừa đạt được vừa là cận trên."]
+    ],
+    "inputs": {"m":4,"variant":1},
+    "step": 17
+  },
+  "263": {
+    "title": "Chèn hay thay ký tự?",
+    "question": "Đổi CAT thành CART, mỗi phép chèn, xóa hoặc thay một ký tự có giá 1. Khoảng cách Levenshtein bằng bao nhiêu?",
+    "choices": ["1","2","3"],
+    "answer": 0,
+    "solution": [
+      [6,"Hai tiền tố CA khớp nhau nên chưa mất chi phí. Hai chuỗi chênh độ dài 1 nên bắt buộc tốn ít nhất một phép."],
+      [11,"Chèn R sau A để tiền tố của kết quả là CAR, tốn đúng 1 phép."],
+      [13,"Hai ký tự T cuối khớp, không phát sinh thêm. Chuỗi sau sửa là CART và đạt cận dưới 1."]
+    ],
+    "inputs": {"m":3,"variant":1},
+    "step": 13
+  },
+  "264": {
+    "title": "Đặt ngoặc để giảm số phép nhân",
+    "question": "Các ma trận A, B, C, D có kích thước 5×10, 10×12, 12×12, 12×5. Cách đặt ngoặc nào tốn ít phép nhân vô hướng nhất?",
+    "choices": ["(AB)(CD), 1 620","A(B(CD)), 1 570","((AB)C)D, 1 620"],
+    "answer": 1,
+    "solution": [
+      [3,"Nhân từng cặp kề, AB tốn 600, BC tốn 1 440, CD tốn 720. Kết quả CD có kích thước 12×5."],
+      [7,"Đoạn BCD có hai cách, min(720 + 600, 1 440 + 600) = 1 320. Đoạn ABC cũng tối thiểu 1 320."],
+      [11,"Tách sau A, B, C lần lượt cho 1 320 + 250 = 1 570, 600 + 720 + 300 = 1 620 và 1 320 + 300 = 1 620. Chọn A(B(CD))."]
+    ],
+    "inputs": {"dim":12},
+    "step": 11
+  },
+  "265": {
+    "title": "Bỏ một việc để tăng tổng giá trị",
+    "question": "Có A[0,3) giá 5, B[1,4) giá 6, C[3,5) giá 5, D[4,7) giá 14, E[5,8) giá 6. Chỉ chọn việc không trùng giờ. Lịch tốt nhất là gì?",
+    "choices": ["B → D, giá 20","A → C → E, giá 16","A → D, giá 19"],
+    "answer": 0,
+    "solution": [
+      [3,"Đến hết C, chọn A rồi C được 5 + 5 = 10, tốt hơn chỉ chọn B."],
+      [4,"D bắt đầu khi B vừa kết thúc. So bỏ D giá 10 với nhận D cùng B giá 6 + 14 = 20."],
+      [6,"Nếu nhận E, lịch trước giờ 5 tốt nhất được 10 nên tổng chỉ 16. Giữ B rồi D với 20."]
+    ],
+    "inputs": {"v":14},
+    "step": 6
+  },
+  "266": {
+    "title": "Một ô cấm ở cột cuối",
+    "question": "Lưới có 4 hàng và 5 cột, đánh số từ 1. Từ (1,1) chỉ đi phải hoặc xuống tới (4,5), cấm ô (2,5). Có mấy đường hợp lệ?",
+    "choices": ["30","35","25"],
+    "answer": 0,
+    "solution": [
+      [9,"Đặt số đường tới ô cấm bằng 0. Nếu không cấm, cần 3 bước xuống và 4 bước phải nên có C(7,3) = 35 đường."],
+      [14,"Số đường qua (2,5) là C(5,1) = 5 vì sau ô này chỉ còn đi thẳng xuống. Loại 5 đường đó."],
+      [20,"Còn 35 − 5 = 30 đường. Đối chiếu bảng quy hoạch động, ô cuối nhận 10 đường từ trên và 20 từ trái."]
+    ],
+    "inputs": {"col":5},
+    "step": 20
+  },
+  "267": {
+    "title": "Khép chu trình về A",
+    "question": "Đồ thị đối xứng có AB = 10, AC = 15, AD = 20, BC = 35, BD = 45, CD = 30. Từ A đi qua B, C, D mỗi đỉnh đúng một lần rồi về A. Chi phí nhỏ nhất là bao nhiêu?",
+    "choices": ["75","100","95"],
+    "answer": 2,
+    "solution": [
+      [9,"Nếu đỉnh cuối là B, hai đường qua D, C hoặc C, D tốn 20 + 30 + 35 = 85 và 15 + 30 + 45 = 90. Giữ 85."],
+      [11,"Tương tự, kết thúc ở C tốn min(65 + 35, 55 + 30) = 85. Kết thúc ở D tốn min(50 + 45, 45 + 30) = 75."],
+      [15,"Cộng cạnh về A vào từng trạng thái, min(85 + 10, 85 + 15, 75 + 20) = 95. Một chu trình đạt cận là A → D → C → B → A."]
+    ],
+    "inputs": {"bd":45},
+    "step": 15
+  },
+  "268": {
+    "title": "Giá trị của nửa lô cuối",
+    "question": "Ba lô chứa 45 kg. Các lô chia được A, B, C có (khối lượng, giá trị) là (10,60), (20,100), (30,150). Nếu cùng mật độ lấy B trước C, giá trị tối đa là bao nhiêu?",
+    "choices": ["235","160","310"],
+    "answer": 0,
+    "solution": [
+      [2,"Giá mỗi kg lần lượt 6, 5, 5. Lấy trọn 10 kg A thu 60 và còn 35 kg."],
+      [3,"Hai lô sau cùng giá mỗi kg. Lấy B trước cho thêm 100, còn 15 kg sức chứa."],
+      [5,"Lấy 15/30 lô C được 75. Tổng 60 + 100 + 75 = 235. Không còn lô nào có mật độ cao hơn để thay vào."]
+    ],
+    "inputs": {"cap":45,"v":150},
+    "step": 5
+  },
+  "269": {
+    "title": "Tổng số bit của mã Huffman",
+    "question": "Tần số A, B, C, D, E là 20, 9, 12, 13, 16. Dùng Huffman nhị phân, không tính phí lưu cây. Mã hóa đủ 70 ký hiệu cần mấy bit?",
+    "choices": ["161 bit","140 bit","210 bit"],
+    "answer": 0,
+    "solution": [
+      [2,"Ghép hai trọng số nhỏ nhất 9 + 12 = 21, sau đó 13 + 16 = 29. Hai phép ghép tăng tổng độ dài có trọng số thêm 50 bit."],
+      [3,"Còn 20, 21, 29. Ghép 20 + 21 = 41. Tổng chi phí tạm là 50 + 41 = 91 bit."],
+      [5,"Ghép 29 + 41 = 70 ở gốc. Mỗi lần ghép tăng độ sâu các lá liên quan một bậc, tổng 91 + 70 = 161 bit."]
+    ],
+    "inputs": {"a":20},
+    "step": 5
+  },
+  "270": {
+    "title": "Giờ kết thúc có thể dùng lại phòng",
+    "question": "Các cuộc họp [0,6), [1,4), [2,5), [3,7), [4,6), [6,8) không dùng chung phòng khi chồng giờ. Tối thiểu cần mấy phòng?",
+    "choices": ["3","5","4"],
+    "answer": 2,
+    "solution": [
+      [4,"Tại mốc 3, bốn cuộc họp đầu đều đang diễn ra. Mọi cách xếp cần ít nhất 4 phòng."],
+      [6,"Tại 4, phòng của cuộc [1,4) có thể nhận [4,6). Tại 6, phòng từng dùng cho [2,5) đã rảnh để nhận [6,8)."],
+      [7,"Lịch dùng được đúng 4 phòng và không thể dưới 4. Cận dưới bằng số phòng đã xếp nên đây là tối ưu."]
+    ],
+    "inputs": {"end":6},
+    "step": 7
   },
   "271": {
     "title": "Đếm một miền tam giác",
     "question": "Với mỗi i từ 1 đến 6, vòng trong chạy từ 1 đến i và tăng biến đếm một lần mỗi lượt. Ban đầu biến đếm bằng 0. Cuối cùng nó bằng bao nhiêu?",
-    "choices": [
-      "36",
-      "21",
-      "15"
-    ],
+    "choices": ["36","21","15"],
     "answer": 1,
-    "why": "Số lần tăng là 1 + 2 + 3 + 4 + 5 + 6. Ghép 1 với 6, 2 với 5, 3 với 4 được ba cặp cùng bằng 7. Kết quả là 21.",
     "limit": "Tổng chính xác là n nhân với (n + 1) rồi chia 2. Ký hiệu Θ(n²) tả tốc độ tăng, nên không dùng n² để thay cho kết quả đếm chính xác.",
-    "inputs": {
-      "n": 6
-    },
-    "step": 28
+    "inputs": {"n":6},
+    "step": 28,
+    "solution": [
+      [9,"Mỗi hàng i có đúng i lượt tăng. Sau ba hàng đầu, bộ đếm là 1 + 2 + 3 = 6."],
+      [27,"Xét đủ sáu hàng, tổng là 1 + 2 + 3 + 4 + 5 + 6. Ghép hai đầu, được (1 + 6), (2 + 5), (3 + 4)."],
+      [28,"Ba cặp đều bằng 7. Biến đếm tăng 3 × 7 = 21 lần, cũng bằng 6 × 7 / 2."]
+    ]
+  },
+  "272": {
+    "title": "Chi phí thật của một cây truy hồi",
+    "question": "T(1) = 1, T(n) = 3T(n/2) + n. Tính T(8) bằng cách cộng từng tầng của cây, được bao nhiêu?",
+    "choices": ["65","38","27"],
+    "answer": 0,
+    "solution": [
+      [2,"Gốc kích thước 8 đóng góp 8. Chia thành ba bài con kích thước 4."],
+      [6,"Hai tầng tiếp theo đóng góp 3 × 4 = 12 rồi 9 × 2 = 18. Tổng ở các nút trong là 38."],
+      [9,"Tầng cuối có 3³ = 27 lá, mỗi lá tốn 1. Tổng 38 + 27 = 65."]
+    ],
+    "inputs": {"a":3},
+    "step": 9
+  },
+  "273": {
+    "title": "Khóa lớn hơn mọi phần tử",
+    "question": "Dãy [1, 2, 4, 4, 4, 6, 8] đánh số từ 0. Biên trái là vị trí đầu ≥ 9, biên phải là vị trí đầu > 9, trả n nếu không có. Hai biên và số lần xuất hiện của 9 là gì?",
+    "choices": ["7, 7 và 0","6, 7 và 1","7, 8 và 1"],
+    "answer": 0,
+    "solution": [
+      [5,"Tìm biên trái bằng đoạn nửa mở [0, 7). Xét các chỉ số 3, 5, 6 lần lượt gặp 4, 6, 8, đều dưới 9."],
+      [7,"Sau lần cuối L = 6 + 1 = 7, bằng R nên biên trái là 7. Đây là vị trí chèn sau đuôi."],
+      [15,"Tìm số đầu lớn hơn 9 cũng đi hết dãy, biên phải là 7. Độ dài [7, 7) bằng 7 − 7 = 0."]
+    ],
+    "inputs": {"x":9},
+    "step": 15
+  },
+  "274": {
+    "title": "Loại đầu nào của dãy?",
+    "question": "Dùng hai con trỏ từ hai đầu [1, 2, 4, 5, 7, 9] để tìm tổng 13. Chỉ số từ 0. Gặp cặp đầu tiên ở đâu, sau mấy lần thử?",
+    "choices": ["Chỉ số (1, 5), 2 lần","Chỉ số (3, 4), 4 lần","Chỉ số (2, 5), 3 lần"],
+    "answer": 2,
+    "solution": [
+      [2,"Tổng đầu 1 + 9 = 10 < 13. Số 1 ghép với số lớn nhất vẫn thiếu nên bỏ 1."],
+      [4,"Tổng 2 + 9 = 11 vẫn nhỏ, dịch tiếp con trỏ trái tới chỉ số 2."],
+      [6,"Lần thứ ba có 4 + 9 = 13. Giữ nguyên đầu phải ở 5, trả về cặp (2, 5)."]
+    ],
+    "inputs": {"x":13},
+    "step": 6
+  },
+  "275": {
+    "title": "Bỏ một ô, thêm một ô",
+    "question": "Trong [4, 1, 3, 2, 6, 1, 5], tìm tổng lớn nhất của đúng bốn số liên tiếp. Tổng và chỉ số đầu từ 0 là gì?",
+    "choices": ["12 ở chỉ số 1","14 ở chỉ số 3","16 ở chỉ số 0"],
+    "answer": 1,
+    "solution": [
+      [0,"Cửa sổ đầu [4, 1, 3, 2] có tổng 10."],
+      [5,"Bỏ 4 thêm 6 được 12. Trượt lần nữa bỏ 1 thêm 1, tổng vẫn 12."],
+      [10,"Bỏ 3 thêm 5 được 14 cho [2, 6, 1, 5]. Đây là lớn nhất trong bốn cửa sổ, bắt đầu ở 3."]
+    ],
+    "inputs": {"k":4},
+    "step": 10
+  },
+  "276": {
+    "title": "Trừ đúng hai tổng tiền tố",
+    "question": "Với [4, 1, 3, 2, 6, 1, 5], P[i] là tổng i phần tử đầu. Chuẩn hóa hai mốc 7 và 5 theo thứ tự tăng. Tổng trên đoạn nửa mở giữa chúng bằng bao nhiêu?",
+    "choices": ["12","5","6"],
+    "answer": 2,
+    "solution": [
+      [5,"Mốc trái là 5, nên phần cần bỏ gồm 4 + 1 + 3 + 2 + 6 = 16, chính là P[5]."],
+      [7,"Mốc phải là 7. P[7] = 16 + 1 + 5 = 22."],
+      [8,"Tổng [5, 7) bằng P[7] − P[5] = 22 − 16 = 6. Hai phần tử được giữ có chỉ số 5 và 6."]
+    ],
+    "inputs": {"l":7},
+    "step": 8
+  },
+  "277": {
+    "title": "Khóa nhỏ thứ ba không cần sắp cả dãy",
+    "question": "Quickselect tìm hạng 3 tính từ 1 trong [4, 8, 2, 1, 5], dùng chốt cuối từng đoạn. Giá trị cần lấy và chỉ số đích tính từ 0 là gì?",
+    "choices": ["5 tại chỉ số 3","4 tại chỉ số 2","2 tại chỉ số 1"],
+    "answer": 1,
+    "solution": [
+      [6,"Chỉ số mục tiêu là 3 − 1 = 2. Chốt 5 có ba số nhỏ hơn nên đáp xuống chỉ số 3."],
+      [15,"Giữ đoạn trái [4, 2, 1]. Chốt 1 về đầu. Trong phần còn lại [2, 4], chốt 4 đứng ở chỉ số 2 của toàn dãy."],
+      [16,"Chỉ số chốt trùng mục tiêu nên dừng. Hai số nhỏ hơn là 1 và 2, xác nhận 4 có hạng 3."]
+    ],
+    "inputs": {"a":"4, 8, 2, 1, 5"},
+    "step": 16
+  },
+  "278": {
+    "title": "Có giữ số âm cuối dãy?",
+    "question": "Kadane tìm đoạn liên tiếp không rỗng trong [−2, 3, 5, 4, −5]. Đánh số từ 0, đoạn tốt nhất gồm cả hai đầu là đoạn nào?",
+    "choices": ["[0, 3], tổng 10","[1, 4], tổng 7","[1, 3], tổng 12"],
+    "answer": 2,
+    "solution": [
+      [2,"Ban đầu tổng cuối là −2. Tới 3, chọn max(3, −2 + 3) = 3 nên bắt đầu lại ở chỉ số 1."],
+      [6,"Nối 5 rồi 4 tạo tổng 8 và 12, cập nhật kỷ lục tại chỉ số 3."],
+      [9,"Nối −5 làm tổng kết thúc ở ô cuối chỉ còn 7. Kỷ lục toàn dãy vẫn là 12 trên [1, 3]."]
+    ],
+    "inputs": {"x":5},
+    "step": 9
+  },
+  "279": {
+    "title": "Đếm nhiều cặp trong một lần lấy",
+    "question": "Tách [4, 8, 2, 1, 5] thành [4, 8] và [2, 1, 5]. Đếm cặp i < j mà a[i] > a[j] trong cả dãy. Tổng có bao nhiêu?",
+    "choices": ["5","6","10"],
+    "answer": 1,
+    "solution": [
+      [11,"Nửa trái đã tăng. Nửa phải có một nghịch thế (2, 1), sau khi sắp thành [1, 2, 5]."],
+      [13,"Trộn với [4, 8], lần lấy 1 vượt cả 4 và 8, lần lấy 2 cũng vậy. Thêm 2 + 2 = 4 cặp."],
+      [16,"Lấy 4 không tạo cặp mới. Lấy 5 trước 8 thêm 1 cặp. Tổng 1 + 4 + 1 = 6."]
+    ],
+    "inputs": {"a":"4, 8, 2, 1, 5"},
+    "step": 16
+  },
+  "280": {
+    "title": "Bước nào di chuyển đĩa lớn nhất?",
+    "question": "Tháp Hà Nội ba cọc, 5 đĩa từ A sang C. Trong cách tối ưu, đĩa 5 được chuyển ở bước nào và tổng số bước là bao nhiêu?",
+    "choices": ["Bước 16 trong 31","Bước 15 trong 30","Bước 17 trong 32"],
+    "answer": 0,
+    "solution": [
+      [15,"Muốn chuyển đĩa 5, phải đưa 4 đĩa trên sang B. Với T(n) = 2T(n − 1) + 1, T(0) = 0, lần lượt được 1, 3, 7, 15."],
+      [16,"Sau 15 bước, cọc C trống. Chuyển đĩa 5 từ A tới C ở bước 16."],
+      [31,"Chuyển 4 đĩa từ B sang C tốn thêm 15. Tổng 15 + 1 + 15 = 31 bước."]
+    ],
+    "inputs": {"n":5},
+    "step": 31
+  },
+  "281": {
+    "title": "Bỏ nhánh vượt tổng",
+    "question": "Xét [2, 3, 4, 6] với mục tiêu 10. Quay lui theo thứ tự đã cho, thử lấy trước khi bỏ, mỗi số dùng tối đa một lần. Tập nào được tìm thấy?",
+    "choices": ["4 và 6","2, 3 và 4","2, 4 và 6"],
+    "answer": 0,
+    "solution": [
+      [11,"Nếu lấy 6 thì phần còn lại phải bằng 4. Các nhánh có 2 hoặc 3 cộng thêm 4 cùng với 6 đều vượt 10, cần cắt."],
+      [20,"Kể cả lấy hết 2, 3, 4 mà bỏ 6 cũng chỉ được 9. Khi bỏ 2 và 3, tổng hai số còn lại vừa đủ 10."],
+      [22,"Chọn 4 rồi 6 được đúng 10. Nhánh cuối đạt đích và dừng, mỗi phần tử chỉ được sử dụng một lần."]
+    ],
+    "inputs": {"S":10},
+    "step": 22
+  },
+  "282": {
+    "title": "Cận nào cho phép ngừng tìm?",
+    "question": "Ba lô 0/1 sức 12, các vật A(2,8), B(3,9), C(4,8), D(5,5). Đã có lời giải ABC. Nhánh bỏ C có thể cải thiện và giá trị tối ưu cuối cùng là bao nhiêu?",
+    "choices": ["Có, tối ưu 30","Không, tối ưu 25","Không, tối ưu 22"],
+    "answer": 1,
+    "solution": [
+      [3,"A, B, C nặng 9 và được 8 + 9 + 8 = 25. Thêm D thành 14 vượt sức chứa."],
+      [6,"Bỏ C, kể cả lấy A, B, D cũng chỉ được 8 + 9 + 5 = 22. Cận 22 không vượt 25 nên cắt."],
+      [8,"Các nhánh bỏ B hay bỏ A có tổng giá trị còn lại tối đa 21 và 22. Không nhánh nào cải thiện ABC, tối ưu là 25."]
+    ],
+    "inputs": {"b":12},
+    "step": 8
+  },
+  "283": {
+    "title": "Hoán vị không điểm cố định",
+    "question": "Xáo trộn bốn thẻ ABCD, không thẻ nào được nằm đúng vị trí ban đầu. Có bao nhiêu hoán vị hợp lệ?",
+    "choices": ["24","6","9"],
+    "answer": 2,
+    "solution": [
+      [1,"Cấm A đứng đầu và áp dụng cùng quy tắc ở ba vị trí sau. Nếu phân tích thành chu trình, không thể có chu trình độ dài 1."],
+      [2,"Trường hợp hai cặp đổi chỗ, A có ba lựa chọn ghép đôi, hai thẻ còn lại buộc ghép với nhau. Có 3 cách."],
+      [78,"Trường hợp một chu trình dài 4, cố định A làm điểm viết đầu rồi xếp ba thẻ còn lại theo 3! = 6 cách. Tổng 3 + 6 = 9."]
+    ],
+    "inputs": {"n":4},
+    "step": 78
+  },
+  "284": {
+    "title": "Thử mọi vị trí còn đủ chỗ",
+    "question": "Tìm ABAC trong AAAAAA bằng cách thử từng vị trí từ trái sang phải và dừng mỗi lần thử ở ký tự sai đầu tiên. Tổng số phép so ký tự là bao nhiêu?",
+    "choices": ["6","12","3"],
+    "answer": 0,
+    "solution": [
+      [2,"Văn bản dài 6, mẫu dài 4 nên có 6 − 4 + 1 = 3 điểm bắt đầu. Ở điểm 0 so A đúng rồi B sai."],
+      [5,"Ở điểm 1 vẫn gặp hai ký tự A liên tiếp. Cần 2 phép so rồi dừng lần thử này."],
+      [9,"Điểm 2 cũng tốn 2 phép. Tổng 3 × 2 = 6 phép và trả −1 vì không khớp mẫu."]
+    ],
+    "inputs": {"text":1},
+    "step": 9
+  },
+  "285": {
+    "title": "Giữ chỉ số văn bản khi KMP lệch",
+    "question": "Tìm mẫu ABA trong ABCABA bằng KMP. Đã khớp AB thì gặp C ở chỉ số 2. j lùi về đâu và lần khớp trọn đầu tiên bắt đầu ở chỉ số nào, tính từ 0?",
+    "choices": ["j = 1, bắt đầu 2","j = 0, bắt đầu 3","j = 2, bắt đầu 3"],
+    "answer": 1,
+    "solution": [
+      [2,"Bảng tiền tố của ABA là [0, 0, 1]. Phần đã khớp mới là AB, có biên riêng dài nhất bằng 0."],
+      [5,"Khi C khác A, giữ chỉ số văn bản ở 2 và đặt j = π[1] = 0. So lại C với đầu mẫu vẫn sai nên đi tiếp."],
+      [10,"Ba ký tự từ chỉ số 3 đến 5 là ABA. Mẫu dài 3 kết thúc ở 5 nên vị trí đầu là 5 − 3 + 1 = 3."]
+    ],
+    "inputs": {"text":2,"word":2},
+    "step": 10
+  },
+  "286": {
+    "title": "Đổi từ chỉ số ghép về văn bản",
+    "question": "Tìm mẫu CAB trong ABCABA bằng hàm Z trên CAB#ABCABA. Nếu Z[6] = 3, vị trí bắt đầu trong văn bản gốc tính từ 0 bằng bao nhiêu?",
+    "choices": ["3","6","2"],
+    "answer": 2,
+    "solution": [
+      [0,"Phần đứng trước văn bản là mẫu CAB dài 3 và dấu phân cách #, tổng cộng 4 ký tự."],
+      [17,"Z[6] = 3 nghĩa là đoạn từ ô 6 khớp ba ký tự đầu của chuỗi ghép, bằng toàn bộ mẫu CAB."],
+      [19,"Trừ 4 vị trí phụ khỏi 6 được 2. Đối chiếu ABCABA, ba ký tự từ chỉ số 2 là C, A, B."]
+    ],
+    "inputs": {"text":2,"word":3},
+    "step": 19
+  },
+  "287": {
+    "title": "Ghép hai nửa bao lồi",
+    "question": "Các điểm A…F có hoành độ 0…5 và tung độ lần lượt 1, 0, 4, 0, 3, 1. Chuỗi dưới là A → B → D → F, chuỗi trên là F → E → C → A. Bao lồi có mấy đỉnh phân biệt?",
+    "choices": ["8","4","6"],
+    "answer": 2,
+    "solution": [
+      [14,"Đi từ trái sang phải ở biên dưới nhận bốn đỉnh A, B, D, F."],
+      [28,"Biên trên đi ngược qua F, E, C, A. Hai đầu F và A đã nằm trong chuỗi dưới."],
+      [29,"Bỏ hai đầu lặp khi ghép, còn 4 + 4 − 2 = 6 đỉnh theo vòng A → B → D → F → E → C."]
+    ],
+    "inputs": {"y":4},
+    "step": 29
+  },
+  "288": {
+    "title": "Độ phủ chỉ cộng một lần",
+    "question": "Ba đoạn nửa mở [0,4), [2,5), [6,8) có độ dài hợp bằng bao nhiêu?",
+    "choices": ["8","6","7"],
+    "answer": 2,
+    "solution": [
+      [5,"Đoạn [0,2) dài 2. Từ 2 đến 4 có hai đoạn cùng mở nhưng chỉ cộng thêm 2."],
+      [9,"Từ 4 đến 5 vẫn còn đoạn thứ hai nên cộng 1. Đoạn trống [5,6) không góp độ dài."],
+      [13,"Khoảng cuối [6,8) dài 2. Tổng 2 + 2 + 1 + 2 = 7. Cộng riêng từng đoạn sẽ đếm trùng [2,4)."]
+    ],
+    "inputs": {"a":4,"c":6},
+    "step": 13
+  },
+  "289": {
+    "title": "Khi nào được dừng sớm?",
+    "question": "Sắp nổi bọt [1, 2, 4, 3, 5]. Mỗi lượt rút ngắn đuôi một ô, dừng khi trọn một lượt không đổi chỗ. Có mấy phép so sánh khóa?",
+    "choices": ["7","4","10"],
+    "answer": 0,
+    "solution": [
+      [6,"Lượt đầu so 4 cặp, chỉ đổi 4 với 3. Dãy đã tăng nhưng cờ đổi chỗ đang bật."],
+      [11,"Lượt sau bỏ ô cuối, so 3 cặp. Không cặp nào cần đổi nên cờ vẫn tắt."],
+      [12,"Thuật toán dừng trước hai lượt còn lại. Số so sánh bằng 4 + 3 = 7."]
+    ],
+    "inputs": {"a":"1, 2, 4, 3, 5"},
+    "step": 12
+  },
+  "290": {
+    "title": "Tận dụng các đoạn đã có thứ tự",
+    "question": "Trộn tự nhiên dãy [1, 3, 5, 2, 4]. Đếm cả so sánh hai phần tử kề để tìm đoạn và so sánh khóa khi trộn, không tính kiểm tra biên. Tổng bao nhiêu phép?",
+    "choices": ["4","8","9"],
+    "answer": 1,
+    "solution": [
+      [4,"Quét 4 cặp kề, chỉ có 5 > 2 tạo điểm gãy. Tách thành [1, 3, 5] và [2, 4]."],
+      [8,"Trộn hai đoạn, lần lượt so (1, 2), (3, 2), (3, 4), (5, 4). Bốn khóa đầu xuất ra là 1, 2, 3, 4."],
+      [11,"Đoạn phải hết nên chép nốt 5. Không còn đoạn nào để trộn thêm, tổng 4 + 4 = 8 phép so sánh."]
+    ],
+    "inputs": {"a":"1, 3, 5, 2, 4"},
+    "step": 11
+  },
+  "291": {
+    "title": "Đếm các nút đã so khi chèn",
+    "question": "Chèn [2A, 2B, 1C, 3D, 4E] vào cây tìm kiếm rỗng, khóa bằng đi phải. Đếm một lần so mỗi nút trên đường chèn, không tính duyệt xuất. Tổng bằng bao nhiêu?",
+    "choices": ["5","10","7"],
+    "answer": 2,
+    "solution": [
+      [5,"2A làm gốc không cần so. 2B và 1C chỉ đi qua gốc, đóng góp 1 + 1 phép."],
+      [12,"3D đi qua hai khóa 2, còn 4E đi qua cả hai khóa 2 và 3D. Thêm 2 + 3 phép."],
+      [18,"Duyệt giữa chỉ xuất theo cây. Tổng so khi chèn bằng 0 + 1 + 1 + 2 + 3 = 7."]
+    ],
+    "inputs": {"a":"2, 2, 1, 3, 4"},
+    "step": 18
+  },
+  "542": {
+    "title": "Ghép cặp để giảm số so sánh",
+    "question": "Với [5, 1, 4, 2, 8], dùng số đầu làm cả min và max, rồi so từng cặp trước khi cập nhật hai biên. Tổng mấy phép so sánh khóa?",
+    "choices": ["6","8","4"],
+    "answer": 0,
+    "solution": [
+      [0,"Đặt min = max = 5, chưa cần so khóa. Còn bốn phần tử, ghép thành hai cặp."],
+      [3,"Cặp (1, 4) dùng một phép so nội bộ, rồi so 1 với min và 4 với max. Sau 3 phép, hai biên là 1 và 5."],
+      [7,"Cặp (2, 8) cũng cần 3 phép, cho min = 1 và max = 8. Tổng 2 × 3 = 6 phép."]
+    ],
+    "inputs": {"n":5},
+    "step": 7
   },
   "543": {
     "title": "Chi phí của riêng lần thêm thứ năm",
     "question": "Mảng rỗng có sức chứa ban đầu là 1 và luôn tăng gấp đôi khi đầy. Tính cả ghi mới và chép ô cũ. Riêng lần thêm phần tử thứ 5 cần bao nhiêu lần ghi?",
-    "choices": [
-      "1 lần",
-      "5 lần",
-      "12 lần"
-    ],
+    "choices": ["1 lần","5 lần","12 lần"],
     "answer": 1,
-    "why": "Bốn ô đã đầy nên phải chép 4 ô và ghi 1 ô mới. Qua cả năm lần thêm, tổng là 5 lần ghi mới cộng 1 + 2 + 4 lần chép, tức 12 lần ghi.",
     "limit": "Chi phí khấu hao hằng số mô tả cả chuỗi thao tác. Một lần phải mở rộng vẫn có thể tốn thời gian tuyến tính.",
-    "inputs": {
-      "n": 5,
-      "linear": 0
-    },
+    "inputs": {"n":5,"linear":0},
+    "step": 5,
+    "solution": [
+      [3,"Mảng đầy ở sức chứa 2 nên lần thêm thứ ba mở rộng lên 4 và chép 2 phần tử."],
+      [4,"Lần thứ tư chỉ ghi một ô mới. Lúc này cả 4 ô đều đầy, không còn chỗ cho phần tử thứ năm."],
+      [5,"Khi thêm phần tử thứ năm, tăng sức chứa lên 8, chép 4 phần tử rồi ghi 1 phần tử. Riêng lần này cần 5 lần ghi, còn tổng từ đầu là 12."]
+    ]
+  },
+  "544": {
+    "title": "Dò qua cuối bảng băm",
+    "question": "Bảng 7 ô trống dùng h(k) = k mod 7 và dò tuyến tính. Chèn 5, 12, 19 rồi tìm 26. Chỉ tính lần dò tìm 26, xét bao nhiêu ô và dừng ở đâu?",
+    "choices": ["4 ô, dừng tại 1","3 ô, dừng tại 0","2 ô, dừng tại 6"],
+    "answer": 0,
+    "solution": [
+      [5,"Ba khóa đều có dư 5, nên lần lượt chiếm ô 5, 6 và 0 khi quay vòng."],
+      [8,"26 cũng dư 5. Đọc ô 5 thấy 5, ô 6 thấy 12, ô 0 thấy 19. Chưa có khóa khớp."],
+      [9,"Ô 1 chưa từng dùng nên có thể kết luận không có 26. Tính cả ô trống đã dò 4 ô."]
+    ],
+    "inputs": {"key":26},
+    "step": 9
+  },
+  "545": {
+    "title": "Lệch trái liên tiếp",
+    "question": "Cây AVL rỗng nhận 30, 20, 10. Dùng hệ số cân bằng chiều cao trái trừ phải. Cần quay thế nào và gốc mới là gì?",
+    "choices": ["Quay phải tại 30, gốc 20","Quay trái tại 30, gốc 10","Quay kép, gốc 30"],
+    "answer": 0,
+    "solution": [
+      [2,"20 là con trái của 30, 10 là con trái của 20. Hệ số tại gốc bằng +2, tạo dạng trái–trái."],
+      [4,"Quay phải tại 30 đưa 20 lên làm gốc. 30 chuyển thành con phải của 20, 10 vẫn là con trái."],
+      [5,"Hai nhánh đều cao 1, hệ số gốc về 0. Duyệt giữa vẫn là 10, 20, 30, chỉ cần một phép quay."]
+    ],
+    "inputs": {"mode":1},
     "step": 5
+  },
+  "546": {
+    "title": "Cập nhật gần cuối Fenwick",
+    "question": "Fenwick có 8 phần tử, chỉ số từ 1. Tăng phần tử 7 thêm 2, BIT[7] cũ bằng 2 và BIT[8] cũ bằng 31. Những ô nào đổi và tổng mới là bao nhiêu?",
+    "choices": ["Ô 7, 8 và tổng 33","Ô 7, 6, 4 và tổng 33","Chỉ ô 7 và tổng 31"],
+    "answer": 0,
+    "solution": [
+      [1,"Tăng BIT[7] từ 2 thành 4. Ô này chỉ bao phủ phần tử 7."],
+      [2,"Tính lowbit(7) = 1 nên đi tới 7 + 1 = 8. BIT[8] phủ toàn dãy, tăng từ 31 lên 33."],
+      [4,"lowbit(8) = 8 cho chỉ số kế là 16 vượt kích thước cây. Dừng sau hai ô 7, 8 với tổng 33."]
+    ],
+    "inputs": {"edit":1},
+    "step": 4
+  },
+  "547": {
+    "title": "Khi truy vấn phủ trọn gốc",
+    "question": "Cây đoạn lưu tổng trên [3, 1, 4, 2], chỉ số 0…3. Truy vấn đóng [0, 3], lấy ngay tổng nút nếu được phủ trọn. Có mấy nút góp vào kết quả và tổng là bao nhiêu?",
+    "choices": ["1 nút, tổng 10","4 nút, tổng 10","2 nút, tổng 8"],
+    "answer": 0,
+    "solution": [
+      [0,"Hai nửa [0, 1] và [2, 3] có tổng 3 + 1 = 4 và 4 + 2 = 6. Gốc giữ 10."],
+      [1,"Đoạn hỏi trùng toàn bộ [0, 3] do gốc quản lý, nên dùng thẳng giá trị đã lưu."],
+      [2,"Tổng chỉ lấy từ một nút, bằng 10. Đi xuống hai con rồi cộng lại sẽ làm thêm việc không cần thiết."]
+    ],
+    "inputs": {"span":1},
+    "step": 2
+  },
+  "548": {
+    "title": "Từ hoàn chỉnh cũng là tiền tố",
+    "question": "Trie chứa BA, BAN, BAT và BE. Tra BA, nó có phải một từ hoàn chỉnh và có mấy từ bắt đầu bằng BA kể cả chính nó?",
+    "choices": ["Không, 2 từ","Có, 3 từ","Có, 2 từ"],
+    "answer": 1,
+    "solution": [
+      [0,"Đi từ gốc theo cạnh B. Cả bốn từ dùng chung cạnh này."],
+      [1,"Đi tiếp theo A. Nút BA có dấu kết thúc từ nên bản thân BA được tính, còn BE nằm ở nhánh khác."],
+      [3,"Hai nút con theo N và T cũng đánh dấu kết thúc từ. Tổng 1 + 2 = 3 từ trong cây con BA."]
+    ],
+    "inputs": {"extra":1},
+    "step": 3
+  },
+  "549": {
+    "title": "Luồng chặn chỉ cần một pha",
+    "question": "Dinic có các cung SA = 3, SB = 1, AT = 1, BT = 3 và không có đường nối A với B. Luồng lớn nhất và số pha đẩy luồng là bao nhiêu?",
+    "choices": ["4, hai pha","2, một pha","3, một pha"],
+    "answer": 1,
+    "solution": [
+      [1,"BFS cho S mức 0, A và B mức 1, T mức 2. Nhánh qua A bị giới hạn bởi AT nên đẩy 1."],
+      [2,"Nhánh qua B bị giới hạn bởi SB nên cũng chỉ đẩy 1. Hai đường cùng thuộc đồ thị mức đầu tiên."],
+      [4,"Cả hai đường đều có cạnh bão hòa, BFS kế không tới T. Luồng tối đa 1 + 1 = 2 sau một pha có đẩy luồng."]
+    ],
+    "inputs": {"bridge":0},
+    "step": 4
+  },
+  "550": {
+    "title": "Khi thuật toán đạt đúng hệ số 2",
+    "question": "Trên đường A–B–C–D–E–F, xét cạnh từ trái sang phải. Nếu cả hai đầu chưa chọn thì thêm cả hai. Số đỉnh chọn chia số đỉnh phủ tối ưu bằng bao nhiêu?",
+    "choices": ["1,5","2","1"],
+    "answer": 1,
+    "solution": [
+      [3,"Chọn cả hai đầu AB, bỏ BC đã phủ rồi chọn CD. Đến đây đã lấy A, B, C, D."],
+      [5,"Bỏ DE và lấy cả EF, tổng 6 đỉnh. Ba cạnh AB, CD, EF rời nhau đòi ít nhất 3 đỉnh để phủ."],
+      [6,"Chọn B, D, F đã phủ đủ mọi cạnh nên tối ưu đúng 3. Tỉ số là 6 / 3 = 2."]
+    ],
+    "inputs": {"shape":1},
+    "step": 6
+  },
+  "551": {
+    "title": "Đủ kích thước chưa đủ làm chứng nhận",
+    "question": "Trên đường A–B–C–D–E–F, xét I = {A, B, C, E} với mục tiêu tập độc lập ít nhất 3 đỉnh. Có bao nhiêu cạnh vi phạm và kết luận nào đúng?",
+    "choices": ["2 cạnh, loại chứng nhận này","0 cạnh, chấp nhận vì có 4 đỉnh","2 cạnh, bài toán vô nghiệm"],
+    "answer": 0,
+    "solution": [
+      [0,"I có 4 đỉnh nên qua điều kiện kích thước. Phần bù là {D, F}, cần kiểm tra xem có phủ mọi cạnh hay không."],
+      [2,"AB và BC đều nằm hoàn toàn trong I nên không được phần bù phủ. Ba cạnh còn lại đều có đầu D hoặc F."],
+      [6,"Có 2 cạnh vi phạm nên I không độc lập. Chỉ chứng nhận này sai, chẳng hạn {A, C, E} là tập độc lập đủ 3 đỉnh."]
+    ],
+    "inputs": {"mask":23},
+    "step": 6
   }
 }

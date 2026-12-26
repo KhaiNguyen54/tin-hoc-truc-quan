@@ -157,20 +157,24 @@ function explainRV({name,kind,imm,inputs:[a,b]},pc,result){
  }
 }
 
-function runRV({source,base=basePC,init={},data=[],focus=0},custom=''){
+function runRV({source,base=basePC,init={},data=[],focus=0,inspect=false},custom=''){
  const prog=assembleRV(custom||source,base),r=new Int32Array(32),ram=new Uint8Array(ramSize),view=new DataView(ram.buffer)
  r[2]=ramSize
  for(const [n,v] of Object.entries(init))if(+n)r[n]=v
  for(const [addr,val,len=4] of data)view['setUint'+len*8](addr,val,true)
  const out=[],end=base+prog.words.length*4
  let pc=base,line=0,access=null,stopReason='',count=0
- const snap=(ins,msg,oldpc,written)=>{
+ // Selected teaching examples show the work done before the first write.
+ // A learner's own program keeps its original one-step-per-instruction trace.
+ const preview=inspect&&!custom
+ const snap=(ins,msg,oldpc,written,pending)=>{
   const {rd,rs1,rs2,name,word}=ins
   const before=out.at(-1)?.state
   const mem=!before||access?.write?ram.slice():before.mem
   const state={regs:r.slice(),mem,pc,oldpc,word,count,access,focus,prog,rd,rs1,rs2,name,written,stopReason,inputs:ins.inputs}
   const status=stopReason?'Đã dừng':!count?'Sẵn sàng':access?.write?'RAM '+hex(access.addr):written?'x'+written+' = '+r[written]:name.toUpperCase()
-  out.push(frame(line,msg,state,'PC '+hex(pc),'Lệnh '+count,status))
+  if(pending)state.pending=pending
+  out.push(frame(line,msg,state,'PC '+hex(pc),'Lệnh '+count,pending?.label??status))
  }
  const first=decodeRV(prog.words[0])
  const inputs=[first.rs1,first.rs2].filter(a=>a!==undefined)
@@ -189,6 +193,13 @@ function runRV({source,base=basePC,init={},data=[],focus=0},custom=''){
   access=null
   if(kind==='S'||kind==='load'){
    const addr=(a+imm)>>>0,len={b:1,h:2,w:4}[name[1]],write=kind==='S'
+   if(preview&&!count){
+    const bytes=range(len).map(i=>hex((b>>>(8*i))&255,2).slice(2)).join(' ')
+    const label=write?bytes:addr+' mod '+len+' = '+(addr%len)
+    const text=write?'Tách '+b+' thành các byte '+bytes+' theo địa chỉ tăng dần. Chưa ghi RAM.':
+     'Kiểm tra căn hàng trước khi đọc. '+label+(addr%len?' nên địa chỉ bị lệch.':' nên địa chỉ hợp lệ về căn hàng.')
+    snap(ins,text,oldpc,undefined,{addr,len,write,label})
+   }
    if(addr%len)stopReason='Địa chỉ '+hex(addr)+' lệch hàng '+len+' byte. Máy mẫu dừng trước khi truy cập.'
    else if(addr+len>ramSize)stopReason='Địa chỉ '+hex(addr)+' ngoài RAM dữ liệu 0…1023.'
    else{
@@ -200,7 +211,11 @@ function runRV({source,base=basePC,init={},data=[],focus=0},custom=''){
     msg='Địa chỉ '+a+(imm<0?' − ':' + ')+Math.abs(imm)+' = '+hex(addr)+'. '+(write?'Ghi '+value+' vào '+len:'Đọc '+len)+' byte.'
    }
   }else switch(name){
-   case 'add':result=a+b;break
+   case 'add':
+    result=a+b
+    if(preview&&!count)snap(ins,'ALU tính '+a+' + '+(b<0?'('+b+')':b)+' = '+result+'. Chưa ghi thanh ghi đích.',
+     oldpc,undefined,{sum:result,label:'ALU = '+result})
+    break
    case 'addi':result=a+imm;break
    case 'sub':result=a-b;break
    case 'and':result=a&b;break

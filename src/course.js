@@ -33,33 +33,6 @@ function firstTraceChange(lesson,baseline,actual){
  }
  return actual.length<baseline.length?actual.length-1:-1
 }
-// An optional second problem. It neither replaces the opening quiz nor
-// changes the learner's inputs until they explicitly load the case.
-function reviewCase(article,task){
- if(!task)return
- const box=document.createElement('details')
- box.className='reviewCase'
- box.innerHTML='<summary>Thử sức · '+esc(task.title)+'</summary>'+
-  '<p>'+esc(task.question)+'</p><div class="reviewAnswers">'+task.choices.map(s=>
-  '<button aria-pressed="false">'+esc(s)+'</button>').join('')+'</div>'+
-  '<div class="reviewResult" role="status" aria-atomic="true"></div>'+
-  '<button class="reviewLaunch">Nạp dữ liệu và xem bước '+task.step+' '+icon('cube')+'</button>'
- article.querySelector('.worked').after(box)
- const choices=all('.reviewAnswers button',box)
- choices.forEach((button,i)=>button.onclick=()=>{
-  choices.forEach(b=>b.setAttribute('aria-pressed',b===button))
-  const result=box.querySelector('.reviewResult')
-  result.innerHTML='<b>'+(i===task.answer?'Chính xác.':'Đáp án đúng là '+esc(task.choices[task.answer])+'.')+
-   '</b> '+esc(task.why)+'<p>'+esc(task.limit)+'</p>'
- })
- box.querySelector('.reviewLaunch').onclick=()=>{
-  panel.close()
-  values=Object.fromEntries(L.params.map(p=>[p.name,task.inputs[p.name]??p.value]))
-  inputs();calc(task.step);ping()
-  $('counter').focus({preventScroll:true})
-  if(small.matches&&!big.open)$('lab').scrollIntoView()
- }
-}
 function study(initial=0){
  const [title,need,reading,task,solution]=curriculum[chapter]
  const projects=[archProjects,osProjects,netProjects,algoProjects,aiProjects,mlProjects,dlProjects][chapter]
@@ -82,6 +55,8 @@ function study(initial=0){
  if(guided)article.querySelector('.readNext').onclick=()=>show(1)
  if(guides[chapter]){
   const links=article.querySelector('.studyLinks')
+  links.insertAdjacentHTML('beforeend','<button class="reviewLink">Thử sức '+icon('bulb')+'</button>')
+  links.querySelector('.reviewLink').onclick=openReview
   links.insertAdjacentHTML('beforeend','<button class="termsOpen">Tra thuật ngữ '+icon('book')+'</button>')
   links.querySelector('.termsOpen').onclick=()=>termDialog()
   guidedTrial(article)

@@ -1,6 +1,6 @@
 ;(()=>{
 // Only the 3D renderer consumes these snapshots. Keep records instead of pre-rendered markup.
-const arr={name:'a',label:'Dãy số',value:'5, 1, 4, 2, 8',pattern:'^\\s*[1-9](?:[ ,]+[1-9]){4}\\s*$',hint:'Nhập 5 số từ 1 đến 9, cách nhau bằng dấu phẩy hoặc khoảng trắng.'}
+const arr=algoArray()
 const parse=str=>str.trim().split(/[, ]+/).map((v,id)=>({v:+v,id}))
 lessons[17]={
  title:'Sắp xếp nổi bọt',intro:'Giống như bọt khí nổi lên mặt nước, sau mỗi lượt, số lớn nhất trong phần chưa sắp xếp sẽ “nổi” về cuối dãy.',

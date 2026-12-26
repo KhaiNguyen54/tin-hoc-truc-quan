@@ -2,134 +2,880 @@
   "31": {
     "title": "Hai đầu vào trái dấu sau khi nhân",
     "question": "Nơ-ron nhận (2, 3), trọng số (2, −2) và độ chệch 2. Trước khi áp dụng hàm kích hoạt, tổng z bằng bao nhiêu?",
-    "choices": [
-      "−2",
-      "0",
-      "12"
-    ],
+    "choices": ["−2","0","12"],
     "answer": 1,
-    "why": "Hai tích là 2 × 2 = 4 và 3 × (−2) = −6. Cộng hai tích được −2 rồi cộng độ chệch 2 nên z bằng 0.",
     "limit": "Tổng bằng 0 chưa xác định đầu ra sau kích hoạt nếu chưa biết hàm. ReLU cho 0, còn sigmoid cho 0,5.",
-    "inputs": {
-      "w1": 2,
-      "w2": -2
-    },
-    "step": 3
+    "inputs": {"w1":2,"w2":-2},
+    "step": 3,
+    "solution": [
+      [0,"Nơ-ron nhân theo từng cặp đầu vào và trọng số. Nhánh trên đóng góp p₁ = 2 × 2 = 4."],
+      [1,"Nhánh dưới có trọng số âm, đóng góp p₂ = 3 × (−2) = −6. Cộng hai tín hiệu được 4 − 6 = −2."],
+      [3,"Chỉ cộng độ chệch một lần. Tổng trước kích hoạt z = −2 + 2 = 0, do hai phần bù đúng cho nhau."]
+    ]
   },
   "32": {
     "title": "ReLU có chặn trên ở 1?",
     "question": "Tín hiệu đưa vào ReLU là 3. Dùng quy tắc lấy số lớn hơn giữa 0 và tín hiệu. Đầu ra và độ dốc tại điểm này lần lượt là gì?",
-    "choices": [
-      "1 và 0",
-      "3 và 3",
-      "3 và 1"
-    ],
+    "choices": ["1 và 0","3 và 3","3 và 1"],
     "answer": 2,
-    "why": "Giá trị 3 lớn hơn 0 nên đầu ra bằng 3. Trên nửa trục dương, tăng đầu vào một lượng nhỏ thì đầu ra cũng tăng đúng lượng đó. Độ dốc là 1.",
     "limit": "Ở phía âm, đầu ra và độ dốc đều bằng 0. Riêng tại 0, hai đạo hàm một phía khác nhau và thư viện cần dùng một quy ước khi lan truyền ngược.",
-    "inputs": {
-      "z": 3
-    },
-    "step": 2
+    "inputs": {"z":3},
+    "step": 2,
+    "solution": [
+      [0,"Xác định nhánh bằng dấu của đầu vào. Vì z = 3 > 0 nên ReLU hoạt động trên nửa trục dương."],
+      [1,"Giá trị đầu ra a = max(0, 3) = 3. Tăng z từ 3 lên 3,1 sẽ làm a tăng từ 3 lên 3,1."],
+      [2,"Quanh điểm này, a = z. Độ dốc bằng 0,1/0,1 = 1, nên cặp đầu ra và độ dốc là 3 và 1."]
+    ]
   },
   "33": {
     "title": "Một nhánh bị tắt",
     "question": "Cho x = 4. Hai nhánh ẩn lần lượt tính ReLU(x − 1) và ReLU(3 − x). Nút đầu ra chỉ cộng hai nhánh. Đầu ra là bao nhiêu?",
-    "choices": [
-      "3",
-      "2",
-      "4"
-    ],
+    "choices": ["3","2","4"],
     "answer": 0,
-    "why": "Nhánh một nhận 4 − 1 = 3 và giữ nguyên 3. Nhánh hai nhận 3 − 4 = −1 nên trả về 0. Cộng hai kết quả được 3.",
     "limit": "Không thể cộng hai tín hiệu trước rồi mới áp dụng ReLU. Mỗi nhánh đã đi qua một phép biến đổi phi tuyến riêng.",
-    "inputs": {
-      "x": 4
-    },
-    "step": 3
+    "inputs": {"x":4},
+    "step": 3,
+    "solution": [
+      [1,"Nhánh trên nhận x − 1 = 4 − 1 = 3. ReLU giữ phần dương nên h₁ = 3."],
+      [2,"Nhánh dưới nhận 3 − x = 3 − 4 = −1. ReLU chặn phần âm nên h₂ = 0."],
+      [3,"Nút cuối nhận hai kết quả sau kích hoạt. Cộng h₁ + h₂ = 3 + 0 được ŷ = 3."]
+    ]
   },
   "34": {
     "title": "Đừng quên đạo hàm của phép nhân",
     "question": "Mô hình dự đoán bằng w nhân x, với x = 2, w = 0,5 và nhãn thật 3. Mất mát là bình phương sai số. Sau một bước hạ gradient với tốc độ 0,1, trọng số bằng bao nhiêu?",
-    "choices": [
-      "0,9",
-      "−0,3",
-      "1,3"
-    ],
+    "choices": ["0,9","−0,3","1,3"],
     "answer": 2,
-    "why": "Dự đoán là 1 nên sai số bằng −2. Đạo hàm của bình phương sai số theo dự đoán là −4. Nhân tiếp với x được gradient −8. Lấy 0,5 trừ 0,1 nhân (−8), ta được 1,3.",
     "limit": "Nếu dùng một nửa bình phương sai số, gradient giảm một nửa. Hãy kiểm tra định nghĩa mất mát trước khi so với ví dụ khác.",
-    "inputs": {
-      "w": 0.5,
-      "x": 2
-    },
-    "step": 4
+    "inputs": {"w":0.5,"x":2},
+    "step": 4,
+    "solution": [
+      [1,"Lan truyền xuôi cho ŷ = 0,5 × 2 = 1. Sai số là 1 − 3 = −2, nên L = (−2)² = 4."],
+      [3,"Đạo hàm theo dự đoán bằng 2 × (−2) = −4. Qua phép nhân wx, nhân thêm x = 2 được dL/dw = −8."],
+      [4,"Trừ gradient đã nhân tốc độ học. w mới = 0,5 − 0,1 × (−8) = 1,3. Trọng số tăng để dự đoán tiến gần 3 hơn."]
+    ]
   },
   "35": {
     "title": "Từ bản đồ đặc trưng tới nhãn",
     "question": "Ba ô trên cùng của bản đồ đặc trưng đều bằng 1. Luật của mô hình cộng ba ô này thành S rồi chỉ chọn số 7 nếu S lớn hơn 6, còn lại chọn số 1. Kết quả nào đúng?",
-    "choices": [
-      "S = 9, chọn 7",
-      "S = 3, chọn 1",
-      "S = 3, chọn 7"
-    ],
+    "choices": ["S = 9, chọn 7","S = 3, chọn 1","S = 3, chọn 7"],
     "answer": 1,
-    "why": "Cộng ba ô đầu được 1 + 1 + 1 = 3. Vì 3 không vượt 6, bộ phân loại chọn số 1. Sáu ô còn lại không được dùng trong luật quyết định này.",
     "limit": "Đây là bộ lọc và ngưỡng đặt bằng tay. Thử sửa các điểm ảnh sáng ở hàng trên để xem độ nhạy của luật. CNN thực tế thường học các trọng số từ dữ liệu.",
-    "inputs": {
-      "digit": 1
-    },
-    "step": 20
+    "inputs": {"digit":1},
+    "step": 20,
+    "solution": [
+      [6,"Dõi ba lần đặt bộ lọc đầu tiên theo chiều ngang. Các ô [0,0], [0,1], [0,2] của bản đồ đều nhận giá trị 1."],
+      [19,"Khi đã quét đủ chín vùng, tầng phân loại chỉ đọc ba ô hàng trên. Điểm S = 1 + 1 + 1 = 3."],
+      [20,"Điều kiện chọn số 7 là S > 6. Vì 3 ≤ 6 nên mô hình chọn số 1. Sáu ô khác không tham gia luật đọc này."]
+    ]
   },
   "44": {
     "title": "Bước đầu tiên của Adam",
     "question": "Tại w = 5, gradient là 4. Hai mômen khởi tạo bằng 0. Sau hiệu chỉnh độ chệch ở bước đầu tiên, mômen lần lượt là 4 và 16. Tốc độ học bằng 0,5. Bỏ qua epsilon rất nhỏ, w mới xấp xỉ bao nhiêu?",
-    "choices": [
-      "4,5",
-      "3",
-      "5,5"
-    ],
+    "choices": ["4,5","3","5,5"],
     "answer": 0,
-    "why": "Căn bậc hai của 16 là 4. Chia mômen thứ nhất cho căn của mômen thứ hai được 1. Mức giảm là 0,5 nhân 1. Trừ khỏi 5 được 4,5.",
     "limit": "Từ bước sau trở đi, hai mômen giữ thông tin của nhiều gradient. Không thể mặc định mọi lần cập nhật đều dài đúng bằng tốc độ học.",
-    "inputs": {
-      "alpha": 0.5,
-      "start": 5
-    },
+    "inputs": {"alpha":0.5,"start":5},
+    "step": 4,
+    "solution": [
+      [2,"Gradient bằng 4 nên bình phương là 16. Với hệ số 0,9 và 0,999 trong mô hình, hai mômen ban đầu cập nhật thành 0,4 và 0,016."],
+      [3,"Hiệu chỉnh ở t = 1 cho m̂ = 0,4/0,1 = 4 và v̂ = 0,016/0,001 = 16. Tỷ số m̂/√v̂ = 4/4 = 1."],
+      [4,"Bỏ qua epsilon, bước giảm là 0,5 × 1 = 0,5. Trọng số mới xấp xỉ 5 − 0,5 = 4,5."]
+    ]
+  },
+  "45": {
+    "title": "Mặt nạ chỉ giữ một nhánh",
+    "question": "Inverted dropout có p = 0,75, đầu vào [1,2,3,4] và mặt nạ giữ [1,0,0,0]. Tổng đầu ra ở lần học này và lúc suy luận bằng bao nhiêu?",
+    "choices": ["1 và 10","4 và 10","4 và 40"],
+    "answer": 1,
+    "solution": [
+      [1,"Xác suất giữ q = 1 − 0,75 = 0,25. Mặt nạ chỉ cho giá trị 1 ở nhánh đầu đi qua."],
+      [2,"Lúc học, chia kích hoạt còn lại cho q. Tổng là 1/0,25 + 0 + 0 + 0 = 4. Đây là một lần rút cụ thể."],
+      [4,"Khi suy luận bật cả bốn nhánh và không nhân thêm 1/q. Tổng bằng 1 + 2 + 3 + 4 = 10."]
+    ],
+    "inputs": {"p":0.75},
     "step": 4
+  },
+  "46": {
+    "title": "Bộ nhớ và đầu ra LSTM",
+    "question": "LSTM có c₀ = 1, cổng quên 1, cổng vào 0,5 và cổng ra 0,8. Ba ứng viên lần lượt là 0,6 · −0,4 · 0,2. Sau ba bước, h₃ gần bằng bao nhiêu?",
+    "choices": ["0,667","1,2","0,834"],
+    "answer": 0,
+    "solution": [
+      [2,"Cổng quên bằng 1 giữ toàn bộ trạng thái ô. Bước đầu ghi thêm 0,5 × 0,6 = 0,3 nên c₁ = 1,3."],
+      [6,"Bước hai có ứng viên âm, c₂ = 1,3 + 0,5 × (−0,4) = 1,1. Bước ba ghi thêm 0,1 nên c₃ = 1,2."],
+      [11,"Đầu ra phải qua tanh và cổng ra. h₃ = 0,8 × tanh(1,2) ≈ 0,8 × 0,83365 ≈ 0,667."]
+    ],
+    "inputs": {"forget":1},
+    "step": 11
+  },
+  "47": {
+    "title": "Tổng có trọng số khi mở mặt nạ",
+    "question": "Attention có ba điểm sau chia tỉ lệ là 2,12132 · 0 · −2,12132. Ba giá trị V là 1, 2, 4. Mở cả ba vị trí, đầu ra gần bằng bao nhiêu?",
+    "choices": ["1,144","2,333","1,000"],
+    "answer": 0,
+    "solution": [
+      [0,"Trừ điểm lớn nhất khỏi cả ba trước khi lấy mũ. Ba trọng số chưa chuẩn hóa xấp xỉ 1, 0,11987 và 0,01437."],
+      [2,"Tổng là 1,13424. Chia từng phần cho tổng thu được khoảng 0,8817, 0,1057 và 0,0127. Giữ thêm chữ số khi tính."],
+      [3,"Dùng trực tiếp các trọng số chưa làm tròn, z ≈ (1 + 2 × 0,11987 + 4 × 0,01437)/1,13424 ≈ 1,144."]
+    ],
+    "inputs": {"r":3},
+    "step": 3
+  },
+  "48": {
+    "title": "Tổn thất khi nén còn một số",
+    "question": "Mã tự động nhận [0,2,6,8], nén thành một số bằng trung bình rồi sao chép số đó vào cả bốn vị trí. MSE tái tạo là bao nhiêu?",
+    "choices": ["40","10","3"],
+    "answer": 1,
+    "solution": [
+      [1,"Mã ẩn z = (0 + 2 + 6 + 8)/4 = 4. Nút thắt chỉ giữ một mức xám chung."],
+      [2,"Đầu ra là [4,4,4,4]. Sai lệch so với đầu vào lần lượt là 4, 2, −2 và −4."],
+      [3,"Bình phương rồi lấy trung bình, MSE = (16 + 4 + 4 + 16)/4 = 10. Giá trị 40 là tổng khi chưa chia."]
+    ],
+    "inputs": {"mode":1},
+    "step": 3
+  },
+  "133": {
+    "title": "Kích thước sau tích chập giãn",
+    "question": "Ảnh 5 × 5, đệm 1 ô mỗi phía, nhân 3 × 3 với độ giãn 2 và bước trượt 2. Đầu ra có bao nhiêu vị trí?",
+    "choices": ["4","9","1"],
+    "answer": 0,
+    "solution": [
+      [0,"Độ giãn 2 làm nhân bao phủ 1 + (3 − 1) × 2 = 5 ô theo mỗi chiều dù chỉ lấy ba điểm."],
+      [1,"Ảnh sau đệm có cạnh 5 + 2 × 1 = 7. Số vị trí trên một trục là ⌊(7 − 5)/2⌋ + 1 = 2."],
+      [6,"Ghép hai chiều được 2 × 2 = 4 vị trí. Ô cuối có chỉ số [1,1] khi đánh số từ 0."]
+    ],
+    "inputs": {"s":2},
+    "step": 6
+  },
+  "134": {
+    "title": "Lan truyền ngược qua gộp trung bình",
+    "question": "Một vùng 2 × 2 gồm 1, 3, 2, 4 được gộp trung bình. Mất mát là tổng các đầu ra của những vùng không chồng lấp. Gradient theo ô chứa 4 bằng bao nhiêu?",
+    "choices": ["0,25","1","2,5"],
+    "answer": 0,
+    "solution": [
+      [1,"Ở lượt xuôi, đầu ra vùng bằng (1 + 3 + 2 + 4)/4 = 2,5. Cả bốn phần tử cùng hệ số 1/4."],
+      [5,"Mất mát là tổng nên đạo hàm theo đầu ra vùng bằng 1. Không có vùng chồng lấp để cộng thêm gradient."],
+      [6,"Đạo hàm theo ô chứa 4 là 1 × 1/4 = 0,25, bằng với ba ô còn lại dù đây là giá trị lớn nhất."]
+    ],
+    "inputs": {"avg":1},
+    "step": 6
+  },
+  "135": {
+    "title": "Cộng gradient tại các vùng ảnh",
+    "question": "Trọng số W[0,0] = 1 được dùng ở bốn vùng có giá trị đầu vào 1, 2, 4, 9. Gradient đầu ra tương ứng là −8, −4, −4, 0. Sau một bước hạ với tốc độ 0,001, W[0,0] bằng bao nhiêu?",
+    "choices": ["0,968","1,032","1,008"],
+    "answer": 1,
+    "solution": [
+      [6,"Trọng số dùng chung nhận đóng góp từ mọi vùng. Hai vùng đầu cho (−8) × 1 + (−4) × 2 = −16."],
+      [8,"Vùng 3 góp (−4) × 4 = −16, vùng 4 góp 0 × 9 = 0. Tổng gradient là −16 − 16 + 0 = −32."],
+      [9,"Cập nhật một lần sau khi cộng đủ, W′ = 1 − 0,001 × (−32) = 1,032. Chỉ dùng vùng đầu sẽ bỏ sót ba đóng góp."]
+    ],
+    "inputs": {"center":9},
+    "step": 9
+  },
+  "136": {
+    "title": "Đếm đủ độ chệch của CNN",
+    "question": "Mạng nhận ảnh xám 32 × 32. Hai tích chập 3 × 3 cho 8 rồi 8 kênh, gộp đôi, hai tích chập cho 16 rồi 16 kênh, gộp đôi. Tích chập giữ kích thước và mỗi kênh ra có một bias. Nối đầy đủ tới 10 lớp cũng có bias. Tổng tham số bằng bao nhiêu?",
+    "choices": ["10 250","14 402","14 344"],
+    "answer": 1,
+    "solution": [
+      [2,"Hai lớp đầu có (9 × 1 + 1) × 8 = 80 và (9 × 8 + 1) × 8 = 584 tham số. Gộp giảm cạnh còn 16, không thêm tham số."],
+      [5,"Hai lớp tiếp theo có (9 × 8 + 1) × 16 = 1 168 và (9 × 16 + 1) × 16 = 2 320. Tổng phần tích chập là 4 152."],
+      [8,"Gộp lần hai rồi trải phẳng được 8 × 8 × 16 = 1 024 số. Lớp cuối thêm (1 024 + 1) × 10 = 10 250. Cả mạng có 14 402 tham số."]
+    ],
+    "inputs": {"vgg":1},
+    "step": 8
+  },
+  "137": {
+    "title": "Gradient đi qua nhánh tắt",
+    "question": "Khối ResNet tính y = 0,5 ReLU(x) + x và L = y²/2. Tại x = 3, đạo hàm dL/dx bằng bao nhiêu?",
+    "choices": ["2,25","6,75","4,5"],
+    "answer": 1,
+    "solution": [
+      [1,"Đầu vào dương nên nhánh học trả 0,5 × 3 = 1,5. Cộng nhánh tắt được y = 1,5 + 3 = 4,5."],
+      [3,"Gradient ở nút cộng là dL/dy = 4,5. Nhánh học có đạo hàm 0,5 nên đóng góp 4,5 × 0,5 = 2,25."],
+      [4,"Nhánh tắt là đồng nhất, đóng góp thêm 4,5 × 1. Tổng dL/dx = 2,25 + 4,5 = 6,75."]
+    ],
+    "inputs": {"x":3},
+    "step": 4
+  },
+  "138": {
+    "title": "Ghép bốn nhánh Inception",
+    "question": "Đầu vào 32 kênh. A và D mỗi nhánh chiếu 1 × 1 ra 8 kênh. B chiếu về 32 rồi dùng 3 × 3 ra 16, C chiếu về 4 rồi dùng 5 × 5 ra 8. Bỏ bias. So với 11 520 trọng số, khối này tiết kiệm bao nhiêu?",
+    "choices": ["61,39%","50%","38,61%"],
+    "answer": 2,
+    "solution": [
+      [1,"A và D mỗi nhánh cần 32 × 8 = 256 trọng số. B cần 32 × 32 + 9 × 32 × 16 = 5 632."],
+      [2,"C chỉ dùng 4 kênh ở lớp 5 × 5 nên cần 32 × 4 + 25 × 4 × 8 = 928. Tổng là 256 + 5 632 + 928 + 256 = 7 072."],
+      [4,"Tiết kiệm 11 520 − 7 072 = 4 448 trọng số. Chia cho số ban đầu được 4 448/11 520 ≈ 38,61%."]
+    ],
+    "inputs": {"b":32},
+    "step": 4
+  },
+  "139": {
+    "title": "Số phép nhân cộng của MobileNet",
+    "question": "Ảnh đầu ra có 14 × 14 vị trí. Tích chập tách gồm một bộ lọc 3 × 3 riêng cho từng kênh trong 16 kênh, rồi 1 × 1 từ 16 sang 16 kênh. Mỗi trọng số dùng một MAC ở mỗi vị trí. Tổng cộng bao nhiêu MAC?",
+    "choices": ["451 584","28 224","78 400"],
+    "answer": 2,
+    "solution": [
+      [1,"Lọc theo chiều sâu cần 3 × 3 × 16 = 144 MAC cho một vị trí. Mỗi bộ lọc chỉ đọc kênh của nó."],
+      [3,"Tầng 1 × 1 trộn kênh cần 16 × 16 = 256 MAC. Một vị trí dùng tổng cộng 144 + 256 = 400."],
+      [4,"Nhân với 14 × 14 = 196 vị trí được 400 × 196 = 78 400 MAC. Đây là chi phí của cả hai tầng."]
+    ],
+    "inputs": {"m":16},
+    "step": 4
+  },
+  "140": {
+    "title": "Số logit của bản đồ phân đoạn",
+    "question": "U-Net gộp ảnh 128 × 128 xuống một nửa rồi phóng lại bằng tích chập chuyển vị nhân 2, bước 2, không đệm. Ghép nhánh tắt, xử lý về 8 kênh rồi chiếu ra 3 lớp mỗi điểm ảnh. Có bao nhiêu logit đầu ra?",
+    "choices": ["49 152","16 384","131 072"],
+    "answer": 0,
+    "solution": [
+      [2,"Sau gộp cạnh còn 64. Lớp chuyển vị cho cạnh (64 − 1) × 2 + 2 = 128, khôi phục kích thước gốc."],
+      [3,"Ghép hai nhánh 8 kênh thành 16 kênh trên cùng lưới 128 × 128. Tích chập sau ghép đưa số kênh về 8."],
+      [4,"Lớp 1 × 1 xuất 3 điểm số cho mỗi vị trí. Tổng là 128 × 128 × 3 = 49 152 logit."]
+    ],
+    "inputs": {"n":128},
+    "step": 4
+  },
+  "141": {
+    "title": "Ngưỡng NMS có loại dấu bằng?",
+    "question": "B và C cùng lớp, diện tích 12 và 6. C nằm hoàn toàn trong B và có điểm thấp hơn. A đã được giữ và không giao với hai hộp này. NMS chỉ loại khi IoU > 0,5. Cuối cùng còn những hộp nào?",
+    "choices": ["A, B và C","Chỉ A và B","Chỉ A và C"],
+    "answer": 0,
+    "solution": [
+      [9,"Giữ B trước C vì có điểm cao hơn. Phần giao đúng bằng hộp C, diện tích 2 × 3 = 6."],
+      [10,"Hợp có diện tích 12 + 6 − 6 = 12. IoU của B với C là 6/12 = 0,5 mặc dù C nằm trọn trong B."],
+      [12,"Quy tắc yêu cầu vượt ngưỡng. Vì 0,5 không lớn hơn 0,5 nên C vẫn được giữ. Kết quả gồm A, B và C."]
+    ],
+    "inputs": {"left":6},
+    "step": 12
+  },
+  "142": {
+    "title": "Thêm thẻ phân lớp trước attention",
+    "question": "ViT chia ảnh xám 8 × 8 thành các mảnh 4 × 4 không chồng lấp. Mỗi mảnh thành một thẻ 4 chiều, thêm một thẻ phân lớp. Một đầu tự chú ý đầy đủ phải tính bao nhiêu điểm tương đồng?",
+    "choices": ["16","20","25"],
+    "answer": 2,
+    "solution": [
+      [0,"Mỗi chiều ảnh có 8/4 = 2 mảnh nên có 2 × 2 = 4 thẻ ảnh."],
+      [3,"Thêm thẻ phân lớp làm độ dài chuỗi thành 5, mỗi thẻ có 4 thành phần. Ma trận biểu diễn có 5 × 4 phần tử."],
+      [4,"Trong tự chú ý, cả 5 truy vấn đều so với 5 khóa, kể cả chính mình. Ma trận điểm có 5 × 5 = 25 phần tử."]
+    ],
+    "inputs": {"grid":1},
+    "step": 4
+  },
+  "143": {
+    "title": "Tổng hợp ba tín hiệu RNN",
+    "question": "RNN dùng hₜ = tanh(xₜ + 0,8hₜ₋₁), h₀ = 0. Ba đầu vào lần lượt là 1, 1 và 0,75. Với nhãn 0,5, mất mát (h₃ − 0,5)²/2 xấp xỉ bao nhiêu?",
+    "choices": ["0,16244","0,40304","0,08122"],
+    "answer": 2,
+    "solution": [
+      [2,"Ô đầu không có bộ nhớ trước nên h₁ = tanh(1) ≈ 0,76159."],
+      [4,"Ô hai dùng lại cùng trọng số 0,8. h₂ = tanh(1 + 0,8 × 0,76159) ≈ 0,92305."],
+      [7,"Ô ba cho h₃ = tanh(0,75 + 0,8 × 0,92305) ≈ 0,90304. Mất mát bằng 0,40304²/2 ≈ 0,08122."]
+    ],
+    "inputs": {"x2":1},
+    "step": 7
+  },
+  "144": {
+    "title": "Cộng gradient của trọng số dùng chung",
+    "question": "Ba ô RNN dùng chung U. Các giá trị δ từ ô 3 về ô 1 là 0,07437 · 0,0088 · 0,00296. Trạng thái đứng trước mỗi ô tương ứng là 0,92305 · 0,76159 · 0. Tổng ∂L/∂U xấp xỉ bao nhiêu?",
+    "choices": ["0,06865","0,07535","0,00237"],
+    "answer": 1,
+    "solution": [
+      [6,"Mỗi lần dùng U trong Uhₜ₋₁ góp δₜhₜ₋₁. Ô 3 góp 0,07437 × 0,92305 ≈ 0,06865."],
+      [9,"Ô 2 góp 0,0088 × 0,76159 ≈ 0,00670. Cộng hai đóng góp được khoảng 0,07535."],
+      [13,"Ô 1 góp 0,00296 × 0 = 0. Tổng vẫn là 0,07535. Gradient truyền về h₀ là một đại lượng khác."]
+    ],
+    "inputs": {"x2":1},
+    "step": 13
+  },
+  "145": {
+    "title": "Trộn ký ức theo quy ước GRU",
+    "question": "GRU có x = 2, h cũ = −0,2, r = 0,90025 và z = 0,85815. Dùng n = tanh(x + rh) và h mới = (1 − z)h + zn. Giá trị h mới gần bao nhiêu?",
+    "choices": ["−0,03704","0,78587","0,94883"],
+    "answer": 1,
+    "solution": [
+      [1,"Theo quy ước đề bài, phần giữ bộ nhớ cũ là 1 − 0,85815 = 0,14185, phần dành cho ứng viên là 0,85815."],
+      [2,"Cổng đặt lại đưa vào ứng viên n = tanh(2 + 0,90025 × (−0,2)) ≈ tanh(1,81995) ≈ 0,94883."],
+      [3,"Trộn hai luồng được h mới ≈ 0,14185 × (−0,2) + 0,85815 × 0,94883 ≈ 0,78587."]
+    ],
+    "inputs": {"x":2},
+    "step": 3
+  },
+  "146": {
+    "title": "Kết hợp ngữ cảnh hai chiều",
+    "question": "RNN hai chiều có trạng thái xuôi 0,92305 và ngược 0,90660 tại vị trí 2. Nối hai trạng thái rồi dùng trọng số (1,1), bias 0 và sigmoid. Xác suất lớp 1 gần bằng bao nhiêu?",
+    "choices": ["71,40%","91,48%","86,17%"],
+    "answer": 2,
+    "solution": [
+      [2,"Hướng xuôi đọc từ đầu chuỗi tới vị trí 2 cho thành phần đầu 0,92305. Hướng ngược đọc từ cuối về cùng vị trí."],
+      [7,"Sau khi nối, véc-tơ có hai thành phần riêng. Tích vô hướng với (1,1) cho logit 0,92305 + 0,90660 = 1,82965."],
+      [8,"Dùng sigmoid được 1/(1 + exp(−1,82965)) ≈ 0,86172, tương ứng 86,17%. Không lấy trung bình hai trạng thái."]
+    ],
+    "inputs": {"x2":1},
+    "step": 8
+  },
+  "147": {
+    "title": "Chọn thẻ đầu của bộ giải mã",
+    "question": "Nguồn có h = [0,2 · 0,6 · −0,4] với trọng số chú ý [0,3289 · 0,4906 · 0,1805]. Cho s₁ = tanh(0,5 + c) và P(A) = σ(2s₁). Nếu chọn A khi P(A) ≥ 0,5, kết quả lượt đầu là gì?",
+    "choices": ["A với khoảng 65,7%","A với khoảng 78,8%","B với khoảng 71,2%"],
+    "answer": 1,
+    "solution": [
+      [2,"Tính ngữ cảnh c ≈ 0,3289 × 0,2 + 0,4906 × 0,6 + 0,1805 × (−0,4) ≈ 0,288."],
+      [3,"Trạng thái mới s₁ = tanh(0,5 + 0,288) ≈ 0,65725. Đây mới là trạng thái ẩn của bộ giải mã."],
+      [4,"Đổi sang xác suất P(A) = σ(1,3145) ≈ 0,788. Vì vượt 0,5 nên thẻ đầu là A."]
+    ],
+    "inputs": {"s":1},
+    "step": 4
+  },
+  "148": {
+    "title": "Lấy mẫu âm kéo véc-tơ đi đâu?",
+    "question": "Word2Vec có tọa độ thứ hai của véc-tơ trung tâm bằng 0,5. Ba cặp cho sai số p − y lần lượt −0,18243 · 0,11920 · 0,37754. Tọa độ thứ hai của véc-tơ ngữ cảnh là 1, 0, −1. Sau bước học 0,2, tọa độ trung tâm này gần bằng bao nhiêu?",
+    "choices": ["0,612","0,388","0,542"],
+    "answer": 0,
+    "solution": [
+      [5,"Gradient theo tọa độ đang xét là tổng (p − y) nhân tọa độ ngữ cảnh. Hai cặp đầu cho −0,18243 × 1 + 0,11920 × 0 = −0,18243."],
+      [8,"Cặp âm còn lại góp 0,37754 × (−1) = −0,37754. Cộng lại được −0,55997 trước khi đổi bất kỳ véc-tơ nào."],
+      [9,"Hạ gradient cho tọa độ mới 0,5 − 0,2 × (−0,55997) = 0,611994, xấp xỉ 0,612."]
+    ],
+    "inputs": {"x":2},
+    "step": 9
+  },
+  "149": {
+    "title": "Dịch cả truy vấn và khóa",
+    "question": "RoPE quay cùng véc-tơ đơn vị (1,0) tại hai vị trí 6 và 3, tần số góc 1 radian mỗi vị trí. Dịch cả hai lên 2 vị trí. Tích vô hướng mới gần bằng bao nhiêu?",
+    "choices": ["0,284","−0,990","0,960"],
+    "answer": 1,
+    "solution": [
+      [1,"Hai hướng ban đầu là (cos 6, sin 6) và (cos 3, sin 3). Phép quay giữ nguyên độ dài 1 của từng hướng."],
+      [3,"Dùng công thức cos hiệu, tích vô hướng là cos(6 − 3) = cos 3 ≈ −0,98999."],
+      [4,"Dịch đồng thời cho hai vị trí 8 và 5, vẫn lệch 3. Tích mới cos(8 − 5) ≈ −0,990, không phụ thuộc gốc vị trí."]
+    ],
+    "inputs": {"m":6},
+    "step": 4
+  },
+  "150": {
+    "title": "Ghép hai đầu rồi chiếu",
+    "question": "Đầu 1 có điểm (3,0,3) và V = (0,1,1). Đầu 2 có điểm (0,−1,−1) và V = (1,0,1). Sau khi softmax riêng từng đầu, phép chiếu trả tổng và hiệu z₁ − z₂. Hai kết quả gần bằng gì?",
+    "choices": ["1,300 và −0,276","1,300 và 0,276","0,512 và 0,788"],
+    "answer": 0,
+    "solution": [
+      [2,"Ở đầu 1, hai phần tử có giá trị 1 ứng với điểm 0 và 3. z₁ = (1 + exp(3))/(2 exp(3) + 1) ≈ 0,51214."],
+      [5,"Ở đầu 2, z₂ = (1 + exp(−1))/(1 + 2 exp(−1)) ≈ 0,78806. Hai đầu có mẫu số chuẩn hóa riêng."],
+      [7,"Ghép rồi chiếu, z₁ + z₂ ≈ 1,3002 và z₁ − z₂ ≈ −0,276. Dấu âm vì đầu thứ hai lớn hơn."]
+    ],
+    "inputs": {"a":3},
+    "step": 7
+  },
+  "151": {
+    "title": "Khôi phục từ bị che trong BERT",
+    "question": "Ở vị trí 3 bị che, logit cho “tôi”, “nghe”, “nhạc”, dấu chấm lần lượt là −0,5994 · −0,8096 · 1,409 · −0,6. Nhãn thật là “nhạc”. Cross-entropy tại vị trí này gần bằng bao nhiêu?",
+    "choices": ["0,320","0,726","1,409"],
+    "answer": 0,
+    "solution": [
+      [0,"Mục tiêu là khôi phục chính từ bị che. Xác định cột “nhạc” ở vị trí thứ ba trong từ vựng đầu ra."],
+      [9,"Trừ logit 1,409 rồi chuẩn hóa. Xác suất “nhạc” bằng 1/(exp(−2,0084) + exp(−2,2186) + 1 + exp(−2,009)) ≈ 0,7262."],
+      [10,"Lấy log tự nhiên âm của xác suất đúng, L = −ln(0,7262) ≈ 0,320. Logit lớn nhất giúp chọn đúng từ nhưng mất mát vẫn dương."]
+    ],
+    "inputs": {"t":3},
+    "step": 10
+  },
+  "152": {
+    "title": "Thẻ kế tiếp của GPT",
+    "question": "Sau khi đọc tiền tố “tôi nghe nhạc”, hàng chú ý thứ 3 đặt trọng số 0,87044 lên “nhạc”. Phân phối đầu ra cho tôi, nghe, nhạc, dấu chấm lần lượt là 0,0973 · 0,0942 · 0,0813 · 0,7272. Nếu đích là dấu chấm, mất mát gần bằng gì?",
+    "choices": ["0,319","0,139","2,510"],
+    "answer": 0,
+    "solution": [
+      [5,"Trọng số 0,87044 cho biết mức chú ý đến thẻ trong tiền tố. Mục tiêu cần chấm là thẻ kế tiếp sau “nhạc”."],
+      [9,"Đọc cột dấu chấm của đầu dự đoán sau softmax. Xác suất thẻ đích là 0,7272, lớn nhất trong bốn khả năng."],
+      [10,"Tính L = −ln(0,7272) ≈ 0,3186. Làm tròn ba chữ số thập phân được 0,319."]
+    ],
+    "inputs": {"t":3},
+    "step": 10
+  },
+  "153": {
+    "title": "Cộng hai phần mất mát VAE",
+    "question": "VAE có x = 2, μ = 1, σ = 0,5, ε = 2 và bộ giải mã x̂ = 1,2z. Dùng tiên nghiệm chuẩn tắc và R = (x − x̂)²/2. Tổng R + KL gần bằng bao nhiêu?",
+    "choices": ["0,818","0,080","0,898"],
+    "answer": 2,
+    "solution": [
+      [1,"Tái tham số hóa cho z = μ + σε = 1 + 0,5 × 2 = 2. Giải mã được x̂ = 1,2 × 2 = 2,4."],
+      [3,"Phần tái tạo là (2 − 2,4)²/2 = 0,08. Độ lệch KL của Gaussian là (μ² + σ² − 1 − ln σ²)/2 = (0,25 − ln 0,25)/2 ≈ 0,81815."],
+      [4,"Cộng hai mục tiêu với hệ số 1 được 0,08 + 0,81815 ≈ 0,89815. Lấy mẫu ε tác động đến phần tái tạo của lượt này."]
+    ],
+    "inputs": {"eps":2},
+    "step": 4
+  },
+  "154": {
+    "title": "Dùng bộ phân biệt vừa cập nhật",
+    "question": "GAN có θ = 2, w = 1, tốc độ học hai bên 0,2. Gradient bộ phân biệt là 1,48796. Sau khi cập nhật w, D mới trên mẫu giả bằng 0,80295. Với gradient bộ sinh (D mới − 1)w mới, θ mới gần bằng bao nhiêu?",
+    "choices": ["2,02768","1,97232","2,03941"],
+    "answer": 0,
+    "solution": [
+      [3,"Giữ mẫu giả cố định để cập nhật bộ phân biệt. w mới = 1 − 0,2 × 1,48796 ≈ 0,70241."],
+      [4,"Dùng bộ phân biệt vừa học để tính gradient cho bộ sinh. g = (0,80295 − 1) × 0,70241 ≈ −0,13841."],
+      [5,"Hạ gradient cho θ mới = 2 − 0,2 × (−0,13841) ≈ 2,02768. Dùng lại w cũ sẽ làm bước cập nhật quá lớn."]
+    ],
+    "inputs": {"theta":2},
+    "step": 5
+  },
+  "155": {
+    "title": "Điểm thật, điểm giả và phạt độ dốc",
+    "question": "WGAN-GP dùng F(x) = 2x²/2. Mẫu thật là 2, mẫu giả là 0. Lấy trung điểm và hệ số phạt 10. Mất mát F(giả) − F(thật) + 10(∣F′∣ − 1)² bằng bao nhiêu?",
+    "choices": ["−4","6","14"],
+    "answer": 1,
+    "solution": [
+      [1,"Trung điểm x̃ = 0,5 × 2 + 0,5 × 0 = 1. Hai điểm có F(thật) = 4 và F(giả) = 0."],
+      [3,"Đạo hàm F′(x) = 2x, tại trung điểm có độ lớn 2. Phạt là 10 × (2 − 1)² = 10."],
+      [4,"Phần chênh điểm là 0 − 4 = −4. Cộng phạt được L = −4 + 10 = 6."]
+    ],
+    "inputs": {"a":2},
+    "step": 4
+  },
+  "156": {
+    "title": "Đổi mật độ khi nén tọa độ",
+    "question": "Luồng khả nghịch giữ z₁ = 1, biến đổi x₂ = 0,5z₂ + 1 tại z₂ = 0,5. Nếu mật độ gốc p𝓏 = 0,08519 và Jacobi tam giác có đường chéo 1 và 0,5, mật độ đích bằng bao nhiêu?",
+    "choices": ["0,042595","0,08519","0,17038"],
+    "answer": 2,
+    "solution": [
+      [1,"Tọa độ mới là x₂ = 0,5 × 0,5 + 1 = 1,25. Đảo lại cho (1,25 − 1)/0,5 = 0,5, đúng điểm gốc."],
+      [3,"Định thức của ma trận tam giác bằng tích đường chéo. Độ lớn 1 × 0,5 = 0,5 nghĩa là thể tích cục bộ giảm một nửa."],
+      [4,"Bảo toàn khối xác suất đòi mật độ tăng gấp đôi. pₓ = p𝓏/0,5 = 0,08519/0,5 = 0,17038."]
+    ],
+    "inputs": {"b":0.5},
+    "step": 4
+  },
+  "157": {
+    "title": "Pha tín hiệu và nhiễu ở bước 6",
+    "question": "DDPM dùng β = 0,2 cố định, x₀ = 1 và ε = 0,5. Với xₜ = √ᾱₜ x₀ + √(1 − ᾱₜ) ε, giá trị ở t = 6 gần bằng bao nhiêu?",
+    "choices": ["0,512","0,94149","0,63107"],
+    "answer": 1,
+    "solution": [
+      [1,"Mỗi bước có α = 1 − 0,2 = 0,8. Tích sáu bước là ᾱ₆ = 0,8⁶ = 0,262144."],
+      [3,"Tín hiệu còn √0,262144 × 1 = 0,512. Nhiễu góp √(1 − 0,262144) × 0,5 ≈ 0,42949."],
+      [4,"Cộng hai thành phần cho x₆ ≈ 0,512 + 0,42949 = 0,94149. Hệ số đi với ảnh gốc là căn của tích α."]
+    ],
+    "inputs": {"t":6},
+    "step": 4
+  },
+  "158": {
+    "title": "Bước ngược có thêm nhiễu",
+    "question": "DDPM đi từ t = 2 về 1 với xₜ = 1, α = 0,8, β = 0,2, ᾱ₂ = 0,64 và dự báo nhiễu bằng 1. Cho β̃₂ = 1/9, mẫu nhiễu mới bằng 0,5. Giá trị x₁ gần bằng bao nhiêu?",
+    "choices": ["0,74536","0,91202","0,80092"],
+    "answer": 1,
+    "solution": [
+      [2,"Tính c = β/√(1 − ᾱ₂) = 0,2/0,6 = 1/3. Trung bình bước ngược μ = (1 − 1/3)/√0,8 ≈ 0,74536."],
+      [3,"Phương sai β̃₂ bằng 1/9 nên độ lệch chuẩn là 1/3. Biên độ nhiễu lấy căn của phương sai trước khi nhân mẫu."],
+      [4,"Cộng nhiễu mới, x₁ = μ + (1/3) × 0,5 ≈ 0,91202 khi dùng μ chưa làm tròn. Dừng ở μ sẽ bỏ phần ngẫu nhiên."]
+    ],
+    "inputs": {"eps":1},
+    "step": 4
+  },
+  "159": {
+    "title": "Thông điệp chuẩn hóa tới nút giữa",
+    "question": "GCN trên chuỗi A–B–C thêm vòng tự nối ở cả ba nút. Đặc trưng ban đầu là 1, 2, 6. Dùng hệ số 1/√(dᵢdⱼ), W = 1 và ReLU. Nút B nhận giá trị gần bằng bao nhiêu?",
+    "choices": ["3","3,524","4,5"],
+    "answer": 1,
+    "solution": [
+      [1,"Sau khi thêm vòng, tổng mỗi hàng của ma trận kề là dA = 2, dB = 3, dC = 2."],
+      [2,"Hai nút ngoài có hệ số tới B là 1/√6. B gửi cho chính nó với hệ số 1/√9 = 1/3."],
+      [4,"Cộng lại được 1/√6 + 2/3 + 6/√6 ≈ 3,5244. Giá trị dương nên ReLU giữ nguyên."]
+    ],
+    "inputs": {"c":6},
+    "step": 4
+  },
+  "160": {
+    "title": "Chú ý sau Leaky ReLU",
+    "question": "GAT có ba đặc trưng sau chiếu 1, 4, −1. Điểm thô tính bằng từng đặc trưng trừ 1. Dùng Leaky ReLU hệ số âm 0,2, rồi softmax trên cả ba. Tổng đặc trưng có trọng số gần bằng gì?",
+    "choices": ["1,333","3,708","4"],
+    "answer": 1,
+    "solution": [
+      [2,"Các điểm thô là 0, 3, −2. Chỉ điểm âm bị nhân với 0,2, cho ba logit 0, 3, −0,4."],
+      [3,"Mẫu số bằng 1 + exp(3) + exp(−0,4) ≈ 21,75586. Trọng số lần lượt khoảng 0,0460, 0,9232 và 0,0308."],
+      [4,"Nhân với đặc trưng ban đầu, được 0,0460 × 1 + 0,9232 × 4 − 0,0308 ≈ 3,708. Đặc trưng 4 chi phối đầu ra."]
+    ],
+    "inputs": {"b":4},
+    "step": 4
+  },
+  "161": {
+    "title": "Đặt cặp dương đúng tử số",
+    "question": "SimCLR dùng A làm neo, B là cặp dương. Độ giống với B, C, D lần lượt là −0,76604 · −1 · 0,76604. Nhiệt độ 0,5 và bỏ cặp A với chính nó. Mất mát của neo A gần bằng bao nhiêu?",
+    "choices": ["0,073","0,043","3,137"],
+    "answer": 2,
+    "solution": [
+      [1,"Chia độ giống cho nhiệt độ 0,5. Ba logit là −1,53208, −2 và 1,53208. B vẫn là cặp dương theo dữ liệu dù D có điểm cao hơn."],
+      [2,"Xác suất gán cho B bằng exp(−1,53208)/(exp(−1,53208) + exp(−2) + exp(1,53208)) ≈ 0,0434."],
+      [3,"Mất mát là −ln(0,0434) ≈ 3,137. Mô hình đặt nhiều khối xác suất lên cặp âm D nên chịu phạt lớn."]
+    ],
+    "inputs": {"angle":140},
+    "step": 3
+  },
+  "162": {
+    "title": "Hai hướng của CLIP",
+    "question": "Với hai cặp ảnh và chữ, xác suất khớp đúng khi tìm chữ theo ảnh là 0,95257 và 0,84967. Chiều tìm ảnh theo chữ cho 0,8808 và 0,93889. Lấy trung bình hai cross-entropy, kết quả gần bằng bao nhiêu?",
+    "choices": ["0,20073","0,10037","0,10574"],
+    "answer": 1,
+    "solution": [
+      [1,"Tính theo hàng cho hướng ảnh sang chữ. Lₐ = −(ln 0,95257 + ln 0,84967)/2 ≈ 0,10574."],
+      [2,"Tính theo cột cho hướng chữ sang ảnh. Lₜ = −(ln 0,8808 + ln 0,93889)/2 ≈ 0,09499."],
+      [4,"Hai chiều có cùng trọng số nên L = (0,10574 + 0,09499)/2 ≈ 0,10037. Cộng mà không chia sẽ làm kết quả gấp đôi."]
+    ],
+    "inputs": {"angle":120},
+    "step": 4
+  },
+  "163": {
+    "title": "Đầu ra 0 có chặn gradient không?",
+    "question": "Hàm kích hoạt a = tanh(z) nhận z = 0. Gradient từ lớp sau là ∂L/∂a = 2. Gradient truyền về z bằng bao nhiêu?",
+    "choices": ["2","0","0,5"],
+    "answer": 0,
+    "solution": [
+      [0,"Tính giá trị xuôi trước. Tại gốc, a = tanh(0) = 0."],
+      [1,"Đạo hàm của tanh là 1 − tanh²(z). Tại z = 0, hệ số cục bộ bằng 1 − 0² = 1."],
+      [2,"Theo quy tắc dây chuyền, ∂L/∂z = (∂L/∂a) × (∂a/∂z) = 2 × 1 = 2. Đầu ra bằng 0 vẫn truyền gradient."]
+    ],
+    "inputs": {"fn":1},
+    "step": 2
   },
   "164": {
     "title": "Nhãn mềm đổi hướng cập nhật thế nào?",
     "question": "Ba logit đều bằng 0, lớp đúng là A. Trộn 40% nhãn gốc với 60% phân phối đều trên ba lớp. Gradient của entropy chéo theo logit A là bao nhiêu?",
-    "choices": [
-      "Khoảng +0,267",
-      "Khoảng −0,267",
-      "Khoảng −0,667"
-    ],
+    "choices": ["Khoảng +0,267","Khoảng −0,267","Khoảng −0,667"],
     "answer": 1,
-    "why": "Ba xác suất dự đoán đều bằng 1/3. Xác suất đích của A là 0,4 + 0,6/3 = 0,6. Gradient p trừ q bằng 1/3 trừ 0,6, xấp xỉ −0,267.",
     "limit": "Hạ gradient sẽ tăng logit A. Ở đây phần làm trơn được chia cho cả ba lớp, gồm cả lớp đúng. Nếu chỉ chia cho hai lớp sai thì kết quả sẽ khác.",
-    "inputs": {
-      "x": 0,
-      "e": 0.6
-    },
+    "inputs": {"x":0,"e":0.6},
+    "step": 3,
+    "solution": [
+      [0,"Ba logit bằng nhau nên các số mũ đều là 1. Softmax dự đoán p(A) = 1/(1 + 1 + 1) = 1/3."],
+      [1,"Phần đều phân bổ 0,6/3 = 0,2 cho mỗi lớp. Riêng A còn nhận 0,4 từ nhãn gốc, nên q(A) = 0,6."],
+      [3,"Gradient theo logit là p(A) − q(A) = 1/3 − 0,6 = −4/15 ≈ −0,267. Dấu âm khiến bước hạ gradient tăng logit A."]
+    ]
+  },
+  "165": {
+    "title": "Bước học đầu của XOR",
+    "question": "MLP cho tổng hai nút ẩn bằng 1 khi hai bit khác nhau, bằng 0 khi giống nhau. Logit là w nhân tổng đó rồi cộng b. Ban đầu w = b = 0. Học cả bốn cặp XOR với BCE trung bình và tốc độ 1. w mới bằng gì?",
+    "choices": ["0,5","−0,25","0,25"],
+    "answer": 2,
+    "solution": [
+      [0,"Cặp (0,1) kích hoạt một nhánh và có nhãn 1. Cặp (1,0) cũng vậy. Hai cặp giống bit có tổng ẩn 0 nên không góp gradient cho w."],
+      [2,"Logit ban đầu bằng 0 nên p = 0,5. Chia tổng gradient cho 4 mẫu được g = 2 × (0,5 − 1) × 1/4 = −0,25."],
+      [3,"Hạ gradient cho w mới = 0 − 1 × (−0,25) = 0,25. Các gradient độ chệch của hai nhóm cân bằng nên b vẫn bằng 0."]
+    ],
+    "inputs": {"pair":1},
     "step": 3
+  },
+  "166": {
+    "title": "Tín hiệu qua sáu lớp ReLU",
+    "question": "Mỗi nơ-ron nhận 8 đầu vào, dùng khởi tạo He với phương sai 2/8. Mômen bậc hai đầu vào bằng 1 và ReLU giữ một nửa mômen trước kích hoạt. Theo mô hình độc lập, sau sáu lớp giá trị này bằng bao nhiêu?",
+    "choices": ["1/64","64","1"],
+    "answer": 2,
+    "solution": [
+      [1,"Phương sai trọng số là 0,25. Tại lớp đầu, mômen trước kích hoạt bằng 8 × 0,25 × 1 = 2."],
+      [2,"ReLU giữ một nửa, nên mômen đầu ra lớp đầu là 2/2 = 1. Hệ số truyền mỗi lớp bằng 8 × 0,25/2 = 1."],
+      [13,"Lặp lại cùng quy tắc sáu lần cho q₆ = 1 × 1⁶ = 1. Phép nhân trước kích hoạt bù đúng phần bị ReLU loại bỏ."]
+    ],
+    "inputs": {"init":1},
+    "step": 13
+  },
+  "167": {
+    "title": "Cùng đầu vào ở hai chế độ",
+    "question": "BatchNorm nhận lô [1,3,5,10], γ = 1, β = 0. Khi suy luận, trung bình lưu là 3 và phương sai lưu là 4. Bỏ qua ε rất nhỏ, mẫu cuối cho giá trị nào lúc học rồi lúc suy luận?",
+    "choices": ["3,5 và 1,57","1,57 và 3,5","1,57 và 1,57"],
+    "answer": 1,
+    "solution": [
+      [1,"Lúc học, μ = 19/4 = 4,75. Phương sai lô là (1 + 9 + 25 + 100)/4 − 4,75² = 11,1875."],
+      [3,"Chuẩn hóa 10 bằng thống kê lô cho (10 − 4,75)/√11,1875 ≈ 1,57."],
+      [4,"Khi suy luận dùng thống kê lưu. Giá trị chuyển thành (10 − 3)/√4 = 3,5 dù đầu vào không đổi."]
+    ],
+    "inputs": {"x":10},
+    "step": 4
+  },
+  "168": {
+    "title": "Chuẩn hóa một token",
+    "question": "Một token có bốn đặc trưng [1,2,3,10]. LayerNorm không đổi tỉ lệ hay cộng dịch chuyển. Bỏ qua ε, phần tử cuối sau chuẩn hóa gần bằng bao nhiêu?",
+    "choices": ["2,828","1,697","0,849"],
+    "answer": 1,
+    "solution": [
+      [1,"Tính trung bình theo bốn đặc trưng của chính token, m = (1 + 2 + 3 + 10)/4 = 4."],
+      [2,"Sau khi trừ m còn −3, −2, −1, 6. Độ lệch chuẩn s = √((9 + 4 + 1 + 36)/4) = √12,5."],
+      [3,"Phần tử cuối là (10 − 4)/√12,5 ≈ 1,697. Tổng các phần tử sau định tâm bằng 0 trước khi làm tròn."]
+    ],
+    "inputs": {"x":10},
+    "step": 3
+  },
+  "169": {
+    "title": "Nhìn trước khi tính gradient",
+    "question": "Nesterov dùng g(w) = w − 2, η = 0,25 và hệ số động lượng 0,8. Sau bước đầu w = 0,5, v = −2. Tính g tại w − η × 0,8v, rồi v mới = 0,8v + g. Sau bước thứ hai w bằng bao nhiêu?",
+    "choices": ["1,275","0,775","1,175"],
+    "answer": 2,
+    "solution": [
+      [3,"Từ trạng thái vừa cập nhật, tính vị trí nhìn trước bằng 0,5 − 0,25 × 0,8 × (−2) = 0,9."],
+      [4,"Gradient tại vị trí đó là 0,9 − 2 = −1,1. Vận tốc mới bằng 0,8 × (−2) − 1,1 = −2,7."],
+      [6,"Cập nhật từ tham số thật 0,5, được w = 0,5 − 0,25 × (−2,7) = 1,175. Điểm 0,9 chỉ dùng để lấy gradient."]
+    ],
+    "inputs": {"mode":1},
+    "step": 6
+  },
+  "170": {
+    "title": "Bước RMSProp đầu tiên",
+    "question": "RMSProp có w₀ = 0, g = −2, v₀ = 0. Dùng v mới = 0,9v cũ + 0,1g² và tốc độ học 0,25. Bỏ qua ε nhỏ, w₁ xấp xỉ bao nhiêu?",
+    "choices": ["0,5","0,791","−0,791"],
+    "answer": 1,
+    "solution": [
+      [1,"Gradient âm nên bước hạ sẽ tăng w. Phần đưa vào bộ tích lũy là bình phương g² = (−2)² = 4."],
+      [2,"Cập nhật v₁ = 0,9 × 0 + 0,1 × 4 = 0,4. Mẫu số của bước học là √0,4 ≈ 0,63246."],
+      [3,"Thay số được w₁ = 0 − 0,25 × (−2)/√0,4 ≈ 0,791. Bộ tích lũy tác động lên độ dài bước."]
+    ],
+    "inputs": {"mode":1},
+    "step": 3
+  },
+  "171": {
+    "title": "Suy giảm tách khỏi Adam",
+    "question": "AdamW có w = 4, η = 0,1, hệ số suy giảm 0,2. Bước đầu cho m̂ = 2 và v̂ = 4. Bỏ qua ε, sau cả bước Adam và suy giảm trọng số, w mới bằng bao nhiêu?",
+    "choices": ["3,9","3,92","3,82"],
+    "answer": 2,
+    "solution": [
+      [1,"Phần thích nghi dùng m̂/√v̂ = 2/√4 = 1. Nhân tốc độ học được bước giảm 0,1."],
+      [2,"Suy giảm trực tiếp trên trọng số cũ là ηλw = 0,1 × 0,2 × 4 = 0,08. Không đưa phần này vào các mômen."],
+      [3,"Trừ hai phần khỏi w ban đầu được 4 − 0,1 − 0,08 = 3,82."]
+    ],
+    "inputs": {"start":4},
+    "step": 3
+  },
+  "172": {
+    "title": "Cắt theo chuẩn hay từng thành phần?",
+    "question": "Gradient g = (4,4) được cắt theo chuẩn Euclid với ngưỡng 2. Hai thành phần sau khi cắt bằng nhau và mỗi thành phần bằng bao nhiêu?",
+    "choices": ["2","1/√2","√2"],
+    "answer": 2,
+    "solution": [
+      [1,"Tính độ dài g bằng √(4² + 4²) = 4√2, lớn hơn ngưỡng 2."],
+      [2,"Để giữ hướng, nhân cả véc-tơ với cùng hệ số s = min(1, 2/(4√2)) = 1/(2√2)."],
+      [3,"Mỗi phần tử thành 4/(2√2) = √2 ≈ 1,414. Chuẩn mới là √(2 + 2) = 2 đúng bằng ngưỡng."]
+    ],
+    "inputs": {"x":4},
+    "step": 3
+  },
+  "173": {
+    "title": "Giữa pha giảm cosine",
+    "question": "Tốc độ học tăng đến 0,1 ở bước 8 rồi giảm theo cosine về 0 ở bước 12. Tại bước 10, dùng η = 0,05(1 + cos(πu)) với u là phần pha giảm đã đi. η bằng bao nhiêu?",
+    "choices": ["0,1","0,05","0,025"],
+    "answer": 1,
+    "solution": [
+      [8,"Warmup kết thúc ở bước 8 với tốc độ 0,1. Pha giảm còn 12 − 8 = 4 khoảng."],
+      [11,"Đến bước 10 đã đi 10 − 8 = 2 khoảng, nên u = 2/4 = 0,5. Không chia cho toàn bộ 12 bước."],
+      [12,"Vì cos(π/2) = 0, η = 0,05 × (1 + 0) = 0,05, bằng nửa tốc độ cực đại."]
+    ],
+    "inputs": {"w":8},
+    "step": 12
+  },
+  "174": {
+    "title": "Nhánh hạng một của LoRA",
+    "question": "Nhánh nền trả h = [4,1,0,1]. LoRA tính u = 4 − 1 + 0 + 1, B = [1,0,−1,2]ᵀ và y = h + 0,5Bu. Phần tử đầu và cuối của y lần lượt là bao nhiêu?",
+    "choices": ["8 và 9","2 và 4","6 và 5"],
+    "answer": 2,
+    "solution": [
+      [1,"Nút thắt hạng một nén đầu vào thành vô hướng u = 4 − 1 + 0 + 1 = 4."],
+      [2,"Nhân B với u để mở lại bốn chiều, được [4,0,−4,8]. Nhân với 0,5 cho hiệu chỉnh [2,0,−2,4]."],
+      [3,"Cộng vào nhánh nền, y = [6,1,−2,5]. Phần tử đầu là 4 + 2 = 6 và cuối là 1 + 4 = 5."]
+    ],
+    "inputs": {"x":4},
+    "step": 3
+  },
+  "175": {
+    "title": "Hệ số nhiệt độ trong chưng cất",
+    "question": "Tại T = 5, KL giữa thầy và trò là 0,01961. Mất mát nhãn thật CE = 0,693. Với L = 0,5 CE + 0,5 T² KL, L gần bằng bao nhiêu?",
+    "choices": ["0,592","0,356","0,396"],
+    "answer": 0,
+    "solution": [
+      [2,"Phần bắt chước thầy phải nhân bình phương nhiệt độ. T² KL = 25 × 0,01961 = 0,49025."],
+      [3,"Phần học từ nhãn thật góp 0,5 × 0,693 = 0,3465. Không nhân T² cho phần này."],
+      [4,"Cộng hai phần được 0,3465 + 0,5 × 0,49025 = 0,591625, làm tròn thành 0,592."]
+    ],
+    "inputs": {"t":5},
+    "step": 4
+  },
+  "176": {
+    "title": "Định tuyến hai chuyên gia",
+    "question": "MoE có logit định tuyến (3,0,−3), giữ hai chuyên gia điểm cao nhất rồi softmax trong nhóm đó. Hai chuyên gia được giữ trả 4 và 6 theo thứ tự điểm giảm dần. Kết quả gần bằng bao nhiêu?",
+    "choices": ["4,095","5","5,905"],
+    "answer": 0,
+    "solution": [
+      [1,"Hai điểm cao nhất là 3 và 0 nên chỉ E1 và E2 được giữ. E3 nhận trọng số 0."],
+      [2,"Sau chuẩn hóa, trọng số E1 là exp(3)/(exp(3) + 1) ≈ 0,95257. E2 nhận phần còn lại 0,04743."],
+      [3,"Tổng có trọng số bằng 4 × 0,95257 + 6 × 0,04743 ≈ 4,095. Đầu ra gần 4 vì E1 có trọng số lớn hơn."]
+    ],
+    "inputs": {"x":3},
+    "step": 3
+  },
+  "177": {
+    "title": "Chọn và định giá ở hai mạng",
+    "question": "Double DQN có giá trị cho A, B ở mạng trực tuyến là 3, 2 và ở mạng đích là 1, 4. Thưởng 1, γ = 0,9. Cho Q = 2w, w = 1, mất mát (Q − y)²/2 và tốc độ 0,1. Q sau một cập nhật bằng gì?",
+    "choices": ["3,04","1,96","1,90"],
+    "answer": 1,
+    "solution": [
+      [0,"Mạng trực tuyến chọn A vì 3 > 2. Định giá đúng hành động A ở mạng đích được 1 dù B có giá trị đích cao hơn."],
+      [1,"Mục tiêu y = 1 + 0,9 × 1 = 1,9. Với Q hiện tại bằng 2, gradient theo w là (2 − 1,9) × 2 = 0,2."],
+      [3,"Cập nhật w mới = 1 − 0,1 × 0,2 = 0,98. Suy ra Q mới = 2 × 0,98 = 1,96, tiến gần y nhưng chưa bằng y."]
+    ],
+    "inputs": {"dd":1},
+    "step": 3
+  },
+  "178": {
+    "title": "Giới hạn lợi ích trong PPO",
+    "question": "Xác suất hành động tăng từ 0,5 lên 0,95. Advantage A = 2 và ε = 0,2. PPO lấy giá trị nhỏ hơn giữa rA và clip(r, 1 − ε, 1 + ε)A. Mục tiêu mẫu này bằng bao nhiêu?",
+    "choices": ["3,8","1,2","2,4"],
+    "answer": 2,
+    "solution": [
+      [0,"Tỷ số r = 0,95/0,5 = 1,9. Nếu chưa chặn, đóng góp mục tiêu là 1,9 × 2 = 3,8."],
+      [2,"Khoảng cho phép từ 0,8 đến 1,2. Tỷ số 1,9 bị chặn thành 1,2 rồi nhân A cho 2,4."],
+      [3,"PPO lấy min(3,8, 2,4) = 2,4. Với lợi thế dương, tăng xác suất vượt trần không làm tăng thêm mục tiêu mẫu này."]
+    ],
+    "inputs": {"p":0.95},
+    "step": 3
+  },
+  "179": {
+    "title": "Lấy mẫu sau khi cắt top-k",
+    "question": "Phân phối A đến E là 0,4 · 0,25 · 0,2 · 0,1 · 0,05. Giữ top-2 rồi chuẩn hóa lại. Rút u = 0,7 trên phân phối tích lũy theo thứ tự đó. Token nào được chọn?",
+    "choices": ["B","A","C"],
+    "answer": 0,
+    "solution": [
+      [1,"Giữ A và B vì có xác suất cao nhất. Tổng xác suất còn lại là 0,4 + 0,25 = 0,65."],
+      [2,"Chuẩn hóa lại được P(A) = 0,4/0,65 ≈ 0,6154 và P(B) = 0,25/0,65 ≈ 0,3846."],
+      [3,"Mốc 0,7 vượt phần của A nhưng vẫn dưới 1 nên rơi vào khoảng của B. C bị loại trước khi rút."]
+    ],
+    "inputs": {"mode":1},
+    "step": 3
+  },
+  "180": {
+    "title": "Xếp hạng cả chuỗi",
+    "question": "Beam Search giữ 2 nhánh có P(A) = 0,9 và P(B) = 0,1. Sau A, X có xác suất 0,55, sau B là 0,95. Ở mỗi nhánh chỉ còn X hoặc Y. Chuỗi hai thẻ nào có xác suất lớn nhất?",
+    "choices": ["AX với 0,495","BX với 0,095","AY với 0,405"],
+    "answer": 0,
+    "solution": [
+      [2,"Giữ cả hai tiền tố. Từ A được P(AX) = 0,9 × 0,55 = 0,495 và P(AY) = 0,9 × 0,45 = 0,405."],
+      [4,"Từ B, P(BX) = 0,1 × 0,95 = 0,095 và P(BY) = 0,1 × 0,05 = 0,005. Xác suất chuyển cao không bù được tiền tố hiếm."],
+      [6,"So bốn tích, lớn nhất là AX với 0,495. Lấy log vẫn giữ thứ tự, điểm thắng là ln(0,495) ≈ −0,703."]
+    ],
+    "inputs": {"p":0.9},
+    "step": 6
+  },
+  "568": {
+    "title": "Ghép hàng với cột",
+    "question": "Trong Y = XW + b, hàng 2 của X là (3,4), cột 1 của W là (2,−1) và b của cột 1 bằng 1. Nếu đánh số từ 1, phần tử Y ở hàng 2, cột 1 bằng bao nhiêu?",
+    "choices": ["2","3","11"],
+    "answer": 1,
+    "solution": [
+      [1,"Chọn hàng của mẫu thứ hai và cột ứng với đặc trưng đầu ra thứ nhất. Hai véc-tơ đều có độ dài 2."],
+      [2,"Nhân từng cặp rồi cộng, được 3 × 2 + 4 × (−1) = 6 − 4 = 2. Đây là kết quả trước độ chệch."],
+      [4,"Cộng b₁ một lần vào ô đầu ra, được 2 + 1 = 3. Cùng độ chệch này cũng áp dụng cho cột đầu ở hàng khác."]
+    ],
+    "inputs": {"cell":3},
+    "step": 4
+  },
+  "569": {
+    "title": "Bước sai phân quá nhỏ",
+    "question": "Cho L(w) = (w² − 1)² tại w = 2. Với ε = 10⁻¹⁶, máy tính cho hai giá trị L(w + ε) và L(w − ε) đều bằng 9. Sai lệch tuyệt đối giữa sai phân trung tâm và đạo hàm giải tích là bao nhiêu?",
+    "choices": ["24","0","9"],
+    "answer": 0,
+    "solution": [
+      [1,"Dùng quy tắc dây chuyền, g = 2(w² − 1) × 2w. Thay w = 2 được 2 × 3 × 4 = 24."],
+      [3,"Trong số học dấu phẩy động, hai giá trị đã trùng nhau. Sai phân trung tâm cho ĝ = (9 − 9)/(2ε) = 0."],
+      [4,"Độ lệch là ∣24 − 0∣ = 24. Chọn ε quá nhỏ có thể che mất thay đổi của hàm, ngay cả khi đạo hàm khác 0."]
+    ],
+    "inputs": {"step":3},
+    "step": 4
+  },
+  "570": {
+    "title": "Một lượt gộp BPE",
+    "question": "Kho có hai lần từ “ban” và một lần từ “ba”. Từ vựng ban đầu gồm b, a, n. Gộp một lần cặp liền kề phổ biến nhất bên trong từ, giữ các ký hiệu cũ. Số token trong kho và cỡ từ vựng mới lần lượt là bao nhiêu?",
+    "choices": ["5 và 4","3 và 5","5 và 2"],
+    "answer": 0,
+    "solution": [
+      [1,"Tách ký tự cho 2 × 3 + 2 = 8 token. Cặp b,a xuất hiện 3 lần, cặp a,n chỉ 2 lần."],
+      [3,"Gộp b,a thành ký hiệu “ba”. Hai từ “ban” thành [ba,n], còn từ “ba” chỉ cần một ký hiệu."],
+      [4,"Kho còn 2 × 2 + 1 = 5 token. Từ vựng thêm một mục nên có 3 + 1 = 4 ký hiệu."]
+    ],
+    "inputs": {"rounds":1},
+    "step": 4
+  },
+  "571": {
+    "title": "Thêm một token vào bộ nhớ KV",
+    "question": "MHA có 4 lớp, mỗi lớp 4 đầu KV, mỗi đầu lưu 8 số cho khóa và 8 số cho giá trị. Mỗi số chiếm 2 byte. Đã có 5 token, thêm một token nữa thì toàn bộ KV cache chiếm bao nhiêu byte, bỏ qua phụ phí?",
+    "choices": ["2 560","3 072","1 536"],
+    "answer": 1,
+    "solution": [
+      [1,"Mỗi đầu lưu cả K và V, tức (8 + 8) × 2 = 32 byte mỗi vị trí. Bốn đầu dùng 128 byte trong một lớp."],
+      [3,"Bốn lớp cần 4 × 128 = 512 byte mỗi token. Năm token cũ đã dùng 5 × 512 = 2 560 byte."],
+      [4,"Nối thêm token thứ sáu cần thêm 512 byte, tổng bằng 2 560 + 512 = 3 072 byte. Không lưu thêm truy vấn Q vào bộ đệm này."]
+    ],
+    "inputs": {"mode":1},
+    "step": 4
   },
   "572": {
     "title": "Che một token khi cực đại thay đổi",
     "question": "Bốn giá trị là 1, 3, 4, 6. Trọng số trước chuẩn hóa là 1, 1, 4, 4. Che vị trí thứ tư. Đầu ra attention là bao nhiêu?",
-    "choices": [
-      "8/3",
-      "10/3",
-      "4"
-    ],
+    "choices": ["8/3","10/3","4"],
     "answer": 1,
-    "why": "Tính trực tiếp được (1 + 3 + 4 × 4) chia (1 + 1 + 4), tức 20/6. Theo khối, nhân cả hai tổng cũ với 1/4. Mẫu mới là 0,5 + 1 = 1,5 và tử mới là 1 + 4 = 5. Cả hai cách đều cho 10/3.",
     "limit": "Vị trí bị che không đóng góp vào tử hoặc mẫu. Ví dụ minh họa phép tính chính xác trên một hàng. Nó không dự báo mức tăng tốc phần cứng hay sai số làm tròn của một kiểu số cụ thể.",
-    "inputs": {
-      "factor": 4,
-      "mask": 1
-    },
+    "inputs": {"factor":4,"mask":1},
+    "step": 5,
+    "solution": [
+      [0,"Khối đầu có tổng trọng số l = 1 + 1 = 2 và tổng có trọng số u = 1 × 1 + 1 × 3 = 4. Vị trí thứ tư bị che nên không góp vào khối sau."],
+      [2,"Khi trọng số lớn nhất tăng từ 1 lên 4, nhân cả hai tổng cũ với 1/4. Phần cũ còn l = 0,5 và u = 1."],
+      [5,"Vị trí thứ ba có trọng số mới 4/4 = 1. Cộng vào được l = 1,5 và u = 1 + 4 = 5. Đầu ra u/l = 5/1,5 = 10/3."]
+    ]
+  },
+  "573": {
+    "title": "Sai số sau lượng tử hóa đối xứng",
+    "question": "Bốn trọng số −0,26 · 0,04 · 0,53 · 14 được mã hóa INT8 đối xứng, biên 19,05 ứng với mã 127. Làm tròn về số nguyên gần nhất rồi khôi phục. MAE bằng bao nhiêu?",
+    "choices": ["0,20","0,05","0,15"],
+    "answer": 1,
+    "solution": [
+      [1,"Bước lượng tử s = 19,05/127 = 0,15. Chia từng số cho s và làm tròn được mã −2, 0, 4, 93."],
+      [3,"Các mã đều trong miền cho phép. Nhân ngược với 0,15 thu được −0,30 · 0 · 0,60 · 13,95."],
+      [4,"Sai số tuyệt đối là 0,04 · 0,04 · 0,07 · 0,05. Trung bình bằng 0,20/4 = 0,05 dù không có giá trị bị cắt."]
+    ],
+    "inputs": {"bound":19.05},
+    "step": 4
+  },
+  "574": {
+    "title": "Từ cặp ưu tiên đến mất mát DPO",
+    "question": "Mô hình cho hai lựa chọn được thích và bị từ chối xác suất 0,6 và 0,4. Mô hình tham chiếu chia đều, β = 2. DPO dùng z bằng β lần hiệu log tỷ số, L = −ln σ(z). Mất mát gần bằng bao nhiêu?",
+    "choices": ["0,368","0,693","0,811"],
+    "answer": 0,
+    "solution": [
+      [1,"Tỷ số của mô hình là 0,6/0,4 = 1,5, còn tham chiếu là 1. Hiệu hai log bằng ln(1,5) − ln(1) ≈ 0,4055."],
+      [3,"Nhân β cho z = 2 ln(1,5) = ln(2,25). Khi đó σ(z) = 2,25/(1 + 2,25) = 9/13 ≈ 69,23%."],
+      [4,"Lấy âm log xác suất ưu tiên, L = −ln(9/13) ≈ 0,36772. Logit 0,811 và xác suất 69,23% là các giá trị trung gian."]
+    ],
+    "inputs": {"beta":2},
+    "step": 4
+  },
+  "575": {
+    "title": "Khi trạng thái không suy giảm",
+    "question": "Mô hình dùng hₜ = ahₜ₋₁ + xₜ với h₀ = 0, a = 1 và chuỗi đầu vào 4, 0, 2, 0, 0. Giá trị ở nhịp thứ năm là gì?",
+    "choices": ["2","6","0"],
+    "answer": 1,
+    "solution": [
+      [2,"Sau nhịp đầu, h₁ = 1 × 0 + 4 = 4. Hệ số 1 giữ nguyên ký ức khi đầu vào bằng 0."],
+      [8,"Nhịp 2 vẫn là 4, nhịp 3 thêm 2 nên h₃ = 1 × 4 + 2 = 6."],
+      [16,"Hai nhịp cuối chỉ cộng 0. Vì 1 lũy thừa bất kỳ vẫn là 1, tổng tích chập cũng là 4 + 2 = 6, trùng h₅."]
+    ],
+    "inputs": {"a":1},
+    "step": 16
+  },
+  "576": {
+    "title": "Hai lớp cùng được mở khóa",
+    "question": "Mạng hai lớp vô hướng có ŷ = v(ux), L = (ŷ − 3)²/2. Ban đầu x = 2, u = 2, v = 1. Cập nhật đồng thời cả u và v với tốc độ 0,05. Mất mát mới bằng bao nhiêu?",
+    "choices": ["0,0008","0,02","0,5"],
+    "answer": 0,
+    "solution": [
+      [2,"Dự đoán cũ bằng 1 × 2 × 2 = 4 nên sai số bằng 1. Từ cùng bộ trọng số cũ, g_v = 1 × 4 = 4 và g_u = 1 × 1 × 2 = 2."],
+      [4,"Cập nhật v = 1 − 0,05 × 4 = 0,8 và u = 2 − 0,05 × 2 = 1,9. Bộ trích đặc trưng u cũng thay đổi vì đã mở khóa."],
+      [5,"Tính xuôi lại, ŷ = 0,8 × 1,9 × 2 = 3,04. Mất mát mới là (3,04 − 3)²/2 = 0,0008."]
+    ],
+    "inputs": {"unfreeze":1},
     "step": 5
   }
 }

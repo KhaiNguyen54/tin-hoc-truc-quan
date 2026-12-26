@@ -430,7 +430,18 @@ lab(321,'Phát đa hướng và RPF','multicast reverse path forwarding cây ngu
  [num('joined','Nhánh ra',2,0,3),pick('bad','Cổng đến','A','B')],({joined,bad})=>{
  const count=bad?0:joined
  const nodes=Array.from({length:count},(_,i)=>i+3)
- const msgs=['Tra nguồn, chọn A là đường ngược.',bad?'Gói đến từ B. Sai RPF, loại gói.':'Gói đến từ A nên qua kiểm tra.','Có '+joined+' nhánh hợp lệ ngoài cổng vào.','Phát '+count+' × 1200 = '+1200*count+' byte.']
- return msgs.slice(0,bad?2:4).map((m,i)=>step(i,m,['Nhánh '+joined,'Bản gửi '+(i===3?count:0)],{count,bytes:1200*count,n:i===3?nodes:i===0?[bad]:[2],t:['RPF · A',bad?'Loại · B':'Nhận · A','Nhánh '+joined,'Bản gửi '+count][i]}))
-},(d,p,k,s,c)=>net(d,[[-4,-2],[-4,.67],[0,-.76],[2.86,-2.2],[4.92,-.58],[2.86,1]],['A','B','R','1','2','3'],[[0,2],[1,2],[2,3],[2,4],[2,5]],s.n,s.t,c,[],p.bad&&k?[]:[0,...Array.from({length:p.joined},(_,i)=>i+2)]))
+ const f=[]
+ function add(line,msg,n,t,routes,sent=0){
+  f.push(step(line,msg,['Nhánh '+joined,'Bản gửi '+sent],{count:sent,bytes:1200*sent,n,t,routes}))
+ }
+ add(0,'Tra nguồn, chọn A là đường ngược.',[0],'RPF · A',[0])
+ add(1,bad?'Gói đến từ B, khác cổng A trong bảng.':'Gói đến từ A nên qua kiểm tra.',[bad],bad?'B ≠ A':'A = A',[bad])
+ if(bad){
+  add(1,'Sai RPF, loại gói. Không nhánh nào nhận bản sao.',[2],'Loại · B',[])
+ }else{
+  add(2,'Có '+joined+' nhánh hợp lệ ngoài cổng vào.',[2],'Nhánh '+joined,[0])
+  add(3,'Phát '+count+' × 1200 = '+1200*count+' byte.',nodes,'Bản gửi '+count,nodes.map(v=>v-1),count)
+ }
+ return f
+},(d,p,k,s,c)=>net(d,[[-4,-2],[-4,.67],[0,-.76],[2.86,-2.2],[4.92,-.58],[2.86,1]],['A','B','R','1','2','3'],[[0,2],[1,2],[2,3],[2,4],[2,5]],s.n,s.t,c,[],s.routes))
 })()

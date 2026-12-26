@@ -49,13 +49,13 @@ function device(d,x,z,label,step,lit,pc=false){
 }
 function exchanges(d,p,k,s){
  const {rows,left,right,info}=s
- device(d,-4.65,-.9,left,0,!s.dir,true)
- device(d,4.65,-.9,right,rows.length-1,s.dir)
+ device(d,-4.65,-.9,left,0,!s.dir&&!s.processing,true)
+ device(d,4.65,-.9,right,rows.length-1,s.dir||s.processing)
  tag(d,0,4.23,-1.88,info,paper)
  const scale=Math.min(.72,3.09/rows.length)
  rows.forEach(([name,dir],i)=>{
   const y=2.94-i*scale,z=-1.97+i*scale*.64,c=i===k?gold:i<k?mint:blue
-  const g=d.group(dir===null?-1.98:0,y,z,{name,click:()=>d.jump(i)})
+  const g=d.group(dir===null?(s.serverRow===i?1.98:-1.98):0,y,z,{name,click:()=>d.jump(i)})
   if(dir!==null){
    d.line([-3.64,0,0],[3.64,0,0],.05,c,g)
    for(const a of dir===2?[-3.6,3.6]:[dir?3.6:-3.6])
@@ -156,7 +156,7 @@ lab(324,'Bộ đệm HTTP và ETag','HTTP Cache-Control max-age revalidate If-No
 lab(325,'TLS 1.3 và độ trễ HTTPS','HTTPS TLS 1.3 handshake RFC 8446 TTFB',
  'Khi mở trang HTTPS, kết nối mới và kết nối đang mở có thời gian chờ byte đầu khác nhau ra sao?',
  'Thiết lập TCP nếu cần.|Đợi máy chủ phản hồi TLS.|Gửi GET và chờ byte đầu.',
- 'if new: tcp_connect()|if new: tls_handshake()|send(GET)|TTFB = rounds × RTT + work',
+ 'if new: tcp_connect()|if new: tls_handshake()|send(GET)|process_request()|TTFB = rounds × RTT + work',
  'TTFB_mới ≈ 3 RTT + t_xử_lý\nTTFB_tái_sử_dụng ≈ RTT + t_xử_lý',
  ['HTTPS trên TCP thường cần một RTT thiết lập TCP và một RTT bắt tay TLS 1.3 đầy đủ. Máy khách xác thực máy chủ và có thể gửi yêu cầu ngay sau bản tin Finished của mình.',
  'TTFB tính từ lúc khởi tạo yêu cầu, sau DNS. Giả sử không mất gói, không cần HelloRetryRequest, không dùng dữ liệu sớm, bỏ qua thời gian truyền chứng thư. Kết nối dùng lại ở đây đã mở và đã xác thực. Máy chủ cần 10 ms xử lý.'],
@@ -173,8 +173,12 @@ lab(325,'TLS 1.3 và độ trễ HTTPS','HTTPS TLS 1.3 handshake RFC 8446 TTFB',
   add(1,'TLS 1.3',2,r,'Từ ClientHello đến phản hồi máy chủ.')
  }
  add(2,'GET',1,r/2,'Yêu cầu đi tới máy chủ.')
- add(3,'Byte đầu',0,10+r/2,'Xử lý 10 ms rồi trả dữ liệu.')
- return trace('Máy khách','HTTPS',rows,a)
+ const serverRow=rows.length
+ add(3,'Xử lý',null,10,'Máy chủ xử lý xong và có thể gửi phản hồi.')
+ add(4,'Byte đầu',0,r/2,'Byte đầu tiên theo chiều về tới máy khách.')
+ const result=trace('Máy khách','HTTPS',rows,a)
+ result.forEach(({state},i)=>{state.serverRow=serverRow;state.processing=i===serverRow})
+ return result
 },exchanges)
 // Two transport delivery rules, identical wire order A1 B1 A2 B2 A3 B3.
 function streams(quic){

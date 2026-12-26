@@ -6,7 +6,7 @@ const seq=n=>Array.from({length:n},(_,i)=>i)
 const num=(name,label,value,min,max,step=1)=>({name,label,value,min,max,step,slider:true})
 const pick=(name,label,...options)=>({name,label,value:0,options})
 const frame=(line,msg,stats,state)=>({line,msg,stats,state})
-const arr=lessons[17].params[0],parse=s=>s.trim().split(/[, ]+/).map(Number)
+const arr=algoArray(),parse=s=>s.trim().split(/[, ]+/).map(Number)
 function lab(id,title,alias,intro,steps,code,formula,complexity,theory,worked,quiz,params,sim,model){
  const detail=[...theory,...worked.map((s,i)=>'Bước '+(i+1)+'. '+s)].join('\n')
  lessons[id]={title,alias,intro,steps:steps.split('|'),code:code.split('|'),formula,complexity,detail,quiz,params,sim}

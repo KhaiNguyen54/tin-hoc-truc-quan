@@ -2,137 +2,1010 @@
   "11": {
     "title": "Đếm cả phần cuối khung",
     "question": "Thông điệp HTTP dài 100 byte. TCP và IPv4 đều thêm 20 byte. Ethernet thêm 14 byte đầu và 4 byte kiểm tra cuối. Khung có tổng cộng bao nhiêu byte?",
-    "choices": [
-      "140 byte",
-      "154 byte",
-      "158 byte"
-    ],
+    "choices": ["140 byte","154 byte","158 byte"],
     "answer": 2,
-    "why": "100 cộng 20 bằng 120 byte ở TCP. Thêm IPv4 được 140. Cộng tiếp 14 và 4 của Ethernet, ta có khung 158 byte.",
     "limit": "Độ dài này tính từ địa chỉ MAC đích đến hết phần kiểm tra khung. Ví dụ bỏ qua tùy chọn TCP và IPv4, thẻ VLAN, phần mở đầu vật lý và khoảng cách giữa các khung.",
-    "inputs": {
-      "verb": 1
-    },
-    "step": 3
+    "inputs": {"verb":1},
+    "step": 3,
+    "solution": [
+      [1,"Tải HTTP dài 100 byte. TCP thêm 20 byte tiêu đề nên đoạn TCP dài 120 byte."],
+      [2,"IPv4 bao đoạn TCP và thêm 20 byte. Gói IP lúc này dài 120 + 20 = 140 byte."],
+      [3,"Ethernet thêm 14 byte đầu và 4 byte kiểm tra cuối. Cộng 140 + 14 + 4 được 158 byte trong khung."]
+    ]
+  },
+  "12": {
+    "title": "Học từ địa chỉ nguồn",
+    "question": "Switch có A ở cổng 1, B ở 2, C ở 3, cùng VLAN và bảng MAC ban đầu rỗng. A gửi C rồi C trả lời A. Mỗi khung đi ra những cổng nào?",
+    "choices": ["Đầu chỉ 3, sau chỉ 1","Đầu 2 và 3, sau 1 và 2","Đầu ra 2 và 3, sau chỉ 1"],
+    "answer": 2,
+    "solution": [
+      [2,"Lúc nhận khung đầu, switch học A ở cổng 1. Chưa biết C nên gửi ra cả 2 và 3, trừ cổng vào."],
+      [5,"C trả lời từ cổng 3. Switch học thêm C và tra đích A đã có trong bảng."],
+      [6,"Lần trả lời chỉ cần cổng 1. B không nhận thêm bản sao vì địa chỉ đích đã biết."]
+    ],
+    "inputs": {"dest":1},
+    "step": 6
   },
   "13": {
     "title": "Hai địa chỉ khác octet thứ ba",
     "question": "A dùng 192.168.1.10/23 và B dùng 192.168.0.20/23 trên cùng liên kết. Địa chỉ mạng của hai máy là gì?",
-    "choices": [
-      "Khác mạng, mỗi máy một /24",
-      "Cùng mạng 192.168.0.0/23",
-      "Cùng mạng 192.168.1.0/23"
-    ],
+    "choices": ["Khác mạng, mỗi máy một /24","Cùng mạng 192.168.0.0/23","Cùng mạng 192.168.1.0/23"],
     "answer": 1,
-    "why": "Mặt nạ /23 là 255.255.254.0. Tại octet thứ ba, 1 AND 254 bằng 0 và 0 AND 254 cũng bằng 0. Octet cuối bị xóa khi lấy tiền tố. Cả hai cùng có địa chỉ mạng 192.168.0.0.",
     "limit": "Đổi độ dài tiền tố sang /24 để thấy hai mạng tách ra. Chỉ so ba octet đầu sẽ bỏ qua độ dài tiền tố thực tế.",
-    "inputs": {
-      "n": 23,
-      "b": 0
-    },
-    "step": 3
+    "inputs": {"n":23,"b":0},
+    "step": 3,
+    "solution": [
+      [1,"Mặt nạ /23 là 255.255.254.0. Với A, octet thứ ba cho 1 AND 254 = 0, octet cuối cũng thành 0."],
+      [2,"Làm tương tự với B, 0 AND 254 = 0 và 20 AND 0 = 0. Hai octet đầu của cả hai máy đều là 192.168."],
+      [3,"Hai địa chỉ mạng cùng bằng 192.168.0.0/23. Trên liên kết đã cho, A có thể gửi thẳng tới B."]
+    ]
   },
   "14": {
     "title": "Hỏi lại đúng lúc TTL hết hạn",
     "question": "Lần đầu chưa có bản ghi. Sau khi nhận câu trả lời có TTL 30 giây, chờ đúng 30 giây rồi hỏi lại. Theo quy tắc bộ đệm của bài, tổng cộng cần tra bên ngoài mấy lần?",
-    "choices": [
-      "2 lần",
-      "1 lần",
-      "0 lần"
-    ],
+    "choices": ["2 lần","1 lần","0 lần"],
     "answer": 0,
-    "why": "Lần đầu cần tra bên ngoài để lấy bản ghi. Sau 30 giây, TTL còn 30 trừ 30 bằng 0. Bản ghi hết hạn nên lần hỏi thứ hai lại phải tra bên ngoài.",
     "limit": "Thử chờ 29 giây để thấy còn 1 giây hiệu lực. Mô hình không áp dụng làm mới sớm hoặc trả dữ liệu cũ khi nguồn không phản hồi.",
-    "inputs": {
-      "cache": 0,
-      "wait": 30
-    },
+    "inputs": {"cache":0,"wait":30},
+    "step": 8,
+    "solution": [
+      [3,"Bộ đệm trống nên phải tra bên ngoài một lần. Bản ghi trả về có TTL 30 giây."],
+      [5,"Sau đúng 30 giây, thời gian còn lại là 30 − 30 = 0. Bản ghi đã hết hạn theo quy tắc đang dùng."],
+      [8,"Lần hỏi sau phải tra bên ngoài thêm một lần, dù địa chỉ IP trả về không đổi. Tổng là 1 + 1 = 2 lần."]
+    ]
+  },
+  "15": {
+    "title": "ACK là byte nào?",
+    "question": "Ba đoạn TCP mang các byte 0…99, 100…199, 200…299. Tất cả đến theo thứ tự, không có SYN hay FIN trong đoạn xét. ACK cuối và số đoạn gửi lại là gì?",
+    "choices": ["ACK 299, gửi lại 0","ACK 3, gửi lại 1","ACK 300, gửi lại 0"],
+    "answer": 2,
+    "solution": [
+      [3,"Sau đoạn đầu, bên nhận đủ byte từ 0 đến 99 nên đợi byte 100 và trả ACK 100."],
+      [6,"Đoạn thứ hai nối liền dữ liệu đến byte 199, nâng ACK lên 200."],
+      [9,"Đoạn cuối kết thúc ở 299 nên byte kế tiếp là 300. Không có khoảng thiếu nên không cần gửi lại."]
+    ],
+    "inputs": {"drop":1},
+    "step": 9
+  },
+  "40": {
+    "title": "Láng giềng gần nhất chưa chắc là chặng tốt nhất",
+    "question": "Cạnh AB = 2, AC = 6, BC = 5, BD = 7, CD = 2. Từ A, Dijkstra chọn chặng đầu nào đến D và tổng chi phí bao nhiêu?",
+    "choices": ["C, chi phí 8","B, chi phí 9","B, chi phí 7"],
+    "answer": 0,
+    "solution": [
+      [3,"Từ A đặt d(B) = 2, d(C) = 6. B nhỏ hơn nên được chốt trước."],
+      [6,"Qua B, đường đến C tốn 2 + 5 = 7 nên giữ 6. Đường đến D tạm có giá 2 + 7 = 9."],
+      [10,"Chốt C và thử 6 + 2 = 8 < 9, đổi cha D thành C. Truy vết cho A → C → D."]
+    ],
+    "inputs": {"bc":5},
+    "step": 10
+  },
+  "41": {
+    "title": "Cửa sổ sau khi hết giờ",
+    "question": "Mô hình TCP bắt đầu cwnd = 1 MSS, ngưỡng 8. Ba vòng đầu thành công và tăng gấp đôi mỗi vòng. Vòng 4 hết giờ khi đã gửi đầy cửa sổ. Sau đó cwnd và ngưỡng mới là gì?",
+    "choices": ["1 và 4 MSS","4 và 4 MSS","1 và 8 MSS"],
+    "answer": 0,
+    "solution": [
+      [2,"Qua hai vòng khởi động chậm, cwnd tăng từ 1 lên 2 rồi 4 MSS."],
+      [3,"Vòng thành công thứ ba đưa cwnd lên 8 MSS. Lượng đang bay lúc hết giờ là 8 MSS."],
+      [4,"Đặt ngưỡng max(2, 8/2) = 4 MSS rồi thu cwnd về 1 MSS để khởi động lại."]
+    ],
+    "inputs": {"loss":4},
+    "step": 4
+  },
+  "292": {
+    "title": "Mức tín hiệu không đổi giữa hai bit giống nhau",
+    "question": "Gửi 10011 bằng NRZ-L ở 10 Mb/s. Chỉ đếm chuyển mức giữa các bit trong dãy. Có mấy lần chuyển và mất bao lâu?",
+    "choices": ["5 lần, 500 ns","2 lần, 500 ns","2 lần, 250 ns"],
+    "answer": 1,
+    "solution": [
+      [1,"Mỗi bit dài 1 / 10⁷ giây = 100 ns. NRZ-L giữ một mức trong suốt bit."],
+      [7,"Trong 1 → 0 → 0 → 1 → 1, mức đổi ở ranh giới thứ nhất và thứ ba. Các cặp giống nhau không tạo cạnh."],
+      [11,"Năm bit cần 5 × 100 = 500 ns. Có đúng hai lần đổi mức bên trong dãy."]
+    ],
+    "inputs": {"mode":1},
+    "step": 11
+  },
+  "293": {
+    "title": "Cận nào chặt hơn?",
+    "question": "Kênh 3 kHz, 4 mức tín hiệu, tỉ số tín hiệu trên nhiễu 30 dB. Lấy cận thấp hơn giữa Nyquist và Shannon được bao nhiêu?",
+    "choices": ["29,9 kb/s","6 kb/s","12 kb/s"],
+    "answer": 2,
+    "solution": [
+      [1,"Bốn mức mang log₂4 = 2 bit mỗi ký hiệu. Nyquist giới hạn 2 × 3 × 2 = 12 kb/s."],
+      [2,"Đổi 30 dB thành tỉ số công suất 10³ = 1 000. Shannon cho 3 × log₂(1 001) ≈ 29,9 kb/s."],
+      [3,"Cả hai ràng buộc cùng áp dụng. Lấy min(12, 29,9) = 12 kb/s, tốc độ thực còn phụ thuộc thiết bị và mã."]
+    ],
+    "inputs": {"db":30},
+    "step": 3
+  },
+  "294": {
+    "title": "Không bỏ mất bit thứ sáu",
+    "question": "HDLC nhồi 0 sau mỗi năm bit 1 liên tiếp trong dữ liệu. Với 11111100, chưa tính cờ đầu cuối, dãy phát là gì?",
+    "choices": ["11111000","111111000","111110100"],
+    "answer": 2,
+    "solution": [
+      [5,"Phát năm bit 1 đầu tiên, bộ đếm đạt 5. Vẫn còn ba bit dữ liệu 100."],
+      [6,"Chèn một bit 0 và đặt bộ đếm về 0. Phần đã phát là 111110."],
+      [9,"Phát tiếp cả ba bit gốc 100 được 111110100. Tổng 8 bit dữ liệu cộng 1 bit chèn bằng 9."]
+    ],
+    "inputs": {"data":252},
+    "step": 9
+  },
+  "295": {
+    "title": "Bốn góc hình chữ nhật",
+    "question": "Một bảng dùng parity chẵn theo hàng và cột. Đường truyền lật đúng bốn bit dữ liệu ở bốn góc một hình chữ nhật. Bao nhiêu hàng và cột báo sai?",
+    "choices": ["2 hàng, 2 cột","4 hàng, 4 cột","0 hàng, 0 cột"],
+    "answer": 2,
+    "solution": [
+      [2,"Hai hàng bị tác động, mỗi hàng có hai bit đổi. Hai cột tương ứng cũng đổi hai bit mỗi cột."],
+      [3,"Mỗi lần lật đảo parity một lần. Đảo hai lần trên cùng hàng trả parity về giá trị cũ, nên không hàng nào báo lỗi."],
+      [4,"Tương tự cho cột, tất cả XOR vẫn bằng 0. Bốn bit đã đổi nhưng kiểm tra chẵn lẻ này không phát hiện được."]
+    ],
+    "inputs": {"mode":2},
+    "step": 4
+  },
+  "296": {
+    "title": "Tổng trọng số các nhóm sai",
+    "question": "Hamming (7,4) có đúng một lỗi. Kết quả XOR của ba nhóm số 1, 2 và 4 lần lượt là 0, 1 và 1. Đánh số từ 1, cần sửa vị trí nào?",
+    "choices": ["3","5","6"],
+    "answer": 2,
+    "solution": [
+      [5,"Nhóm 1 có XOR bằng 0, nên bit thấp của hội chứng bằng 0."],
+      [7,"Hai nhóm 2 và 4 cùng sai. Tính chỉ số theo trọng số 0 × 1 + 1 × 2 + 1 × 4 = 6."],
+      [8,"Đảo bit 6, thuộc cả nhóm 2 lẫn nhóm 4 và nằm ngoài nhóm 1. Mô hình khôi phục dữ liệu 1001."]
+    ],
+    "inputs": {"data":9,"err":6},
     "step": 8
+  },
+  "297": {
+    "title": "Chọn số dư để ghép vào dữ liệu",
+    "question": "CRC với dữ liệu 1101 và đa thức sinh 1011, không đảo bit hay XOR cuối. Từ mã trước khi truyền là gì?",
+    "choices": ["1101011","1101001","1101000"],
+    "answer": 1,
+    "solution": [
+      [0,"Đa thức bậc 3 nên nối 3 bit 0 vào 1101 để có 1101000."],
+      [4,"Chia theo modulo 2 bằng cách XOR đa thức đã căn trái. Dãy trung gian là 0110000 → 0011100 → 0001010 → 0000001."],
+      [5,"Lấy ba bit dư 001 thay cho ba số 0 vừa thêm. Từ mã là 1101 ghép 001, tức 1101001."]
+    ],
+    "inputs": {"err":0},
+    "step": 5
+  },
+  "298": {
+    "title": "Tải nhỏ nhất của Ethernet",
+    "question": "Có 46 byte tải, 14 byte đầu, 4 byte FCS, 8 byte mở đầu và khoảng cách tương đương 12 byte. Hiệu suất dùng đường truyền là bao nhiêu?",
+    "choices": ["71,88%","54,76%","100%"],
+    "answer": 1,
+    "solution": [
+      [1,"Tải 46 byte đủ mức tối thiểu. Độ dài khung gồm 46 + 14 + 4 = 64 byte."],
+      [2,"Một chu kỳ trên dây còn có phần mở đầu và khoảng cách. Tổng tương đương 64 + 8 + 12 = 84 byte."],
+      [3,"Chỉ 46 byte là dữ liệu có ích. Tính 46 / 84 × 100% ≈ 54,76%."]
+    ],
+    "inputs": {"L":46},
+    "step": 3
+  },
+  "299": {
+    "title": "Mọi trạm đều muốn phát",
+    "question": "ALOHA chia khe có 4 trạm luôn có gói, mỗi trạm phát với xác suất 1. Một khe chỉ thành công khi đúng một trạm phát. Xác suất thành công là bao nhiêu?",
+    "choices": ["25%","0%","100%"],
+    "answer": 1,
+    "solution": [
+      [1,"Muốn trạm thứ nhất thành công, ba trạm khác phải im. Xác suất này là 1 × (1 − 1)³ = 0."],
+      [2,"Cộng cho cả bốn khả năng được 4 × 0 = 0. Khi cả bốn cùng phát thì khe luôn va chạm."],
+      [3,"Xác suất thành công là 0%. Có thể thử đặt p = 1/4 để thấy xác suất thành công tăng lên khoảng 42,19%."]
+    ],
+    "inputs": {"pct":100},
+    "step": 3
+  },
+  "300": {
+    "title": "Chọn thời gian lùi tối đa",
+    "question": "Ethernet bán song công dùng khe 51,2 µs. Sau va chạm thứ ba, bộ lùi nhị phân chọn số khe lớn nhất được phép. Phải lùi bao lâu trước khi xét lại kênh?",
+    "choices": ["409,6 µs","153,6 µs","358,4 µs"],
+    "answer": 2,
+    "solution": [
+      [2,"Va chạm được phát hiện trong cửa sổ khe. Sau lần thứ ba có 2³ = 8 lựa chọn."],
+      [3,"Số khe đếm từ 0 nên khoảng là 0…7. Trường hợp lớn nhất dùng 7 khe."],
+      [4,"Nhân 7 × 51,2 = 358,4 µs. Đây là thời gian lùi, sau đó trạm vẫn cần kiểm tra kênh."]
+    ],
+    "inputs": {"mode":2},
+    "step": 4
+  },
+  "301": {
+    "title": "Năm khe kênh rỗi",
+    "question": "Wi-Fi đợi DIFS 34 µs rồi đếm lùi 5 khe, mỗi khe 9 µs. Kênh luôn rỗi. Khi nào trạm có thể bắt đầu phát?",
+    "choices": ["45 µs","88 µs","79 µs"],
+    "answer": 2,
+    "solution": [
+      [1,"Trước khi đếm, trạm phải quan sát kênh rỗi đủ DIFS, mất 34 µs."],
+      [6,"Đếm từ 5 về 0 cần đúng 5 khe rỗi, thêm 5 × 9 = 45 µs."],
+      [7,"Đủ điều kiện ngay khi bộ đếm chạm 0. Tổng là 34 + 45 = 79 µs, không thêm khe thứ sáu."]
+    ],
+    "inputs": {"busy":0},
+    "step": 7
+  },
+  "302": {
+    "title": "Nút ẩn nhìn thấy kênh rỗi",
+    "question": "A phát dữ liệu tới AP từ 0 tới 400 µs. C không nghe A và bắt đầu phát lúc 130 µs đến cùng AP. Không bật RTS/CTS, mô hình coi khung chồng lấn là hỏng. A sẽ thấy gì?",
+    "choices": ["Nhận ACK ở 130 µs","C tự dừng vì đã nhận CTS","Không nhận ACK và phải chờ hết hạn"],
+    "answer": 2,
+    "solution": [
+      [1,"C ở ngoài vùng nghe của A. Không có CTS để C đặt bộ đếm giữ kênh NAV."],
+      [3,"Tại 130 µs C thấy kênh rỗi tại chỗ, trong khi A còn 400 − 130 = 270 µs truyền. Hai tín hiệu chồng tại AP."],
+      [4,"AP không nhận được khung hợp lệ nên không gửi ACK cho A. A phát hết rồi chờ hết hạn để thử lại."]
+    ],
+    "inputs": {"mode":1},
+    "step": 4
+  },
+  "303": {
+    "title": "Quảng bá có qua được trunk?",
+    "question": "A, B ở VLAN 10 trên S1. C ở VLAN 10, D ở VLAN 20 trên S2. Trunk giữa hai switch chỉ cho VLAN 20. A phát quảng bá, máy nào khác nhận được?",
+    "choices": ["B và C","B, C và D","Chỉ B"],
+    "answer": 2,
+    "solution": [
+      [1,"S1 gán khung của A vào VLAN 10. B ở cùng VLAN trên S1 nên nhận một bản."],
+      [2,"Cùng VLAN với C chưa đủ để đi qua trunk. Danh sách cho phép chỉ có 20 nên khung VLAN 10 bị chặn."],
+      [3,"S2 không nhận khung, còn D khác VLAN. Trong ba máy còn lại chỉ có B nhận."]
+    ],
+    "inputs": {"limit":2},
+    "step": 3
+  },
+  "304": {
+    "title": "Cổng nào cần chặn để bỏ vòng?",
+    "question": "A là gốc STP, chi phí AB = 4, AC = 1, BC = 2. Cổng nào bị chặn trong tam giác này?",
+    "choices": ["Tại B hướng tới A","Tại B hướng tới C","Tại C hướng tới A"],
+    "answer": 0,
+    "solution": [
+      [1,"B đi thẳng tới A mất 4, qua C mất 2 + 1 = 3. B chọn cổng về C làm cổng gốc."],
+      [3,"C đi thẳng A chỉ mất 1. Trên BC, C có chi phí về gốc thấp hơn B nên là đầu chỉ định."],
+      [4,"A là đầu chỉ định của AB. Cổng B hướng A không là cổng gốc hay cổng chỉ định, nên bị chặn."]
+    ],
+    "inputs": {"ac":1},
+    "step": 4
+  },
+  "305": {
+    "title": "Khi sáu luồng dồn vào một dây",
+    "question": "Ba liên kết 1 000 Mb/s ghép LAG. Sáu luồng i = 0…5 mỗi luồng cần 400 Mb/s, chọn dây (3i) mod 3. Tổng thông lượng hữu ích là bao nhiêu?",
+    "choices": ["1 000 Mb/s","2 400 Mb/s","3 000 Mb/s"],
+    "answer": 0,
+    "solution": [
+      [3,"Chỉ số 3i luôn chia hết cho 3. Từ luồng đầu đến cuối, mọi kết quả đều là dây 0."],
+      [18,"Tải trên dây 0 là 6 × 400 = 2 400 Mb/s. Hai dây kia nhận 0 vì không có luồng được gán."],
+      [19,"Chặn tải từng dây ở sức chứa. Tổng min(2 400, 1 000) + 0 + 0 = 1 000 Mb/s."]
+    ],
+    "inputs": {"mode":1},
+    "step": 19
+  },
+  "306": {
+    "title": "Phần còn lại của mạng /24",
+    "question": "Chia 192.0.2.0/24 theo VLSM từ lớn xuống cho 70, 25, 12 máy. Mỗi mạng dành địa chỉ mạng và quảng bá. Còn bao nhiêu địa chỉ chưa cấp?",
+    "choices": ["80","149","64"],
+    "answer": 0,
+    "solution": [
+      [3,"70 máy cần ít nhất 72 địa chỉ. Làm tròn lên lũy thừa 2 được 128, tức /25 từ .0."],
+      [6,"25 máy cần 27 địa chỉ, cấp 32 địa chỉ /27 từ .128. Tổng đã cấp 160."],
+      [9,"12 máy cần 14 địa chỉ, cấp 16 địa chỉ /28 từ .160. Còn 256 − 128 − 32 − 16 = 80 địa chỉ từ .176."]
+    ],
+    "inputs": {"a":70},
+    "step": 9
+  },
+  "307": {
+    "title": "Gộp hai tiền tố liền kề",
+    "question": "192.0.2.0/26 và 192.0.2.64/26 có thể thay bằng tiền tố đơn nào bao phủ vừa đủ?",
+    "choices": ["192.0.2.0/24","192.0.2.64/25","192.0.2.0/25"],
+    "answer": 2,
+    "solution": [
+      [0,"Mỗi khối /26 dài 2⁶ = 64 địa chỉ. Hai dải là .0…63 và .64…127."],
+      [1,"Hai địa chỉ mạng chỉ khác bit có trọng số 64 ở octet cuối. Có 25 bit đầu chung."],
+      [3,"Hợp là 128 địa chỉ, bắt đầu tại .0 đúng biên của /25. Tiền tố chính xác là 192.0.2.0/25."]
+    ],
+    "inputs": {"first":0},
+    "step": 3
+  },
+  "308": {
+    "title": "Chỉ so độ dài của tuyến khớp",
+    "question": "Bảng tuyến có mặc định A, 192.0.2.0/24 qua B, .128/25 qua C và .192/26 qua D. Gói tới 192.0.2.9 đi cổng nào?",
+    "choices": ["D","B","A"],
+    "answer": 1,
+    "solution": [
+      [2,"Đích khớp 24 bit đầu của tuyến B. Tuyến này cụ thể hơn mặc định nên tạm chọn B."],
+      [4,"Kiểm tra /25, 9 AND 128 = 0 khác 128. Tương tự, 9 AND 192 = 0 khác 192 của /26."],
+      [7,"Hai tuyến dài hơn đều không khớp. Tiền tố khớp dài nhất là /24, chuyển qua cổng B."]
+    ],
+    "inputs": {"ip":9},
+    "step": 7
+  },
+  "309": {
+    "title": "Hai đích ở hai tầng",
+    "question": "Máy 192.0.2.20/25 gửi tới 192.0.2.160 qua gateway .1 có MAC G đã lưu. Không NAT. Đích Ethernet và đích IP trên chặng đầu là gì?",
+    "choices": ["MAC G và IP .1","MAC máy .160 và IP .160","MAC G và IP .160"],
+    "answer": 2,
+    "solution": [
+      [0,"Mặt nạ cuối là 128. Tính 20 AND 128 = 0, còn 160 AND 128 = 128 nên đích ngoài mạng con."],
+      [1,"Tra bảng ARP cho địa chỉ chặng kế .1 được MAC G. Không cần phát thêm yêu cầu ARP."],
+      [2,"Đặt G ở khung để tới gateway, còn gói IP mang nguyên đích cuối .160."]
+    ],
+    "inputs": {"hit":1},
+    "step": 2
+  },
+  "310": {
+    "title": "Gia hạn thành công ngay T1",
+    "question": "Máy nhận hợp đồng DHCP 8 giờ ở mốc 0, T1 bằng nửa kỳ thuê. ACK gia hạn thêm một kỳ 8 giờ tính từ lúc T1, bỏ qua trễ. Mốc hết hạn mới là khi nào?",
+    "choices": ["Giờ 8","Giờ 16","Giờ 12"],
+    "answer": 2,
+    "solution": [
+      [3,"ACK đầu bắt đầu khoảng thuê 8 giờ, hạn cũ ở giờ 8."],
+      [4,"Mốc gia hạn T1 = 8 / 2 = 4. Máy gửi REQUEST về máy chủ đã cấp."],
+      [5,"ACK mới làm kỳ thuê bắt đầu lại từ giờ 4. Hạn mới là 4 + 8 = 12, không cộng vào hạn cũ."]
+    ],
+    "inputs": {"ok":1},
+    "step": 5
+  },
+  "311": {
+    "title": "Cùng cổng trong, khác cổng ngoài",
+    "question": "A và B cùng dùng cổng nguồn 5000. PAT gán lần lượt cổng ngoài 40000 và 40001. Máy chủ trả về cổng 40000. Đích sau dịch ngược là gì?",
+    "choices": ["B, cổng 5000","A, cổng 40000","A, cổng 5000"],
+    "answer": 2,
+    "solution": [
+      [2,"Khi A gửi, lưu ánh xạ từ A:5000 sang cổng công cộng 40000."],
+      [5,"B dùng cùng cổng nội bộ nhưng có địa chỉ khác. PAT dành 40001 cho B để không trùng mục."],
+      [7,"Tra cổng đích ngoài 40000, gặp mục đầu. Khôi phục cả địa chỉ A lẫn cổng gốc 5000."]
+    ],
+    "inputs": {"reply":1},
+    "step": 7
+  },
+  "312": {
+    "title": "Đơn vị của Fragment Offset",
+    "question": "Gói IPv4 dài 4 000 byte gồm đầu 20 byte. MTU 1 200, cho phân mảnh, mỗi đầu vẫn 20 byte. Dùng tải lớn nhất có thể. Có mấy mảnh và Offset cuối bằng bao nhiêu đơn vị 8 byte?",
+    "choices": ["4 mảnh, Offset 3 528","3 mảnh, Offset 294","4 mảnh, Offset 441"],
+    "answer": 2,
+    "solution": [
+      [0,"Tải ban đầu 3 980 byte. Tải mảnh chưa cuối phải chia hết cho 8, nên tối đa 8 × ⌊1 180 / 8⌋ = 1 176."],
+      [11,"Ba mảnh đủ cỡ mang 3 × 1 176 = 3 528 byte. Offset mảnh kế là 3 528 / 8 = 441."],
+      [12,"Còn 3 980 − 3 528 = 452 byte cho mảnh thứ tư. Mảnh này có MF = 0 và Offset 441."]
+    ],
+    "inputs": {"mtu":1200,"df":0},
+    "step": 12
+  },
+  "313": {
+    "title": "Gói hết TTL ở đâu?",
+    "question": "Nguồn gửi ICMP Echo Request với TTL = 1 tới máy ở sau hai router. Theo mô hình cả hai router có trả ICMP. Ai gửi phản hồi đầu tiên và loại gì?",
+    "choices": ["R1 gửi Time Exceeded","R2 gửi Time Exceeded","Máy đích gửi Echo Reply"],
+    "answer": 0,
+    "solution": [
+      [1,"Gói tới R1 với TTL ban đầu bằng 1."],
+      [2,"Trước khi chuyển tiếp R1 trừ một, còn 0. Gói không thể đi tới R2."],
+      [3,"R1 bỏ gói rồi gửi ICMP báo hết thời gian về nguồn. Echo Request chưa đến được máy đích."]
+    ],
+    "inputs": {"ttl":1},
+    "step": 3
+  },
+  "314": {
+    "title": "Địa chỉ tự tạo vẫn cần kiểm tra",
+    "question": "Router thông báo 2001:db8:12:7::/64 cho phép tự cấu hình. Máy có IID 42 thập phân. Kiểm tra phát hiện trùng. Địa chỉ ứng viên và quyết định là gì?",
+    "choices": ["…::42, gán luôn","…::2a, không gán","…::2a, gán luôn"],
+    "answer": 1,
+    "solution": [
+      [1,"Đổi 42 = 2 × 16 + 10 thành 2a. Ghép vào 64 bit thấp cho 2001:db8:12:7::2a."],
+      [2,"Địa chỉ đang ở trạng thái tạm thời. Máy gửi Neighbor Solicitation để kiểm tra trùng trước khi sử dụng."],
+      [3,"Khi phát hiện có bên dùng địa chỉ đó, máy không gán ứng viên ::2a và cần chọn IID khác."]
+    ],
+    "inputs": {"dup":1},
+    "step": 3
+  },
+  "315": {
+    "title": "Địa chỉ đích của Neighbor Solicitation",
+    "question": "Địa chỉ IPv6 cần tìm có 24 bit cuối là AB CD 2A. Khi gửi NS đến nhóm solicited-node, MAC multicast đích là gì?",
+    "choices": ["33:33:00:ab:cd:2a","ff:ff:ff:ff:ff:ff","33:33:ff:ab:cd:2a"],
+    "answer": 2,
+    "solution": [
+      [0,"Giữ đúng 24 bit cuối ab:cd:2a. Byte cuối 2a tương ứng số 42."],
+      [1,"Gắn vào tiền tố multicast solicited-node, thu được ff02::1:ffab:cd2a."],
+      [2,"MAC multicast IPv6 bắt đầu bằng 33:33 rồi lấy 32 bit cuối của địa chỉ nhóm. Ghép lại được 33:33:ff:ab:cd:2a."]
+    ],
+    "inputs": {"shared":1},
+    "step": 2
+  },
+  "316": {
+    "title": "Đường thay thế khi liên kết đứt",
+    "question": "RIP coi 16 là không tới được. D có metric 1 tới X. C–D giá 3, A–C giá 1, A–B giá 1 và B–D đã đứt. Không còn liên kết khác. Sau hội tụ A chọn ai và giá bao nhiêu?",
+    "choices": ["Qua B, giá 3","Qua C, giá 5","Qua C, giá 4"],
+    "answer": 1,
+    "solution": [
+      [2,"C nhận thông tin của D. Cộng giá C–D với metric tới X được 3 + 1 = 4."],
+      [4,"Ở vòng sau, A nghe C báo 4 nên cập nhật từ 16 xuống 1 + 4 = 5."],
+      [8,"B chỉ có thể học qua A, giá 6. Đi vòng qua B không cải thiện chi phí nên A giữ C với giá 5."]
+    ],
+    "inputs": {"down":1},
+    "step": 8
+  },
+  "317": {
+    "title": "Không học lại tuyến của chính mình",
+    "question": "Trong RIP, A mất mạng X, B còn tuyến giá 2 tới X qua A. Bật poison reverse. B báo gì cho A và sau hai bản tin hai bên giữ metric nào?",
+    "choices": ["B báo 16, cả hai giữ 16","B báo 2, A giữ 3","B báo 0, cả hai giữ 1"],
+    "answer": 0,
+    "solution": [
+      [1,"B đã học tuyến từ A nên khi gửi ngược về A phải báo vô cực, tức 16."],
+      [3,"A tính min(16, 16 + 1) = 16. A báo lại B rằng X không tới được."],
+      [5,"B cũng giới hạn kết quả ở 16. Sau một bản tin mỗi chiều, cả hai cùng loại đường tới X."]
+    ],
+    "inputs": {"poison":1},
+    "step": 5
+  },
+  "318": {
+    "title": "LSA trùng và quyết định SPF",
+    "question": "D đang có LSA số 7 của A rồi nhận hai bản số 8 giống nhau. Chi phí A–B = 1, B–D = 2, A–C = 2, C–D = 3. D cập nhật mấy lần và SPF từ A chọn đường nào?",
+    "choices": ["1 lần, qua B giá 3","2 lần, qua B giá 3","1 lần, qua C giá 5"],
+    "answer": 0,
+    "solution": [
+      [3,"Bản số 8 đầu tiên mới hơn 7 nên D cài vào cơ sở dữ liệu trạng thái liên kết."],
+      [4,"Bản thứ hai có cùng số và nội dung. D đã lưu phiên bản đó nên bỏ bản lặp."],
+      [5,"So hai đường A → B → D giá 1 + 2 = 3 và A → C → D giá 2 + 3 = 5. Chọn B với giá 3."]
+    ],
+    "inputs": {"ab":1},
+    "step": 5
+  },
+  "319": {
+    "title": "Loại vòng trước khi xét ưu tiên",
+    "question": "AS 64512 nhận tuyến B có LOCAL_PREF 120 nhưng AS_PATH chứa 64512, tuyến C hợp lệ có LOCAL_PREF 100. Theo mô hình BGP thông thường, chọn tuyến nào?",
+    "choices": ["Qua B","Qua C","Chia đều B và C"],
+    "answer": 1,
+    "solution": [
+      [0,"Duyệt AS_PATH của B thấy số AS của chính mình. Tuyến này có dấu hiệu vòng nên bị loại."],
+      [1,"Chỉ so LOCAL_PREF trong tập tuyến hợp lệ. Sau khi lọc, mức lớn nhất còn lại là 100 của C."],
+      [3,"C là ứng viên duy nhất, không cần phá hòa bằng độ dài AS_PATH. Đường đi được chọn qua C."]
+    ],
+    "inputs": {"loop":1},
+    "step": 3
+  },
+  "320": {
+    "title": "Đổi nhãn MPLS có cộng thêm đầu?",
+    "question": "Gói IP dài 1 400 byte được đẩy một nhãn MPLS 4 byte, đổi nhãn 20 thành 120 rồi bóc nhãn ở nút áp chót. Độ dài ngay sau đổi và khi tới biên ra là gì?",
+    "choices": ["1 408 rồi 1 404 byte","1 400 rồi 1 400 byte","1 404 rồi 1 400 byte"],
+    "answer": 2,
+    "solution": [
+      [0,"Thao tác đẩy nhãn 20 thêm 4 byte. Gói đang mang nhãn dài 1 400 + 4 = 1 404 byte."],
+      [1,"Đổi nhãn thay giá trị trên cùng bằng 120. Số nhãn vẫn là một nên độ dài vẫn 1 404 byte."],
+      [3,"Nút áp chót bóc 4 byte nhãn, giao lại gói IP 1 400 byte cho biên ra."]
+    ],
+    "inputs": {"size":1400},
+    "step": 3
+  },
+  "321": {
+    "title": "Kiểm tra đường về nguồn",
+    "question": "Router có hai nhánh nhận multicast. Bảng unicast chỉ cổng A là đường về nguồn nhưng gói đến từ B. Dùng RPF nghiêm ngặt, router nhân ra bao nhiêu bản?",
+    "choices": ["1","2","0"],
+    "answer": 2,
+    "solution": [
+      [0,"Tra địa chỉ nguồn trong bảng định tuyến, thu được cổng ngược kỳ vọng là A."],
+      [1,"So cổng thực nhận B với A. Hai cổng khác nhau nên điều kiện kiểm tra đường ngược thất bại."],
+      [2,"RPF loại gói trước khi nhân bản. Dù hai nhánh có người nhận, số bản gửi vẫn bằng 0."]
+    ],
+    "inputs": {"bad":1},
+    "step": 2
+  },
+  "322": {
+    "title": "Bỏ qua một cấp DNS",
+    "question": "Bộ phân giải đã có NS của .org còn hạn nhưng chưa biết máy chủ example.org hay bản ghi A cần tìm. Hỏi .org mất 30 ms, hỏi máy chủ có thẩm quyền mất 40 ms. Bỏ qua độ trễ khác, tổng là bao nhiêu?",
+    "choices": ["40 ms","70 ms","30 ms"],
+    "answer": 1,
+    "solution": [
+      [0,"Có địa chỉ máy chủ .org dùng được nên bỏ lượt liên hệ máy chủ gốc."],
+      [2,"Hỏi .org để lấy thông tin ủy quyền example.org mất 30 ms. Chưa có bản ghi A nên phải hỏi tiếp."],
+      [4,"Máy chủ có thẩm quyền trả A sau 40 ms nữa. Hai truy vấn phụ thuộc nhau nên cộng 30 + 40 = 70 ms."]
+    ],
+    "inputs": {"age":10},
+    "step": 4
+  },
+  "323": {
+    "title": "Chi phí đóng sau mỗi phản hồi",
+    "question": "HTTP/1.1 lấy tuần tự 4 tệp, đóng TCP sau mỗi tệp. Mở TCP tốn 1 RTT, GET đến phản hồi thêm 1 RTT. RTT 40 ms, bỏ qua truyền tải và TLS. Tổng thời gian là bao nhiêu?",
+    "choices": ["200 ms","160 ms","320 ms"],
+    "answer": 2,
+    "solution": [
+      [2,"Mỗi tệp có một lần mở và một lần GET, chi phí 2 × 40 = 80 ms."],
+      [5,"Kết nối thứ nhất đã đóng, tệp hai trả đủ hai RTT. Hai tệp đầu cộng lại mất 160 ms."],
+      [11,"Cả bốn tệp độc lập về kết nối và thực hiện nối tiếp nên tốn 4 × 80 = 320 ms."]
+    ],
+    "inputs": {"close":1},
+    "step": 11
+  },
+  "324": {
+    "title": "Khi máy chủ đổi ETag",
+    "question": "Bản HTTP ở cache đã 80 giây, max-age = 60 giây, ETag cũ v1. Máy chủ đang có v2. Nếu phản hồi có 400 byte đầu và nội dung 20 000 byte, mã HTTP và số byte nhận là gì?",
+    "choices": ["304 và 400 byte","200 và 20 400 byte","200 và 20 000 byte"],
+    "answer": 1,
+    "solution": [
+      [0,"Tuổi 80 vượt 60 nên không dùng bản cũ trực tiếp. Cần xác thực lại."],
+      [1,"Gửi GET có điều kiện với thẻ v1. Thẻ hiện tại v2 khác v1, tức điều kiện để trả 304 không thỏa."],
+      [2,"Máy chủ trả 200 cùng nội dung mới. Số byte là 400 + 20 000 = 20 400."]
+    ],
+    "inputs": {"changed":1},
+    "step": 2
   },
   "325": {
     "title": "Dùng lại kết nối HTTPS",
     "question": "Trình duyệt đã có kết nối HTTPS sẵn dùng. RTT là 60 ms. Máy chủ xử lý yêu cầu trong 10 ms. Theo mô hình này, từ lúc gửi yêu cầu đến byte đầu tiên mất bao lâu?",
-    "choices": [
-      "190 ms",
-      "70 ms",
-      "40 ms"
-    ],
+    "choices": ["190 ms","70 ms","40 ms"],
     "answer": 1,
-    "why": "Yêu cầu đi mất nửa RTT, tức 30 ms. Máy chủ xử lý 10 ms rồi byte đầu quay về trong 30 ms nữa. Tổng 30 cộng 10 cộng 30 bằng 70 ms.",
     "limit": "Nếu phải mở kết nối mới theo mô hình TCP và TLS 1.3 trong bài, cần cộng thêm hai RTT. Trường hợp này đã có kết nối sẵn dùng.",
-    "inputs": {
-      "r": 60,
-      "reuse": 1
-    },
-    "step": 1
+    "inputs": {"r":60,"reuse":1},
+    "step": 2,
+    "solution": [
+      [0,"Đường truyền đã mở nên bỏ qua chi phí thiết lập TCP và TLS. Theo giả định đối xứng, gửi yêu cầu đi mất 60 / 2 = 30 ms."],
+      [1,"Máy chủ xử lý trong 10 ms. Đến mốc 30 + 10 = 40 ms, byte đầu tiên sẵn sàng để gửi về."],
+      [2,"Chiều về tốn thêm 30 ms. Tổng từ lúc gửi yêu cầu tới lúc nhận byte đầu là 40 + 30 = 70 ms."]
+    ]
+  },
+  "326": {
+    "title": "Một khoảng trống làm chậm hai luồng",
+    "question": "HTTP/2 dùng cùng một kết nối TCP. Mỗi ms có một khối theo thứ tự A1, B1, A2, B2, A3, B3. B1 mất và chỉ được bù ở 10 ms. Đến 6 ms bao nhiêu khối đã giao, bao nhiêu đang giữ?",
+    "choices": ["Giao 3, giữ 2","Giao 1, giữ 5","Giao 1, giữ 4"],
+    "answer": 2,
+    "solution": [
+      [2,"A1 đã được giao ở 1 ms. B1 mất tạo lỗ hổng trong dãy byte TCP."],
+      [3,"A2 đến ở 3 ms, dù thuộc luồng A vẫn nằm sau lỗ hổng nên TCP chưa thể giao lên HTTP/2."],
+      [6,"Tới 6 ms có A2, B2, A3, B3 đang đợi. Đã giao 1, giữ 4, còn B1 chưa đến nên không đếm nó vào bộ đệm."]
+    ],
+    "inputs": {"lost":2},
+    "step": 6
+  },
+  "327": {
+    "title": "Luồng QUIC nào tiếp tục được?",
+    "question": "HTTP/3 có hai luồng độc lập. A1, B1, A2, B2, A3, B3 dự kiến tới từng ms. Chỉ B1 mất tới 10 ms mới bù. Ở mốc 6 ms bao nhiêu khối đã giao và bao nhiêu được giữ?",
+    "choices": ["Giao 1, giữ 4","Giao 3, giữ 2","Giao 5, giữ 0"],
+    "answer": 1,
+    "solution": [
+      [2,"A1 đã tới, còn B1 mất. Khoảng trống thuộc thứ tự riêng của luồng B."],
+      [5,"A2 và A3 vẫn nối tiếp A1 trên luồng A nên cả ba khối A được giao. B2 chưa vượt qua được chỗ thiếu B1."],
+      [6,"Đến mốc 6, B3 cũng phải đợi. Đã giao 3 khối A và giữ 2 khối B, còn B1 phải truyền lại."]
+    ],
+    "inputs": {"lost":2},
+    "step": 6
+  },
+  "328": {
+    "title": "Một lần lấy từ gốc, bốn lần từ biên",
+    "question": "CDN ban đầu trống, TTL 50 giây. Năm lượt lấy cùng ảnh ở giây 0, 10, 20, 30, 40. Trúng biên mất 20 ms, trượt thêm 80 ms. Độ trễ trung bình bằng bao nhiêu?",
+    "choices": ["20 ms","40 ms","36 ms"],
+    "answer": 2,
+    "solution": [
+      [1,"Lượt đầu cần lấy từ gốc nên tốn 20 + 80 = 100 ms rồi lưu ảnh ở biên."],
+      [9,"Bốn lượt còn lại đều trước mốc 50 giây. Mỗi lượt tốn 20 ms, cộng thêm 80 ms."],
+      [10,"Tổng 100 + 80 = 180 ms cho 5 lượt. Trung bình bằng 180 / 5 = 36 ms."]
+    ],
+    "inputs": {"ttl":50},
+    "step": 10
+  },
+  "329": {
+    "title": "Bốn khung ngắn từ máy chủ",
+    "question": "Máy chủ WebSocket gửi 4 khung độc lập, mỗi khung có 10 byte dữ liệu, đầu cơ sở 2 byte, không phần mở rộng. Chỉ tính tầng WebSocket. Cần bao nhiêu byte?",
+    "choices": ["48 byte","40 byte","64 byte"],
+    "answer": 0,
+    "solution": [
+      [0,"Khung từ máy chủ không dùng khóa che của phía máy khách. Độ dài mỗi khung là 10 + 2 = 12 byte."],
+      [1,"Mỗi khung có đầu riêng. Hai khung đầu cộng được 2 × 12 = 24 byte."],
+      [3,"Hai khung còn lại đóng góp thêm 24 byte, tổng 48 byte. Chỉ 40 byte thuộc nội dung."]
+    ],
+    "inputs": {"server":1},
+    "step": 3
+  },
+  "330": {
+    "title": "Gửi một lần, đọc một lần",
+    "question": "Thư 200 kB được gửi bằng SMTP tới một người nhận rồi người đó tải toàn bộ một lần qua IMAP. Chỉ đếm phần nội dung ở hai phiên. Tổng bao nhiêu kB?",
+    "choices": ["400 kB","200 kB","600 kB"],
+    "answer": 0,
+    "solution": [
+      [1,"MAIL FROM và RCPT TO khai báo người gửi, người nhận. Các lệnh này chưa chuyển thân thư."],
+      [2,"SMTP DATA mang một bản 200 kB đến hệ thống thư."],
+      [3,"IMAP FETCH lấy lại trọn 200 kB. Cộng hai phiên được 200 + 200 = 400 kB."]
+    ],
+    "inputs": {"n":1},
+    "step": 3
+  },
+  "331": {
+    "title": "Xác nhận ở mức QoS 1",
+    "question": "MQTT QoS 1 trên kết nối đã mở, RTT 60 ms đối xứng. Không mất gói và bỏ qua xử lý. Broker nhận PUBLISH lúc nào và thiết bị nhận PUBACK lúc nào tính từ khi gửi?",
+    "choices": ["30 ms và 60 ms","60 ms và 120 ms","30 ms và 30 ms"],
+    "answer": 0,
+    "solution": [
+      [0,"Mỗi chiều mất một nửa RTT, tức 60 / 2 = 30 ms."],
+      [1,"PUBLISH đi chiều đầu nên tới broker ở mốc 30 ms."],
+      [2,"PUBACK đi ngược mất thêm 30 ms, tới thiết bị ở 60 ms. Một lần trao đổi thành công dùng hai bản tin."]
+    ],
+    "inputs": {"q":1},
+    "step": 2
+  },
+  "332": {
+    "title": "Bốn mốc của NTP",
+    "question": "Bốn mốc gửi, nhận tại máy chủ, trả lời và nhận lại là 100, 130, 135, 145 ms. Giả sử đường đối xứng. RTT mạng và độ lệch máy chủ so với máy khách là gì?",
+    "choices": ["45 ms và +10 ms","40 ms và −10 ms","40 ms và +10 ms"],
+    "answer": 2,
+    "solution": [
+      [3,"Máy khách đo tổng 145 − 100 = 45 ms. Máy chủ xử lý trong 135 − 130 = 5 ms."],
+      [4,"Loại thời gian xử lý ra khỏi khoảng quan sát, RTT mạng = 45 − 5 = 40 ms."],
+      [5,"Độ lệch bằng [(130 − 100) + (135 − 145)] / 2 = (30 − 10) / 2 = +10 ms. Máy chủ đi trước."]
+    ],
+    "inputs": {"back":20},
+    "step": 5
+  },
+  "333": {
+    "title": "Gói tới đúng hạn cuối",
+    "question": "Độ trễ sáu gói RTP lần lượt 20, 35, 60, 25, 50, 30 ms. Lịch phát cách thời điểm gửi 60 ms, chấp nhận gói tới đúng lúc phát. Mấy gói bị loại vì trễ?",
+    "choices": ["1","0","2"],
+    "answer": 1,
+    "solution": [
+      [5,"Gói có độ trễ lớn nhất là gói 3. Gửi ở 40 ms, đến ở 40 + 60 = 100 ms."],
+      [6,"Hạn của gói 3 cũng là 100 ms nên không cần chờ và vẫn phát được."],
+      [12,"Các gói còn lại đều có độ trễ dưới 60 ms. Không gói nào trễ, tỉ lệ bằng 0 / 6 = 0%."]
+    ],
+    "inputs": {"D":60},
+    "step": 12
+  },
+  "334": {
+    "title": "Vừa tải vừa xem đoạn đầu",
+    "question": "Bộ đệm có 2 giây video. Tải một đoạn dài 2 giây, mã hóa 4 Mb/s qua mạng 5 Mb/s. Đang phát liên tục ở tốc độ thường, chỉ cộng đoạn khi tải xong. Khi vừa tải xong, đệm còn bao nhiêu giây?",
+    "choices": ["2,4 giây","0,4 giây","4 giây"],
+    "answer": 0,
+    "solution": [
+      [1,"Đoạn chứa 2 × 4 = 8 Mbit. Thời gian tải là 8 / 5 = 1,6 giây."],
+      [2,"Trong khi tải đã phát 1,6 giây, nên lượng cũ còn 2 − 1,6 = 0,4 giây, chưa phải dừng."],
+      [3,"Đoạn hoàn tất bổ sung đúng 2 giây, đưa đệm lên 0,4 + 2 = 2,4 giây."]
+    ],
+    "inputs": {"c":6},
+    "step": 3
+  },
+  "335": {
+    "title": "Khi các máy ngang hàng không tải lên",
+    "question": "Tệp 120 Mbit cho 4 máy, máy chủ tải lên 8 Mb/s, máy nhận chậm nhất tải xuống 6 Mb/s, các máy nhận không tải lên. Cận dưới thời gian P2P bằng bao nhiêu?",
+    "choices": ["20 giây","60 giây","15 giây"],
+    "answer": 1,
+    "solution": [
+      [1,"Máy chủ phải đưa ra ít nhất một bản trong 120 / 8 = 15 giây. Máy nhận chậm nhất cần 120 / 6 = 20 giây."],
+      [2,"Cả bốn máy phải nhận 480 Mbit. Tổng tải lên vẫn chỉ 8 Mb/s nên riêng yêu cầu này cần 480 / 8 = 60 giây."],
+      [3,"Lấy max(15, 20, 60) = 60 giây. Khi không có tải lên từ các máy ngang hàng, cận bằng trường hợp máy chủ đơn."]
+    ],
+    "inputs": {"u":0},
+    "step": 3
   },
   "336": {
     "title": "Bit cuối đến sau bao lâu?",
     "question": "Một gói 1 000 byte đi trên đường 12 Mb/s dài 600 km. Tín hiệu truyền với tốc độ 200 000 km/s. Bỏ qua xếp hàng và xử lý, bit cuối tới đích sau bao lâu?",
-    "choices": [
-      "Khoảng 3,667 ms",
-      "Đúng 3 ms",
-      "Khoảng 0,667 ms"
-    ],
+    "choices": ["Khoảng 3,667 ms","Đúng 3 ms","Khoảng 0,667 ms"],
     "answer": 0,
-    "why": "Đổi 1 000 byte thành 8 000 bit. Chia cho 12 triệu bit mỗi giây được khoảng 0,667 ms để phát. Đi 600 km mất thêm 3 ms. Tổng khoảng 3,667 ms.",
     "limit": "Tăng tốc độ liên kết chỉ giảm thời gian đưa các bit lên đường truyền. Cùng chiều dài và môi trường, độ trễ lan truyền vẫn giữ nguyên.",
-    "inputs": {
-      "rate": 12,
-      "km": 600
-    },
+    "inputs": {"rate":12,"km":600},
+    "step": 3,
+    "solution": [
+      [1,"Đổi 1 000 byte thành 8 000 bit. Thời gian đẩy hết gói lên đường truyền bằng 8 000 / 12 000 000 giây, tức 0,667 ms."],
+      [2,"Bit cuối vẫn phải đi 600 km. Chia cho 200 000 km/s được 0,003 giây = 3 ms."],
+      [3,"Từ lúc bắt đầu phát tới khi bit cuối đến nơi mất 0,667 + 3 ≈ 3,667 ms."]
+    ]
+  },
+  "337": {
+    "title": "Bốn gói trên ba chặng",
+    "question": "Bốn gói 1 000 byte cùng đi qua ba liên kết 8 Mb/s. Mỗi nút nhận đủ gói mới phát, các chặng có thể chạy đồng thời. Bỏ qua độ trễ khác, gói cuối đến sau bao lâu?",
+    "choices": ["6 ms","12 ms","4 ms"],
+    "answer": 0,
+    "solution": [
+      [1,"Một gói chứa 8 000 bit. Mỗi chặng phát gói trong 8 000 / 8 000 000 giây = 1 ms."],
+      [3,"Gói đầu qua ba chặng hết 3 ms. Trong khi đó gói thứ hai và ba đã tiến vào các chặng phía sau nó."],
+      [6,"Sau khi đường ống đã đầy, mỗi ms có thêm một gói tới. Bốn gói cần 3 + (4 − 1) = 6 ms."]
+    ],
+    "inputs": {"n":4},
+    "step": 6
+  },
+  "338": {
+    "title": "Cửa sổ để lấp đầy đường truyền",
+    "question": "Ba liên kết nối tiếp đạt 100, 120 và 80 Mb/s. RTT = 50 ms. Theo mô hình lý tưởng, cần giữ bao nhiêu kB chưa được xác nhận để tận dụng hết đường truyền?",
+    "choices": ["750 kB","500 kB","4 000 kB"],
+    "answer": 1,
+    "solution": [
+      [0,"Chọn tốc độ thấp nhất của đường đi, min(100, 120, 80) = 80 Mb/s."],
+      [1,"Một RTT bằng 0,05 s. Trong khoảng đó phát được 80 × 0,05 = 4 Mbit."],
+      [3,"Chia 4 000 000 bit cho 8 được 500 000 byte = 500 kB. Đó là tích băng thông và độ trễ."]
+    ],
+    "inputs": {"cap":120},
+    "step": 3
+  },
+  "339": {
+    "title": "Lúc nào hàng đợi tràn?",
+    "question": "Hàng trống, tối đa 2 gói. Mỗi nhịp nhận trước rồi phát một gói nếu có. Số đến lần lượt 2, 3, 1, 0, 2, 0. Tổng số bỏ và số còn chờ là bao nhiêu?",
+    "choices": ["Bỏ 2, chờ 0","Bỏ 0, chờ 2","Bỏ 1, chờ 1"],
+    "answer": 0,
+    "solution": [
+      [2,"Nhịp đầu nhận hai rồi phát một, hàng còn 1 gói."],
+      [3,"Nhịp hai chỉ còn một chỗ cho ba gói mới nên loại hai. Sau khi phát, hàng còn 1."],
+      [12,"Bốn nhịp sau, số chờ cuối nhịp là 1, 0, 1, 0. Kiểm tra 8 gói đến = 6 đã phát + 0 chờ + 2 bỏ."]
+    ],
+    "inputs": {"size":2,"mu":1},
+    "step": 12
+  },
+  "340": {
+    "title": "Truyền từng gói khi mất gói đầu",
+    "question": "Gửi rồi đợi ACK, cần giao 4 gói, chỉ lần phát đầu của gói 1 bị mất. Mọi ACK đều đến. Tổng số lần phát gói dữ liệu là bao nhiêu?",
+    "choices": ["5","4","8"],
+    "answer": 0,
+    "solution": [
+      [2,"Lần đầu mất gói 1. Cửa sổ bằng một nên chưa thể phát gói 2."],
+      [4,"Hết thời gian chờ, gửi lại gói 1 và nhận ACK. Gói 1 đã tốn hai lần phát."],
+      [11,"Các gói 2, 3, 4 mỗi gói chỉ cần một lần. Tổng là 2 + 3 = 5 lần phát dữ liệu."]
+    ],
+    "inputs": {"loss":1},
+    "step": 11
+  },
+  "341": {
+    "title": "Mất đầu cửa sổ Go-Back-N",
+    "question": "Go-Back-N gửi bốn gói 1…4 trước khi hết giờ. Chỉ lần đầu của gói 1 bị mất, bên nhận bỏ gói đến sai thứ tự. Tổng phát bao nhiêu lần, gồm mấy lần gửi lại?",
+    "choices": ["8 lần, gửi lại 4","5 lần, gửi lại 1","7 lần, gửi lại 3"],
+    "answer": 0,
+    "solution": [
+      [2,"Gói 1 mất trên đường truyền. Bên nhận vẫn đợi số 1."],
+      [8,"Gói 2, 3, 4 đã tới nhưng đều bị bỏ. Sau bốn lần phát, chưa có tiến bộ trong ACK tích lũy."],
+      [17,"Bộ gửi quay về gói 1 và phát lại cả bốn gói chưa xác nhận. Tổng 4 + 4 = 8, có 4 lần gửi lại."]
+    ],
+    "inputs": {"loss":1},
+    "step": 17
+  },
+  "342": {
+    "title": "Giữ lại gói đến sau khoảng trống",
+    "question": "Selective Repeat có cửa sổ 4. Gói 1 mất lần đầu, gói 2…4 tới và được ACK riêng. Khi gói 1 gửi lại tới nơi, giao liên tục được bao nhiêu gói và tổng phát mấy lần?",
+    "choices": ["1 gói sau 5 lần","4 gói sau 5 lần","4 gói sau 8 lần"],
+    "answer": 1,
+    "solution": [
+      [8,"Sau lượt đầu, bên nhận đã giữ 2, 3, 4 trong đệm và báo nhận từng gói. Chỉ còn khoảng trống tại số 1."],
+      [10,"Khi gói 1 tới, dãy 1…4 liền mạch nên có thể giao đủ bốn gói theo thứ tự."],
+      [11,"Chỉ số 1 cần gửi lại. Bốn lần đầu cộng một lần bù thành năm lần phát."]
+    ],
+    "inputs": {"loss":1},
+    "step": 11
+  },
+  "343": {
+    "title": "Đủ byte nhưng sai cổng",
+    "question": "Một ứng dụng gửi 32 byte tải qua UDP tới cổng 9000 không có tiến trình lắng nghe. Đầu UDP 8 byte. Độ dài UDP và kết quả nhận là gì?",
+    "choices": ["40 byte, gói bị bỏ","32 byte, gói được giao","60 byte, gói được giao"],
+    "answer": 0,
+    "solution": [
+      [0,"Cộng tải với tiêu đề UDP, 32 + 8 = 40 byte. Phần tải chiếm 32 / 40 = 80%."],
+      [2,"Đọc trường cổng đích 9000 và tra bảng socket ở máy nhận. Không có mục khớp."],
+      [3,"Không có ứng dụng nhận nên datagram bị bỏ. Độ dài 40 byte chỉ mô tả UDP, chưa cộng đầu IP."]
+    ],
+    "inputs": {"port":2},
+    "step": 3
+  },
+  "344": {
+    "title": "Cộng bù một với bit nhớ vòng",
+    "question": "Hai từ 16 bit có giá trị 65 530 và 12. Tính tổng kiểm tra Internet rồi giả sử từ thứ hai đổi thành 13 khi truyền. Checksum gửi và kết quả kiểm tra là gì?",
+    "choices": ["65 529, phát hiện lỗi","65 528, hợp lệ","65 528, phát hiện lỗi"],
+    "answer": 2,
+    "solution": [
+      [1,"65 530 + 12 = 65 542. Lấy 16 bit thấp được 6 rồi cộng vòng bit nhớ 1 thành 7."],
+      [2,"Đảo cả 16 bit bằng 65 535 − 7 = 65 528, đó là giá trị gửi đi."],
+      [3,"Khi nhận 13, tổng gấp của hai từ là 8. Cộng 65 528 rồi gấp lại được 1 thay vì 65 535, nên báo lỗi."]
+    ],
+    "inputs": {"flip":1},
     "step": 3
   },
   "345": {
     "title": "Hai bên có hai dãy số riêng",
     "question": "A gửi SYN với SEQ 250. B đáp bằng SYN có SEQ 750 và xác nhận dữ liệu từ A. Không kèm dữ liệu ứng dụng. Hai số ACK lần lượt do B và A gửi là gì?",
-    "choices": [
-      "250 và 750",
-      "751 và 251",
-      "251 và 751"
-    ],
+    "choices": ["250 và 750","751 và 251","251 và 751"],
     "answer": 2,
-    "why": "SYN chiếm một vị trí trong dãy số. B đã nhận SYN 250 của A nên mong 251. A đã nhận SYN 750 của B nên mong 751 và gửi ACK cuối.",
     "limit": "Số ACK chỉ vị trí tiếp theo mong đợi ở chiều ngược lại. Một ACK thuần túy không tự chiếm thêm vị trí trong dãy số.",
-    "inputs": {
-      "x": 250,
-      "y": 750
-    },
+    "inputs": {"x":250,"y":750},
+    "step": 3,
+    "solution": [
+      [1,"A gửi SYN mang số 250. Dù chưa có dữ liệu ứng dụng, SYN chiếm một vị trí trong không gian số thứ tự của A."],
+      [2,"B đợi số 250 + 1 = 251 nên gửi ACK 251. SYN của chính B bắt đầu dãy riêng tại 750."],
+      [3,"A xác nhận SYN của B bằng 750 + 1 = 751. Theo thứ tự B rồi A, hai ACK là 251 và 751."]
+    ]
+  },
+  "346": {
+    "title": "Độ dài đoạn TCP cuối",
+    "question": "MTU 1 500 byte, tổng đầu IPv4 và TCP 40 byte, cần gửi 2 900 byte. Lấp đầy từng đoạn trước. Đoạn cuối mang bao nhiêu byte và tổng độ dài các gói IP là bao nhiêu?",
+    "choices": ["1 460 và 2 940 byte","1 400 và 2 900 byte","1 440 và 2 980 byte"],
+    "answer": 2,
+    "solution": [
+      [1,"MSS bằng 1 500 − 40 = 1 460 byte. Chia 2 900 cho 1 460 rồi làm tròn lên được hai đoạn."],
+      [3,"Đoạn đầu mang 1 460 byte. Đoạn sau bắt đầu ở byte tương đối 1 460, còn 2 900 − 1 460 = 1 440 byte."],
+      [4,"Mỗi gói có bộ đầu riêng. Tổng tại IP là 2 900 + 2 × 40 = 2 980 byte."]
+    ],
+    "inputs": {"bytes":2900},
+    "step": 4
+  },
+  "347": {
+    "title": "Bên nhận hết chỗ",
+    "question": "Bộ đệm nhận 8 MSS đã giữ đủ 8 MSS, cwnd là 5 MSS và không còn dữ liệu đang bay. Theo cơ chế cửa sổ, có thể gửi thêm bao nhiêu MSS dữ liệu mới, bỏ qua gói thăm dò?",
+    "choices": ["0 MSS","5 MSS","8 MSS"],
+    "answer": 0,
+    "solution": [
+      [0,"Cửa sổ nhận rwnd bằng sức chứa trừ lượng đang giữ, 8 − 8 = 0 MSS."],
+      [1,"Người gửi phải tuân thủ cả cwnd và rwnd. Giới hạn hiện tại min(5, 0) = 0."],
+      [3,"Trừ 0 MSS đang bay vẫn còn 0. Muốn gửi dữ liệu mới phải đợi bên nhận giải phóng chỗ và báo cửa sổ."]
+    ],
+    "inputs": {"q":8},
     "step": 3
+  },
+  "348": {
+    "title": "Thời gian chờ có mức sàn",
+    "question": "SRTT cũ 600 ms, RTTVAR cũ 100 ms, mẫu mới 600 ms. Hệ số cập nhật 1/8 và 1/4, bỏ qua độ phân giải đồng hồ. RTO = SRTT + 4 × RTTVAR, sàn 1 giây. Giá trị thực dùng là bao nhiêu?",
+    "choices": ["900 ms","1 000 ms","600 ms"],
+    "answer": 1,
+    "solution": [
+      [1,"Mẫu trùng SRTT cũ nên độ lệch tuyệt đối bằng 0. RTTVAR mới là 0,75 × 100 + 0,25 × 0 = 75 ms."],
+      [2,"SRTT mới bằng 7/8 × 600 + 1/8 × 600 = 600 ms."],
+      [3,"RTO thô bằng 600 + 4 × 75 = 900 ms. Áp dụng max(900, 1 000) nên dùng 1 000 ms."]
+    ],
+    "inputs": {"r":600},
+    "step": 3
+  },
+  "349": {
+    "title": "Tăng tạm trong phục hồi nhanh",
+    "question": "Reno có 8 MSS đang bay, nhận đúng ba ACK trùng rồi một ACK mới xác nhận hết dữ liệu cũ. Theo mô hình, cwnd ngay sau ACK trùng thứ ba và sau ACK mới là bao nhiêu?",
+    "choices": ["7 rồi 4 MSS","4 rồi 1 MSS","11 rồi 8 MSS"],
+    "answer": 0,
+    "solution": [
+      [3,"Ba ACK trùng kích hoạt phát lại nhanh. Đặt ngưỡng mới bằng max(2, 8/2) = 4 MSS."],
+      [4,"Tạm cộng 3 MSS cho các ACK trùng, cwnd = 4 + 3 = 7 MSS."],
+      [5,"ACK mới bao phủ phần cũ làm kết thúc phục hồi nhanh. Bỏ phần tăng tạm, cwnd trở về 4 MSS."]
+    ],
+    "inputs": {"f":8},
+    "step": 5
+  },
+  "350": {
+    "title": "FIN cuối và thời gian chờ",
+    "question": "A đóng chủ động bằng FIN số 100, B không còn dữ liệu và gửi FIN số 500. MSL = 30 giây. ACK cuối của A và thời gian TIME_WAIT theo bài là gì?",
+    "choices": ["501 và 60 giây","500 và 30 giây","101 và 60 giây"],
+    "answer": 0,
+    "solution": [
+      [2,"FIN của A chiếm một vị trí nên B xác nhận 101. Đó chỉ là dãy số chiều A gửi."],
+      [3,"B không gửi thêm byte dữ liệu, FIN của B mang số 500 trong dãy số riêng."],
+      [4,"A xác nhận 500 + 1 = 501 và chờ 2 × MSL = 60 giây. Hai số ACK thuộc hai chiều khác nhau."]
+    ],
+    "inputs": {"data":0},
+    "step": 4
+  },
+  "351": {
+    "title": "Thẻ thừa được giữ lại",
+    "question": "Thùng chứa tối đa 4 thẻ, ban đầu đầy. Đầu mỗi nhịp nạp thêm 3 trong giới hạn, một gói cần một thẻ. Có 6, 0, 2 gói đến trong ba nhịp, gói chưa gửi xếp hàng. Sau nhịp 3, đã gửi mấy gói và còn mấy thẻ?",
+    "choices": ["6 gói, 1 thẻ","8 gói, 3 thẻ","8 gói, 2 thẻ"],
+    "answer": 2,
+    "solution": [
+      [2,"Nhịp đầu dù nạp thêm vẫn chỉ có 4 thẻ. Gửi 4 gói, để lại 2 gói đợi."],
+      [4,"Nhịp hai có 3 thẻ, dùng 2 thẻ cho hàng đợi, còn 1 thẻ và đã gửi 6 gói."],
+      [6,"Nhịp ba nạp thành min(4, 1 + 3) = 4 thẻ. Gửi 2 gói mới, tổng 8 gói và còn 2 thẻ."]
+    ],
+    "inputs": {"r":3},
+    "step": 6
+  },
+  "352": {
+    "title": "Công bằng theo byte trong DRR",
+    "question": "Hai hàng luôn có gói, A dài 500 byte mỗi gói, B dài 1 000. DRR thêm 500 byte tín dụng mỗi hàng mỗi vòng, giữ phần dư. Sau 4 vòng A và B gửi được mấy gói?",
+    "choices": ["A 4, B 4","A 2, B 1","A 4, B 2"],
+    "answer": 2,
+    "solution": [
+      [4,"Vòng một A đủ 500 byte nên gửi một gói. B thiếu 500 byte, phải tích lũy sang vòng sau."],
+      [8,"Vòng hai A gửi gói nữa, B có 500 + 500 = 1 000 nên gửi gói đầu. Hai hàng cùng gửi được 1 000 byte."],
+      [16,"Hai vòng tiếp lặp lại. Mỗi bên gửi 2 000 byte, tương ứng 4 gói A và 2 gói B."]
+    ],
+    "inputs": {"q":500},
+    "step": 16
+  },
+  "353": {
+    "title": "Còn ô trống sao vẫn bỏ gói?",
+    "question": "Hàng chứa 8 gói, hiện có 5 và đã vượt ngưỡng báo nghẽn. Mô hình đánh dấu CE nếu gói hỗ trợ ECN, nếu không thì bỏ. Gói mới không hỗ trợ ECN. Điều gì xảy ra?",
+    "choices": ["Bỏ gói, còn 5","Nhận và đánh dấu, thành 6","Nhận bình thường, thành 6"],
+    "answer": 0,
+    "solution": [
+      [0,"Hàng đang dùng 5/8, tức còn 3 ô. Ngưỡng báo nghẽn đã bị vượt trước khi hết chỗ."],
+      [1,"Kiểm tra khả năng ECN của gói mới. Gói không hỗ trợ nên không thể dùng đánh dấu CE để chuyển tín hiệu thay cho mất gói."],
+      [2,"Chính sách loại gói ngay, giữ độ dài hàng ở 5. Đây là quyết định báo nghẽn sớm."]
+    ],
+    "inputs": {"ecn":1},
+    "step": 2
   },
   "354": {
     "title": "Byte đầu chưa phải toàn bộ trang",
     "question": "DNS có sẵn. Mở TCP, bắt tay TLS và nhận byte đầu, mỗi chặng dùng một RTT bằng 30 ms. Sau đó cần tải 400 kbit ở tốc độ 15 Mb/s. Tổng thời gian là bao nhiêu?",
-    "choices": [
-      "90 ms",
-      "Khoảng 26,67 ms",
-      "Khoảng 116,67 ms"
-    ],
+    "choices": ["90 ms","Khoảng 26,67 ms","Khoảng 116,67 ms"],
     "answer": 2,
-    "why": "Ba lượt đi về tốn 3 nhân 30 bằng 90 ms. Đổi 15 Mb/s thành 15 000 kbit/s. Truyền 400 kbit mất 400 chia 15 000 giây, khoảng 26,67 ms. Cộng hai phần được 116,67 ms.",
     "limit": "Đây là một tài nguyên với tốc độ coi như cố định. Nhiều tài nguyên tải song song hoặc mất gói sẽ khiến thời gian tải cả trang khác đi.",
-    "inputs": {
-      "rtt": 30,
-      "r": 15,
-      "hit": 1
-    },
-    "step": 4
+    "inputs": {"rtt":30,"r":15,"hit":1},
+    "step": 4,
+    "solution": [
+      [2,"DNS có sẵn nên không tốn lượt hỏi. Mở TCP rồi TLS cần 2 × 30 = 60 ms."],
+      [3,"Yêu cầu đến byte đầu mất một RTT nữa, đưa tổng tới 90 ms. Băng thông 15 Mb/s bằng 15 000 kbit/s."],
+      [4,"Tải 400 kbit mất 400 / 15 000 giây ≈ 26,67 ms. Cộng hai phần được 90 + 26,67 = 116,67 ms."]
+    ]
+  },
+  "535": {
+    "title": "Giảm gói sau thông báo Packet Too Big",
+    "question": "Nguồn IPv6 gửi gói 1 500 byte qua các liên kết MTU 1 500, 1 280, 1 280. Tổng đầu IPv6 và TCP 60 byte. Nguồn giảm ngay về MTU được báo. Cần mấy thông báo và tải tối đa là bao nhiêu?",
+    "choices": ["1 thông báo, 1 220 byte","2 thông báo, 1 220 byte","1 thông báo, 1 280 byte"],
+    "answer": 0,
+    "solution": [
+      [2,"Liên kết đầu cho qua, liên kết hai chỉ cho 1 280 byte. Router báo Packet Too Big về nguồn."],
+      [5,"Nguồn phát lại gói tổng cộng 1 280 byte. Liên kết ba có cùng MTU nên gói đi tiếp mà không cần báo nữa."],
+      [6,"Chỉ gặp một PTB. Trừ 60 byte tiêu đề, phần dữ liệu tối đa bằng 1 280 − 60 = 1 220 byte."]
+    ],
+    "inputs": {"mid":1280},
+    "step": 6
   },
   "536": {
     "title": "Đã nhận 400 byte thì ACK có bằng 400?",
     "question": "Đánh số từ byte 0. Sáu đoạn dài 100 byte, thiếu đoạn 1 và 4. Sau khi nhận đủ các đoạn còn lại, ACK tích lũy là bao nhiêu?",
-    "choices": [
-      "0",
-      "400",
-      "600"
-    ],
+    "choices": ["0","400","600"],
     "answer": 0,
-    "why": "Đã có các byte 100 đến 299 và 400 đến 599, nhưng vẫn thiếu byte 0. SACK báo cả hai khoảng. ACK chỉ tăng lên 300 sau khi nhận bù đoạn đầu.",
     "limit": "Bài dùng số thứ tự tương đối và bỏ qua SYN. Đầu phải của mỗi khối SACK là byte ngay sau khoảng đã nhận.",
-    "inputs": {
-      "lost": 1,
-      "second": 0
-    },
-    "step": 4
+    "inputs": {"lost":1,"second":0},
+    "step": 4,
+    "solution": [
+      [1,"Đoạn 1 chứa các byte 0…99 đã mất. Đoạn 2 tới trước chỉ cung cấp 100…199, nên ACK vẫn là 0."],
+      [2,"Đoạn 3 kéo dài vùng đã có thành [100, 300). Đoạn 4 bị thiếu tạo khoảng trống mới ở 300…399."],
+      [4,"Nhận thêm đoạn 5 và 6 tạo vùng [400, 600). Hai vùng có thể báo bằng SACK, còn byte đầu tiên cần nhận vẫn là 0 nên ACK = 0."]
+    ]
+  },
+  "537": {
+    "title": "Trở lại đỉnh cũ của CUBIC",
+    "question": "Dùng W(t) = 60 + 0,4(t − K)³, K = ∛(0,3 × 60 / 0,4). Lấy K chưa làm tròn, cửa sổ mục tiêu ở giây thứ 6 xấp xỉ bao nhiêu đoạn?",
+    "choices": ["60","42","65,83"],
+    "answer": 2,
+    "solution": [
+      [0,"Sau giảm, cửa sổ còn 0,7 × 60 = 42. Tính K = ∛45 ≈ 3,557 giây."],
+      [3,"Ở giây 3, t − K còn âm nên W ≈ 59,93, ngay dưới đỉnh cũ. Sau K, phần cộng bậc ba đổi dấu."],
+      [6,"Thay t = 6 được 60 + 0,4 × (6 − ∛45)³ ≈ 65,83 đoạn."]
+    ],
+    "inputs": {"peak":60},
+    "step": 6
+  },
+  "538": {
+    "title": "Ngưỡng trên thuộc nhánh nào?",
+    "question": "RED lấy trung bình cũ 2 và độ dài hiện tại 10 với trọng số 1/2. Từ trung bình 6 trở lên luôn bỏ. Với số rút 15%, xác suất và quyết định là gì?",
+    "choices": ["100%, bỏ","40%, bỏ","0%, nhận"],
+    "answer": 0,
+    "solution": [
+      [0,"Cập nhật trung bình bằng 0,5 × 2 + 0,5 × 10 = 6 gói."],
+      [1,"Giá trị mới đúng bằng ngưỡng trên. Theo quy tắc đề bài, p = 1, không nội suy trong khoảng giữa."],
+      [2,"Số rút 0,15 nhỏ hơn 1 nên bỏ gói mới. Mô hình hiển thị mức trung bình 6 và p = 100%."]
+    ],
+    "inputs": {"q":10},
+    "step": 2
+  },
+  "539": {
+    "title": "Đọc cache có kéo dài TTL?",
+    "question": "TTL = 30 giây, hỏi ở giây 0, 10, 25, 50. Một lần trượt tốn 41 ms, trúng tốn 1 ms. Không làm mới khi trúng. Tổng trễ và hạn của bản ghi cuối là gì?",
+    "choices": ["44 ms, hết ở giây 80","84 ms, hết ở giây 55","84 ms, hết ở giây 80"],
+    "answer": 2,
+    "solution": [
+      [1,"Lượt 0 trượt, đặt hạn tại giây 30. Lượt 10 trúng, hạn vẫn là 30."],
+      [2,"Giây 25 vẫn trúng và còn 5 giây. Lượt dùng này không tự đặt hạn thành 55."],
+      [3,"Giây 50 đã hết hạn nên phải lấy mới, hạn tới 50 + 30 = 80. Tổng 2 × 41 + 2 × 1 = 84 ms."]
+    ],
+    "inputs": {"t":25},
+    "step": 3
+  },
+  "540": {
+    "title": "Số luồng bằng nhau, lượng dữ liệu khác nhau",
+    "question": "ECMP có 3 đường, luồng i đi đường i mod 3. Sáu luồng từ 0 tới 5 mang 1, 1, 1, 2, 1, 2 MB. Tải lớn nhất và tỉ số lớn nhất trên trung bình là gì?",
+    "choices": ["2 MB và 1","4 MB và 1,5","3 MB và 1,125"],
+    "answer": 2,
+    "solution": [
+      [3,"Ba luồng đầu có ba số dư khác nhau, tải tạm là (1, 1, 1) MB."],
+      [5,"Luồng 3 thêm 2 vào đường 0, luồng 4 thêm 1 vào đường 1. Luồng cuối sẽ vào đường 2."],
+      [6,"Cộng lượt cuối được (3, 2, 3). Tải trung bình 8/3 MB nên tỉ số là 3 / (8/3) = 1,125, mô hình làm tròn 1,13."]
+    ],
+    "inputs": {"first":1},
+    "step": 6
+  },
+  "541": {
+    "title": "Chỉ một luật được chọn",
+    "question": "Trong một bảng SDN, khung cổng 1 VLAN 10 khớp luật mặc định R0, R1 mức 20 ra cổng 2 và R2 mức 30 ra cổng 3. R0 có mức thấp nhất. Bộ đếm nào tăng và khung đi đâu?",
+    "choices": ["R1, cổng 2","Cả R1 và R2, hai cổng","R2, cổng 3"],
+    "answer": 2,
+    "solution": [
+      [1,"Xét cả ba luật khớp rồi so mức ưu tiên. Mức 30 của R2 lớn hơn 20 và mức mặc định."],
+      [2,"Chỉ luật thắng R2 được thực thi nên bộ đếm của nó tăng một. Các luật khớp còn lại giữ nguyên."],
+      [3,"Đọc hành động đi kèm R2, xuất khung qua cổng 3. Cổng 2 thuộc luật ưu tiên thấp hơn."]
+    ],
+    "inputs": {"broad":1},
+    "step": 3
   }
 }

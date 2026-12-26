@@ -33,8 +33,8 @@ function registerBoard(b,p,k,s){
  const first=Object.keys(p)[0]
  const change={name:'Đổi đầu vào',click:b.cycle(first),plane:'xy',drop:(x,y)=>b.edit(first,p[first]+Math.round(y*3))}
  b.chip(-3.89,-1.63,2.98,up,rs1===undefined?'—':short(before[0]),blue,change)
- b.chip(0,-1.63,3.13,name.toUpperCase(),rs2!==undefined?'x'+rs2+' = '+short(before[1]):'i = '+(ins.imm??0),gold,b.go(k+1))
- b.chip(3.89,-1.63,2.98,rd===undefined?'PC mới':'x'+rd,rd===undefined?hex(pc):short(regs[rd]),k?mint:steel,b.go(k+1))
+ b.chip(0,-1.63,3.13,name.toUpperCase(),s.pending?.label??(rs2!==undefined?'x'+rs2+' = '+short(before[1]):'i = '+(ins.imm??0)),gold,b.go(k+1))
+ b.chip(3.89,-1.63,2.98,rd===undefined?'PC mới':'x'+rd,rd===undefined?hex(pc):short(regs[rd]),s.pending?steel:k?mint:steel,b.go(k+1))
  b.wire([[-3.8,-1.62],[3.8,-1.62]],!!k)
  b.pulse(k?1.98:-1.98,-1.62,'',gold,.64)
  b.tile(-2.82,.55,4.63,'PC '+hex(pc),stopReason?orange:blue,b.go(k-1))
@@ -49,7 +49,7 @@ rvLab(3,'Thanh ghi và phép cộng','add register file x0 zero toán hạng',
  'Đặt x1 = 5, x2 = 3, x3 = 0. Lệnh add x3,x1,x2 chọn nguồn 1, 2.|ALU cộng 5 + 3 = 8. Mã 32 bit của tổng là 0x00000008.|CPU ghi 8 vào x3, giữ x1 và x2. PC tăng từ 0x100 lên 0x104.',
  quiz('Với x1 = 5 và x2 = 3, add x3,x1,x2 làm gì?','x3 nhận 8|x1 nhận 8|x2 nhận 5',0,'Toán hạng đầu của ADD là đích. Hai nguồn giữ nguyên.'),
  [num('a','x1',5,-99,99),num('b','x2',3,-99,99),opt('zero','Đích','x3','x0')],['zero',1,'Ghi vào x0 rồi mở bảng thanh ghi. Vì sao tổng không xuất hiện?'],
- ({a,b,zero})=>({init:{1:a,2:b},source:'add x'+(zero?0:3)+', x1, x2'}),registerBoard)
+ ({a,b,zero})=>({inspect:true,init:{1:a,2:b},source:'add x'+(zero?0:3)+', x1, x2'}),registerBoard)
 
 rvLab(451,'Hằng tức thời và lệnh ADDI','immediate addi sign extend x0 RISC-V load immediate',
  'Muốn tăng một bộ đếm, ta có cần thêm thanh ghi chỉ để giữ số 1? ADDI mã hóa sẵn một số nhỏ.',
@@ -130,7 +130,7 @@ rvLab(4,'Đọc và ghi bộ nhớ','LW SW word RAM little-endian offset địa 
  'x1 = 0x100, độ lệch 4 nên EA = 0x104 = 260.|x3 = 1025 = 4 × 256 + 1. SW ghi 01, 04, 00, 00 vào 0x104…0x107.|LW ghép 1 + 4 × 256 + 0 + 0 = 1025 và ghi x4.',
  quiz('x1 = 0x100. sw x3,4(x1) bắt đầu ghi ở đâu?','0x100|0x104|0x110',1,'Độ lệch được tính bằng byte. Cộng 4 vào 0x100 được 0x104.'),
  [num('off','Độ lệch',4,0,8,4),num('val','x3',1025,0,65535)],['val',256,'So sánh 255 với 256. Byte nào đổi khi có nhớ sang cột tiếp theo?'],
- ({off,val})=>({base:0x1000,focus:256+off,init:{1:256,3:val},source:'sw x3, '+off+'(x1)\nlw x4, '+off+'(x1)'}))
+ ({off,val})=>({inspect:true,base:0x1000,focus:256+off,init:{1:256,3:val},source:'sw x3, '+off+'(x1)\nlw x4, '+off+'(x1)'}))
 
 rvLab(463,'Nạp byte và nửa từ','LB LBU LH LHU byte half word signed load mở rộng dấu',
  'Bộ nhớ chỉ chứa các byte. Tại sao đọc cùng một địa chỉ có khi được −1, có khi lại được 255?',
@@ -150,7 +150,7 @@ rvLab(464,'Căn hàng khi truy cập','alignment misaligned trap exception lỗi
  'Đặt x5 = 64, offset = 2. Địa chỉ thực là 66 = 0x42.|LW cần B = 4. Vì 66 mod 4 = 2, máy mẫu dừng trước khi ghi x6.|Đổi sang LH. 66 mod 2 = 0. Hai byte 03 04 cho 3 + 4 × 256 = 1027.',
  quiz('LH tại địa chỉ 66 có căn hàng tự nhiên không?','Có|Không|Tùy dữ liệu',0,'66 chia hết cho 2 nên truy cập nửa từ căn hàng.'),
  [num('off','Độ lệch',2,0,4),opt('size','Lệnh','LW','LH','LB')],['size',1,'Giữ địa chỉ 66 nhưng đọc nửa từ. Kiểm tra x6 và PC.'],
- ({off,size})=>({init:{5:64},focus:64,data:[[64,0x04030201],[68,0x08070605]],source:['lw','lh','lb'][size]+' x6, '+off+'(x5)'}))
+ ({off,size})=>({inspect:true,init:{5:64},focus:64,data:[[64,0x04030201],[68,0x08070605]],source:['lw','lh','lb'][size]+' x6, '+off+'(x5)'}))
 
 rvLab(465,'Ghi một phần của từ','SB SH byte enable write mask little-endian store',
  'Muốn sửa một byte của màu 32 bit mà giữ nguyên các byte còn lại, cần ghi vào địa chỉ nào?',

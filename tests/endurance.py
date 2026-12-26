@@ -51,6 +51,16 @@ with sync_playwright() as pw:
                 $('readerNext').click()
                 if(+$('readerSeek').value!==pos)throw Error("step mismatch "+id)
                 panel.close()
+                const saved=JSON.stringify(values),step=pos
+                $('challenge').click()
+                all('.reviewAnswers button',content)[L.review.answer].click()
+                content.querySelector('.reviewLaunch').click()
+                if(pos!==L.review.step||$('reviewWalk').hidden)throw Error('exercise '+id)
+                $('reviewWalk').querySelector('.reviewPart').click()
+                await new Promise(requestAnimationFrame)
+                $('reviewWalk').querySelector('.walkRestore').click()
+                if(!$('reviewWalk').hidden||pos!==step||JSON.stringify(values)!==saved)
+                    throw Error('return from exercise '+id)
                 studio.tools.jump(frames.length-1)
                 return index===id && !big.open && originalCanvas===studio.canvas &&
                     studio.canvas.isConnected && pos===frames.length-1 &&

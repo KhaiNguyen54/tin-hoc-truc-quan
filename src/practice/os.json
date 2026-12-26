@@ -2,135 +2,1140 @@
   "6": {
     "title": "CPU làm gì khi chỉ có một tiến trình?",
     "question": "P1 chạy 2 ms, chờ đĩa 3 ms rồi dùng CPU thêm 1 ms. Nếu đây là tiến trình duy nhất, trong 6 ms quan sát, CPU bận bao nhiêu phần trăm?",
-    "choices": [
-      "33,3%",
-      "50%",
-      "100%"
-    ],
+    "choices": ["33,3%","50%","100%"],
     "answer": 1,
-    "why": "P1 dùng CPU trong 2 + 1 = 3 ms. Ba mili giây còn lại CPU rảnh. Lấy 3 chia 6 rồi nhân 100 được 50%.",
     "limit": "Bật thêm P2 để xem CPU có thể chạy việc khác trong khi P1 chờ. Mức sử dụng cao hơn chưa chắc làm thao tác đĩa của P1 nhanh hơn.",
-    "inputs": {
-      "solo": 1
-    },
-    "step": 5
+    "inputs": {"solo":1},
+    "step": 5,
+    "solution": [
+      [1,"Khoảng đầu từ 0 đến 2 ms, P1 chiếm CPU trong 2 ms."],
+      [3,"P1 chuyển sang chờ đĩa từ 2 đến 5 ms. Không còn tiến trình sẵn sàng nên CPU rảnh 3 ms."],
+      [5,"P1 chạy nốt 1 ms. CPU bận 2 + 1 = 3 ms trên tổng 6 ms, tỉ lệ 3 / 6 × 100% = 50%."]
+    ]
+  },
+  "7": {
+    "title": "Luân phiên đến khi một bên xong",
+    "question": "P1 và P2 cùng đến lúc 0, lần lượt cần 5 và 3 ms. Round Robin chạy P1 trước, lát 1 ms, không phí chuyển. Thời gian chờ trung bình là bao nhiêu?",
+    "choices": ["3 ms","4 ms","1,5 ms"],
+    "answer": 0,
+    "solution": [
+      [6,"Trong 2 ms đầu, mỗi tiến trình nhận một lát. P1 còn 4 ms, P2 còn 2 ms."],
+      [18,"Sau ba cặp lượt, P2 hoàn tất ở mốc 6. P1 còn 2 ms và hoàn tất ở mốc 8."],
+      [25,"P1 chờ 8 − 5 = 3 ms. P2 chờ 6 − 3 = 3 ms. Trung bình bằng 3 ms."]
+    ],
+    "inputs": {"q":1},
+    "step": 25
   },
   "8": {
     "title": "Khóa phải bao trọn những bước nào?",
     "question": "Hai luồng cùng tăng biến ban đầu bằng 0. Lịch yêu cầu xen kẽ 121212. Mỗi luồng lấy cùng một khóa trước khi đọc và nhả sau khi ghi. Giá trị cuối là bao nhiêu?",
-    "choices": [
-      "1",
-      "2",
-      "Có thể là 1 hoặc 2"
-    ],
+    "choices": ["1","2","Có thể là 1 hoặc 2"],
     "answer": 1,
-    "why": "T1 đọc 0, tính 1 và ghi 1 trước khi nhả khóa. T2 chỉ vào sau đó nên đọc được 1 rồi ghi 2. Mô hình thực thi phần được bảo vệ theo thứ tự 111222.",
     "limit": "Nếu chỉ khóa riêng lúc ghi, hai luồng vẫn có thể cùng đọc giá trị cũ. Vùng cần bảo vệ ở đây gồm cả đọc, tính và ghi.",
-    "inputs": {
-      "order": 0,
-      "lock": 1
-    },
-    "step": 11
+    "inputs": {"order":0,"lock":1},
+    "step": 11,
+    "solution": [
+      [2,"T1 vào trước, lấy khóa và đọc giá trị 0. T2 chưa thể đọc dù lịch yêu cầu xen kẽ."],
+      [5,"T1 tính 0 + 1 và ghi 1 trước khi nhả khóa. Lúc này T2 mới có thể vào vùng được bảo vệ."],
+      [11,"T2 đọc giá trị mới 1, tăng lên 2 rồi ghi. Hai cụm thao tác thực tế là 111 rồi 222, không lần tăng nào bị mất."]
+    ]
+  },
+  "9": {
+    "title": "Cùng thứ tự lấy hai khóa",
+    "question": "P1 và P2 đều phải lấy A rồi B, làm việc rồi nhả cả hai. P1 lấy A trước. Khi P2 xin A, việc chờ có tạo bế tắc giữa hai tiến trình không?",
+    "choices": ["Có, vì P2 phải đợi","Có, vì cả hai cần B","Không, P1 vẫn lấy được B"],
+    "answer": 2,
+    "solution": [
+      [2,"P2 xin A khi P1 đang giữ A, nên P2 đợi mà chưa có B trong tay."],
+      [3,"B vẫn rảnh. P1 lấy B và hoàn thành công việc mà không cần chờ P2."],
+      [7,"P1 nhả cả hai khóa, P2 lấy lần lượt A và B rồi nhả. Đồ thị chờ không có chu trình."]
+    ],
+    "inputs": {"same":1},
+    "step": 7
   },
   "10": {
     "title": "Đổi khung, giữ nguyên độ lệch",
     "question": "Trang dài 1 024 byte. Địa chỉ ảo 3 079 nằm trong một trang được ánh xạ đến khung số 2. Địa chỉ vật lý là bao nhiêu?",
-    "choices": [
-      "2 055",
-      "2 048",
-      "3 079"
-    ],
+    "choices": ["2 055","2 048","3 079"],
     "answer": 0,
-    "why": "Chia 3 079 cho 1 024 được thương 3 và dư 7. Đổi số trang 3 thành số khung 2. Đặt lại độ lệch 7 vào khung mới được 2 nhân 1 024 cộng 7 bằng 2 055.",
     "limit": "Trang và khung đều đánh số từ 0. Kết quả chỉ dùng được khi mục trong bảng trang hợp lệ và quyền truy cập được chấp nhận.",
-    "inputs": {
-      "addr": 3079,
-      "dest": 2
-    },
+    "inputs": {"addr":3079,"dest":2},
+    "step": 4,
+    "solution": [
+      [2,"Chia 3 079 cho 1 024 được 3 dư 7. Đây là trang 3, cách đầu trang 7 byte."],
+      [3,"Tra mục 3 trong bảng trang được khung 2. Đầu khung nằm tại 2 × 1 024 = 2 048."],
+      [4,"Giữ nguyên độ lệch trong trang và cộng vào đầu khung, 2 048 + 7 = 2 055."]
+    ]
+  },
+  "38": {
+    "title": "So thời gian còn lại khi có việc mới",
+    "question": "SRTF với P1, P2, P3 đến lúc 0, 1, 2, cần 5, 3, 1 đơn vị. Bỏ qua phí ngắt. Thời gian chờ của từng tiến trình theo thứ tự P1, P2, P3 là gì?",
+    "choices": ["(0, 5, 3)","(4, 1, 0)","(5, 2, 1)"],
+    "answer": 1,
+    "solution": [
+      [2,"Tại 1, P1 còn 4 nên P2 cần 3 được chạy. Tại 2, P2 còn 2 và bị P3 ngắn hơn ngắt."],
+      [5,"P3 chạy từ 2 tới 3, P2 tiếp tục tới 5. P1 dùng 4 đơn vị cuối và xong lúc 9."],
+      [10,"Lấy thời điểm xong trừ lúc đến và thời lượng. P1 có 9 − 0 − 5 = 4, P2 có 5 − 1 − 3 = 1, P3 có 3 − 2 − 1 = 0."]
+    ],
+    "inputs": {"burst":5,"policy":0},
+    "step": 10
+  },
+  "39": {
+    "title": "FIFO với bốn khung",
+    "question": "RAM có 4 khung trống. Dãy trang 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 dùng FIFO. Có bao nhiêu lỗi trang?",
+    "choices": ["8","9","10"],
+    "answer": 2,
+    "solution": [
+      [4,"Bốn lượt đầu nạp bốn trang, tạo 4 lỗi. Thứ tự vào là 1, 2, 3, 4."],
+      [6,"Hai lượt 1, 2 tiếp theo đều trúng và không đổi thứ tự FIFO."],
+      [12,"Sáu lượt cuối lần lượt đẩy 1, 2, 3, 4, 5, 1 ra. Mỗi lần đều thiếu trang cần đọc, tổng lỗi là 4 + 6 = 10."]
+    ],
+    "inputs": {"size":4},
+    "step": 12
+  },
+  "355": {
+    "title": "Tổng trống lớn nhưng không liền",
+    "question": "First Fit nhận yêu cầu 10 KiB, có 5 vùng rời A…E dài 4, 9, 3, 6, 8 KiB theo thứ tự. Không dồn bộ nhớ. Kết quả sau bao nhiêu lần xét?",
+    "choices": ["Cấp tại B sau 2 lần","Thất bại sau 5 lần","Cấp ghép tại A và D"],
+    "answer": 1,
+    "solution": [
+      [2,"So từ đầu, A thiếu 6 KiB và B thiếu 1 KiB. Chưa thể dừng."],
+      [5,"C, D, E đều dưới 10 KiB, vùng lớn nhất toàn dãy chỉ dài 9 KiB."],
+      [6,"Cả 5 vùng cộng được 30 KiB nhưng cấp liên tục cần một vùng đủ lớn. First Fit trả thất bại do phân mảnh ngoài."]
+    ],
+    "inputs": {"n":10},
+    "step": 6
+  },
+  "356": {
+    "title": "Vùng rộng nhất để lại gì?",
+    "question": "Worst Fit cấp 5 KiB trên các vùng A…E dài 4, 9, 3, 6, 8 KiB. Vùng nào được chọn và dư bao nhiêu ở đó?",
+    "choices": ["D dư 1 KiB","E dư 3 KiB","B dư 4 KiB"],
+    "answer": 2,
+    "solution": [
+      [2,"A không đủ. B dài 9 nên tạm là ứng viên, dư 9 − 5 = 4 KiB."],
+      [5,"C không vừa. D và E lần lượt dư 1 và 3 KiB, đều ít hơn B."],
+      [6,"Worst Fit giữ vùng đủ chỗ có kích thước lớn nhất. Chọn B và để lại 4 KiB."]
+    ],
+    "inputs": {"worst":1},
+    "step": 6
+  },
+  "357": {
+    "title": "Con trỏ đi qua cuối danh sách",
+    "question": "Next Fit có các vùng A…E dài 4, 9, 3, 6, 8 KiB, bắt đầu từ D. Sau khi cấp, tìm từ vùng kế tiếp. Hai yêu cầu 8 rồi 4 KiB được đặt ở đâu?",
+    "choices": ["B rồi D","E rồi B","E rồi A"],
+    "answer": 2,
+    "solution": [
+      [2,"D chỉ dài 6 nên bỏ qua. E vừa đủ 8 KiB cho yêu cầu đầu."],
+      [3,"Sau khi dùng hết E, con trỏ qua cuối danh sách và quay về A."],
+      [6,"Yêu cầu sau cần 4 KiB, vừa đúng A nên dừng tại đó. Lượt tìm kế tiếp sẽ bắt đầu ở B."]
+    ],
+    "inputs": {"n":8},
+    "step": 6
+  },
+  "358": {
+    "title": "Không thể di dời khối",
+    "question": "Các vùng trống 2, 3 và 2 KiB bị ngăn cách bởi vùng đang dùng. Yêu cầu 6 KiB liên tục, cấm di dời. Kết quả là gì?",
+    "choices": ["Thành công, còn 1 KiB","Thất bại, còn 7 KiB trống","Thất bại, còn 3 KiB"],
+    "answer": 1,
+    "solution": [
+      [0,"Cộng dung lượng rảnh được 2 + 3 + 2 = 7 KiB, nhiều hơn yêu cầu."],
+      [1,"Cấp liên tục đòi một vùng ít nhất 6 KiB. Vùng lớn nhất chỉ 3 KiB."],
+      [2,"Vì không được dồn, không khối nào thay đổi. Yêu cầu thất bại và vẫn còn tổng 7 KiB trống."]
+    ],
+    "inputs": {"move":1},
+    "step": 2
+  },
+  "359": {
+    "title": "Khối đôi đang được sử dụng",
+    "question": "Buddy cấp 6 KiB tại địa chỉ 0 từ vùng 32 KiB. Khối đôi cùng cỡ đã cấp cho việc khác. Khi trả khối tại 0, có thể ghép bao nhiêu lần?",
+    "choices": ["0 lần","1 lần","2 lần"],
+    "answer": 0,
+    "solution": [
+      [2,"Làm tròn 6 lên lũy thừa hai gần nhất là 8. Tách 32 thành 16 rồi thành 8 KiB."],
+      [4,"Khối trả lại bắt đầu tại 0. Đối tác cùng cỡ ở địa chỉ 0 XOR 8 = 8 KiB."],
+      [5,"Khối ở 8 KiB đang bận. Không tạo được khối 16 KiB, do đó không ghép được lần nào."]
+    ],
+    "inputs": {"busy":1},
+    "step": 5
+  },
+  "360": {
+    "title": "Giới hạn có tính điểm cuối?",
+    "question": "Đoạn dữ liệu bắt đầu tại địa chỉ 1 200, dài 64 byte. Đọc một byte ở độ lệch 64 có hợp lệ không?",
+    "choices": ["Có, đọc địa chỉ 1 264","Không, độ lệch cuối là 63","Có, đọc địa chỉ 1 263"],
+    "answer": 1,
+    "solution": [
+      [0,"Độ dài là số lượng byte. Byte thứ nhất mang độ lệch 0."],
+      [1,"Dải hợp lệ gồm các độ lệch 0…63, tương ứng địa chỉ 1 200…1 263."],
+      [2,"Vì 64 ≥ 64, kiểm tra biên thất bại. Bộ xử lý dừng trước khi đọc địa chỉ 1 264."]
+    ],
+    "inputs": {"off":64},
+    "step": 2
+  },
+  "361": {
+    "title": "Hai chỉ số và một độ lệch",
+    "question": "Trang dài 256 byte, mỗi bảng con 16 mục. VA = 8 756. Thư mục 2 trỏ bảng T2, mục 2 của T2 cho khung 12. Địa chỉ vật lý bằng bao nhiêu?",
+    "choices": ["3 124","8 756","3 074"],
+    "answer": 0,
+    "solution": [
+      [1,"Tách 8 756 = 34 × 256 + 52. Trang 34 có hai chỉ số do 34 = 2 × 16 + 2."],
+      [3,"Dùng chỉ số đầu để tìm T2 rồi chỉ số sau chọn mục 2. Số khung lấy được là 12."],
+      [4,"Đặt lại độ lệch 52 vào khung mới được 12 × 256 + 52 = 3 124."]
+    ],
+    "inputs": {"page":34},
+    "step": 4
+  },
+  "362": {
+    "title": "Trượt hiếm nhưng tra hai cấp",
+    "question": "Tra TLB 10 ns, mỗi lần đọc RAM 100 ns. Tỉ lệ trúng 99%, trượt phải tra hai cấp bảng trang. Không lỗi trang, chi phí cộng nối tiếp. Trung bình mất bao lâu?",
+    "choices": ["110 ns","112 ns","310 ns"],
+    "answer": 1,
+    "solution": [
+      [0,"Trúng TLB vẫn phải đọc dữ liệu. Chi phí 10 + 100 = 110 ns."],
+      [1,"Trượt cần hai lần tra bảng và một lần đọc dữ liệu. Tổng 10 + 3 × 100 = 310 ns."],
+      [2,"Cân theo xác suất, 0,99 × 110 + 0,01 × 310 = 108,9 + 3,1 = 112 ns."]
+    ],
+    "inputs": {"hit":99},
+    "step": 2
+  },
+  "363": {
+    "title": "Đổi từ mili giây sang nano giây",
+    "question": "Mỗi truy cập mất 100 ns, cứ một triệu lượt có 10 lỗi trang. Mỗi lỗi phải ghi trang bẩn 3 ms rồi nạp trang 5 ms. Thời gian trung bình bằng bao nhiêu?",
+    "choices": ["180 ns","108 ns","150 ns"],
+    "answer": 0,
+    "solution": [
+      [1,"Ghi ra trước khi thay khung làm mỗi lỗi tốn thêm 3 ms."],
+      [2,"Nạp trang mới tốn 5 ms, tổng phụ phí là 8 ms = 8 000 000 ns."],
+      [4,"Phân bổ 10 lần phụ phí lên một triệu lượt được 80 ns mỗi lượt. Cộng 100 ns truy cập thường thành 180 ns."]
+    ],
+    "inputs": {"dirty":1},
+    "step": 4
+  },
+  "364": {
+    "title": "Hai lần ghi cùng trang",
+    "question": "Sau fork, cha và con dùng chung 4 trang 4 KiB theo cơ chế sao chép khi ghi. Con ghi hai lần vào cùng một trang, cha không ghi. Tổng RAM cho dữ liệu là bao nhiêu?",
+    "choices": ["20 KiB","24 KiB","32 KiB"],
+    "answer": 0,
+    "solution": [
+      [0,"Hai bảng trang cùng trỏ 4 khung nên bộ nhớ dữ liệu ban đầu bằng 4 × 4 = 16 KiB."],
+      [2,"Lần ghi đầu tiên cần một bản riêng cho con. Thêm một khung 4 KiB, cha vẫn dùng bản cũ."],
+      [5,"Lần thứ hai trang đã thuộc riêng con, không sao chép nữa. Tổng 5 khung × 4 KiB = 20 KiB."]
+    ],
+    "inputs": {"same":1},
+    "step": 5
+  },
+  "365": {
+    "title": "Kim phải đi bao xa?",
+    "question": "Clock có 4 khung, mọi bit R đều bằng 1. Kim bắt đầu ở khung 0, không có truy cập xen vào. Để nạp trang mới cần xét mấy lượt và kim dừng ở đâu sau thay?",
+    "choices": ["4 lượt, kim ở 0","1 lượt, kim ở 1","5 lượt, kim ở 1"],
+    "answer": 2,
+    "solution": [
+      [1,"Xét khung 0 thấy R = 1, xóa bit và cho trang này thêm cơ hội."],
+      [8,"Tiếp tục xóa R ở khung 1, 2, 3. Sau 4 lượt kim đã quay về 0, chưa thay trang."],
+      [11,"Lượt thứ 5 gặp R = 0 tại khung 0 nên thay ở đây. Kim tiến tới khung 1 cho lần sau."]
+    ],
+    "inputs": {"all":1},
+    "step": 11
+  },
+  "366": {
+    "title": "Phá hòa trong LFU",
+    "question": "Ba khung rỗng dùng LFU không giảm tuổi, hòa chọn trang nạp sớm hơn. Dãy đọc 1, 1, 1, 1, 2, 2, 3, 3 rồi 4. Trang nào nhường chỗ cho 4?",
+    "choices": ["Trang 2","Trang 1","Trang 3"],
+    "answer": 0,
+    "solution": [
+      [4,"Sau bốn lượt đầu, bộ đếm của trang 1 bằng 4."],
+      [10,"Trang 2 được đọc hai lần, trang 3 cũng hai lần. Khi đầy, các tần suất là 4, 2, 2."],
+      [11,"Nhỏ nhất là 2, có hai ứng viên. Trang 2 vào trước trang 3 nên bị thay theo quy tắc phá hòa."]
+    ],
+    "inputs": {"plain":1},
+    "step": 11
+  },
+  "367": {
+    "title": "Thêm một khung với LRU",
+    "question": "Đọc 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 bằng LRU từ RAM rỗng. Lấy số lỗi với 4 khung trừ số lỗi với 3 khung được bao nhiêu?",
+    "choices": ["+1","0","−2"],
+    "answer": 2,
+    "solution": [
+      [4,"Bốn trang đầu khác nhau nên cả hai cấu hình đều có 4 lỗi. Với 3 khung, trang 1 đã bị thay."],
+      [6,"Trong lượt 5 và 6, bộ 4 khung trúng cả 1 và 2, bộ 3 khung thiếu cả hai. Chênh lệch là −2."],
+      [13,"Cả hai cùng trượt ở lượt 7, 10, 11, 12 và trúng ở 8, 9. Tổng 8 và 10 lỗi, hiệu 8 − 10 = −2."]
+    ],
+    "inputs": {"lru":1},
+    "step": 13
+  },
+  "368": {
+    "title": "Loại trùng trước khi cộng",
+    "question": "Hai tiến trình không chia sẻ trang. Cửa sổ gần nhất của A là [2,1,3,4,3], của B là [6,5,6,7,8]. RAM có 4 khung. Muốn chứa đủ hai tập làm việc còn thiếu bao nhiêu khung?",
+    "choices": ["6","4","1"],
+    "answer": 1,
+    "solution": [
+      [17,"Liệt kê các trang riêng của A. Trang 3 xuất hiện hai lần, tập cần giữ là {1, 2, 3, 4}."],
+      [18,"Với B, trang 6 lặp lại, còn {5, 6, 7, 8}. Mỗi tiến trình cần 4 khung."],
+      [20,"Hai tập rời nhau nên nhu cầu là 4 + 4 = 8. RAM có 4, thiếu 8 − 4 = 4 khung."]
+    ],
+    "inputs": {"delta":5},
+    "step": 20
+  },
+  "369": {
+    "title": "Điều chỉnh khung ở đúng ngưỡng",
+    "question": "PFF bắt đầu 2 khung. Mỗi đợt 4 lượt, số lỗi lần lượt 4, 1, 0, 0. Trên 50% tăng một khung, dưới 25% giảm một, tối thiểu 1. Cuối cùng còn bao nhiêu khung?",
+    "choices": ["2","3","1"],
+    "answer": 2,
+    "solution": [
+      [5,"Đợt đầu 4/4 = 100% vượt ngưỡng trên nên tăng từ 2 lên 3."],
+      [11,"Đợt hai 1/4 = 25%, đúng ngưỡng dưới chứ chưa thấp hơn. Giữ nguyên 3 khung."],
+      [23,"Hai đợt cuối đều 0%, mỗi đợt giảm một khung. Dãy cuối là 3 → 2 → 1, vừa chạm mức tối thiểu."]
+    ],
+    "inputs": {"phase":1},
+    "step": 23
+  },
+  "370": {
+    "title": "Một tiến trình có thể đẩy trang của tiến trình kia",
+    "question": "LRU toàn cục xếp từ cũ tới mới là B1, B2, A1, A2. Đọc A3, B1, B2, A3. Số lỗi của A và B lần lượt là bao nhiêu?",
+    "choices": ["1 và 2","1 và 0","2 và 2"],
+    "answer": 0,
+    "solution": [
+      [2,"A3 chưa có. LRU toàn cục loại B1 dù thuộc tiến trình khác, A có một lỗi."],
+      [6,"Đọc B1 phải thay B2. Đọc B2 ngay sau đó lại phải thay A1. B chịu hai lỗi."],
+      [10,"A3 vẫn còn trong bốn khung, lần cuối trúng. Tổng cộng A có 1 lỗi và B có 2."]
+    ],
+    "inputs": {"global":1},
+    "step": 10
+  },
+  "371": {
+    "title": "Người ghi turn cuối cùng",
+    "question": "Với Peterson, P1 dựng cờ rồi ghi turn = 0, sau đó P0 dựng cờ và ghi turn = 1. Hai bên đều muốn vào. Thứ tự vào vùng tới hạn là gì?",
+    "choices": ["P0 rồi P1","P1 rồi P0","Cả hai cùng vào"],
+    "answer": 1,
+    "solution": [
+      [3,"Cả hai cờ đang bật và giá trị cuối của turn là 1 do P0 vừa nhường cho P1."],
+      [5,"P0 phải chờ vì cờ P1 bật và turn = 1. Với P1, điều kiện turn = 0 sai nên P1 vào một mình."],
+      [9,"P1 ra và hạ cờ, điều kiện chờ của P0 mất hiệu lực. Thứ tự là P1 rồi P0."]
+    ],
+    "inputs": {"first":1},
+    "step": 9
+  },
+  "372": {
+    "title": "Ghi logic trong một vòng CAS",
+    "question": "Khóa ban đầu bằng 0. Bốn luồng lần lượt thử CAS(0, 1) một lần trước khi chủ khóa thả bằng cách ghi 0. Tính cả thả khóa, có bao nhiêu lần ghi làm thay đổi giá trị?",
+    "choices": ["2","4","5"],
+    "answer": 0,
+    "solution": [
+      [2,"P0 thấy 0 nên phép so khớp và đổi khóa thành 1. Đây là lần ghi thành công đầu tiên."],
+      [8,"Ba luồng còn lại đều gặp 1. CAS so với 0 thất bại và giữ nguyên khóa."],
+      [9,"P0 thả bằng cách ghi 0, tạo thêm một thay đổi. Tổng là 1 + 1 = 2 lần ghi logic, khác số lần thử."]
+    ],
+    "inputs": {"mode":1},
+    "step": 9
+  },
+  "373": {
+    "title": "Cùng phí CPU, khác lúc lấy khóa",
+    "question": "Chủ nhả khóa sau 2 µs. Quay chờ liên tục hoặc ngủ với phí chuyển ra và về 1 µs mỗi chiều. Xét thời gian CPU dành cho việc chờ, quay trừ ngủ bằng bao nhiêu?",
+    "choices": ["0 µs","1 µs","−1 µs"],
+    "answer": 0,
+    "solution": [
+      [1,"Quay chờ chiếm CPU cho tới khi khóa rảnh. Ngủ chỉ mất 1 µs chuyển ra rồi nhường CPU."],
+      [2,"Tại 2 µs, bên quay đã dùng 2 µs. Bên ngủ còn phải trả 1 µs để quay lại."],
+      [4,"Tổng phí ngủ là 1 + 1 = 2 µs, chênh 2 − 2 = 0. Dù vậy luồng ngủ đến mốc 3 mới lấy khóa."]
+    ],
+    "inputs": {"h":2},
+    "step": 4
+  },
+  "374": {
+    "title": "Chuyển thẳng giấy phép",
+    "question": "Semaphore đếm giấy phép còn trống cho 4 máy in. Năm tác vụ xin in, rồi P0 xong và chuyển phép trực tiếp cho người đợi. Ngay sau đó số phép trống và số người đợi là gì?",
+    "choices": ["1 và 1","0 và 1","0 và 0"],
+    "answer": 2,
+    "solution": [
+      [4,"P0 đến P3 lấy đủ bốn giấy phép, số trống giảm từ 4 về 0."],
+      [5,"P4 gọi wait khi không còn máy rảnh nên phải vào hàng. Có một người đợi."],
+      [6,"P0 chuyển phép thẳng cho P4. Cả bốn máy vẫn đang được dùng nên còn 0 phép, hàng đợi cũng về 0."]
+    ],
+    "inputs": {"cap":4},
+    "step": 6
+  },
+  "375": {
+    "title": "Khi hai con trỏ lại bằng nhau",
+    "question": "Vòng đệm 5 ô bắt đầu rỗng, hai con trỏ cùng ở 0. Bên ghi công bố đủ A…E trước khi có lần đọc nào. Con trỏ ghi, empty và full là bao nhiêu?",
+    "choices": ["0, 5, 0","5, 0, 5","0, 0, 5"],
+    "answer": 2,
+    "solution": [
+      [12,"Sau bốn lần công bố, con trỏ ghi nằm ở 4, còn một ô trống và full = 4."],
+      [14,"Ghi E vào ô 4 rồi tăng theo modulo 5. Con trỏ trở về (4 + 1) mod 5 = 0."],
+      [15,"Công bố E đưa full lên 5, empty bằng 0. Hai con trỏ trùng nhau lúc này biểu thị đầy nhờ hai bộ đếm."]
+    ],
+    "inputs": {"cap":5},
+    "step": 15
+  },
+  "376": {
+    "title": "Ưu tiên người ghi đang chờ",
+    "question": "R0 đọc đến t = 3. W xin ghi ở 1 và cần 2 đơn vị. R1, R2 đến ở 2, mỗi bên đọc 4 đơn vị. Ưu tiên người ghi đang chờ, cho phép đọc đồng thời. Hai người đọc mới xong lúc nào?",
+    "choices": ["7","9","13"],
+    "answer": 1,
+    "solution": [
+      [2,"W đã xếp hàng khi R1, R2 đến. Họ chưa thể nhập nhóm đọc của R0."],
+      [4,"R0 xong ở 3, W độc quyền từ 3 đến 5. R1 và R2 cùng bắt đầu tại 5."],
+      [5,"Hai lượt đọc chồng nhau hoàn toàn. Thời điểm xong bằng 5 + max(4, 4) = 9."]
+    ],
+    "inputs": {"mode":1},
+    "step": 5
+  },
+  "377": {
+    "title": "Cạnh nối hai đầu vòng đũa",
+    "question": "Bốn triết gia Pᵢ cần đũa i và (i + 1) mod 4. Mọi người lấy chiếc có số nhỏ trước. P3 phải xin chiếc nào trước và quy tắc này loại bỏ điều kiện nào?",
+    "choices": ["Đũa 3, loại chờ vòng","Đũa 0, loại chờ vòng","Đũa 0, loại độc quyền"],
+    "answer": 1,
+    "solution": [
+      [1,"Ở P3, cặp đũa là 3 và (3 + 1) mod 4 = 0. Thứ tự lấy phải là 0 rồi 3."],
+      [13,"Nếu 0 do P0 giữ, P3 phải đợi trước khi cầm 3. Người đã cầm một đũa chỉ có thể chờ chiếc số lớn hơn."],
+      [26,"Một chuỗi số tăng nghiêm ngặt không quay lại điểm đầu. Không có chờ vòng, cả bốn đều ăn được trong lịch này."]
+    ],
+    "inputs": {"mode":1},
+    "step": 26
+  },
+  "378": {
+    "title": "Đánh thức nhiều hơn số phần tử",
+    "question": "Bốn luồng đều đã chờ vì hàng rỗng. Bên sản xuất thêm 2 phần tử rồi đánh thức cả bốn. Nếu mỗi luồng chỉ dùng if trước khi chờ rồi lấy một phần tử mà không kiểm tra lại, mấy lượt lấy hụt?",
+    "choices": ["2","0","4"],
+    "answer": 0,
+    "solution": [
+      [6,"Cả bốn đã vượt qua phép kiểm tra if trước khi ngủ. Thức dậy, từng luồng phải lấy lại khóa."],
+      [10,"Hai lượt đầu lấy hết hai phần tử. Các luồng còn lại vẫn tiếp tục sau lệnh chờ mặc dù hàng đã rỗng."],
+      [13,"Có 4 − 2 = 2 lượt lấy hụt. Dùng vòng while để kiểm tra lại điều kiện sau mỗi lần lấy lại khóa."]
+    ],
+    "inputs": {"mode":1},
+    "step": 13
+  },
+  "379": {
+    "title": "Tính tổng thời gian chờ hàng rào",
+    "question": "Bốn luồng cùng bắt đầu và tới hàng rào ở 2, 4, 6, 3 ms. Tổng thời gian chờ của các luồng là bao nhiêu?",
+    "choices": ["9 ms·luồng","6 ms·luồng","15 ms·luồng"],
+    "answer": 0,
+    "solution": [
+      [5,"Ở mốc 4 đã có ba luồng tới, nhưng hàng rào yêu cầu đủ bốn."],
+      [7,"Luồng chậm nhất tới lúc 6, đó là lúc tất cả được đi tiếp. Trừ từng mốc đến khỏi 6."],
+      [8,"Tổng (6 − 2) + (6 − 4) + (6 − 6) + (6 − 3) = 9 ms·luồng. Thời gian thực trôi qua chỉ 6 ms."]
+    ],
+    "inputs": {"slow":3},
+    "step": 8
+  },
+  "380": {
+    "title": "Kế thừa ưu tiên rút ngắn chờ",
+    "question": "L giữ khóa và còn 3 ms công việc ở mốc 1. H cần khóa, M vừa sẵn sàng với 5 ms công việc. Ưu tiên H > M > L. Nếu có kế thừa ưu tiên, H chờ khóa bao lâu?",
+    "choices": ["8 ms","0 ms","3 ms"],
+    "answer": 2,
+    "solution": [
+      [1,"H gặp khóa đang do L giữ nên chưa thể chạy, dù có ưu tiên cao nhất."],
+      [2,"L tạm nhận ưu tiên của H và chạy trước M. L dùng đủ 3 ms còn lại rồi trả khóa."],
+      [3,"Khóa rảnh ở mốc 4. H đã chờ 4 − 1 = 3 ms. Năm ms của M không chen vào khoảng này."]
+    ],
+    "inputs": {"inherit":1},
+    "step": 3
+  },
+  "381": {
+    "title": "Chuỗi dài có phải là vòng?",
+    "question": "Mỗi khóa có một bản. P0 đợi P1, P1 đợi P2, P2 đợi P3, P3 đợi P4. P4 không chờ ai. Bao nhiêu tiến trình thuộc chu trình chờ?",
+    "choices": ["0","4","5"],
+    "answer": 0,
+    "solution": [
+      [3,"Theo cạnh từ P0 tới P1 rồi P2. Chưa gặp lại đỉnh nào trên đường đang xét."],
+      [9,"Đi tiếp qua P3 đến P4. Đường đã có năm đỉnh khác nhau, P4 không có cạnh ra."],
+      [10,"Có thể hoàn thành từ P4 rồi giải phóng lần lượt về đầu chuỗi. Không cạnh nào khép vòng nên số tiến trình trong vòng là 0."]
+    ],
+    "inputs": {"back":4},
+    "step": 10
+  },
+  "382": {
+    "title": "Tìm thứ tự hoàn tất khả thi",
+    "question": "Work = (1,0). P0, P1, P2 đang giữ (1,0), (0,1), (1,1) và xin thêm lần lượt (0,1), (1,0), (1,0). Xét lại từ P0 sau mỗi lần trả. Thứ tự nào tìm được?",
+    "choices": ["P0 → P1 → P2","P1 → P0 → P2","Không tiến trình nào xong"],
+    "answer": 1,
+    "solution": [
+      [3,"P0 thiếu B. P1 xin (1,0) vừa đủ, hoàn tất rồi trả (0,1), đưa Work lên (1,1)."],
+      [5,"Xét lại P0, nay đã đủ B. P0 trả (1,0) nên Work thành (2,1)."],
+      [8,"P2 có đủ A để xong, trả (1,1) thành (3,2). Chuỗi P1, P0, P2 chứng tỏ yêu cầu hiện tại không bế tắc."]
+    ],
+    "inputs": {"a":1},
+    "step": 8
+  },
+  "383": {
+    "title": "Không an toàn có chắc đã bế tắc?",
+    "question": "Banker có Work = (1,0). P0 và P2 mỗi bên còn cần 1 B. P1 khai tối đa (2,2), đang giữ (0,1). Có thể kết luận gì khi xét nhu cầu tối đa?",
+    "choices": ["P1 chắc chắn xong trước","Không có chuỗi an toàn","Đã chắc chắn bế tắc thực tế"],
+    "answer": 1,
+    "solution": [
+      [0,"Lấy tối đa trừ đang giữ, P1 còn có thể cần (2,2) − (0,1) = (2,1)."],
+      [3,"Work chỉ có 1 A và 0 B. P1 thiếu cả hai loại, P0 và P2 đều thiếu B."],
+      [5,"Không tiến trình nào đủ theo định mức tối đa. Trạng thái không an toàn, nhưng yêu cầu thực tế có thể thấp hơn định mức."]
+    ],
+    "inputs": {"b":0},
+    "step": 5
+  },
+  "384": {
+    "title": "Phân biệt cấp thử và cấp thật",
+    "question": "Có (1,1) rảnh. P1 xin (1,0) trong hạn mức. Sau cấp thử, P0, P1, P2 cần (1,1), (1,1), (0,1) và giữ (1,0), (1,1), (1,1). Có chấp nhận và còn rảnh bao nhiêu?",
+    "choices": ["Chấp nhận, còn (3,3)","Chấp nhận, còn (0,1)","Từ chối vì P0 chưa chạy được"],
+    "answer": 1,
+    "solution": [
+      [3,"Trừ yêu cầu khỏi lượng rảnh được (0,1). Dùng bản sao Work của cặp này để thử tính an toàn."],
+      [7,"P2 đủ tài nguyên, trả (1,1) thành (1,2). P0 xong trả (1,0) thành (2,2), đủ cho P1."],
+      [12,"Chuỗi P2 → P0 → P1 an toàn nên chấp nhận. Việc trả trong phép thử chỉ là giả định, thực tế còn (0,1)."]
+    ],
+    "inputs": {"b":0},
+    "step": 12
+  },
+  "385": {
+    "title": "Cái giá của hủy đồng loạt",
+    "question": "Ba tiến trình tạo vòng chờ, phần việc chưa lưu là 3, 4, 7 ms. Nếu hủy cả ba thay vì chỉ hủy tiến trình mất 3 ms đã đủ phá vòng, mất thêm bao nhiêu công việc?",
+    "choices": ["11 ms","14 ms","4 ms"],
+    "answer": 0,
+    "solution": [
+      [0,"Xác định phần chưa lưu phải chạy lại nếu hủy từng tiến trình, lần lượt là 3, 4 và 7 ms."],
+      [2,"Hủy cả ba giải phóng hết khóa nhưng mất 3 + 4 + 7 = 14 ms công việc."],
+      [3,"Theo giả thiết chỉ cần mất 3 ms để phá vòng. Phần mất thêm là 14 − 3 = 11 ms."]
+    ],
+    "inputs": {"mode":1},
+    "step": 3
+  },
+  "386": {
+    "title": "Đợi đĩa quay trung bình",
+    "question": "Đĩa quay 3 600 vòng/phút. Tìm rãnh mất 4 ms, chờ trung bình nửa vòng, đọc 200 kB ở 200 kB/ms. Tổng độ trễ xấp xỉ bao nhiêu?",
+    "choices": ["21,67 ms","13,33 ms","9,33 ms"],
+    "answer": 1,
+    "solution": [
+      [1,"Đổi phút thành 60 000 ms. Một vòng tốn 60 000 / 3 600 ≈ 16,667 ms."],
+      [2,"Chờ nửa vòng mất 16,667 / 2 ≈ 8,333 ms."],
+      [4,"Thời gian truyền là 200 / 200 = 1 ms. Cộng 4 + 8,333 + 1 ≈ 13,333 ms."]
+    ],
+    "inputs": {"rpm":3600},
+    "step": 4
+  },
+  "387": {
+    "title": "Giữ thứ tự đến trên đĩa",
+    "question": "Đầu đọc ở trụ 65, các yêu cầu lần lượt 65, 15, 90, 35, 75, 5. FCFS làm đầu đọc di chuyển tổng cộng bao nhiêu trụ?",
+    "choices": ["290","225","125"],
+    "answer": 0,
+    "solution": [
+      [2,"Đến trụ 65 không phải di chuyển, rồi đi 65 → 15 mất 50 trụ."],
+      [4,"Hai đoạn tới 90 và 35 dài 75 và 55. Tổng tạm bằng 50 + 75 + 55 = 180."],
+      [6,"Đoạn 35 → 75 dài 40, đoạn 75 → 5 dài 70. Tổng 180 + 40 + 70 = 290 trụ."]
+    ],
+    "inputs": {"head":65},
+    "step": 6
+  },
+  "388": {
+    "title": "Tính lại khoảng cách sau mỗi lượt",
+    "question": "Đầu đọc ở 45. Có các trụ 65, 15, 90, 35, 75, 5 chờ sẵn. SSTF chọn yêu cầu gần nhất sau mỗi lượt. Tổng quãng đường bằng bao nhiêu?",
+    "choices": ["105 trụ","125 trụ","140 trụ"],
+    "answer": 1,
+    "solution": [
+      [1,"Từ 45, yêu cầu gần nhất là 35, đi 10 trụ."],
+      [3,"Từ 35 chọn 15 rồi 5, đi thêm 20 + 10 = 30 trụ. Tổng về phía thấp là 40."],
+      [6,"Còn 65, 75, 90. Đi từ 5 qua cả ba hết 85 trụ. Hai phần cộng lại 40 + 85 = 125."]
+    ],
+    "inputs": {"head":45},
+    "step": 6
+  },
+  "389": {
+    "title": "SCAN có đi đến trụ 0?",
+    "question": "Đầu đọc bắt đầu ở 50 theo chiều giảm. Các yêu cầu là 5, 15, 35, 65, 75, 90. SCAN quay đầu ở biên 0 và dừng khi xong yêu cầu cuối. Quãng đường là bao nhiêu?",
+    "choices": ["140 trụ","130 trụ","185 trụ"],
+    "answer": 0,
+    "solution": [
+      [3,"Phục vụ 35, 15, 5 khi đi xuống. Đầu đọc đã đi 50 − 5 = 45 trụ."],
+      [4,"SCAN còn đi từ 5 tới biên 0 mới đảo chiều, đưa tổng lên 50 trụ."],
+      [7,"Đi lên qua 65, 75 đến 90 mất thêm 90 trụ. Tổng 50 + 90 = 140."]
+    ],
+    "inputs": {"dir":1},
+    "step": 7
+  },
+  "390": {
+    "title": "Tính cả bước quay vòng của C-SCAN",
+    "question": "Đĩa có biên 0 và 100. Từ 50 quét giảm qua 35, 15, 5, vòng về biên cao rồi phục vụ 90, 75, 65. Tính cả di chuyển quay vòng, tổng là bao nhiêu?",
+    "choices": ["85 trụ","140 trụ","185 trụ"],
+    "answer": 2,
+    "solution": [
+      [4,"C-SCAN đi theo chiều giảm cho tới biên 0, tốn 50 trụ."],
+      [5,"Để tiếp tục quét giảm, quay từ 0 về 100. Đoạn không phục vụ yêu cầu này vẫn dài 100 trụ."],
+      [8,"Quét từ 100 xuống 65 thêm 35 trụ. Tổng bằng 50 + 100 + 35 = 185 trụ."]
+    ],
+    "inputs": {"dir":1},
+    "step": 8
+  },
+  "391": {
+    "title": "LOOK khi không còn việc phía trước",
+    "question": "Đầu đọc ở 50, định đi tăng. Chỉ còn các yêu cầu 20, 25, 5, 15, 40, 35. LOOK phục vụ trụ nào đầu tiên và đi tổng bao xa?",
+    "choices": ["40, tổng 145 trụ","5, tổng 80 trụ","40, tổng 45 trụ"],
+    "answer": 2,
+    "solution": [
+      [1,"Không có yêu cầu phía trên 50. LOOK đổi chiều ngay và tới trụ 40, đi 10 trụ."],
+      [3,"Tiếp tục theo chiều giảm qua 35 rồi 25. Tổng tới đây là 50 − 25 = 25 trụ."],
+      [6,"Các điểm còn lại là 20, 15, 5. Đoạn cuối dài 20, tổng quãng đường 45 trụ."]
+    ],
+    "inputs": {"q":2},
+    "step": 6
+  },
+  "392": {
+    "title": "Quay tới yêu cầu nhỏ nhất",
+    "question": "Đầu đọc ở 95, C-LOOK đi tăng, yêu cầu 5, 15, 35, 65, 75, 90. Tính cả bước nhảy vòng nhưng không đi ra biên. Tổng quãng đường bằng bao nhiêu?",
+    "choices": ["90 trụ","195 trụ","175 trụ"],
+    "answer": 2,
+    "solution": [
+      [1,"Không có yêu cầu lớn hơn 95 nên nhảy thẳng về yêu cầu thấp nhất 5. Đoạn này dài 90 trụ."],
+      [3,"Quét tăng qua 15 rồi 35, đi thêm 30 trụ, tổng tạm 120."],
+      [6,"Từ 35 đi qua 65, 75 tới 90 dài 55 trụ. Tổng 120 + 55 = 175 trụ."]
+    ],
+    "inputs": {"head":95},
+    "step": 6
+  },
+  "393": {
+    "title": "Phí chép trang sống trên SSD",
+    "question": "Khối có 8 trang, 7 trang đã vô hiệu. Cần chép trang còn sống trước khi dùng chỗ trống để ghi 7 trang mới. Hệ số khuếch đại ghi là bao nhiêu?",
+    "choices": ["7/8 = 0,875","8/7 ≈ 1,143","8"],
+    "answer": 1,
+    "solution": [
+      [0,"Khối còn 8 − 7 = 1 trang có dữ liệu phải giữ."],
+      [1,"Chép trang này tạo một lần ghi vật lý ngoài yêu cầu của ứng dụng. Ghi thêm 7 trang mới thành 8 lần."],
+      [10,"Chia số ghi vật lý cho số ghi logic được (1 + 7) / 7 ≈ 1,143. Thao tác xóa khối không tính là ghi trang."]
+    ],
+    "inputs": {"invalid":7},
+    "step": 10
+  },
+  "394": {
+    "title": "Một đĩa gương bị hỏng",
+    "question": "RAID 1 có hai ổ, mỗi ổ 4 khối. Ghi đầy bằng các khối 0 đến 3 rồi mất ổ 0. Bao nhiêu khối dữ liệu phân biệt còn đọc được?",
+    "choices": ["4","2","8"],
+    "answer": 0,
+    "solution": [
+      [3,"RAID 1 ghi cùng nội dung tại hai vị trí tương ứng. Mỗi số khối xuất hiện trên cả hai ổ."],
+      [5,"Mất ổ 0 chỉ làm mất một bản sao của từng khối. Ổ 1 còn giữ các khối 0, 1, 2, 3."],
+      [6,"Đếm nội dung khác nhau được 4 khối. Dữ liệu vẫn đủ nhưng chưa còn bản dự phòng thứ hai."]
+    ],
+    "inputs": {"mode":1},
+    "step": 6
+  },
+  "395": {
+    "title": "Khôi phục chính khối chẵn lẻ",
+    "question": "Một dải RAID 5 có dữ liệu 1010, 0110, 0011 và khối chẵn lẻ bị mất. Mẫu bit nào cần ghi lại?",
+    "choices": ["1100","1111","1001"],
+    "answer": 1,
+    "solution": [
+      [2,"Bắt đầu từ 0000, XOR với 1010 được 1010."],
+      [3,"XOR tiếp 0110, hai cột giữa đổi trạng thái nên kết quả là 1100."],
+      [5,"1100 XOR 0011 = 1111. Ghi mẫu này vào vị trí chẵn lẻ để XOR cả dải bằng 0000."]
+    ],
+    "inputs": {"failed":3},
+    "step": 5
+  },
+  "396": {
+    "title": "Định vị byte gần cuối tệp",
+    "question": "Tệp lưu liên tục từ khối vật lý 2, khối dài 1 024 byte. Độ lệch 3 968 tính từ 0 nằm ở khối và vị trí nào?",
+    "choices": ["Khối 3, lệch 896","Khối 6, lệch 0","Khối 5, lệch 896"],
+    "answer": 2,
+    "solution": [
+      [0,"Chia 3 968 cho 1 024 được 3 dư 896. Cần khối logic thứ 3 tính từ 0."],
+      [1,"Vì tệp liên tục, cộng chỉ số 3 vào khối đầu 2 để được khối vật lý 5."],
+      [2,"Đọc khối 5 rồi bỏ qua 896 byte đầu. Kiểm tra 3 × 1 024 + 896 = 3 968."]
+    ],
+    "inputs": {"offset":3968},
+    "step": 2
+  },
+  "397": {
+    "title": "Phí đi theo liên kết",
+    "question": "Tệp cấp phát theo chuỗi 6 → 1 → 4 → 3, khối dài 1 024 byte. Biết khối đầu, liên kết nằm trong từng khối, chưa có bộ đệm. Cần đọc mấy khối để lấy byte ở độ lệch 3 072?",
+    "choices": ["3 khối","1 khối","4 khối"],
+    "answer": 2,
+    "solution": [
+      [0,"3 072 / 1 024 = 3, dư 0. Cần byte đầu của khối logic mang chỉ số 3."],
+      [3,"Đọc khối 6 để biết khối kế là 1. Đọc 1 thấy con trỏ tới 4, rồi đọc 4 mới tìm được 3."],
+      [5,"Phải đọc thêm khối 3 để lấy dữ liệu. Ba lượt lần theo liên kết cộng một lượt đọc đích thành 4."]
+    ],
+    "inputs": {"offset":3072},
+    "step": 5
+  },
+  "398": {
+    "title": "Đọc byte đầu cũng cần chỉ mục",
+    "question": "Khối chỉ mục số 7 lưu bảng [6, 1, 4, 3]. Chưa có khối nào trong bộ đệm. Để lấy byte ở độ lệch 0, phải đọc các khối nào theo thứ tự?",
+    "choices": ["Chỉ 6","7 rồi 6","7 rồi 1"],
+    "answer": 1,
+    "solution": [
+      [1,"Độ lệch 0 thuộc khối logic 0. Lần đọc đầu lấy bảng chỉ mục từ khối 7."],
+      [2,"Tra phần tử đầu bảng, chỉ số 0 ứng với khối vật lý 6."],
+      [3,"Lần đọc thứ hai lấy khối 6, chọn byte đầu tiên. Tổng hai khối đọc theo thứ tự 7 rồi 6."]
+    ],
+    "inputs": {"offset":0},
+    "step": 3
+  },
+  "399": {
+    "title": "Đủ khối rời nhưng thiếu dải liên tiếp",
+    "question": "Bitmap 011011101100 dùng 1 cho khối trống. Muốn cấp 4 khối liên tiếp. Dải dài nhất là bao nhiêu và có cấp được không?",
+    "choices": ["4, cấp được","7, cấp được","3, không cấp được"],
+    "answer": 2,
+    "solution": [
+      [3,"Từ trái qua phải, dải 1 đầu tiên có hai bit. Gặp 0 thì đặt lại bộ đếm."],
+      [7,"Dải giữa có ba bit 1 ở các vị trí 4, 5, 6 tính từ 0. Dải cuối chỉ có hai."],
+      [13,"Tổng 7 khối trống nhưng max(2, 3, 2) = 3 < 4. Không có dải nào phù hợp."]
+    ],
+    "inputs": {"n":4},
+    "step": 13
+  },
+  "400": {
+    "title": "Điểm cuối bảng gián tiếp đơn",
+    "question": "inode đã ở RAM có 12 con trỏ trực tiếp. Mỗi khối 4 096 byte, con trỏ 4 byte. Đọc khối logic 1 035 tính từ 0 cần loại bảng nào và bao nhiêu lần đọc đĩa khi chưa có bảng trong RAM?",
+    "choices": ["Gián tiếp đơn, 2 lần","Gián tiếp đôi, 3 lần","Trực tiếp, 1 lần"],
+    "answer": 0,
+    "solution": [
+      [0,"Một khối chỉ mục chứa 4 096 / 4 = 1 024 con trỏ. Các chỉ số trực tiếp là 0…11."],
+      [1,"Trừ 12 khỏi 1 035 được 1 023, vừa đúng mục cuối của bảng đơn."],
+      [2,"Đọc một khối bảng rồi một khối dữ liệu, tổng 2 lần. Từ chỉ số 1 036 mới cần cấp tiếp theo."]
+    ],
+    "inputs": {"i":1035},
+    "step": 2
+  },
+  "401": {
+    "title": "Bộ đệm tên giúp bỏ qua mấy bước?",
+    "question": "Mở /d1/d2/a rồi đọc khối đầu. inode gốc và kết quả tra d1 đã sẵn sàng. Mỗi tên còn lại cần đọc một khối thư mục và một inode. Tổng lượt đọc là bao nhiêu?",
+    "choices": ["7","5","4"],
+    "answer": 1,
+    "solution": [
+      [1,"Từ gốc dùng luôn kết quả của d1, không phải đọc đĩa cho tên đầu."],
+      [3,"Tra d2 trong d1 rồi lấy inode của d2, hết hai lượt. Làm tương tự cho a thêm hai lượt."],
+      [6,"Bốn lượt mới tìm tới inode tệp. Cộng một lượt lấy dữ liệu, tổng là 2 + 2 + 1 = 5."]
+    ],
+    "inputs": {"warm":1},
+    "step": 6
+  },
+  "402": {
+    "title": "Mất điện ngay trước COMMIT",
+    "question": "Dữ liệu gốc A = 2, B = 4. Hệ thống ghi giá trị mới A = 7, B = 9 vào nhật ký làm lại rồi mất điện trước COMMIT. Chưa ghi về vị trí chính. Sau phục hồi, tổng A + B là bao nhiêu?",
+    "choices": ["16","11","6"],
+    "answer": 2,
+    "solution": [
+      [2,"Hai bản ghi trong nhật ký chứa giá trị dự kiến 7 và 9. Vị trí chính vẫn giữ 2 và 4."],
+      [3,"Khi khởi động, không tìm thấy COMMIT. Giao dịch chưa hoàn tất nên không phát lại hai bản ghi."],
+      [4,"Sau khi dọn nhật ký, A = 2 và B = 4. Tổng phục hồi là 2 + 4 = 6."]
+    ],
+    "inputs": {"crash":2},
     "step": 4
   },
   "403": {
     "title": "Bị từ chối vẫn tốn thời gian",
     "question": "Yêu cầu đọc 6 KiB bị từ chối. Vào nhân mất 1 µs, kiểm tra quyền 2 µs, trở về ứng dụng 1 µs. Sau bao lâu ứng dụng nhận kết quả và được bao nhiêu byte?",
-    "choices": [
-      "4 µs và 0 byte",
-      "4 µs và 6 144 byte",
-      "0 µs và 0 byte"
-    ],
+    "choices": ["4 µs và 0 byte","4 µs và 6 144 byte","0 µs và 0 byte"],
     "answer": 0,
-    "why": "Cộng ba khoảng thời gian, ta có 1 + 2 + 1 = 4 µs. Kiểm tra quyền thất bại trước bước sao chép, nên ứng dụng nhận mã lỗi và không nhận dữ liệu.",
     "limit": "Đây là các thời gian giả định trong mô hình. Dữ liệu yêu cầu lớn hơn cũng không làm phát sinh bước sao chép nếu bị từ chối ngay.",
-    "inputs": {
-      "size": 6,
-      "deny": 1
-    },
-    "step": 3
+    "inputs": {"size":6,"deny":1},
+    "step": 3,
+    "solution": [
+      [1,"Chuyển từ ứng dụng vào nhân mất 1 µs. Đây mới là chi phí bắt đầu cuộc gọi đọc."],
+      [2,"Kiểm tra quyền tốn thêm 2 µs. Đến mốc 3 µs, nhân từ chối yêu cầu trước khi chép 6 KiB."],
+      [3,"Trở về ứng dụng mất 1 µs nữa. Tổng 1 + 2 + 1 = 4 µs, ứng dụng nhận mã lỗi và 0 byte dữ liệu."]
+    ]
+  },
+  "404": {
+    "title": "Phát hiện đúng giờ vẫn tốn CPU",
+    "question": "Thăm dò mỗi 1 ms từ t = 1, mỗi lần tốn 20 µs CPU. Thiết bị xong đúng t = 7 ms, xử lý một ngắt mất 50 µs. Chọn ngắt tiết kiệm bao nhiêu thời gian CPU?",
+    "choices": ["90 µs","140 µs","70 µs"],
+    "answer": 0,
+    "solution": [
+      [4,"Tới t = 4 đã thăm dò bốn lượt nhưng thiết bị vẫn bận."],
+      [7,"Lượt thứ bảy nhận kết quả đúng hạn. Tổng CPU dùng cho thăm dò là 7 × 20 = 140 µs."],
+      [8,"Xử lý bằng một ngắt chỉ cần 50 µs. Chênh lệch CPU là 140 − 50 = 90 µs, dù lần thăm dò cuối không bị trễ."]
+    ],
+    "inputs": {"h":1},
+    "step": 8
   },
   "405": {
     "title": "Khối nhỏ có đáng dùng DMA?",
     "question": "Cần chép 128 byte. CPU tự chép tốn 2 chu kỳ cho mỗi từ 4 byte. Phương án DMA tốn 40 chu kỳ thiết lập và 20 chu kỳ xử lý hoàn tất. Tiết kiệm được bao nhiêu chu kỳ CPU?",
-    "choices": [
-      "32 chu kỳ",
-      "60 chu kỳ",
-      "4 chu kỳ"
-    ],
+    "choices": ["32 chu kỳ","60 chu kỳ","4 chu kỳ"],
     "answer": 2,
-    "why": "Có 128 chia 4 bằng 32 từ. CPU tự chép tốn 32 nhân 2 bằng 64 chu kỳ. DMA cần 40 cộng 20 bằng 60 chu kỳ CPU. Chênh lệch là 4.",
     "limit": "Phép tính xét thời gian CPU bận. Muốn so thời gian hoàn tất toàn bộ, còn phải tính tốc độ thiết bị và thời gian truyền trên bus.",
-    "inputs": {
-      "b": 128
-    },
+    "inputs": {"b":128},
+    "step": 3,
+    "solution": [
+      [1,"128 / 4 = 32 từ. CPU tự chép mất 32 × 2 = 64 chu kỳ."],
+      [2,"DMA cần 40 chu kỳ CPU để thiết lập. Bộ điều khiển đảm nhiệm phần chuyển dữ liệu."],
+      [3,"Cộng 20 chu kỳ báo xong được 60 chu kỳ CPU cho DMA. Khoản tiết kiệm là 64 − 60 = 4 chu kỳ."]
+    ]
+  },
+  "406": {
+    "title": "Đừng lấy nhầm PC của B",
+    "question": "A bị tạm dừng với PC = 104. B tiếp tục từ PC = 208, chạy 4 lệnh tuần tự dài 4 byte. Mỗi lần lưu hoặc nạp ngữ cảnh tốn 3 µs. Quay lại A, PC và tổng phí chuyển là gì?",
+    "choices": ["224 và 12 µs","104 và 12 µs","104 và 6 µs"],
+    "answer": 1,
+    "solution": [
+      [1,"Lưu PC = 104 vào khối điều khiển của A rồi khôi phục B. Hai thao tác tốn 6 µs."],
+      [4,"B chạy bốn lệnh, PC riêng của B tới 208 + 4 × 4 = 224. PC đã lưu của A không đổi."],
+      [5,"Lưu B rồi khôi phục A tốn thêm 6 µs. CPU trở lại 104 với tổng phí 12 µs."]
+    ],
+    "inputs": {"n":4},
+    "step": 5
+  },
+  "407": {
+    "title": "Đếm tiến trình mới sinh",
+    "question": "Bắt đầu với một tiến trình. Trong ba vòng, mọi tiến trình đang có gọi fork thành công một lần. Sau đó một tiến trình con gọi exec. Tổng số tiến trình mới được tạo là bao nhiêu?",
+    "choices": ["8","9","7"],
+    "answer": 2,
+    "solution": [
+      [2,"Vòng đầu tạo 1 con, vòng hai tạo 2 con. Khi đó có 4 tiến trình đang chạy."],
+      [4,"Vòng ba tạo thêm 4 con. exec thay chương trình trong một tiến trình đang có và giữ nguyên PID."],
+      [5,"Số mới sinh là 1 + 2 + 4 = 7. Sau khi các con kết thúc và được thu trạng thái, chỉ còn tiến trình gốc."]
+    ],
+    "inputs": {"r":3},
+    "step": 5
+  },
+  "408": {
+    "title": "Tám lõi chia nhau phần nào?",
+    "question": "Một luồng chạy hết 100 ms, 80% công việc chia đều được cho 8 lõi. Bỏ qua chi phí điều phối. Thời gian mới và hệ số tăng tốc bằng bao nhiêu?",
+    "choices": ["12,5 ms, 8 lần","30 ms, khoảng 3,33 lần","10 ms, 10 lần"],
+    "answer": 1,
+    "solution": [
+      [1,"Phần bắt buộc chạy tuần tự là 100 × (1 − 0,8) = 20 ms."],
+      [2,"Chia 80 ms còn lại cho 8 lõi được 10 ms. Cộng phần tuần tự, thời gian mới là 30 ms."],
+      [3,"So với một lõi, hệ số tăng tốc bằng 100 / 30 ≈ 3,33. Số lõi chỉ tác động đến phần có thể chia."]
+    ],
+    "inputs": {"n":8},
+    "step": 3
+  },
+  "409": {
+    "title": "Đánh thức đầu ghi của ống",
+    "question": "Ống rỗng chứa tối đa 5 byte. Bên gửi chuyển 8 byte theo từng phần, điền đầy rồi chờ. Bên nhận lấy 4 byte một lần. Sau khi gửi nốt, còn bao nhiêu byte trong ống?",
+    "choices": ["1 byte","4 byte","5 byte"],
+    "answer": 1,
+    "solution": [
+      [1,"Ghi được 5 byte thì ống đầy, bên gửi còn 8 − 5 = 3 byte chưa chuyển."],
+      [2,"Lấy ra 4 byte, còn 1 byte trong ống và 4 chỗ trống."],
+      [3,"Bên gửi đưa nốt 3 byte vào, tổng trong ống là 1 + 3 = 4. Kiểm tra 4 đã đọc cộng 4 còn lại bằng 8."]
+    ],
+    "inputs": {"m":4},
+    "step": 3
+  },
+  "410": {
+    "title": "Chi phí thiết lập cho một lần gửi",
+    "question": "Truyền một thông điệp 2 KiB. Ống chép hai lần ở 1 KiB/µs, vùng chung tốn 6 µs tạo và 1 µs đồng bộ. Nếu chỉ tính chi phí này, cách nào nhanh hơn và bao nhiêu?",
+    "choices": ["Vùng chung nhanh hơn 3 µs","Ống nhanh hơn 3 µs","Ống nhanh hơn 5 µs"],
+    "answer": 1,
+    "solution": [
+      [0,"Mỗi bản sao 2 KiB cần 2 µs. Hai lần sao chép qua ống mất 4 µs."],
+      [2,"Vùng chung dùng một khung cho cả hai tiến trình nhưng vẫn trả 6 + 1 = 7 µs cho lần đầu."],
+      [3,"So sánh 7 với 4, ống tiết kiệm 3 µs. Khi gửi nhiều lần có thể chia nhỏ chi phí tạo vùng trên mỗi thông điệp."]
+    ],
+    "inputs": {"n":1},
     "step": 3
   },
   "411": {
     "title": "Tính thời gian chờ trung bình",
     "question": "P1, P2, P3 đến ở các mốc 0, 1, 2 ms và cần lần lượt 4, 3, 1 ms CPU. Chạy theo FCFS, thời gian chờ trung bình là bao nhiêu?",
-    "choices": [
-      "4 ms",
-      "3,67 ms",
-      "Khoảng 2,67 ms"
-    ],
+    "choices": ["4 ms","3,67 ms","Khoảng 2,67 ms"],
     "answer": 2,
-    "why": "P1 bắt đầu ở 0, P2 ở 4, P3 ở 7. Trừ thời điểm đến tương ứng, ba thời gian chờ là 0, 3, 5 ms. Trung bình bằng 8 chia 3, xấp xỉ 2,67 ms.",
     "limit": "Ở đây mỗi việc chỉ có một đợt chạy, không có ngắt hay chi phí chuyển ngữ cảnh. Khi có nhiều đợt chạy phải cộng mọi khoảng chờ trong hàng sẵn sàng.",
-    "inputs": {
-      "burst": 4
-    },
-    "step": 9
+    "inputs": {"burst":4},
+    "step": 9,
+    "solution": [
+      [4,"P1 đến lúc 0, bắt đầu ngay và chạy đến 4. Thời gian chờ bằng 0."],
+      [7,"P2 đến lúc 1, bắt đầu lúc 4, chờ 4 − 1 = 3 ms và chạy xong ở 7."],
+      [9,"P3 chờ từ 2 đến 7, tức 5 ms. Trung bình (0 + 3 + 5) / 3 = 8 / 3 ≈ 2,67 ms."]
+    ]
+  },
+  "412": {
+    "title": "Tiến trình ngắn đến muộn",
+    "question": "SJF không ngắt. P1, P2, P3 đến lúc 0, 1, 2 ms và cần 8, 3, 1 ms. Không tính phí chuyển. Thời gian chờ trung bình là bao nhiêu?",
+    "choices": ["4,67 ms","2 ms","5,33 ms"],
+    "answer": 0,
+    "solution": [
+      [8,"Lúc 0 chỉ P1 sẵn sàng nên chạy liền 8 ms, chờ 0. Hai tiến trình đến sau không thể ngắt P1."],
+      [9,"Tại 8, chọn P3 vì cần 1 ms. P3 chờ 8 − 2 = 6 ms rồi kết thúc ở 9."],
+      [13,"P2 bắt đầu lúc 9 nên chờ 9 − 1 = 8 ms. Trung bình (0 + 6 + 8) / 3 ≈ 4,67 ms."]
+    ],
+    "inputs": {"burst":8},
+    "step": 13
+  },
+  "413": {
+    "title": "Tiến trình ưu tiên chen ngang",
+    "question": "P1, P2, P3 đến ở 0, 1, 2 ms, cần 6, 3, 1 ms và có mức 2, 3, 1. Số nhỏ ưu tiên cao, cho ngắt và bỏ qua phí đổi việc. Chờ trung bình là bao nhiêu?",
+    "choices": ["2 ms","2,33 ms","3,33 ms"],
+    "answer": 1,
+    "solution": [
+      [3,"P2 ưu tiên thấp hơn P1 nên phải đợi. P3 đến ở 2 có ưu tiên cao nhất, chạy ngay từ 2 đến 3."],
+      [7,"P1 tiếp tục 4 ms còn lại và xong lúc 7. P1 chờ 1 ms, P3 không chờ."],
+      [11,"P2 bắt đầu lúc 7 nên chờ 7 − 1 = 6 ms. Trung bình bằng (1 + 6 + 0) / 3 ≈ 2,33 ms."]
+    ],
+    "inputs": {"preempt":1},
+    "step": 11
+  },
+  "414": {
+    "title": "Đợi đủ kỳ mới được nâng hạng",
+    "question": "P1 giữ CPU tới mốc 6. P2 đến lúc 1 với mức 3, P3 đến lúc 2 với mức 1 và cần 1 ms. Cứ đủ 6 ms chờ thì mức giảm 1, thấp nhất 1 và ưu tiên số nhỏ. P2 bắt đầu lúc nào và với mức nào?",
+    "choices": ["6 ms, mức 2","7 ms, mức 3","7 ms, mức 2"],
+    "answer": 2,
+    "solution": [
+      [6,"Tại 6, P2 chỉ đợi 6 − 1 = 5 ms, chưa đủ một kỳ. Mức của P2 vẫn là 3."],
+      [7,"P3 có mức 1 nên được chạy từ 6 tới 7, hoàn tất sau 1 ms."],
+      [8,"Tại 7, P2 vừa đợi tròn 6 ms, được nâng từ 3 lên mức 2 rồi bắt đầu chạy."]
+    ],
+    "inputs": {"period":6},
+    "step": 8
+  },
+  "415": {
+    "title": "Chọn theo tỉ số phản hồi",
+    "question": "HRRN ra quyết định ở t = 3 ms. P2 đến lúc 1 cần 3 ms, P3 đến lúc 2 cần 1 ms. Tỉ số (chờ + chạy) / chạy chọn ai và P2 chờ tổng cộng bao lâu?",
+    "choices": ["P2, P2 chờ 2 ms","P3, P2 chờ 4 ms","P3, P2 chờ 3 ms"],
+    "answer": 2,
+    "solution": [
+      [3,"P2 chờ 2 ms nên tỉ số là (2 + 3) / 3 ≈ 1,67. P3 chờ 1 ms nên tỉ số là (1 + 1) / 1 = 2."],
+      [4,"Chọn tỉ số lớn hơn. P3 chạy ngay từ 3 đến 4."],
+      [8,"P2 bắt đầu ở 4, trừ lúc đến 1 được tổng chờ 3 ms. Thời lượng 3 ms của chính P2 không tính vào chờ."]
+    ],
+    "inputs": {"burst":3},
+    "step": 8
+  },
+  "416": {
+    "title": "Độ trễ tới lượt đầu",
+    "question": "Dùng hàng đợi cố định MLQ. P1, P2, P3 đến ở 0, 1, 2 ms. P1 ở hàng thấp chạy trọn lát 0–2. Hàng cao chạy P2 rồi P3, mỗi lượt 1 ms. Thời gian phản hồi trung bình là bao nhiêu?",
+    "choices": ["2,33 ms","0,67 ms","1,33 ms"],
+    "answer": 1,
+    "solution": [
+      [2,"P1 nhận CPU ngay, phản hồi 0. P2 tới giữa lát và chờ đến 2, tức 1 ms."],
+      [4,"P3 có lượt đầu từ 3 đến 4. Trừ lúc đến 2, độ trễ phản hồi là 1 ms."],
+      [11,"Chỉ dùng thời điểm chạy đầu tiên. Trung bình (0 + 1 + 1) / 3 ≈ 0,67 ms, các lần chờ sau được tính riêng."]
+    ],
+    "inputs": {"fixed":1},
+    "step": 11
+  },
+  "417": {
+    "title": "Đo sai lệch sau một dãy vé",
+    "question": "P1 giữ vé 0, 1, 2 trong 10 vé đồng khả năng. Kết quả 12 lượt, mỗi lượt 1 ms, là 0, 2, 5, 9, 0, 4, 0, 3, 3, 8, 7, 0. Thời gian P1 chạy trừ kỳ vọng bằng bao nhiêu?",
+    "choices": ["+1,4 ms","−1,4 ms","+2 ms"],
+    "answer": 0,
+    "solution": [
+      [5,"Trong 5 lượt đầu, vé 0, 2, 0 thuộc P1. Đã nhận 3 ms."],
+      [12,"Bảy lượt sau có thêm hai vé 0. Vé số 3 thuộc P2 nên tổng của P1 là 5 ms."],
+      [13,"Kỳ vọng là 12 × 3 / 10 = 3,6 ms. Sai lệch thực trừ kỳ vọng bằng 5 − 3,6 = +1,4 ms."]
+    ],
+    "inputs": {"seed":2},
+    "step": 13
+  },
+  "418": {
+    "title": "Bước nhảy bằng nhau",
+    "question": "Hai tiến trình có 5 vé mỗi bên, pass ban đầu 0. Mỗi lượt chọn pass nhỏ nhất, hòa chọn P1, rồi tăng pass của bên chạy thêm 210 / số vé. Sau 12 lượt 1 ms, mỗi bên có bao nhiêu lượt?",
+    "choices": ["7 và 5","6 và 6","12 và 0"],
+    "answer": 1,
+    "solution": [
+      [2,"Mỗi bước nhảy bằng 210 / 5 = 42. P1 chạy trước, sau đó P2 có pass nhỏ hơn nên được chọn."],
+      [12,"Cứ hết một cặp, hai pass lại bằng nhau. Sau 6 cặp, cả hai đạt 6 × 42 = 252."],
+      [13,"Mỗi cặp có đúng một lượt mỗi bên. Với 12 lượt, P1 và P2 đều nhận 6 ms."]
+    ],
+    "inputs": {"tickets":5},
+    "step": 13
+  },
+  "419": {
+    "title": "Thời gian ảo của hai luồng",
+    "question": "P1, P2 có trọng số 8 và 2. Thời gian ảo ban đầu 0, mỗi lượt tăng 1 / trọng số. Chọn bên có thời gian ảo nhỏ hơn, hòa chọn P1. Ai chạy ở lượt 6?",
+    "choices": ["P2 vì mới chạy một lượt","P1 vì trước lượt 6 cả hai bằng 0,5","P1 vì P2 đã bằng 1"],
+    "answer": 1,
+    "solution": [
+      [2,"P1 chạy đầu, tăng lên 1/8. Lượt hai P2 chạy và tăng lên 1/2."],
+      [5,"P1 thấp hơn nên nhận lượt 3, 4, 5. Khi đó P1 đạt 4/8 = 0,5, bằng P2."],
+      [6,"Ở đầu lượt 6 hai thời gian ảo hòa nhau. Theo quy tắc đã cho, chọn P1 rồi mới tăng lên 0,625."]
+    ],
+    "inputs": {"tickets":8},
+    "step": 6
+  },
+  "420": {
+    "title": "Phân biệt cận đủ và quá tải",
+    "question": "Hai việc tuần hoàn cần 2 ms mỗi 5 ms và 3 ms mỗi 7 ms, hạn bằng chu kỳ. Với RMS, tải có vượt cận đủ 2(√2 − 1) ≈ 82,84% và có trễ hạn nào tới mốc 14 không?",
+    "choices": ["Không vượt, chưa trễ","Vượt cận đủ, chưa trễ hạn","Vượt cận đủ, chắc chắn trễ"],
+    "answer": 1,
+    "solution": [
+      [0,"Tải bằng 2/5 + 3/7 = 29/35 ≈ 82,86%, nhỉnh hơn cận đủ."],
+      [7,"T1 ưu tiên cao hơn, chạy 0–2 và 5–7. T2 dùng 2–5 nên cả hai hạn ở 5 và 7 đều kịp."],
+      [15,"T2 chạy tiếp 7–10, T1 từ 10–12. Bốn hạn 5, 7, 10, 14 đều kịp. Vượt cận đủ chưa chứng minh sẽ trễ."]
+    ],
+    "inputs": {"c2":3},
+    "step": 15
+  },
+  "421": {
+    "title": "Quan sát ngắn có đủ kết luận?",
+    "question": "EDF chạy hai tác vụ cần 2 ms mỗi 5 ms và 5 ms mỗi 7 ms, hạn bằng chu kỳ. Hết 14 ms chưa trễ hạn. Có thể bảo đảm chạy mãi trên một lõi không?",
+    "choices": ["Có, vì đã kịp bốn hạn","Không, tải dài hạn vượt 100%","Có, vì EDF luôn khả thi"],
+    "answer": 1,
+    "solution": [
+      [0,"Tính tải 2/5 + 5/7 = 39/35 ≈ 1,1143, lớn hơn năng lực một CPU."],
+      [14,"Tới 14 ms mới có hai hạn của mỗi việc. Nhu cầu đã tới hạn bằng 2 × 2 + 2 × 5 = 14 ms nên vẫn có thể vừa kịp."],
+      [15,"Trong 35 ms phải xử lý 7 × 2 + 5 × 5 = 39 ms. Thiếu 4 ms, vì thế quan sát bốn hạn đầu chưa bảo đảm lịch lâu dài."]
+    ],
+    "inputs": {"c2":5},
+    "step": 15
+  },
+  "422": {
+    "title": "Đạt cận dưới trên hai lõi",
+    "question": "Bốn việc độc lập tốn 6, 3, 2, 1 ms. Lần lượt giao việc dài nhất còn lại cho lõi có tổng tải thấp nhất trên hai lõi bằng nhau. Khi nào mọi việc xong?",
+    "choices": ["6 ms","7 ms","12 ms"],
+    "answer": 0,
+    "solution": [
+      [2,"Lõi 1 nhận 6 ms, lõi 2 nhận 3 ms. Tải hiện là (6, 3)."],
+      [4,"Việc 2 ms vào lõi 2, tải thành (6, 5). Việc 1 ms cũng vào lõi 2 nên hai tải bằng 6."],
+      [5,"Mốc xong là max(6, 6) = 6 ms. Cận dưới từ tổng công việc 12 / 2 = 6 ms cũng đạt được."]
+    ],
+    "inputs": {"lpt":1},
+    "step": 5
+  },
+  "423": {
+    "title": "Chọn đúng bộ ba quyền",
+    "question": "Tệp Unix có mode 640, không áp dụng ACL hay đặc quyền. Chủ tệp yêu cầu ghi. Dùng chữ số nào và kết quả là gì?",
+    "choices": ["6, được ghi","4, bị từ chối","0, bị từ chối"],
+    "answer": 0,
+    "solution": [
+      [1,"Ba chữ số 6, 4, 0 lần lượt cho chủ, nhóm và người khác. Chọn 6 vì người gọi là chủ."],
+      [2,"Ghi có mặt nạ 2, tương ứng 010₂. Giá trị 6 viết nhị phân là 110₂."],
+      [3,"110₂ AND 010₂ = 010₂ khác 0. Chủ được phép ghi dù nhóm chỉ được đọc."]
+    ],
+    "inputs": {"who":1},
+    "step": 3
+  },
+  "424": {
+    "title": "Hai lần dịch một địa chỉ",
+    "question": "Trang 1 024 byte. Địa chỉ ảo 2 053 của khách thuộc trang ánh xạ tới khung khách 3, khung này lại trỏ tới khung chủ 1. Địa chỉ trên máy chủ bằng bao nhiêu?",
+    "choices": ["3 077","2 053","1 029"],
+    "answer": 2,
+    "solution": [
+      [1,"Tách 2 053 = 2 × 1 024 + 5. Lần dịch đầu cho địa chỉ khách 3 × 1 024 + 5 = 3 077."],
+      [2,"Lần dịch thứ hai dùng khung khách 3 làm chỉ số, lấy ra khung chủ 1."],
+      [3,"Giữ độ lệch 5 qua cả hai lần dịch. Địa chỉ cuối bằng 1 × 1 024 + 5 = 1 029."]
+    ],
+    "inputs": {"h":1},
+    "step": 3
+  },
+  "425": {
+    "title": "Hạn mức dùng chung nhiều lõi",
+    "question": "Một cgroup có hạn mức 120 ms CPU mỗi chu kỳ 100 ms. Ba luồng bận liên tục chạy song song trên 3 lõi ngay đầu chu kỳ. Nhóm bị chặn bao lâu trước kỳ tiếp?",
+    "choices": ["60 ms","0 ms","40 ms"],
+    "answer": 0,
+    "solution": [
+      [1,"Mỗi mili giây thực, ba lõi cộng lại dùng 3 ms CPU từ cùng hạn mức."],
+      [2,"Ngân sách hết sau 120 / 3 = 40 ms thực. Lúc đó cả ba luồng đều phải đợi."],
+      [3,"Chu kỳ kéo dài 100 ms nên thời gian bị chặn là 100 − 40 = 60 ms."]
+    ],
+    "inputs": {"q":120,"n":3},
+    "step": 3
   },
   "426": {
     "title": "Đọc lại sau khi bị đẩy khỏi bộ đệm",
     "question": "Hai lần đọc cùng khối, lần đầu chưa có trong bộ đệm và khối bị đẩy ra trước lần thứ hai. Mỗi lần tra và chép mất tổng cộng 30 µs. Mỗi lần đọc đĩa cần 3 ms. Hai lần đọc tốn bao lâu?",
-    "choices": [
-      "3 060 µs",
-      "6 060 µs",
-      "6 000 µs"
-    ],
+    "choices": ["3 060 µs","6 060 µs","6 000 µs"],
     "answer": 1,
-    "why": "Cả hai lần đều phải đọc đĩa vì khối không còn trong bộ đệm. Đổi 3 ms thành 3 000 µs, cộng 30 µs được 3 030 µs mỗi lần. Nhân đôi được 6 060 µs.",
     "limit": "Chọn giữ khối trong bộ đệm để kiểm tra lần đọc thứ hai. Khi trúng, chỉ còn phần tra và chép của ví dụ.",
-    "inputs": {
-      "ms": 3,
-      "evict": 1
-    },
-    "step": 7
+    "inputs": {"ms":3,"evict":1},
+    "step": 7,
+    "solution": [
+      [3,"Lần đầu trượt bộ đệm. Đổi 3 ms thành 3 000 µs rồi cộng 30 µs tra và chép được 3 030 µs."],
+      [4,"Khối vừa đọc đã bị đẩy ra. Đọc đúng địa chỉ cũ vẫn phải chờ thiết bị lần thứ hai."],
+      [7,"Lần sau tốn thêm 3 030 µs. Tổng 2 × 3 030 = 6 060 µs, trong đó 6 000 µs là chờ đĩa."]
+    ]
+  },
+  "427": {
+    "title": "Số lần đổi CPU thực tế",
+    "question": "Round Robin có thứ tự các lượt P1, P2, P3, P1, P2, P1 dài 2, 2, 1, 2, 1, 2 ms. Mỗi lần đổi tiến trình mất 1 ms, lần cấp đầu miễn phí. Bao lâu thì xong?",
+    "choices": ["15 ms","16 ms","10 ms"],
+    "answer": 0,
+    "solution": [
+      [3,"P1 dùng 2 ms đầu, chuyển sang P2 mất thêm 1 ms. Chỉ tính phí ở ranh giới hai lượt khác tiến trình."],
+      [13,"Có 6 lượt và 5 ranh giới phải đổi việc, tổng chi phí là 5 ms."],
+      [16,"Thời gian chạy hữu ích 2 + 2 + 1 + 2 + 1 + 2 = 10 ms. Cộng 5 ms được 15 ms."]
+    ],
+    "inputs": {"cost":1},
+    "step": 16
+  },
+  "528": {
+    "title": "Hai lần mở cùng một tệp",
+    "question": "Sau fork, cha và con mở riêng tệp ABCD, đều bắt đầu từ vị trí 0. Cha đọc 3 byte, con đọc 2 byte rồi cha đọc thêm 1 byte. Lần cuối cha nhận gì và vị trí của con là bao nhiêu?",
+    "choices": ["Hết tệp và 4","D và 2","C và 3"],
+    "answer": 1,
+    "solution": [
+      [1,"Cha lấy ABC nên vị trí của cha chuyển từ 0 đến 3."],
+      [2,"Con có mô tả mở riêng, đọc AB từ đầu. Vị trí con là 2, cha vẫn ở 3."],
+      [3,"Byte chỉ số 3 là D. Cha tiến tới 4, còn vị trí của con vẫn là 2."]
+    ],
+    "inputs": {"own":1},
+    "step": 3
+  },
+  "529": {
+    "title": "Không gộp tín hiệu thời gian thực",
+    "question": "Chặn một tín hiệu thời gian thực, gửi thành công 4 lần rồi bỏ chặn. Hàng chờ đủ chỗ và trình xử lý chạy xong mọi lần. Có bao nhiêu lần xử lý?",
+    "choices": ["4","1","0"],
+    "answer": 0,
+    "solution": [
+      [4,"Mỗi lần gửi xếp một bản riêng. Sau lần thứ tư có 4 bản chờ, chưa lần nào được xử lý."],
+      [5,"Bỏ chặn cho phép lấy từng bản khỏi hàng. Xử lý một bản làm số đang chờ giảm một."],
+      [9,"Lấy đủ 4 bản thì hàng rỗng và bộ đếm xử lý bằng 4. Tín hiệu chuẩn cùng loại khi bị chặn có thể bị gộp."]
+    ],
+    "inputs": {"rt":1},
+    "step": 9
+  },
+  "530": {
+    "title": "Mất thông báo trước khi ngủ",
+    "question": "B thấy khóa đang bận. A mở khóa và gọi WAKE trước khi B vào hàng, B sau đó ngủ mà không kiểm tra lại. Nếu không có ai khác, trạng thái cuối là gì?",
+    "choices": ["Khóa rảnh, B vẫn ngủ","Khóa bận, B đang chạy","Khóa rảnh, B đã được gọi dậy"],
+    "answer": 0,
+    "solution": [
+      [0,"Quan sát ban đầu của B là 1, nhưng việc quan sát và vào hàng chưa gắn liền với nhau."],
+      [1,"A đặt khóa về 0 và WAKE khi hàng đang trống. Không có thông báo lưu sẵn cho người đến sau."],
+      [3,"B ngủ dựa trên dữ liệu cũ, không ai sẽ gọi dậy. FUTEX_WAIT kiểm tra giá trị khi chuẩn bị chờ để tránh trường hợp này."]
+    ],
+    "inputs": {"blind":1},
+    "step": 3
+  },
+  "531": {
+    "title": "Trang còn trống có trả được chưa?",
+    "question": "Slab dùng trang 256 byte, đối tượng 48 byte căn 16, bỏ qua siêu dữ liệu. Cấp 5 đối tượng rồi trả một. Còn mấy trang giữ lại và bao nhiêu ô đang dùng?",
+    "choices": ["0 trang, 4 ô","2 trang, 4 ô","1 trang, 4 ô"],
+    "answer": 2,
+    "solution": [
+      [0,"48 đã chia hết cho 16 nên mỗi ô 48 byte. Một trang chứa ⌊256 / 48⌋ = 5 ô, dư 16 byte cuối."],
+      [5,"Cấp 5 đối tượng dùng 240 byte, vừa đủ số ô của một trang."],
+      [6,"Trả một ô còn 4 đối tượng sống. Trang chưa rỗng nên không thể trả cả trang, vẫn giữ 1 trang."]
+    ],
+    "inputs": {"size":48},
+    "step": 6
+  },
+  "532": {
+    "title": "Xóa tên cuối cùng",
+    "question": "A và B là hai liên kết cứng duy nhất tới một inode. Không ai đang mở tệp. Xóa A rồi B. Lúc nào có thể thu hồi dữ liệu?",
+    "choices": ["Ngay sau khi xóa A","Ngay sau khi xóa B","Chỉ sau khi khởi động lại"],
+    "answer": 1,
+    "solution": [
+      [0,"A và B cùng trỏ một inode, số tên cứng ban đầu là 2."],
+      [2,"Xóa A còn 1 tên, vẫn truy cập được nội dung qua B."],
+      [3,"Xóa B đưa số tên về 0. Vì số tham chiếu mở cũng bằng 0, có thể thu hồi từ lúc này."]
+    ],
+    "inputs": {"closed":1},
+    "step": 3
+  },
+  "533": {
+    "title": "Ghi riêng lên tệp ánh xạ",
+    "question": "Hai tiến trình ánh xạ tệp ban đầu chứa 7. A dùng MAP_PRIVATE và ghi 12. B chỉ đọc từ trang tệp. Sau đồng bộ, A, B và tệp lần lượt thấy gì?",
+    "choices": ["12, 12, 12","12, 7, 12","12, 7, 7"],
+    "answer": 2,
+    "solution": [
+      [1,"A ghi qua ánh xạ riêng làm phát sinh bản sao chứa 12. Trang tệp gốc vẫn là 7."],
+      [2,"B đọc trang tệp chứ không truy cập bản sao của A, nên B nhận 7."],
+      [3,"Đồng bộ trang tệp không đẩy thay đổi riêng vào tệp. Ba giá trị theo thứ tự là 12, 7, 7."]
+    ],
+    "inputs": {"priv":1},
+    "step": 3
   },
   "534": {
     "title": "Khi nào nên dừng đọc?",
     "question": "Một socket không chặn có sẵn 6 byte và không nhận thêm dữ liệu. Dùng epoll theo cạnh, đọc tối đa 4 byte mỗi lần đến khi gặp EAGAIN. Có mấy lần gọi đọc?",
-    "choices": [
-      "1 lần",
-      "2 lần",
-      "3 lần"
-    ],
+    "choices": ["1 lần","2 lần","3 lần"],
     "answer": 2,
-    "why": "Lần đầu nhận 4 byte, lần thứ hai nhận 2 byte. Lần thứ ba nhận EAGAIN vì tạm thời không còn byte nào để đọc.",
     "limit": "Socket trong bài vẫn mở. Cuối luồng và lỗi thật phải được xử lý riêng. Nếu dữ liệu cũ chưa đọc hết, chờ cạnh mới có thể khiến chương trình bỏ lỡ công việc.",
-    "inputs": {
-      "edge": 1,
-      "drain": 1,
-      "n": 4
-    },
-    "step": 4
+    "inputs": {"edge":1,"drain":1,"n":4},
+    "step": 4,
+    "solution": [
+      [2,"Nhận một thông báo sẵn sàng. Lần đọc đầu lấy tối đa 4 byte nên còn 6 − 4 = 2 byte."],
+      [3,"Lần đọc thứ hai chỉ lấy được 2 byte. Bộ đệm đã hết dữ liệu, socket vẫn mở."],
+      [4,"Gọi đọc lần ba để kiểm tra, nhận EAGAIN. Có 2 lần trả dữ liệu và 1 lần báo tạm hết, tổng 3 lần."]
+    ]
   }
 }

@@ -2,136 +2,1400 @@
   "1": {
     "title": "Đọc các bit đang bật",
     "question": "Byte 1010 0101 có giá trị bao nhiêu khi được coi là số nguyên không dấu?",
-    "choices": [
-      "165",
-      "155",
-      "−91"
-    ],
+    "choices": ["165","155","−91"],
     "answer": 0,
-    "why": "Đếm vị trí từ phải sang trái, bắt đầu từ 0. Các bit 7, 5, 2 và 0 đóng góp 128, 32, 4 và 1. Cộng lại được 165.",
     "limit": "Cùng byte này nếu đọc theo bù hai 8 bit sẽ là 165 trừ 256, tức −91. Cần biết cách diễn giải trước khi tính.",
-    "inputs": {
-      "v": 165
-    },
-    "step": 9
+    "inputs": {"v":165},
+    "step": 9,
+    "solution": [
+      [1,"Đánh số bit từ phải qua trái, bắt đầu từ 0. Bit 7 đóng góp 2⁷ = 128."],
+      [3,"Bit 6 tắt, bit 5 bật. Hai nhóm bên trái cho 128 + 32 = 160."],
+      [9,"Nửa phải 0101 đóng góp 2² + 2⁰ = 5. Cộng hai phần được 165."]
+    ]
   },
   "2": {
     "title": "Lệnh trừ có làm PC lùi lại?",
     "question": "PC đang ở 0x108. CPU thực thi sub x3, x1, x2 với x1 = 5 và x2 = 3. Sau khi ghi kết quả, cặp x3 và PC là gì?",
-    "choices": [
-      "2 và 0x104",
-      "2 và 0x10C",
-      "8 và 0x10C"
-    ],
+    "choices": ["2 và 0x104","2 và 0x10C","8 và 0x10C"],
     "answer": 1,
-    "why": "Khối số học trừ 3 khỏi 5 nên ghi 2 vào x3. Đây là lệnh tuần tự dài 4 byte trong RV32I. Cộng 4 vào 0x108 được 0x10C.",
     "limit": "Nếu là lệnh nhảy hoặc nhánh được chọn, CPU còn phải tính địa chỉ đích. Quy tắc tăng 4 áp dụng cho lệnh tuần tự 32 bit trong bài.",
-    "inputs": {
-      "op": 1,
-      "start": 1
-    },
-    "step": 4
+    "inputs": {"op":1,"start":1},
+    "step": 4,
+    "solution": [
+      [1,"Giải mã sub x3, x1, x2. Lệnh đọc x1 và x2, còn x3 là đích."],
+      [3,"ALU tính 5 − 3 = 2. Phép trừ tác động lên dữ liệu trong thanh ghi."],
+      [4,"Ghi x3 = 2. Đây là lệnh tuần tự dài 4 byte nên PC tăng từ 0x108 lên 0x10C."]
+    ]
   },
   "3": {
     "title": "Ghi vào thanh ghi x0",
     "question": "Ban đầu x1 = 9, x2 = −4. Sau lệnh add x0, x1, x2 trên RISC-V, khi đọc x0 ta nhận được bao nhiêu?",
-    "choices": [
-      "5",
-      "−4",
-      "0"
-    ],
+    "choices": ["5","−4","0"],
     "answer": 2,
-    "why": "Bộ cộng cho 9 cộng âm 4 bằng 5. Thanh ghi đích là x0 nên lần ghi bị bỏ qua. Mọi lần đọc x0 vẫn trả về 0.",
     "limit": "Chuyển đích sang x3 trong mô hình để phân biệt kết quả ở bộ cộng với kết quả được lưu vào thanh ghi.",
-    "inputs": {
-      "a": 9,
-      "b": -4,
-      "zero": 1
-    },
-    "step": 1
+    "inputs": {"a":9,"b":-4,"zero":1},
+    "step": 2,
+    "solution": [
+      [0,"Đọc hai toán hạng x1 = 9 và x2 = −4. Thanh ghi nhận kết quả là x0."],
+      [1,"Tính tổng có dấu 9 + (−4) = 5 ở bộ cộng."],
+      [2,"RISC-V bỏ lần ghi vào x0. Kết quả tại ALU là 5 nhưng giá trị đọc từ x0 vẫn bằng 0."]
+    ]
   },
   "4": {
     "title": "Byte nào ở địa chỉ thấp hơn?",
     "question": "Lệnh sw lưu số 513 tại địa chỉ 0x100 cộng 8 trên máy little-endian. Hai byte ở 0x108 và 0x109, theo đúng thứ tự địa chỉ, là gì?",
-    "choices": [
-      "01 rồi 02",
-      "02 rồi 01",
-      "00 rồi 00"
-    ],
+    "choices": ["01 rồi 02","02 rồi 01","00 rồi 00"],
     "answer": 0,
-    "why": "513 bằng 2 nhân 256 cộng 1, viết hệ 16 là 0x00000201. Byte ít quan trọng nhất được ghi trước, nên bốn byte theo địa chỉ tăng dần là 01, 02, 00, 00.",
     "limit": "Tiến thêm một bước để xem lw ghép 1 cộng 2 nhân 256 và thu lại 513. Đảo thứ tự byte sẽ làm thay đổi cách đọc số.",
-    "inputs": {
-      "val": 513,
-      "off": 8
-    },
-    "step": 1
+    "inputs": {"val":513,"off":8},
+    "step": 2,
+    "solution": [
+      [0,"Tính địa chỉ đầu bằng cách cộng độ lệch 8 vào 0x100, được 0x108."],
+      [1,"Tách 513 = 2 × 256 + 1 thành bốn byte của từ 0x00000201."],
+      [2,"Little-endian ghi byte thấp trước. Hai địa chỉ 0x108 và 0x109 chứa 01 rồi 02, hai byte kế tiếp đều bằng 00."]
+    ]
   },
   "5": {
     "title": "Đếm cả lần kiểm tra cuối",
     "question": "Vòng lặp giảm x5 đi 1 rồi chạy bne để quay lại nếu x5 khác 0. Ban đầu x5 = 5. Tổng cộng CPU thực hiện mấy lệnh trong vòng?",
-    "choices": [
-      "9 lệnh",
-      "10 lệnh",
-      "5 lệnh"
-    ],
+    "choices": ["9 lệnh","10 lệnh","5 lệnh"],
     "answer": 1,
-    "why": "Có 5 lần giảm. Mỗi lần đều cần một lệnh kiểm tra, kể cả khi x5 vừa thành 0. Tổng là 5 nhân 2 bằng 10 lệnh, trong đó chỉ có 4 lần nhảy về.",
     "limit": "Bài đặt sẵn x5. Nếu chương trình có lệnh khởi tạo hoặc lệnh kiểm tra trước vòng thì phải đếm riêng những lệnh đó.",
-    "inputs": {
-      "n": 5
-    },
-    "step": 10
+    "inputs": {"n":5},
+    "step": 10,
+    "solution": [
+      [2,"Mỗi lượt thực hiện một lệnh giảm rồi một lệnh bne. Lượt đầu hạ 5 xuống 4 và quay lại."],
+      [9,"Sau bốn lượt đã chạy 8 lệnh. Lệnh thứ 9 đưa x5 từ 1 xuống 0."],
+      [10,"bne vẫn chạy để biết phải thoát. Có 5 × 2 = 10 lệnh, trong đó 4 lần nhảy về đầu vòng."]
+    ]
+  },
+  "36": {
+    "title": "Hai cặp lệnh phụ thuộc",
+    "question": "Đường ống 5 tầng chạy 4 lệnh. Tắt chuyển tiếp, I2 chờ I1 hai nhịp và I4 chờ I3 hai nhịp, không có chờ khác. CPI cả đoạn là bao nhiêu?",
+    "choices": ["2","3","1"],
+    "answer": 1,
+    "solution": [
+      [5,"Nếu chạy liền, cần 4 + 5 − 1 = 8 nhịp. I2 phải giữ lại ở hai nhịp 4 và 5."],
+      [9,"I4 tiếp tục chờ I3 ở nhịp 8 và 9. Tổng thời gian tăng thêm 2 + 2 = 4 nhịp."],
+      [12,"Đoạn chương trình chạy hết 8 + 4 = 12 nhịp. Chia cho 4 lệnh được CPI = 3."]
+    ],
+    "inputs": {"bypass":1},
+    "step": 12
+  },
+  "37": {
+    "title": "Xen kẽ hai địa chỉ",
+    "question": "Cache trống có 2 tập, mỗi tập 2 đường, mỗi dòng 4 byte. Đọc xen kẽ 0 và 16 tổng cộng 8 lượt. Tỉ lệ trúng là bao nhiêu?",
+    "choices": ["0%","75%","50%"],
+    "answer": 1,
+    "solution": [
+      [2,"Hai địa chỉ thuộc khối 0 và 4. Cả hai chọn tập 0 nhưng có thể nằm ở hai đường khác nhau."],
+      [4,"Hai lần đầu trượt để nạp. Đến lượt 3 và 4 cả hai khối đã sẵn sàng, không cần thay dòng."],
+      [8,"Sáu lượt sau đều trúng. Tỉ lệ bằng 6 / 8 = 75%."]
+    ],
+    "inputs": {"way":1},
+    "step": 8
   },
   "428": {
     "title": "Hai đường truyền cùng hoạt động",
     "question": "Cần lấy 4 lệnh và chuyển 4 từ dữ liệu, mỗi mục dài 4 byte. Hai bus độc lập, mỗi bus chuyển được một mục trong một lượt. Cần tối thiểu bao nhiêu lượt?",
-    "choices": [
-      "2 lượt",
-      "4 lượt",
-      "8 lượt"
-    ],
+    "choices": ["2 lượt","4 lượt","8 lượt"],
     "answer": 1,
-    "why": "Mỗi lượt lấy một lệnh và chuyển một từ, tổng cộng 8 byte. Bốn lượt chuyển đủ 32 byte. Nếu dùng chung một bus thì phải làm lần lượt 8 lần.",
     "limit": "Kết quả giả sử cả hai bên luôn có dữ liệu sẵn sàng và mỗi lượt dài như nhau.",
-    "inputs": {
-      "n": 4,
-      "split": 1
-    },
+    "inputs": {"n":4,"split":1},
+    "step": 4,
+    "solution": [
+      [0,"Bốn lệnh và bốn từ, mỗi mục 4 byte, chiếm (4 + 4) × 4 = 32 byte."],
+      [1,"Hai bus chạy song song. Lượt đầu chuyển I1 và D1, tức 8 byte."],
+      [4,"Mỗi lượt ghép được đúng một cặp. Sau 32 / 8 = 4 lượt, cả hai luồng đều xong."]
+    ]
+  },
+  "429": {
+    "title": "Viết gọn một byte",
+    "question": "Byte 0001 0000₂ được ghi thế nào trong hệ 16?",
+    "choices": ["0x16","0x10","0x01"],
+    "answer": 1,
+    "solution": [
+      [0,"Chia từ phải sang trái thành hai nhóm 4 bit. Nhóm cao 0001 có giá trị 1."],
+      [2,"Nhóm thấp 0000 ứng với chữ số 0. Giữ nguyên thứ tự hai nhóm được 0x10."],
+      [3,"Kiểm tra lại bằng giá trị vị trí. 1 × 16 + 0 = 16, đúng bằng 2⁴ của byte ban đầu."]
+    ],
+    "inputs": {"v":16},
+    "step": 3
+  },
+  "430": {
+    "title": "Bốn byte chung một địa chỉ",
+    "question": "Bộ nhớ đánh địa chỉ theo từ 4 byte, gồm 12 đường địa chỉ nhị phân độc lập. Toàn bộ vùng chứa được bao nhiêu KiB?",
+    "choices": ["4 KiB","16 KiB","48 KiB"],
+    "answer": 1,
+    "solution": [
+      [0,"Mỗi đường có hai trạng thái, nên có 2¹² = 4 096 địa chỉ, tính cả địa chỉ 0."],
+      [1,"Mỗi địa chỉ chọn một từ 4 byte. Dung lượng bằng 4 096 × 4 = 16 384 byte."],
+      [3,"Đổi sang KiB bằng cách chia cho 1 024. Ta được 16 KiB, địa chỉ từ cuối vẫn là 0xFFF."]
+    ],
+    "inputs": {"word":1},
+    "step": 3
+  },
+  "431": {
+    "title": "Trọng số của bit cao nhất",
+    "question": "Cùng đọc mẫu 1000 0000₂ trên 8 bit. Giá trị có dấu theo bù hai trừ giá trị không dấu bằng bao nhiêu?",
+    "choices": ["−256","−128","0"],
+    "answer": 0,
+    "solution": [
+      [0,"Khi đọc không dấu, chỉ bit 7 bật nên giá trị bằng 2⁷ = 128."],
+      [1,"Với bù hai, bit cao nhất có trọng số âm. Trừ 2⁸ = 256 khỏi 128."],
+      [2,"Giá trị có dấu là −128. Hiệu cần tìm bằng −128 − 128 = −256."]
+    ],
+    "inputs": {"v":128},
+    "step": 2
+  },
+  "432": {
+    "title": "Mở rộng một byte dữ liệu",
+    "question": "Mở rộng 0x80 lên 16 bit bằng điền 0 rồi đọc theo bù hai. Ta được số nào?",
+    "choices": ["128","−128","32 768"],
+    "answer": 0,
+    "solution": [
+      [0,"Quy tắc điền 0 buộc mọi bit mới bằng 0 dù bit 7 đang bật."],
+      [2,"Đặt byte 00 phía trên byte 80. Mã mới bằng 0x0080, tức 0 × 256 + 128."],
+      [3,"Bit dấu bây giờ là bit 15 và bằng 0, nên số đọc được là +128. Mở rộng dấu sẽ cho 0xFF80."]
+    ],
+    "inputs": {"zero":1},
+    "step": 3
+  },
+  "433": {
+    "title": "Hai cờ sau một phép cộng",
+    "question": "Cộng −1 và 1 bằng bộ cộng 8 bit bù hai. Cờ nhớ ra C và cờ tràn có dấu V bằng bao nhiêu?",
+    "choices": ["C = 0, V = 0","C = 1, V = 1","C = 1, V = 0"],
+    "answer": 2,
+    "solution": [
+      [0,"Hai mã đem cộng là 11111111₂ và 00000001₂, tương ứng 255 và 1 khi đọc không dấu."],
+      [2,"Tổng 256 = 1 × 256 + 0. Giữ tám bit thấp bằng 0 và đưa 1 ra cờ C."],
+      [3,"Theo số có dấu, −1 + 1 = 0 nằm trong [−128, 127]. Không tràn nên V = 0."]
+    ],
+    "inputs": {"a":-1},
+    "step": 3
+  },
+  "434": {
+    "title": "Dời dấu phẩy trên số âm",
+    "question": "Một số bù hai 8 bit có 3 bit phần lẻ. Mã 0xEB biểu diễn giá trị nào?",
+    "choices": ["−2,625","29,375","−21"],
+    "answer": 0,
+    "solution": [
+      [0,"Đổi EB sang 14 × 16 + 11 = 235. Bit cao bật nên số nguyên có dấu bằng 235 − 256 = −21."],
+      [1,"Ba bit lẻ khiến mỗi đơn vị mã có trọng số 2⁻³ = 1/8."],
+      [3,"Nhân −21 với 1/8 được −2,625. Kết quả nằm trong miền từ −16 đến 15,875."]
+    ],
+    "inputs": {"f":3},
+    "step": 3
+  },
+  "435": {
+    "title": "Mã của âm một",
+    "question": "Theo IEEE 754 binary32, mã hệ 16 của −1,0 là gì?",
+    "choices": ["0xBF800000","0x3F800000","0xBF000000"],
+    "answer": 0,
+    "solution": [
+      [1,"Số âm nên bit S = 1. Trị tuyệt đối bằng 1 × 2⁰, số mũ lưu là 0 + 127 = 127."],
+      [2,"Phần định trị chỉ có bit 1 ẩn. Cả 23 bit phần lẻ đều bằng 0."],
+      [3,"Ghép 1, trường mũ 01111111 và 23 số 0. Gom từng nhóm bốn bit được 0xBF800000."]
+    ],
+    "inputs": {"mag":1},
+    "step": 3
+  },
+  "436": {
+    "title": "Điểm nằm giữa hai mức",
+    "question": "Trong đoạn [1, 2), giữ 3 bit có nghĩa gồm cả bit 1 đầu. Làm tròn 1,125 về gần nhất, hòa chọn chẵn, được bao nhiêu?",
+    "choices": ["1,25","1,125","1"],
+    "answer": 2,
+    "solution": [
+      [0,"Còn hai bit phần lẻ nên khoảng cách lưới là 2⁻² = 0,25."],
+      [2,"Chia 1,125 cho 0,25 được 4,5. Hai chỉ số 4 và 5 cách đều, ứng với 1 và 1,25."],
+      [4,"Chọn chỉ số chẵn 4. Giá trị lưu bằng 4 × 0,25 = 1, sai số tuyệt đối là 0,125."]
+    ],
+    "inputs": {"x":1.125},
     "step": 4
+  },
+  "437": {
+    "title": "Khi trường mũ toàn bit 1",
+    "question": "Mẫu binary32 0x7FC00000 thuộc loại nào?",
+    "choices": ["NaN","Dương vô cực","Số dưới chuẩn dương"],
+    "answer": 0,
+    "solution": [
+      [1,"Bỏ bit dấu 0 và đọc tám bit mũ đều bằng 1. E = 255 dành cho các giá trị đặc biệt."],
+      [2,"Kiểm tra 23 bit còn lại. Bit cao của phần lẻ bật nên F = 2²² khác 0."],
+      [3,"Với E = 255, chỉ F = 0 mới cho vô cực. Mẫu đã cho là NaN, tức phi số."]
+    ],
+    "inputs": {"type":4},
+    "step": 3
+  },
+  "438": {
+    "title": "Đảo ở đâu trong NAND?",
+    "question": "Với A = 1 và B = 0, cặp giá trị trước và sau cổng đảo trong NAND là gì?",
+    "choices": ["1 rồi 0","0 rồi 0","0 rồi 1"],
+    "answer": 2,
+    "solution": [
+      [0,"Chọn đúng hàng 10 trong bảng chân trị, tương ứng A bật và B tắt."],
+      [1,"Cổng AND chỉ ra 1 khi cả hai đầu vào đều bật. Ở đây AND = 0."],
+      [2,"Đảo đầu ra của AND được 1 − 0 = 1. Vì thế cặp cần tìm là (0, 1)."]
+    ],
+    "inputs": {"op":3},
+    "step": 2
+  },
+  "439": {
+    "title": "Biến nào biến mất?",
+    "question": "Hàm ba biến chỉ bật ở hai mã ABC = 110 và 111. Biểu thức gọn và giá trị tại 010 là gì?",
+    "choices": ["A ∧ B, bằng 0","B ∧ C, bằng 0","A ∨ B, bằng 1"],
+    "answer": 0,
+    "solution": [
+      [0,"Đánh dấu hai ô 6 và 7. Hai ô kề nhau có cùng A = B = 1."],
+      [2,"C thay đổi từ 0 sang 1 mà kết quả vẫn bằng 1. Gộp cặp để loại C, giữ A ∧ B."],
+      [3,"Thay A = 0, B = 1 vào biểu thức được 0. Mã 010 nằm ngoài cặp đã gộp."]
+    ],
+    "inputs": {"fn":2},
+    "step": 3
+  },
+  "440": {
+    "title": "Đọc đúng chiều các ngõ vào",
+    "question": "MUX có D₃D₂D₁D₀ = 1101 và S₁S₀ = 01. Ngõ nào được nối và đầu ra là bao nhiêu?",
+    "choices": ["D₂, ra 1","D₁, ra 0","D₀, ra 1"],
+    "answer": 1,
+    "solution": [
+      [0,"Đổi mã chọn 01₂ thành chỉ số 1."],
+      [1,"Đếm từ phải qua, bắt đầu ở D₀ = 1. Bit kế bên là D₁ = 0."],
+      [2,"MUX chỉ truyền ngõ ứng với mã chọn. Y sao lại D₁ nên bằng 0."]
+    ],
+    "inputs": {"sel":1},
+    "step": 2
+  },
+  "441": {
+    "title": "Địa chỉ đúng nhưng chưa cho phép",
+    "question": "Bộ giải mã 3 sang 8 có ngõ ra tích cực cao. Với địa chỉ 101₂ và tín hiệu cho phép EN = 0, mặt nạ đầu ra là gì?",
+    "choices": ["0x20","0x05","0x00"],
+    "answer": 2,
+    "solution": [
+      [0,"Ba bit 101 cho chỉ số 1 × 4 + 0 × 2 + 1 = 5."],
+      [1,"Hàng 5 trùng địa chỉ. Nếu có cho phép, bit 5 sẽ tạo mặt nạ 2⁵ = 0x20."],
+      [2,"Mỗi hàng còn phải AND với EN. Vì EN = 0 nên cả tám đầu ra đều tắt, tức 0x00."]
+    ],
+    "inputs": {"off":1},
+    "step": 2
+  },
+  "442": {
+    "title": "D đổi trong lúc xung cao",
+    "question": "Flip-flop D bắt cạnh lên. Cạnh ở mẫu 1 lấy D = 0. D đổi thành 1 ở mẫu 2 khi CLK vẫn cao, giữ đến cạnh lên ở mẫu 4. Q ở mẫu 2 và 4 là gì?",
+    "choices": ["0 rồi 1","1 rồi 1","0 rồi 0"],
+    "answer": 0,
+    "solution": [
+      [1,"Tại mẫu 1, cạnh lên chốt D = 0 vào Q."],
+      [2,"Mẫu 2 có D mới nhưng chưa có cạnh lên mới. Q vẫn bằng 0 kể cả khi CLK xuống ở mẫu 3."],
+      [4,"Cạnh lên tại mẫu 4 mới chép D = 1 sang Q. Hai kết quả lần lượt là 0 và 1."]
+    ],
+    "inputs": {"wave":2},
+    "step": 4
+  },
+  "443": {
+    "title": "Mất bit cao khi dịch",
+    "question": "Thanh ghi 4 bit bắt đầu bằng 0000, dịch trái và đưa lần lượt 1, 0, 1, 1, 1, 0 vào bit thấp. Sau xung thứ sáu còn mã nào?",
+    "choices": ["1110","0111","1011"],
+    "answer": 0,
+    "solution": [
+      [4,"Bốn xung đầu tạo 0001 → 0010 → 0101 → 1011, tức 11."],
+      [5,"Xung thứ năm cho 2 × 11 + 1 = 23. Bỏ bit vượt bốn vị trí, giữ 23 − 16 = 7."],
+      [6,"Xung thứ sáu cho 2 × 7 + 0 = 14. Mã 4 bit còn lại là 1110."]
+    ],
+    "inputs": {"n":16},
+    "step": 6
+  },
+  "444": {
+    "title": "Giữ hậu tố để khớp tiếp",
+    "question": "Máy dò mẫu 101 cho phép chồng lấp. Đọc hết 11101 thì có bao nhiêu lần khớp và giữ hậu tố nào để dò tiếp?",
+    "choices": ["1 lần, không giữ gì","1 lần, giữ 1","2 lần, giữ 01"],
+    "answer": 1,
+    "solution": [
+      [3,"Sau ba bit 1 liên tiếp, hậu tố dài nhất vẫn là tiền tố của mẫu chỉ gồm một bit 1."],
+      [4,"Bit 0 tiếp theo kéo dài phần đang khớp thành 10, đưa máy tới S2."],
+      [5,"Bit 1 cuối hoàn thành 101 một lần. Chính bit 1 ấy có thể mở mẫu mới nên máy trở về S1."]
+    ],
+    "inputs": {"seq":1},
+    "step": 5
+  },
+  "445": {
+    "title": "Chu kỳ ngắn hơn đường dữ liệu",
+    "question": "Trễ từ xung đến Q là 1 ns, logic chậm nhất 6 ns, thời gian thiết lập 1 ns. Bỏ qua lệch xung. Chu kỳ 7 ns thiếu bao lâu và tần số tối đa là bao nhiêu?",
+    "choices": ["Vừa đủ, 143 MHz","Thiếu 1 ns, 125 MHz","Thiếu 2 ns, 111 MHz"],
+    "answer": 1,
+    "solution": [
+      [0,"Cộng các trễ trên đường chậm nhất được chu kỳ tối thiểu 1 + 6 + 1 = 8 ns."],
+      [1,"Độ dư thiết lập là 7 − 8 = −1 ns. Cần tăng chu kỳ thêm ít nhất 1 ns."],
+      [3,"Lấy nghịch đảo 8 × 10⁻⁹ giây được 125 × 10⁶ Hz, tức 125 MHz."]
+    ],
+    "inputs": {"period":7},
+    "step": 3
   },
   "446": {
     "title": "Phép cộng vượt quá bốn bit",
     "question": "Cộng hai số không dấu 1101 và 0110. Nếu chỉ giữ bốn bit thấp, ta nhận được kết quả và bit nhớ ra nào?",
-    "choices": [
-      "0011 và 0",
-      "1001 và 1",
-      "0011 và 1"
-    ],
+    "choices": ["0011 và 0","1001 và 1","0011 và 1"],
     "answer": 2,
-    "why": "1101 là 13, còn 0110 là 6. Tổng 19 viết thành 10011. Tách bit ngoài cùng bên trái được nhớ ra 1, bốn bit còn lại là 0011, tức 3.",
     "limit": "Bộ cộng chỉ giữ bốn bit cho kết quả theo môđun 16. Bit nhớ ra báo tràn không dấu, còn tràn số có dấu dùng quy tắc khác.",
-    "inputs": {
-      "a": 13,
-      "b": 6
-    },
+    "inputs": {"a":13,"b":6},
+    "step": 5,
+    "solution": [
+      [1,"Ở cột thấp nhất, 1 + 0 cho bit 1. Cột tiếp theo có 0 + 1 cũng cho 1."],
+      [3,"Cột thứ ba cộng 1 + 1, ghi 0 và nhớ 1 lên cột cao nhất."],
+      [5,"Cột cao nhất có 1 + 0 + 1 = 10₂. Tổng 10011₂ bằng 19, giữ 0011 và đưa bit nhớ 1 ra ngoài."]
+    ]
+  },
+  "447": {
+    "title": "Phát nhớ ở nhiều cột",
+    "question": "Cộng 0111 với 0111, nhớ vào bằng 0. Dùng P = A XOR B và G = A AND B. Dãy C₁ đến C₄ theo thứ tự từ cột thấp lên cao là gì?",
+    "choices": ["0, 1, 1, 1","0, 0, 0, 0","1, 1, 1, 0"],
+    "answer": 2,
+    "solution": [
+      [0,"Hai toán hạng giống nhau nên P = 0000. Ba cột thấp cùng bật nên G = 0111."],
+      [1,"Vì mọi Pᵢ đều bằng 0, công thức Cᵢ₊₁ = Gᵢ ∨ (Pᵢ ∧ Cᵢ) chỉ còn Gᵢ. Đọc từ thấp lên được 1, 1, 1, 0."],
+      [6,"Kiểm tra bằng tổng P XOR các bit nhớ vào từng cột. Ta được 1110₂ = 14 và không có nhớ ra cuối."]
+    ],
+    "inputs": {"b":7},
+    "step": 6
+  },
+  "448": {
+    "title": "Chọn đầu ra của ALU",
+    "question": "ALU 4 bit nhận 5 và 3, lệnh chọn XOR. Nếu Z bật khi kết quả bằng 0 thì Y và Z là gì?",
+    "choices": ["Y = 6, Z = 0","Y = 8, Z = 0","Y = 0, Z = 1"],
+    "answer": 0,
+    "solution": [
+      [0,"Viết 5 thành 0101, 3 thành 0011. XOR bật ở các cột có hai bit khác nhau."],
+      [2,"Hai cột giữa khác nhau, hai cột ngoài giống nhau. Bộ chọn lấy 0110 thay cho tổng 1000."],
+      [3,"0110₂ = 4 + 2 = 6 khác 0, do đó Z = 0."]
+    ],
+    "inputs": {"op":4},
+    "step": 3
+  },
+  "449": {
+    "title": "Tích sau bốn lần xét bit",
+    "question": "Nhân 9 với 1111₂ bằng dịch và cộng từ bit thấp. Sau lượt ba và lượt bốn, thanh ghi tích lần lượt là bao nhiêu?",
+    "choices": ["63 và 135","27 và 63","63 và 72"],
+    "answer": 0,
+    "solution": [
+      [2,"Hai bit đầu đều bằng 1 nên P = 9 + 18 = 27."],
+      [3,"Bit 2 cũng bật, cộng 9 × 4 = 36 để được P = 63."],
+      [4,"Bit 3 thêm 9 × 8 = 72. Tích cuối bằng 63 + 72 = 135, vừa trong 8 bit."]
+    ],
+    "inputs": {"b":15},
+    "step": 4
+  },
+  "450": {
+    "title": "Khi nào phải phục hồi?",
+    "question": "Chia 1110₂ cho 3 bằng phép chia có phục hồi. Cặp thương và dư sau khi hạ đủ bốn bit là gì?",
+    "choices": ["3 dư 4","4 dư 2","4 dư 0"],
+    "answer": 1,
+    "solution": [
+      [1,"Hạ bit 1 đầu tiên. Vì 1 − 3 âm, khôi phục dư 1 và ghi bit thương 0."],
+      [2,"Hạ tiếp 1 được 2 × 1 + 1 = 3. Trừ vừa đủ 3 nên ghi 1 và giữ dư 0."],
+      [4,"Hai lần hạ 1 rồi 0 đều chưa đủ 3. Thương 0100₂ = 4, dư 2. Kiểm tra 4 × 3 + 2 = 14."]
+    ],
+    "inputs": {"a":14,"b":3},
+    "step": 4
+  },
+  "451": {
+    "title": "Hằng âm của ADDI",
+    "question": "Từ x0, dùng ADDI tạo 12 trong x5 rồi cộng hằng 12 bit 0xFF4 vào x5. Kết quả cuối là gì?",
+    "choices": ["4 096","0","24"],
+    "answer": 1,
+    "solution": [
+      [0,"x0 luôn bằng 0. Lệnh đầu với hằng 12 tạo giá trị khởi đầu cho x5."],
+      [1,"Sau lệnh đầu x5 = 12. Mã FF4 có bit 11 bật nên hằng bằng 4 084 − 4 096 = −12."],
+      [2,"ADDI mở rộng dấu trước khi cộng. Lấy 12 + (−12) được 0 ghi về x5."]
+    ],
+    "inputs": {"delta":-12},
+    "step": 2
+  },
+  "452": {
+    "title": "Hai cách đọc cùng thanh ghi",
+    "question": "RV32I có x5 = −5 và x6 = 2. SLT ghi x7, SLTU ghi x8, cùng so x5 < x6. Cặp (x7, x8) là gì?",
+    "choices": ["(1, 1)","(0, 1)","(1, 0)"],
+    "answer": 2,
+    "solution": [
+      [0,"Mã 32 bit của −5 là 2³² − 5 = 4 294 967 291 khi đọc không dấu."],
+      [1,"SLT so hai số có dấu. Vì −5 < 2 nên ghi 1 vào x7."],
+      [2,"SLTU so 4 294 967 291 với 2. Điều kiện sai nên x8 nhận 0."]
+    ],
+    "inputs": {"a":-5,"b":2},
+    "step": 2
+  },
+  "453": {
+    "title": "Nhìn funct7 để phân biệt SUB",
+    "question": "Dạng R của RV32I có rs1 = 1, rs2 = 2, rd = 3, funct3 = 0, opcode = 0x33. Nếu funct7 = 0100000₂ thì lệnh nào được mã hóa?",
+    "choices": ["add x3, x1, x2","sub x2, x3, x1","sub x3, x1, x2"],
+    "answer": 2,
+    "solution": [
+      [2,"Đọc rd ở bit 11 đến 7, được x3. Hai thanh ghi đọc theo thứ tự rs1, rs2 là x1 và x2."],
+      [6,"Trong nhóm số học thanh ghi có funct3 = 000, funct7 bằng 0100000 chọn trừ. ADD dùng 0000000."],
+      [7,"Ghép các trường thành 0x402081B3. Cú pháp ghi đích trước nên đọc là sub x3, x1, x2."]
+    ],
+    "inputs": {"sub":1},
+    "step": 7
+  },
+  "454": {
+    "title": "Biên âm của hằng tức thời",
+    "question": "Giải mã 0x80008293 theo dạng I của ADDI. Hằng cộng vào x1 là bao nhiêu?",
+    "choices": ["2 048","−2 048","−1"],
+    "answer": 1,
+    "solution": [
+      [2,"Bảy bit thấp cho opcode 0x13. Đích là x5 và nguồn là x1, tách riêng khỏi trường hằng."],
+      [5,"Dịch từ lệnh sang phải 20 bit lấy 0x800, tức 2 048 khi đọc không dấu."],
+      [6,"Bit 11 bật nên trừ 2¹². Hằng 2 048 − 4 096 = −2 048 là giá trị nhỏ nhất có thể mã hóa."]
+    ],
+    "inputs": {"imm":-2048},
+    "step": 6
+  },
+  "455": {
+    "title": "Ghép hai mảnh độ lệch",
+    "question": "Một lệnh sw có bit 31…25 là 1111111 và bit 11…7 là 11100. Độ lệch từ thanh ghi cơ sở là bao nhiêu byte?",
+    "choices": ["28 byte","−4 byte","−128 byte"],
+    "answer": 1,
+    "solution": [
+      [2,"Nhóm thấp 11100₂ cho 28. Với dạng S, năm bit này là phần độ lệch."],
+      [6,"Nhóm cao 1111111₂ cho 127. Ghép hai mảnh bằng 127 × 32 + 28 = 4 092."],
+      [7,"Mở rộng dấu 12 bit được 4 092 − 4 096 = −4. Lệnh ghi tại địa chỉ thấp hơn giá trị x2 đúng 4 byte."]
+    ],
+    "inputs": {"imm":-4},
+    "step": 7
+  },
+  "456": {
+    "title": "Khôi phục độ lệch nhánh",
+    "question": "Mã nhánh B có bit 11…7 bằng 01000 và các bit 31…25 đều 0. Nếu lấy nhánh thì PC thay đổi bao nhiêu byte?",
+    "choices": ["+4 byte","+16 byte","+8 byte"],
+    "answer": 2,
+    "solution": [
+      [2,"Tách 01000 thành 0100 cho i₄…i₁ và 0 cho i₁₁. Nhóm 0100 có giá trị 4."],
+      [6,"Các bit i₁₂ và i₁₀…i₅ đều bằng 0 nên độ lệch dương, không cộng phần cao."],
+      [7,"Ghép thêm bit 0 ngầm ở cuối được 01000₂ = 8. Đích là PC của lệnh nhánh cộng 8 byte."]
+    ],
+    "inputs": {"delta":8},
+    "step": 7
+  },
+  "457": {
+    "title": "Tách toán hạng của AUIPC",
+    "question": "Với auipc x5, 0x12345, lượng cộng vào PC trước khi ghi x5 là bao nhiêu?",
+    "choices": ["0x00012345","0x12345297","0x12345000"],
+    "answer": 2,
+    "solution": [
+      [1,"Opcode 0010111 chọn AUIPC. Mã lệnh chứa cả đích x5 bên dưới trường hằng."],
+      [3,"Tách 20 bit cao 0x12345 và đưa về vị trí bit 31…12."],
+      [4,"Điền 12 số 0, tương đương nối ba chữ số 0 hệ 16. Số cộng vào PC là 0x12345000."]
+    ],
+    "inputs": {"pc":1},
+    "step": 4
+  },
+  "458": {
+    "title": "Nhảy mà không giữ đường về",
+    "question": "Mã 0x0140006F là JAL dạng J. Với PC = 0x100, đích và nơi giữ địa chỉ trở về là gì?",
+    "choices": ["0x114, lưu x1","0x114, không lưu","0x10A, không lưu"],
+    "answer": 1,
+    "solution": [
+      [2,"Trường rd có năm bit 0, tức x0. Giá trị liên kết PC + 4 ghi vào x0 sẽ bị bỏ qua."],
+      [5,"Các bit cao của độ lệch đều tắt. Nhóm i₁₀…i₁ bằng 10 theo hệ thập phân."],
+      [6,"Khôi phục bit thấp 0 được 10 × 2 = 20 byte. Cộng 0x14 vào 0x100 được 0x114."]
+    ],
+    "inputs": {"noLink":1},
+    "step": 6
+  },
+  "459": {
+    "title": "Khi nào OR và XOR giống nhau?",
+    "question": "Dùng mặt nạ bit 1, đánh số từ 0, trên x5 = 13. Lần lượt AND, OR, XOR độc lập với x5 cho ba giá trị nào?",
+    "choices": ["0, 15, 15","2, 15, 11","0, 13, 15"],
+    "answer": 0,
+    "solution": [
+      [1,"13 là 1101₂, mặt nạ là 0010₂. Không có bit cùng bật nên AND = 0."],
+      [2,"OR bật bit 1, biến 1101 thành 1111₂ = 15."],
+      [3,"XOR đảo đúng bit 1 đang tắt, cũng cho 15. Nếu bit này đã bật thì hai phép cuối sẽ khác nhau."]
+    ],
+    "inputs": {"i":1},
+    "step": 3
+  },
+  "460": {
+    "title": "Dịch phải một số âm lẻ",
+    "question": "Với x5 = −11 trên 32 bit, SRLI và SRAI cùng dịch x5 sang phải một bit. Cặp kết quả là gì?",
+    "choices": ["−6 và −6","2 147 483 642 và −5","2 147 483 642 và −6"],
+    "answer": 2,
+    "solution": [
+      [0,"Mã của −11 bằng 0xFFFFFFF5. Bit cao nhất là 1 nên cách điền bit trống có ý nghĩa."],
+      [2,"SRLI điền 0, thu được 0x7FFFFFFA tức 2 147 483 642."],
+      [3,"SRAI lặp bit dấu 1 nên được 0xFFFFFFFA = −6. Đây là làm tròn −11 / 2 xuống dưới."]
+    ],
+    "inputs": {"a":-11,"shift":1},
+    "step": 3
+  },
+  "461": {
+    "title": "Bù phần cao khi phần thấp âm",
+    "question": "Muốn tạo 0x12345801 bằng LUI và ADDI. Cặp hằng nào dùng được theo đúng thứ tự?",
+    "choices": ["0x12345 và −2 047","0x12346 và −2 047","0x12345 và 2 047"],
+    "answer": 1,
+    "solution": [
+      [0,"Tách 12 bit thấp 0x801. Đọc có dấu được 2 049 − 4 096 = −2 047."],
+      [1,"Vì ADDI sẽ trừ 2 047 nên cộng bù một đơn vị vào phần cao. LUI đặt 0x12346000 vào x5."],
+      [2,"0x12346000 − 0x7FF = 0x12345801, tức 305 420 289."]
+    ],
+    "inputs": {"lo":2049},
+    "step": 2
+  },
+  "462": {
+    "title": "Đảo bit hay lấy số đối?",
+    "question": "Sau khi chép 7 vào x6, chương trình tạo x7 bằng 0 − x6 và x10 bằng x6 XOR −1. Hai giá trị có dấu là gì?",
+    "choices": ["−7 và −8","−7 và −7","−8 và −7"],
+    "answer": 0,
+    "solution": [
+      [2,"Sao chép bằng cộng 0 nên x6 vẫn bằng 7."],
+      [3,"Phép trừ từ x0 cho số đối 0 − 7 = −7 trong x7."],
+      [4,"XOR với toàn bit 1 đảo mọi bit. Trong bù hai, đảo 7 cho −7 − 1 = −8 trong x10."]
+    ],
+    "inputs": {"real":1},
+    "step": 4
+  },
+  "463": {
+    "title": "Độ rộng quyết định bit dấu",
+    "question": "RAM từ 0x40 chứa FF rồi 00. Trên máy little-endian, LB, LBU và LH tại 0x40 lần lượt trả về bao nhiêu?",
+    "choices": ["255, 255, −1","−1, 255, −1","−1, 255, 255"],
+    "answer": 2,
+    "solution": [
+      [1,"LB mở rộng dấu của byte FF. Bit 7 bật nên 255 − 256 = −1."],
+      [2,"LBU điền 0 vào phần cao, giữ giá trị 255."],
+      [3,"LH ghép 00FF trước khi mở rộng dấu. Bit 15 bằng 0 nên x8 nhận 255."]
+    ],
+    "inputs": {"hi":0},
+    "step": 3
+  },
+  "464": {
+    "title": "Căn hàng theo độ rộng lệnh",
+    "question": "Địa chỉ nền 64, độ lệch 2. Hai byte tại 66 và 67 là 03, 04. Lệnh LH little-endian có căn đúng và đọc được gì?",
+    "choices": ["Sai vì không chia hết cho 4","Đúng, 1 027","Đúng, 772"],
+    "answer": 1,
+    "solution": [
+      [0,"Tính địa chỉ hiệu dụng 64 + 2 = 66 = 0x42."],
+      [1,"LH đọc hai byte. Vì 66 chia hết cho 2 nên truy cập căn hàng tự nhiên."],
+      [2,"Byte thấp 03 và byte cao 04 cho 4 × 256 + 3 = 1 027. Bit dấu 16 bit bằng 0."]
+    ],
+    "inputs": {"size":1},
+    "step": 2
+  },
+  "465": {
+    "title": "Ghi đúng nửa trên của từ",
+    "question": "Từ tại 0x40 ban đầu là 0x11223344. SH ghi 0xABCD vào 0x42. Đọc lại cả từ theo little-endian được mã nào?",
+    "choices": ["0x1122ABCD","0xCDAB3344","0xABCD3344"],
+    "answer": 2,
+    "solution": [
+      [0,"Liệt kê bốn byte theo địa chỉ tăng dần là 44, 33, 22, 11."],
+      [1,"SH chỉ chạm hai địa chỉ 0x42 và 0x43. Chúng lần lượt nhận CD và AB."],
+      [2,"Đọc lại từ cao xuống thấp được AB CD 33 44. Đọc có dấu trên RV32 cho −1 412 615 356."]
+    ],
+    "inputs": {"half":1},
+    "step": 2
+  },
+  "466": {
+    "title": "Nhảy qua nhánh còn lại",
+    "question": "Đoạn mã chạy blt x5,x6,lon, rồi mv x7,x5 và j xong. Tại lon có mv x7,x6. Với x5 = 12, x6 = 8, x7 bằng bao nhiêu sau mấy lệnh?",
+    "choices": ["8 sau 2 lệnh","12 sau 2 lệnh","12 sau 3 lệnh"],
+    "answer": 2,
+    "solution": [
+      [1,"Điều kiện 12 < 8 sai nên blt đi tiếp tới 0x104."],
+      [2,"Lệnh mv chép 12 vào x7. Đến đây đã chạy hai lệnh."],
+      [3,"Lệnh thứ ba j xong bỏ qua phần chép 8. Vì thế x7 giữ 12 khi PC đến 0x110."]
+    ],
+    "inputs": {"a":12},
+    "step": 3
+  },
+  "467": {
+    "title": "Đổi chỉ số thành địa chỉ",
+    "question": "Mảng từ 32 bit đặt ở 0x40, chỉ số bắt đầu từ 0. Nếu phần tử thứ năm chứa 9, lệnh tải nó đọc địa chỉ nào và nhận giá trị gì?",
+    "choices": ["0x50, nhận 9","0x44, nhận 9","0x54, nhận 9"],
+    "answer": 0,
+    "solution": [
+      [1,"Phần tử thứ năm có chỉ số 4. Dịch trái 2 bit để nhân với 4 byte, độ lệch là 16."],
+      [2,"Cộng 16 vào địa chỉ nền 64 được 80, viết hệ 16 là 0x50."],
+      [3,"Lệnh lw đọc bốn byte từ 0x50 vào x7. Giá trị tải là 9, khác với địa chỉ 80."]
+    ],
+    "inputs": {"i":4},
+    "step": 3
+  },
+  "468": {
+    "title": "Vòng lặp trên mảng rỗng",
+    "question": "Chương trình đặt tổng về 0 rồi dùng beq để thoát nếu số phần tử bằng 0. Với n = 0, có bao nhiêu lần đọc phần tử và mấy lệnh đã chạy?",
+    "choices": ["0 lần đọc, 0 lệnh","0 lần đọc, 2 lệnh","1 lần đọc, 2 lệnh"],
+    "answer": 1,
+    "solution": [
+      [0,"Trước khi vào vòng, số phần tử còn lại đã bằng 0. Lệnh khởi tạo vẫn phải chạy."],
+      [1,"Lệnh thứ nhất đưa 0 vào x7 để làm tổng rỗng."],
+      [2,"Lệnh thứ hai so 0 với 0, nhảy đến 0x11C. Không có lệnh lw nào được thực hiện."]
+    ],
+    "inputs": {"n":0},
+    "step": 2
+  },
+  "469": {
+    "title": "Đếm byte của một chữ",
+    "question": "Chuỗi UTF-8 “Á” lưu bằng C3 81 00. Vòng lặp tăng biến đếm cho mỗi byte khác 0. Khi thoát, biến đếm và tổng lần nạp byte bằng bao nhiêu?",
+    "choices": ["1 và 2","3 và 3","2 và 3"],
+    "answer": 2,
+    "solution": [
+      [4,"Nạp C3, tức 195. Giá trị khác 0 làm bộ đếm tăng lên 1."],
+      [9,"Nạp 81, tức 129. Đây là byte tiếp của cùng ký tự nhưng vòng lặp vẫn tăng lên 2."],
+      [13,"Lần nạp thứ ba đọc 00 và lấy nhánh thoát trước phép tăng. Tổng cộng 3 lần nạp và 2 byte nội dung."]
+    ],
+    "inputs": {"text":2},
+    "step": 13
+  },
+  "470": {
+    "title": "Theo dấu địa chỉ trở về",
+    "question": "JAL tại 0x100 gọi hàm nhân đôi x10 = −4, lưu liên kết vào x1. Ngay khi hàm trở về, PC và x10 là gì?",
+    "choices": ["0x108 và −8","0x104 và −4","0x104 và −8"],
+    "answer": 2,
+    "solution": [
+      [1,"JAL lưu 0x100 + 4 = 0x104 vào x1 trước khi chuyển tới hàm ở 0x108."],
+      [2,"Hàm cộng x10 với chính nó. Tổng −4 + (−4) = −8 thay giá trị cũ."],
+      [3,"Lệnh trở về lấy đích từ x1 và không giữ liên kết mới. PC nhận 0x104, x10 vẫn bằng −8."]
+    ],
+    "inputs": {"arg":-4},
+    "step": 3
+  },
+  "471": {
+    "title": "Bảo toàn thanh ghi qua lời gọi",
+    "question": "SP ban đầu bằng 1 024. Hàm trừ 16 khỏi SP, lưu x8 = 23 ở SP + 8 rồi dùng x8 giữ đối số 4. Địa chỉ lưu và giá trị x8 sau phục hồi là gì?",
+    "choices": ["0x3F8 và 23","0x408 và 23","0x3F8 và 4"],
+    "answer": 0,
+    "solution": [
+      [2,"Cấp khung trước khi tính độ lệch. SP mới bằng 1 024 − 16 = 1 008."],
+      [4,"Lưu 23 vào 1 008 + 8 = 1 016, tức 0x3F8. Từ đây có thể dùng x8 tạm thời."],
+      [10,"Nạp lại từ đúng ô 0x3F8 trước khi giải phóng khung. Giá trị cũ 23 thay thế đối số 4."]
+    ],
+    "inputs": {"saved":23},
+    "step": 10
+  },
+  "472": {
+    "title": "Đếm khung đệ quy thật sự",
+    "question": "Hàm giai thừa nhận 2. Với n dương, mỗi lời gọi cấp 16 byte rồi gọi n − 1. Nhánh n = 0 trả ngay. SP ban đầu 1 024, giá trị thấp nhất là bao nhiêu?",
+    "choices": ["992","976","1 008"],
+    "answer": 0,
+    "solution": [
+      [3,"Lời gọi n = 2 cấp khung thứ nhất. SP hạ xuống 1 024 − 16 = 1 008."],
+      [9,"Khi n = 1, khung đầu vẫn còn. Trừ thêm 16 để được SP = 992."],
+      [14,"Tại n = 0, lệnh beq nhảy qua cấp khung. Ba lần gọi chỉ cần hai khung, SP thấp nhất vẫn là 992."]
+    ],
+    "inputs": {"depth":2},
+    "step": 14
+  },
+  "473": {
+    "title": "Dời mã mà giữ khoảng cách",
+    "question": "PC đã chuyển tới 0x2000. AUIPC cộng 0x3000 rồi ADDI cộng −1 348. Thanh ghi địa chỉ cuối cùng bằng bao nhiêu?",
+    "choices": ["0x5ABC","0x4ABC","0x4AC0"],
+    "answer": 1,
+    "solution": [
+      [0,"Lấy địa chỉ của chính AUIPC làm gốc, tức 0x2000."],
+      [1,"Cộng phần cao 0x3000 được 0x5000, tương đương 20 480."],
+      [2,"Trừ 1 348 = 0x544 được 19 132 = 0x4ABC. Không cộng thêm 4 của lệnh kế."]
+    ],
+    "inputs": {"where":2},
+    "step": 2
+  },
+  "474": {
+    "title": "Chia cho 0 trên RV32M",
+    "question": "DIV và REM có dấu cùng nhận số bị chia −13 và số chia 0. RV32M ghi thương và dư nào?",
+    "choices": ["−1 và −13","0 và 0","−13 và −1"],
+    "answer": 0,
+    "solution": [
+      [0,"Xác định x5 = −13, x6 = 0. Đây là trường hợp đặc biệt của bộ chia RISC-V."],
+      [2,"DIV với số chia 0 đặt cả 32 bit thương thành 1. Theo bù hai, x8 được đọc là −1."],
+      [3,"REM trả chính số bị chia vào x9, tức −13. Không dùng phép chia thông thường để suy ra hai giá trị này."]
+    ],
+    "inputs": {"b":0},
+    "step": 3
+  },
+  "475": {
+    "title": "Hai đường ghi của CPU",
+    "question": "SW lưu x6 = 12 tại 4(x5) với x5 = 64. Địa chỉ, RegWrite và MemWrite là gì?",
+    "choices": ["68, 1, 0","68, 0, 1","76, 0, 1"],
+    "answer": 1,
+    "solution": [
+      [1,"Giải mã SW. x5 là thanh ghi cơ sở, x6 mang dữ liệu 12, độ lệch là 4."],
+      [2,"ALU cộng cơ sở với độ lệch để tạo địa chỉ byte 64 + 4 = 68."],
+      [3,"Ghi 12 vào RAM nên MemWrite = 1. Không ghi trả thanh ghi, do đó RegWrite = 0."]
+    ],
+    "inputs": {"op":2},
+    "step": 3
+  },
+  "476": {
+    "title": "Đường nào ấn định chu kỳ?",
+    "question": "Một CPU đơn chu kỳ tốn 200 ps lấy lệnh, 100 ps đọc thanh ghi, 150 ps cho ALU, 100 ps truy cập dữ liệu và 100 ps ghi trả. Với ADD, LW, SW, BEQ, chu kỳ tối thiểu là bao nhiêu?",
+    "choices": ["550 ps","200 ps","650 ps"],
+    "answer": 2,
+    "solution": [
+      [0,"ADD bỏ truy cập dữ liệu nên mất 200 + 100 + 150 + 100 = 550 ps."],
+      [1,"LW cần cả năm phần, tổng 650 ps. SW không ghi trả nên mất 550 ps, BEQ chỉ cần 450 ps."],
+      [4,"Mọi lệnh phải hoàn tất trong cùng một chu kỳ. Chọn giá trị lớn nhất 650 ps, tương ứng khoảng 1,538 GHz."]
+    ],
+    "inputs": {"mem":100},
+    "step": 4
+  },
+  "477": {
+    "title": "Bao nhiêu nhịp cho nhánh?",
+    "question": "CPU đa chu kỳ dùng 250 ps logic và 20 ps chốt mỗi nhịp. BEQ đi qua IF, ID, EX. Độ trễ của lệnh là bao nhiêu?",
+    "choices": ["810 ps","750 ps","1 350 ps"],
+    "answer": 0,
+    "solution": [
+      [0,"Ở IF, cộng cả chi phí chốt được 250 + 20 = 270 ps mỗi nhịp."],
+      [1,"ID đọc hai nguồn ở nhịp thứ hai. Đến đây đã dùng 2 × 270 = 540 ps."],
+      [2,"EX giải quyết nhánh trong nhịp thứ ba. Không cần MEM hay WB nên tổng bằng 3 × 270 = 810 ps."]
+    ],
+    "inputs": {"op":3},
+    "step": 2
+  },
+  "478": {
+    "title": "Địa chỉ vi lệnh kế tiếp",
+    "question": "ROM điều khiển bắt đầu ở hàng 0, tiếp tới 1. Với SW, hàng 1 trỏ tới hàng 4 phát 0010 rồi quay về 0. Hàng nào thực sự ghi RAM và ở vi bước thứ mấy?",
+    "choices": ["Hàng 3, bước 3","Hàng 4, bước 3","Hàng 4, bước 4"],
+    "answer": 1,
+    "solution": [
+      [0,"Vi bước thứ nhất dùng hàng 0 để lấy lệnh rồi nạp µPC = 1."],
+      [1,"Vi bước thứ hai tính địa chỉ bằng ALU. Nhánh SW đặt µPC kế tiếp bằng 4."],
+      [2,"Vi bước thứ ba phát 0010 ở hàng 4 để ghi RAM. Địa chỉ hàng không nhất thiết bằng số thứ tự bước."]
+    ],
+    "inputs": {"op":2},
+    "step": 2
+  },
+  "479": {
+    "title": "Trọng số của lệnh nhớ",
+    "question": "100 lệnh gồm 50 lệnh ALU tốn 1 nhịp và 50 lệnh bộ nhớ tốn 4 nhịp. Ở 2 GHz, CPI và thời gian là gì?",
+    "choices": ["2,5 và 125 ns","2,5 và 250 ns","5 và 250 ns"],
+    "answer": 0,
+    "solution": [
+      [1,"Nhóm ALU dùng 50 × 1 = 50 nhịp, nhóm bộ nhớ dùng 50 × 4 = 200 nhịp."],
+      [3,"Tổng 250 nhịp cho 100 lệnh nên CPI trung bình bằng 250 / 100 = 2,5."],
+      [4,"Tần số 2 GHz cho 2 nhịp mỗi ns. Chạy 250 nhịp mất 250 / 2 = 125 ns."]
+    ],
+    "inputs": {"m":50},
+    "step": 4
+  },
+  "480": {
+    "title": "Xung cao nhưng CPI cũng cao",
+    "question": "Cùng 100 triệu lệnh, A đạt 2 GHz với CPI 1,5 và B đạt 3 GHz với CPI 1,8. Tốc độ của B gấp bao nhiêu lần A?",
+    "choices": ["1,5 lần","1,25 lần","0,8 lần"],
+    "answer": 1,
+    "solution": [
+      [0,"Máy A dùng 150 triệu nhịp. Chia cho 2 tỉ nhịp mỗi giây được 75 ms."],
+      [1,"Máy B dùng 180 triệu nhịp. Chia cho 3 tỉ nhịp mỗi giây được 60 ms."],
+      [3,"Cùng lượng việc, tỉ số tốc độ B trên A là thời gian A chia thời gian B. Tính 75 / 60 = 1,25."]
+    ],
+    "inputs": {"cpi":1.8},
+    "step": 3
+  },
+  "481": {
+    "title": "Cải tiến chỉ một phần",
+    "question": "Trong công việc 100 ms, phần chiếm 80 ms được tăng tốc 16 lần. Hệ số tăng tốc thực và giới hạn khi phần ấy nhanh vô hạn là gì?",
+    "choices": ["16 và 80","4 và 5","5 và 16"],
+    "answer": 1,
+    "solution": [
+      [0,"Phần không được cải tiến vẫn tốn 100 − 80 = 20 ms."],
+      [1,"Phần cải tiến còn 80 / 16 = 5 ms. Thời gian mới bằng 20 + 5 = 25 ms."],
+      [3,"Hệ số thực bằng 100 / 25 = 4. Ngay cả khi 5 ms giảm về 0, trần vẫn là 100 / 20 = 5."]
+    ],
+    "inputs": {"r":16},
+    "step": 3
+  },
+  "482": {
+    "title": "Tính thêm điện năng tĩnh",
+    "question": "Mô hình dùng P động = 2V²f watt, với V tính bằng volt và f bằng GHz. V = 1, f = 1, chạy 100 ms và công suất tĩnh 1 W. Tổng điện năng là bao nhiêu?",
+    "choices": ["200 mJ","300 mJ","3 mJ"],
+    "answer": 1,
+    "solution": [
+      [0,"Thay V và f, công suất động bằng 2 × 1² × 1 = 2 W."],
+      [2,"Đổi 100 ms thành 0,1 s. Năng lượng động là 2 × 0,1 = 0,2 J = 200 mJ."],
+      [3,"Công suất tĩnh tiêu thụ thêm 1 × 0,1 = 0,1 J. Tổng bằng 0,3 J = 300 mJ."]
+    ],
+    "inputs": {"f":1},
+    "step": 3
+  },
+  "483": {
+    "title": "Lấp đầy và tháo đường ống",
+    "question": "Đường ống trống có 5 tầng, mỗi tầng một nhịp. Sáu lệnh độc lập đi liên tục, không chờ. Lệnh cuối hoàn tất ở nhịp nào nếu bắt đầu từ nhịp 1?",
+    "choices": ["10","6","30"],
+    "answer": 0,
+    "solution": [
+      [1,"Lệnh đầu vào IF ở nhịp 1, mỗi nhịp chuyển thêm một tầng."],
+      [5,"Tới nhịp 5 lệnh đầu mới hoàn tất WB. Các lệnh sau đã tiến vào những tầng phía trước."],
+      [10,"Còn 5 lệnh, mỗi nhịp xong thêm 1. Lệnh cuối hoàn tất ở nhịp 5 + 5 = 10."]
+    ],
+    "inputs": {"n":6},
+    "step": 10
+  },
+  "484": {
+    "title": "Xen công việc độc lập",
+    "question": "Đường ống 5 tầng có chuyển tiếp, kết quả LW sẵn sàng sau MEM. Chạy LW, XOR độc lập rồi ADD dùng dữ liệu của LW ở EX. Cần bao nhiêu nhịp?",
+    "choices": ["7","8","15"],
+    "answer": 0,
+    "solution": [
+      [3,"Khi LW ở EX vào nhịp 3, XOR theo sau và ADD mới được nạp."],
+      [5,"LW xong MEM ở cuối nhịp 4. XOR chiếm EX nhịp 4, nên ADD vào EX nhịp 5 đã lấy được dữ liệu."],
+      [7,"Không phải dừng. Ba lệnh qua năm tầng hết 5 + 3 − 1 = 7 nhịp."]
+    ],
+    "inputs": {"move":1},
+    "step": 7
+  },
+  "485": {
+    "title": "Một cổng có luôn gây chờ?",
+    "question": "Đường ống 5 tầng dùng chung một cổng cho IF và truy cập dữ liệu ở MEM. Bốn lệnh ALU rồi LW, SW độc lập kết thúc đoạn. IF phải chờ bao nhiêu nhịp?",
+    "choices": ["1","0","2"],
+    "answer": 1,
+    "solution": [
+      [6,"Không lệnh nào trong bốn lệnh đầu truy cập dữ liệu. Tới nhịp 6, IF đã lấy xong cả sáu lệnh."],
+      [8,"LW thứ năm vào MEM ở nhịp 8, SW ở nhịp 9. Cả hai lần đều không còn yêu cầu IF."],
+      [10,"Một cổng đủ phục vụ. Toàn bộ đoạn hết 6 + 4 = 10 nhịp, không mất thêm nhịp chờ."]
+    ],
+    "inputs": {"late":1},
+    "step": 10
+  },
+  "486": {
+    "title": "Xóa hai lệnh đoán sai",
+    "question": "Sáu lệnh hữu ích chạy trên đường ống 5 tầng. Nhánh I2 đoán nhảy đến I5 nhưng ở EX mới biết cần đi thẳng. I5 và I6 đã nạp phải xóa. Tổng số nhịp là bao nhiêu?",
+    "choices": ["10","12","8"],
+    "answer": 1,
+    "solution": [
+      [3,"Đoán nhảy nên IF lấy I5 thay vì I3 ngay sau I2."],
+      [4,"Khi I2 ở EX, phải hủy I5 và I6, rồi nạp I3 ở nhịp kế. Hai vị trí nạp đã bị mất."],
+      [12,"Sáu lệnh đúng đường cần 6 + 4 = 10 nhịp. Cộng phạt 2 nhịp thành 12."]
+    ],
+    "inputs": {"pred":1,"fall":1},
+    "step": 12
+  },
+  "487": {
+    "title": "Dự đoán bằng kết quả lần trước",
+    "question": "Bộ dự đoán 1 bit khởi đầu đoán T, luôn ghi nhớ kết quả vừa gặp. Chuỗi TTNTTN, mỗi lần sai phạt 2 nhịp. Tổng phạt là bao nhiêu?",
+    "choices": ["4 nhịp","8 nhịp","6 nhịp"],
+    "answer": 2,
+    "solution": [
+      [3,"Hai T đầu đều được đoán đúng. Lần ba gặp N trong khi dự đoán T nên sai lần đầu và đổi sang N."],
+      [4,"Ký hiệu thứ tư lại là T, trái với dự đoán N. Bộ dự đoán sai lần hai rồi đổi về T."],
+      [6,"Lần năm T đúng, lần sáu N sai. Có 3 lần sai, tổng phạt 3 × 2 = 6 nhịp."]
+    ],
+    "inputs": {"one":1},
+    "step": 6
+  },
+  "488": {
+    "title": "Hai vị trí phát nhưng chỉ một lệnh sẵn sàng",
+    "question": "Máy phát tối đa 2 lệnh mỗi nhịp. Sáu lệnh tạo chuỗi phụ thuộc, mỗi kết quả dùng được ở nhịp kế. IPC trung bình khi phát sáu lệnh là bao nhiêu?",
+    "choices": ["2","0,5","1"],
+    "answer": 2,
+    "solution": [
+      [0,"Ở nhịp đầu chỉ I1 có đủ toán hạng. I2 còn cần kết quả từ I1."],
+      [3,"Nhịp 2 phát được I2, nhịp 3 mới tới I3. Vị trí thứ hai luôn trống vì lệnh kế chưa sẵn sàng."],
+      [6,"Mỗi lệnh chiếm một nhịp phát riêng. Lấy 6 lệnh chia 6 nhịp được IPC = 1."]
+    ],
+    "inputs": {"deps":2},
+    "step": 6
+  },
+  "489": {
+    "title": "Hai phiên bản của x5",
+    "question": "Tắt đổi tên. I1 ghi x5, I2 đọc x5 để tính x6, I3 ghi lại x5, I4 đọc x5 và x6. I4 đọc cặp thanh ghi vật lý nào nếu xᵢ luôn ánh xạ Pᵢ?",
+    "choices": ["P1 và P2","P5 và P6","P7 và P8"],
+    "answer": 1,
+    "solution": [
+      [1,"I1 ghi P5. I2 lấy phiên bản đầu của P5 rồi ghi kết quả sang P6."],
+      [2,"I3 dùng P7 và P8 làm nguồn nhưng vẫn ghi P5. Phải bảo đảm I2 đọc xong giá trị cũ trước khi ghi đè."],
+      [3,"I4 cần giá trị x5 mới từ I3 và x6 từ I2. Hai nguồn vật lý là P5 và P6, đích là P9."]
+    ],
+    "inputs": {"off":1},
+    "step": 3
+  },
+  "490": {
+    "title": "Khi lệnh cuối xong sớm",
+    "question": "ROB cam kết theo thứ tự, tối đa 2 lệnh mỗi nhịp. I2 và I3 sẵn sàng từ nhịp 1, I1 từ nhịp 3. Nếu được cam kết ngay lúc sẵn sàng, I3 rời ROB lúc nào?",
+    "choices": ["Nhịp 4","Nhịp 1","Nhịp 3"],
+    "answer": 0,
+    "solution": [
+      [1,"I1 ở đầu hàng chưa xong. Trong hai nhịp đầu, I2 và I3 dù đã tính xong vẫn phải đợi."],
+      [3,"Nhịp 3, I1 sẵn sàng. Hai chỗ cam kết dành cho I1 và I2 theo thứ tự chương trình."],
+      [4,"Chỉ còn I3 ở đầu hàng. Lệnh này được cam kết ở nhịp 4."]
+    ],
+    "inputs": {"width":2},
+    "step": 4
+  },
+  "491": {
+    "title": "Bước nhảy bằng kích thước dòng",
+    "question": "Cache trống có 4 dòng, mỗi dòng 16 byte. Đọc 8 địa chỉ từ 0 đến 112 cách nhau 16 byte. Có bao nhiêu lần trúng?",
+    "choices": ["4","0","7"],
+    "answer": 1,
+    "solution": [
+      [1,"Lấy địa chỉ chia nguyên cho 16 để tìm khối. Địa chỉ 0 đưa khối 0 vào cache."],
+      [4,"Bốn lượt đầu chạm lần lượt các khối 0, 1, 2, 3. Mỗi lần mới chỉ dùng một phần của dòng."],
+      [8,"Bốn lượt sau chạm bốn khối mới 4…7. Không đọc lại khối nào nên cả 8 lần đều trượt."]
+    ],
+    "inputs": {"stride":1},
+    "step": 8
+  },
+  "492": {
+    "title": "FIFO có đổi thứ tự khi trúng?",
+    "question": "Cache liên kết hoàn toàn chứa 3 khối, ban đầu rỗng, dùng FIFO. Đọc các khối 0, 1, 2, 0, 3, 0. Lượt cuối trúng hay trượt và loại khối nào?",
+    "choices": ["Trúng, không loại","Trượt, loại 1","Trượt, loại 2"],
+    "answer": 1,
+    "solution": [
+      [4,"Ba lượt đầu lấp đầy theo thứ tự 0, 1, 2. Lượt bốn trúng 0 nhưng FIFO vẫn giữ 0 ở đầu hàng."],
+      [5,"Khi khối 3 đến, FIFO loại 0. Thứ tự nạp còn lại là 1, 2, 3."],
+      [6,"Lượt cuối tìm 0 nên trượt. Khối ở lâu nhất lúc này là 1 và phải nhường chỗ."]
+    ],
+    "inputs": {"fifo":1},
+    "step": 6
+  },
+  "493": {
+    "title": "Ghi RAM cả khi cache trúng",
+    "question": "Cache ghi xuyên, không gộp lần ghi. Thực hiện ghi 0, ghi 0, đọc 16, ghi 16, ghi 0 theo địa chỉ byte. RAM nhận bao nhiêu lần ghi dữ liệu?",
+    "choices": ["2","4","3"],
+    "answer": 1,
+    "solution": [
+      [2,"Hai thao tác đầu cùng ghi địa chỉ 0. Dù lần hai trúng cache, cả hai đều chuyển tiếp xuống RAM."],
+      [4,"Đọc 16 không tạo lần ghi vì cache ghi xuyên đã giữ RAM cập nhật. Ghi 16 đưa tổng lên 3."],
+      [5,"Lần ghi cuối vào 0 cũng chuyển xuống RAM. Tổng là 2 + 1 + 1 = 4 lần."]
+    ],
+    "inputs": {"policy":1},
     "step": 5
+  },
+  "494": {
+    "title": "L2 luôn trúng vẫn tốn thời gian",
+    "question": "L1 tốn 1 ns và trượt 10%. Khi trượt phải tra thêm L2 mất 5 ns. L2 luôn trúng, RAM tốn 60 ns. AMAT bằng bao nhiêu?",
+    "choices": ["1 ns","1,5 ns","7,5 ns"],
+    "answer": 1,
+    "solution": [
+      [0,"Mọi yêu cầu trả 1 ns ở L1, chỉ 0,1 số yêu cầu đến L2."],
+      [1,"L2 không trượt nên chi phí tăng thêm khi L1 trượt là 5 + 0 × 60 = 5 ns."],
+      [3,"Lấy chi phí cơ bản cộng phần kỳ vọng, 1 + 0,1 × 5 = 1,5 ns. Không có lượt nào xuống RAM."]
+    ],
+    "inputs": {"m2":0},
+    "step": 3
+  },
+  "495": {
+    "title": "Tách trường địa chỉ 0x12AB",
+    "question": "Địa chỉ 16 bit bằng 0x12AB = 4 779. Cache 16 dòng, 4 đường mỗi tập, mỗi dòng 16 byte. Bộ ba nhãn, tập, độ lệch theo hệ 10 là gì?",
+    "choices": ["18, 10, 11","74, 2, 11","74, 11, 2"],
+    "answer": 1,
+    "solution": [
+      [1,"Có 16 / 4 = 4 tập. Dùng 4 bit cho độ lệch, 2 bit cho tập, còn 10 bit nhãn."],
+      [2,"Chia 4 779 cho 16 được khối 298 dư 11. Chia tiếp 298 cho 4 được nhãn 74 dư 2 là tập."],
+      [3,"Ghép lại ((74 × 4) + 2) × 16 + 11 = 4 779. Thứ tự cần trả là 74, 2, 11."]
+    ],
+    "inputs": {"way":2},
+    "step": 3
+  },
+  "496": {
+    "title": "Làm tươi khi điện tích đã thấp",
+    "question": "SRAM và DRAM cùng lưu 1. DRAM bắt đầu Q = 100, mỗi nhịp mất 10, đọc 1 khi Q ≥ 50. Cứ sau 6 nhịp mới đọc để làm tươi. Sau 12 nhịp, hai ô còn gì?",
+    "choices": ["SRAM 1, DRAM 1","SRAM 1, DRAM 0","SRAM 0, DRAM 0"],
+    "answer": 1,
+    "solution": [
+      [5,"Đến nhịp 5, Q = 100 − 5 × 10 = 50. DRAM vừa đủ để đọc 1."],
+      [6,"Nhịp 6 mới làm tươi, lúc đó Q = 40. Mạch cảm nhận đọc 0 nên phục hồi về 0."],
+      [12,"Lần tiếp theo không khôi phục được dữ liệu cũ. SRAM vẫn có nguồn giữ 1, còn DRAM đã thành 0."]
+    ],
+    "inputs": {"interval":6},
+    "step": 12
+  },
+  "497": {
+    "title": "Đổi hàng sau mỗi lần đọc",
+    "question": "Một bank DRAM chưa mở hàng nào. Đọc hàng 0, 1, 0, 1. Mở hàng 15 ns, đóng 15 ns, đọc 10 ns. Không đóng sau lần cuối. Tổng thời gian là bao nhiêu?",
+    "choices": ["100 ns","145 ns","160 ns"],
+    "answer": 1,
+    "solution": [
+      [2,"Lần đầu chỉ cần mở và đọc nên mất 15 + 10 = 25 ns."],
+      [5,"Đổi từ 0 sang 1 cần đóng, mở rồi đọc, tốn 15 + 15 + 10 = 40 ns."],
+      [11,"Ba lần sau đều đổi hàng. Tính 25 + 3 × 40 = 145 ns, không cộng thêm lần đóng cuối."]
+    ],
+    "inputs": {"order":1},
+    "step": 11
+  },
+  "498": {
+    "title": "Định vị bit bị lật",
+    "question": "Mã Hamming (7,4) kiểm tra chẵn, đánh số ô 1…7 từ trái qua phải. Nhận 1010001 và biết có đúng một lỗi. Cần đảo ô nào?",
+    "choices": ["Ô 3","Ô 5","Ô 6"],
+    "answer": 1,
+    "solution": [
+      [2,"Các ô 1, 3, 7 có bit 1. Nhóm kiểm tra 1 gồm 1, 3, 5, 7 có ba số 1 nên c₁ = 1."],
+      [3,"Nhóm 2 gồm 2, 3, 6, 7 có hai số 1 nên c₂ = 0. Nhóm 4 gồm 4…7 có một số 1 nên c₄ = 1."],
+      [4,"Hội chứng là 1 × 1 + 0 × 2 + 1 × 4 = 5. Đảo ô 5 được 1010101, khôi phục từ ban đầu."]
+    ],
+    "inputs": {"fault":5,"data":11},
+    "step": 4
+  },
+  "499": {
+    "title": "Byte cuối của trang Sv32",
+    "question": "VA 0x00403FFF có hai chỉ số 1 và 3. Bảng con ở 0x5000, mỗi PTE 4 byte, PTE đích chỉ khung 9. Trang 4 KiB. Địa chỉ PTE đích và địa chỉ vật lý là gì?",
+    "choices": ["0x5003 và 0x9000","0x500C và 0x9FFF","0x500C và 0x3FFF"],
+    "answer": 1,
+    "solution": [
+      [1,"Tra cấp đầu bằng chỉ số 1 lấy địa chỉ bảng con 0x5000. Giữ lại 12 bit thấp 0xFFF làm độ lệch."],
+      [2,"Chỉ số cấp hai bằng 3 nên PTE nằm ở 0x5000 + 3 × 4 = 0x500C."],
+      [3,"Khung 9 bắt đầu tại 9 × 4 096 = 0x9000. Cộng 0xFFF được byte cuối ở 0x9FFF."]
+    ],
+    "inputs": {"off":4095},
+    "step": 3
+  },
+  "500": {
+    "title": "Chi phí của sáu lần dịch",
+    "question": "TLB trống có 3 mục, tra mất 1 ns. Dãy trang 1, 2, 1, 3, 1, 2 đều ở RAM. Mỗi truy cập nhớ mất 10 ns, trượt TLB cần đọc thêm hai cấp bảng trang. Tổng thời gian là bao nhiêu?",
+    "choices": ["120 ns","126 ns","186 ns"],
+    "answer": 1,
+    "solution": [
+      [3,"Ba lần đầu có hai trượt và một trúng. Mỗi trượt cần 1 + 3 × 10 = 31 ns, trúng cần 1 + 10 = 11 ns."],
+      [4,"Trang 3 vừa lấp mục cuối. Cả trang 1 và 2 đều còn trong TLB nên hai lần sau đều trúng."],
+      [6,"Tổng có 3 trượt và 3 trúng. Chi phí bằng 3 × 31 + 3 × 11 = 126 ns, gồm 12 lượt nhớ và 6 lượt tra TLB."]
+    ],
+    "inputs": {"size":3},
+    "step": 6
+  },
+  "501": {
+    "title": "Cho chạy có đồng nghĩa cho ghi?",
+    "question": "Chương trình người dùng ghi vào trang có các bit U X W R V lần lượt là 1 1 0 1 1. Trong mô hình Sv32, điều gì xảy ra?",
+    "choices": ["Ghi được vì U = 1","Lỗi nạp lệnh, mã 12","Lỗi trang khi ghi, mã 15"],
+    "answer": 2,
+    "solution": [
+      [1,"V = 1 và R = 1 tạo mục lá hợp lệ. U = 1 cho phép xét quyền ở chế độ người dùng."],
+      [2,"Thao tác cần ghi nên phải kiểm tra W. Quyền đọc R và thực thi X không thay thế cho W = 0."],
+      [3,"Bộ xử lý báo lỗi trang khi ghi với mã 15. Dữ liệu tại địa chỉ đích được giữ nguyên."]
+    ],
+    "inputs": {"mode":0,"page":2},
+    "step": 3
+  },
+  "502": {
+    "title": "Vectơ cho ngắt hẹn giờ",
+    "question": "mtvec dạng vectơ có nền 0x800, ngắt hẹn giờ mã 7 đến trước lệnh tại PC = 0x100. Địa chỉ vào xử lý và địa chỉ sau MRET là gì?",
+    "choices": ["0x807 và 0x104","0x81C và 0x100","0x800 và 0x100"],
+    "answer": 1,
+    "solution": [
+      [1,"Lưu địa chỉ lệnh chưa chạy 0x100 vào mepc. Tách bit ngắt để lấy mã nguyên nhân 7."],
+      [2,"Ở chế độ vectơ, mỗi mục cách 4 byte. Địa chỉ vào là 0x800 + 4 × 7 = 0x81C."],
+      [4,"Ngắt đến trước khi thực hiện lệnh nên không tăng mepc. MRET trở lại 0x100."]
+    ],
+    "inputs": {"irq":1},
+    "step": 4
+  },
+  "503": {
+    "title": "Đọc thanh ghi thiết bị",
+    "question": "STATUS ở 0xF000 bằng 0x5, bit 0 báo sẵn sàng. Đọc DATA ở địa chỉ kế tiếp cách 4 byte trả 65 rồi xóa bit sẵn sàng. Sau lần đọc hợp lệ, a0 và bit đó bằng gì?",
+    "choices": ["5 và 1","65 và 1","65 và 0"],
+    "answer": 2,
+    "solution": [
+      [0,"Từ địa chỉ cơ sở, cộng 4 để tìm DATA tại 0xF004. STATUS và DATA có chức năng riêng."],
+      [1,"Tách bit thấp bằng 0x5 AND 1 = 1 nên thoát thăm dò ngay lượt đầu."],
+      [2,"Đọc DATA nạp 65 vào a0. Thiết bị tự xóa bit ready, đưa nó về 0."]
+    ],
+    "inputs": {"ready":1},
+    "step": 2
+  },
+  "504": {
+    "title": "Độ trễ kể từ lúc có dữ liệu",
+    "question": "Thiết bị phát ngắt ở nhịp 7. CPU mất 2 nhịp vào trình phục vụ và 2 nhịp xử lý còn lại. Mốc hoàn tất và thời gian CPU bận cho việc này là bao nhiêu?",
+    "choices": ["11 và 4 nhịp","11 và 11 nhịp","9 và 2 nhịp"],
+    "answer": 0,
+    "solution": [
+      [0,"Trước nhịp 7, CPU có thể làm việc khác vì thiết bị sẽ báo ngắt."],
+      [1,"Nhận ngắt ở 7 rồi mất 2 nhịp vào trình phục vụ, tới mốc 9."],
+      [2,"Thêm 2 nhịp để xong ở 11. CPU chỉ dành 11 − 7 = 4 nhịp cho yêu cầu."]
+    ],
+    "inputs": {"irq":1},
+    "step": 2
+  },
+  "505": {
+    "title": "Tách thời gian CPU khỏi DMA",
+    "question": "DMA chuyển 16 byte thành các từ 4 byte. CPU tốn 12 nhịp cấu hình và 8 nhịp nhận ngắt, bộ điều khiển tự chép. Có bao nhiêu từ và bao nhiêu nhịp CPU bận?",
+    "choices": ["4 từ, 24 nhịp","16 từ, 28 nhịp","4 từ, 20 nhịp"],
+    "answer": 2,
+    "solution": [
+      [0,"CPU thiết lập địa chỉ và độ dài trong 12 nhịp."],
+      [1,"Bộ điều khiển thực hiện 16 / 4 = 4 lần chép từ. Các lần này không yêu cầu CPU tự nạp rồi ghi."],
+      [2,"Cộng thêm 8 nhịp xử lý ngắt. CPU bận 12 + 8 = 20 nhịp, độc lập với thời gian chép trong giả định này."]
+    ],
+    "inputs": {"size":16},
+    "step": 2
+  },
+  "506": {
+    "title": "Cái giá của từng cụm ngắn",
+    "question": "Bus chuyển 8 byte mỗi lượt, mỗi cụm chỉ một lượt và thêm 2 nhịp thiết lập. Một lượt dữ liệu tốn 1 nhịp, mỗi nhịp 5 ns. Băng thông hữu ích cho 64 byte là bao nhiêu?",
+    "choices": ["0,533 GB/s","1,6 GB/s","1,28 GB/s"],
+    "answer": 0,
+    "solution": [
+      [1,"Cần 64 / 8 = 8 lượt. Mỗi cụm chỉ chứa một lượt nên phải lập 8 cụm."],
+      [2,"Tổng cộng 8 + 2 × 8 = 24 nhịp, tương đương 24 × 5 = 120 ns."],
+      [3,"Chia 64 byte cho 120 ns được 0,533 byte/ns. Vì 1 byte/ns = 1 GB/s, kết quả là 0,533 GB/s."]
+    ],
+    "inputs": {"mode":1},
+    "step": 3
+  },
+  "507": {
+    "title": "Lượt cuối thiếu một phần tử",
+    "question": "Cộng hai mảng dài 7 với SIMD 4 làn. Lượt cuối vô hiệu hóa làn dư. Tỉ lệ vị trí làn thực sự làm việc là bao nhiêu?",
+    "choices": ["87,5%","75%","100%"],
+    "answer": 0,
+    "solution": [
+      [0,"Chia 7 cho 4 và làm tròn lên, cần hai lượt. Hai lượt có 8 vị trí làn."],
+      [1,"Lượt đầu dùng đủ 4 làn cho bốn phần tử đầu, còn 3 cặp."],
+      [2,"Lượt hai bật 3 làn. Tỉ lệ hữu ích là (4 + 3) / 8 = 87,5%."]
+    ],
+    "inputs": {"n":7,"mode":0},
+    "step": 2
+  },
+  "508": {
+    "title": "Phát hiện ghi có điều kiện thất bại",
+    "question": "A và B cùng LR giá trị 2 để tăng một đơn vị. A thực hiện SC thành công trước. B lặp lại đến thành công, không có ghi khác. Giá trị cuối và tổng số lần SC là gì?",
+    "choices": ["3 và 2 lần","4 và 3 lần","4 và 2 lần"],
+    "answer": 1,
+    "solution": [
+      [2,"Cả hai cùng đọc phiên bản 0 và tính 2 + 1 = 3."],
+      [4,"SC của A ghi 3, phá đặt chỗ của B. SC thứ hai do B thực hiện thất bại và không ghi đè."],
+      [6,"B đọc lại 3, tính 4 rồi SC thành công. Có 1 lần của A và 2 lần của B, tổng 3 lần."]
+    ],
+    "inputs": {"plain":0,"init":2},
+    "step": 6
+  },
+  "509": {
+    "title": "Bản sao nào còn hợp lệ?",
+    "question": "Hai cache MESI trống, RAM chứa 0. A đọc rồi tăng, B đọc rồi tăng cùng một biến. Khi B đọc, A ghi trả. Sau khi B tăng, trạng thái A, B và giá trị RAM là gì?",
+    "choices": ["S, S và 2","M, I và 0","I, M và 1"],
+    "answer": 2,
+    "solution": [
+      [2,"A đọc riêng nên được E, sau đó ghi 1 và chuyển M. RAM vẫn giữ 0."],
+      [3,"B đọc khiến A cung cấp giá trị 1 và ghi trả. Cả hai ở S, RAM bằng 1."],
+      [4,"B muốn ghi 2 phải hủy bản của A. A về I, B lên M, còn RAM giữ 1 cho tới lần ghi trả sau."]
+    ],
+    "inputs": {"scenario":1},
+    "step": 4
+  },
+  "510": {
+    "title": "Dời hai biến khỏi cùng dòng",
+    "question": "Hai biến nằm tại byte 0 và 64, dòng cache dài 64 byte. A và B luân phiên tăng biến riêng ba lần mỗi lõi. Có mấy lần hủy bản sao do chia sẻ giả?",
+    "choices": ["3","5","0"],
+    "answer": 2,
+    "solution": [
+      [1,"Biến A nằm ở dòng ⌊0 / 64⌋ = 0. Ghi lần đầu không cần thu hồi bản sao từ B."],
+      [2,"Biến B ở dòng ⌊64 / 64⌋ = 1. Quyền ghi dòng 1 không ảnh hưởng dòng 0."],
+      [6,"Cả sáu cập nhật đều giữ quyền trên hai dòng khác nhau. Mỗi biến tăng đến 3 và số lần hủy bằng 0."]
+    ],
+    "inputs": {"offset":64},
+    "step": 6
+  },
+  "511": {
+    "title": "Đọc dữ liệu sau cờ sẵn sàng",
+    "question": "Ban đầu data và flag đều 0. A ghi data = 42, FENCE w,w rồi ghi flag = 1. B thấy flag = 1, thực hiện FENCE r,r rồi đọc data. Không có ghi khác. B nhận gì?",
+    "choices": ["42","0","1"],
+    "answer": 0,
+    "solution": [
+      [2,"Rào ghi buộc thao tác công bố 42 đứng trước thao tác công bố cờ 1."],
+      [5,"B đã đọc được cờ 1. Rào đọc giữ phép đọc data phía sau phép đọc flag."],
+      [6,"Theo cả hai thứ tự trên, lần ghi 42 đã có hiệu lực khi B đọc data. Giá trị 1 thuộc về cờ, B đọc dữ liệu là 42."]
+    ],
+    "inputs": {"fence":1},
+    "step": 6
+  },
+  "512": {
+    "title": "Vòng lặp với bước nhảy 64 byte",
+    "question": "Cộng 8 phần tử cách nhau 64 byte, từ địa chỉ 64. Cache trực tiếp trống có 4 dòng, mỗi dòng 16 byte. Có 2 lệnh đầu và 5 lệnh mỗi phần tử, CPI nền 1, trượt thêm 10 nhịp. Tổng bao nhiêu nhịp?",
+    "choices": ["42","62","122"],
+    "answer": 2,
+    "solution": [
+      [1,"Bước 64 byte tương ứng 4 khối. Các khối cách nhau 4 đều vào cùng dòng khi lấy số khối mod 4."],
+      [24,"Tám địa chỉ khác khối, mỗi lượt đều trượt. Có 2 + 5 × 8 = 42 lệnh để thu được tổng 36."],
+      [25,"Cộng chi phí nền và phạt bộ nhớ được 42 × 1 + 8 × 10 = 122 nhịp."]
+    ],
+    "inputs": {"layout":2},
+    "step": 25
+  },
+  "513": {
+    "title": "Một lệnh có thể làm mấy việc?",
+    "question": "Lệnh x86-64 trong mô hình cộng 4 vào từ 32 bit đang chứa 9 trong RAM. Cặp nào đúng theo thứ tự số lệnh và giá trị ghi lại?",
+    "choices": ["3 và 13","1 và 9","1 và 13"],
+    "answer": 2,
+    "solution": [
+      [1,"Đọc bốn byte tại địa chỉ đích để thu được giá trị ban đầu 9."],
+      [2,"Bộ cộng lấy 9 cộng 4 thành 13. Độ rộng dữ liệu vẫn là 32 bit."],
+      [3,"Ghi 13 về địa chỉ cũ. Đọc, cộng và ghi là ba công việc bên trong một lệnh của tập lệnh này."]
+    ],
+    "inputs": {"isa":1},
+    "step": 3
+  },
+  "514": {
+    "title": "Khi cộng ba lại tăng bốn",
+    "question": "Với binary32, tính 2²⁴ + 3 rồi làm tròn gần nhất, hòa chọn chẵn. Giá trị lưu trừ tổng chính xác bằng bao nhiêu?",
+    "choices": ["−1","+1","0"],
+    "answer": 1,
+    "solution": [
+      [1,"Tổng chính xác là 16 777 219. Từ 2²⁴ trở lên trong khoảng này, hai mức liên tiếp cách nhau 2."],
+      [2,"Hai mức kề là 16 777 218 và 16 777 220. Chia từng mức cho 2 được một chỉ số lẻ và một chỉ số chẵn."],
+      [4,"Chọn mức trên vì chỉ số 8 388 610 chẵn. Lấy 16 777 220 − 16 777 219 được +1."]
+    ],
+    "inputs": {"b":3},
+    "step": 4
+  },
+  "515": {
+    "title": "Tích chạm biên số âm",
+    "question": "Booth nhân M = −8 với Q = 5, toán hạng 4 bit có dấu và bộ tích lũy 5 bit. Tích 8 bit là gì?",
+    "choices": ["00101000₂","10111000₂","11011000₂"],
+    "answer": 2,
+    "solution": [
+      [2,"Q = 0101 và bit phụ 0 cho cặp 10. Trừ M được 8, cần bit phụ ở A. Dịch số học đưa A về 4."],
+      [6,"Hai lượt tiếp có cặp 01 rồi 10. Sau cộng −8 và dịch được −2, sau trừ −8 và dịch được 3."],
+      [9,"Lượt cuối cộng −8 được −5 rồi dịch thành −3, Q = 1000. Ghép bốn bit thấp của A với Q được 11011000₂ = −40."]
+    ],
+    "inputs": {"m":-8},
+    "step": 9
+  },
+  "516": {
+    "title": "Lần theo đường dẫn xuống đất",
+    "question": "Cổng NOR CMOS hai đầu vào có A = 1, B = 0. Mạng nào dẫn trọn đường và Y bằng bao nhiêu?",
+    "choices": ["PMOS dẫn, Y = 1","NMOS dẫn, Y = 0","Cả hai ngắt, Y thả nổi"],
+    "answer": 1,
+    "solution": [
+      [1,"PMOS điều khiển bởi A ngắt. Hai PMOS nối tiếp nên đường lên nguồn bị hở."],
+      [2,"NMOS của A dẫn. Vì hai NMOS song song nên một nhánh này đã đủ nối xuống đất."],
+      [3,"Y nối với GND nên bằng 0. Kiểm tra bằng logic cũng được ¬(1 ∨ 0) = 0."]
+    ],
+    "inputs": {"nor":1},
+    "step": 3
+  },
+  "517": {
+    "title": "Đệm ở cuối cấu trúc",
+    "question": "Xếp b, c, a có kích thước và căn hàng lần lượt 4, 2, 1 byte. Căn cấu trúc theo trường lớn nhất. Mảng ba cấu trúc chiếm bao nhiêu byte?",
+    "choices": ["24 byte","21 byte","36 byte"],
+    "answer": 0,
+    "solution": [
+      [1,"b chiếm vị trí 0…3, c chiếm 4…5, cả hai đều căn đúng. Trường a chiếm vị trí 6."],
+      [3,"Tổng dữ liệu là 7 byte. Đệm thêm một byte để cấu trúc kế tiếp bắt đầu tại bội của 4."],
+      [4,"Mỗi phần tử có bước địa chỉ 8 byte, kể cả đệm cuối. Mảng cần 3 × 8 = 24 byte."]
+    ],
+    "inputs": {"layout":1},
+    "step": 4
+  },
+  "518": {
+    "title": "Đọc ngược quy ước byte",
+    "question": "Ghi 0x12345678 theo big-endian từ địa chỉ 64. Một bộ đọc little-endian lấy cùng bốn byte và thu được từ nào?",
+    "choices": ["0x78563412","0x12345678","0x56781234"],
+    "answer": 0,
+    "solution": [
+      [1,"Big-endian đặt byte có trọng số cao nhất 0x12 ở địa chỉ 64."],
+      [4,"Các địa chỉ 65, 66 và 67 lần lượt nhận 34, 56 và 78 theo hệ 16."],
+      [5,"Đọc little-endian coi 12 là byte thấp nhất. Viết từ cao xuống thấp được 78 56 34 12, tức 0x78563412."]
+    ],
+    "inputs": {"big":1},
+    "step": 5
+  },
+  "519": {
+    "title": "Phân loại trượt khi không còn xung đột",
+    "question": "Cache LRU liên kết hoàn toàn 4 dòng, ban đầu trống. Đọc các khối 0, 4, 0, 1, 2, 3, 4, 0. Có mấy lần trượt dung lượng?",
+    "choices": ["2","5","7"],
+    "answer": 0,
+    "solution": [
+      [3,"0 và 4 trượt lần đầu. Đọc lại 0 thì trúng và đưa 0 lên vị trí mới dùng nhất."],
+      [6,"Nạp 1, 2 rồi 3, khối 4 bị đẩy ra. Đến đây đã có 5 trượt bắt buộc cho 5 khối khác nhau."],
+      [8,"Đọc lại 4 đẩy 0 ra, rồi đọc 0 lại trượt. Hai khối đều đã gặp và cache liên kết hoàn toàn nên cả 2 là trượt dung lượng."]
+    ],
+    "inputs": {"way":2},
+    "step": 8
+  },
+  "520": {
+    "title": "Đếm công việc sau phân nhánh",
+    "question": "Nhóm 8 luồng chạy nối tiếp hai nhánh. 6 luồng chạy A trong 3 nhịp, 2 luồng chạy B trong 2 nhịp. Tỉ lệ vị trí làn hữu ích là bao nhiêu?",
+    "choices": ["55%","62,5%","100%"],
+    "answer": 0,
+    "solution": [
+      [3,"Trong 3 nhịp chạy A, chỉ 6 làn hoạt động nên có 6 × 3 = 18 vị trí hữu ích."],
+      [5,"Ở B chỉ 2 làn hoạt động trong 2 nhịp, thêm 2 × 2 = 4 vị trí."],
+      [6,"Có 8 × (3 + 2) = 40 vị trí. Chia (18 + 4) cho 40 được 55%."]
+    ],
+    "inputs": {"m":6},
+    "step": 6
+  },
+  "521": {
+    "title": "Nhân phần trị và ghép dấu",
+    "question": "Hai thừa số có dấu trái nhau, độ lớn là 1,5 × 2² và 1,25 × 2⁻¹. Tích và trường mũ binary32 bằng bao nhiêu?",
+    "choices": ["3,75 và 128","−3,75 và 1","−3,75 và 128"],
+    "answer": 2,
+    "solution": [
+      [0,"Hai dấu khác nhau cho bit dấu 1. Cộng hai số mũ thật được 2 + (−1) = 1."],
+      [1,"Nhân 1,5 × 1,25 = 1,875, vẫn thuộc [1, 2) nên không cần dịch."],
+      [3,"Tích là −1,875 × 2¹ = −3,75. Trường mũ lưu 1 + 127 = 128."]
+    ],
+    "inputs": {"m":1.25},
+    "step": 3
+  },
+  "522": {
+    "title": "Hai nhánh có tranh cùng dòng?",
+    "question": "BTB trống có 4 dòng ánh xạ theo (PC / 4) mod 4. A ở 0x100, B ở 0x108, đích mỗi nhánh cố định. Chuỗi A B A B A A mất mấy nhịp nếu mỗi trượt phạt 2 nhịp?",
+    "choices": ["4 nhịp","10 nhịp","12 nhịp"],
+    "answer": 0,
+    "solution": [
+      [2,"A chọn 64 mod 4 = 0, B chọn 66 mod 4 = 2. Hai lượt đầu đều trượt vì BTB trống."],
+      [4,"Hai dòng khác nhau nên lần gặp lại A rồi B đều trúng. Đích đã nằm sẵn trong dòng của mỗi nhánh."],
+      [6,"Hai A cuối cũng trúng. Chỉ 2 lần trượt phải trả phí, tổng 2 × 2 = 4 nhịp."]
+    ],
+    "inputs": {"size":1},
+    "step": 6
+  },
+  "523": {
+    "title": "Phân biệt tỉ lệ cục bộ và toàn cục",
+    "question": "100 yêu cầu, L1 trượt 24%, L2 trượt 25% số lượt tới nó. Mỗi tầng thêm lần lượt 1, 5, 60 ns cho L1, L2, RAM. Có mấy lượt tới RAM và AMAT là bao nhiêu?",
+    "choices": ["6 lượt và 5,8 ns","25 lượt và 17,2 ns","6 lượt và 3,6 ns"],
+    "answer": 0,
+    "solution": [
+      [0,"L1 nhận 100 yêu cầu nên 100 × 24% = 24 yêu cầu xuống L2."],
+      [1,"L2 chỉ trượt 24 × 25% = 6 lượt. So với 100 yêu cầu ban đầu, tỉ lệ toàn cục là 6%."],
+      [3,"Tổng thời gian 100 × 1 + 24 × 5 + 6 × 60 = 580 ns. Chia cho 100 được 5,8 ns."]
+    ],
+    "inputs": {"a":24,"b":25},
+    "step": 3
+  },
+  "524": {
+    "title": "Đọc theo từng ô vuông",
+    "question": "Ma trận 4 × 4 lưu theo hàng. Mỗi dòng cache giữ hai phần tử kề cùng hàng, cache trống chứa hai dòng bất kỳ. Duyệt theo cột trong từng ô 2 × 2 đã căn hàng. Tổng cộng trúng mấy lần?",
+    "choices": ["4","12","8"],
+    "answer": 2,
+    "solution": [
+      [2,"Cột đầu của ô trên trái đọc A[0,0] và A[1,0]. Hai dòng mới được nạp, mỗi dòng mang theo phần tử kế bên."],
+      [4,"Cột thứ hai dùng A[0,1] và A[1,1], đều đã ở trong cache. Mỗi ô có 2 trượt và 2 trúng."],
+      [16,"Có 4 ô vuông không chồng nhau, từng ô dùng hai dòng riêng. Tổng số lần trúng là 4 × 2 = 8."]
+    ],
+    "inputs": {"tile":1},
+    "step": 16
+  },
+  "525": {
+    "title": "Đếm lượt truy cập từ xa",
+    "question": "CPU ở nút 1 đọc A, B, C, A, C, B. A và B ở nút 0, C ở nút 1. Đọc gần 80 ns, xa 140 ns. Thời gian trung bình bằng bao nhiêu?",
+    "choices": ["110 ns","140 ns","120 ns"],
+    "answer": 2,
+    "solution": [
+      [2,"Hai lượt đầu đều qua liên kết tới nút 0. Riêng A và B đầu tiên đã tốn 2 × 140 = 280 ns."],
+      [5,"Hai lượt C ở cùng nút nên tốn 2 × 80 = 160 ns. Cả A và B đều còn một lượt từ xa."],
+      [6,"Tổng 4 × 140 + 2 × 80 = 720 ns. Chia đều cho 6 lượt đọc được 120 ns."]
+    ],
+    "inputs": {"cpu":1,"local":0},
+    "step": 6
+  },
+  "526": {
+    "title": "Khi mọi làn cùng đọc một từ",
+    "question": "Tám làn cùng đọc từ số 0 tại bank 0. Bộ nhớ hỗ trợ phát chung một từ cho nhiều làn. Cần bao nhiêu lượt phục vụ?",
+    "choices": ["8 lượt","1 lượt","0 lượt"],
+    "answer": 1,
+    "solution": [
+      [0,"Bước địa chỉ bằng 0 nên cả tám yêu cầu trỏ đến cùng từ ở cùng bank."],
+      [4,"Bank 0 đọc từ một lần. Các làn còn lại dùng cùng kết quả qua đường phát chung."],
+      [8,"Cả 8 làn nhận dữ liệu trong 1 lượt. Chỉ các từ khác nhau cùng tranh một bank mới phải tách lượt trong mô hình này."]
+    ],
+    "inputs": {"stride":0},
+    "step": 8
   },
   "527": {
     "title": "Tốc độ đỉnh có phải tốc độ thực?",
     "question": "Một máy đạt đỉnh 80 GFLOP/s, băng thông 20 GB/s. Với 160 GFLOP và cường độ 6 FLOP/byte, Roofline cho biết điều gì?",
-    "choices": [
-      "Chắc chắn xong sau 2 giây",
-      "Cần ít nhất 2 giây",
-      "Cần đúng 1,33 giây"
-    ],
+    "choices": ["Chắc chắn xong sau 2 giây","Cần ít nhất 2 giây","Cần đúng 1,33 giây"],
     "answer": 1,
-    "why": "Bộ nhớ có thể cấp dữ liệu cho 20 × 6 = 120 GFLOP/s. Khối tính chỉ đạt tối đa 80 GFLOP/s, nên thời gian ít nhất là 160 chia 80, bằng 2 giây.",
     "limit": "Đây là cận lý tưởng. Chi phí đồng bộ, độ trễ và mức sử dụng thực tế có thể làm chương trình chậm hơn.",
-    "inputs": {
-      "bw": 20,
-      "intensity": 6
-    },
-    "step": 3
+    "inputs": {"bw":20,"intensity":6},
+    "step": 3,
+    "solution": [
+      [1,"Mỗi byte cho phép tính 6 FLOP. Với 20 GB/s, trần do bộ nhớ là 6 × 20 = 120 GFLOP/s."],
+      [2,"So với đỉnh tính toán 80 GFLOP/s, lấy giới hạn nhỏ hơn là 80 GFLOP/s."],
+      [3,"Chia khối lượng 160 GFLOP cho tốc độ tối đa 80 GFLOP/s được 2 giây. Thời gian thực có thể dài hơn."]
+    ]
   }
 }

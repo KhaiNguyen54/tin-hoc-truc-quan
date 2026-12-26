@@ -2,135 +2,1257 @@
   "26": {
     "title": "Học đơn giá trước khi mở tập kiểm thử",
     "question": "Ba căn dùng để học có diện tích 40, 60, 80 m² và giá lần lượt là 800, 1 080, 1 520 triệu đồng. Mô hình lấy trung bình ba đơn giá. Dự đoán giá căn kiểm thử 50 m² là bao nhiêu?",
-    "choices": [
-      "1 100 triệu",
-      "950 triệu",
-      "1 000 triệu"
-    ],
+    "choices": ["1 100 triệu","950 triệu","1 000 triệu"],
     "answer": 1,
-    "why": "Chia từng giá cho diện tích tương ứng, ta có 20, 18 và 19 triệu đồng mỗi mét vuông. Trung bình là 19. Nhân 19 với 50 được 950 triệu đồng.",
     "limit": "Giá thật 1 100 triệu chỉ được mở sau khi dự đoán. Nếu đưa nó vào bước học thì phép đánh giá sẽ dùng thông tin của tập kiểm thử.",
-    "inputs": {
-      "group": 1
-    },
-    "step": 3
+    "inputs": {"group":1},
+    "step": 3,
+    "solution": [
+      [0,"Chỉ dùng ba căn huấn luyện. Đơn giá của hai căn đầu là 800/40 = 20 và 1 080/60 = 18 triệu đồng/m²."],
+      [1,"Căn thứ ba có đơn giá 1 520/80 = 19. Trung bình ba đơn giá là (20 + 18 + 19)/3 = 19 triệu đồng/m²."],
+      [3,"Lấy diện tích căn kiểm thử nhân với đơn giá đã học. Giá dự đoán là 50 × 19 = 950 triệu đồng. Không cần biết trước nhãn của căn này."]
+    ]
   },
   "27": {
     "title": "Bình phương sai số của một điểm",
     "question": "Đường hồi quy có trọng số 1,5 và hệ số chặn 2. Tại x = 3, giá trị thật là 9. Mất mát bình phương của riêng điểm này bằng bao nhiêu?",
-    "choices": [
-      "−2,5",
-      "2,5",
-      "6,25"
-    ],
+    "choices": ["−2,5","2,5","6,25"],
     "answer": 2,
-    "why": "Dự đoán bằng 1,5 nhân 3 cộng 2, được 6,5. Theo quy ước của bài, lấy giá trị thật 9 trừ dự đoán 6,5 được 2,5. Bình phương sai số cho 6,25.",
     "limit": "MSE của cả tập cần cộng mất mát của tất cả điểm rồi chia số điểm. Không thể suy ra nó chỉ từ một quan sát.",
-    "inputs": {
-      "w": 1.5,
-      "b": 2
-    },
-    "step": 3
+    "inputs": {"w":1.5,"b":2},
+    "step": 3,
+    "solution": [
+      [1,"Đường hồi quy có dạng ŷ = wx + b. Thay x = 3 được ŷ = 1,5 × 3 + 2 = 6,5."],
+      [2,"Phần dư e = y − ŷ = 9 − 6,5 = 2,5. Dấu dương cho thấy dự đoán thấp hơn giá trị thật."],
+      [3,"Mất mát của riêng điểm là e² = 2,5 × 2,5 = 6,25. Không chia cho số mẫu vì đề chỉ xét một điểm."]
+    ]
   },
   "28": {
     "title": "Đi qua đáy có phải phân kỳ?",
     "question": "Lấy L = (w − 3)², bắt đầu w = 5, tốc độ học 0,75. Sau đúng hai lần hạ gradient, w bằng bao nhiêu?",
-    "choices": [
-      "3,5",
-      "2",
-      "3,125"
-    ],
+    "choices": ["3,5","2","3,125"],
     "answer": 0,
-    "why": "Đạo hàm ban đầu là 2 nhân (5 − 3) bằng 4. Bước một cho 5 − 0,75 × 4 = 2. Ở 2, đạo hàm bằng −2. Bước hai cho 2 − 0,75 × (−2) = 3,5.",
     "limit": "Dù đi qua đáy, khoảng cách đến 3 đã giảm từ 2 xuống 1 rồi 0,5. Với hàm bậc hai này, đổi tốc độ học lên 1,25 sẽ làm khoảng cách tăng.",
-    "inputs": {
-      "eta": 0.75,
-      "start": 5
-    },
-    "step": 6
+    "inputs": {"eta":0.75,"start":5},
+    "step": 6,
+    "solution": [
+      [1,"Đạo hàm L theo w là 2(w − 3). Tại w₀ = 5, gradient bằng 2 × (5 − 3) = 4."],
+      [3,"Cập nhật w₁ = 5 − 0,75 × 4 = 2. Vị trí mới đã đi qua đáy w = 3 nên phải tính lại gradient."],
+      [6,"Tại 2, gradient là 2 × (2 − 3) = −2. Vậy w₂ = 2 − 0,75 × (−2) = 3,5. Mất mát còn 0,25."]
+    ]
   },
   "29": {
     "title": "Thêm hai láng giềng",
     "question": "Ba láng giềng gần nhất gồm một hình tròn và hai tam giác. Hai láng giềng tiếp theo đều là hình tròn. Với k = 5 và mỗi láng giềng một phiếu, dự đoán lớp nào?",
-    "choices": [
-      "Tam giác, 3 phiếu",
-      "Hình tròn, 3 phiếu",
-      "Hai lớp hòa"
-    ],
+    "choices": ["Tam giác, 3 phiếu","Hình tròn, 3 phiếu","Hai lớp hòa"],
     "answer": 1,
-    "why": "Nhóm tròn có 1 + 2 = 3 phiếu, nhóm tam giác có 2 phiếu. Khi k tăng từ 3 lên 5, kết quả đổi từ tam giác sang hình tròn.",
     "limit": "Cách bỏ phiếu này cho mọi mẫu trọng số bằng nhau. Nếu dùng trọng số nghịch đảo khoảng cách, cần biết thêm khoảng cách của từng láng giềng.",
-    "inputs": {
-      "k": 5
-    },
-    "step": 3
+    "inputs": {"k":5},
+    "step": 3,
+    "solution": [
+      [1,"Xếp theo khoảng cách tăng dần. Nếu tạm dừng ở ba láng giềng đầu thì tròn có 1 phiếu và tam giác có 2."],
+      [2,"Vì k = 5, phải thêm cả láng giềng thứ tư và thứ năm. Cả hai đều tròn nên nhóm tròn nhận thêm 2 phiếu."],
+      [3,"So 1 + 2 = 3 phiếu tròn với 2 phiếu tam giác. Đa số 3/5 cho dự đoán hình tròn."]
+    ]
   },
   "30": {
     "title": "Chọn mô hình bằng tập nào?",
     "question": "Thử sáu mức phức tạp. Lỗi xác thực lần lượt là 45%, 37%, 31%, 29%, 31% và 36%. Lỗi huấn luyện vẫn giảm đến mức 6. Nên giữ mức nào theo tiêu chí lỗi xác thực thấp nhất?",
-    "choices": [
-      "Mức 4",
-      "Mức 6",
-      "Mức 3"
-    ],
+    "choices": ["Mức 4","Mức 6","Mức 3"],
     "answer": 0,
-    "why": "Giá trị nhỏ nhất của sáu lỗi là 29%, ở vị trí thứ 4. Lên mức 6, lỗi học chỉ còn 7% nhưng lỗi xác thực đã tăng thành 36%. Vì thế ta giữ mức 4.",
     "limit": "Dùng tập kiểm thử riêng sau khi đã chốt mức. Chọn đi chọn lại theo điểm kiểm thử có thể làm điểm báo cáo lạc quan quá mức.",
-    "inputs": {
-      "m": 6,
-      "noise": 1
-    },
+    "inputs": {"m":6,"noise":1},
+    "step": 11,
+    "solution": [
+      [6,"Dò bốn lỗi xác thực đầu tiên. Dãy 45%, 37%, 31%, 29% giảm dần nên tạm giữ mức 4 với lỗi 29%."],
+      [10,"Ở mức 5 và 6, lỗi xác thực tăng lên 31% và 36%. Riêng mức 6, lỗi học chỉ còn 7% nhưng chênh với xác thực tới 29 điểm phần trăm."],
+      [11,"Chọn theo lỗi xác thực nhỏ nhất trên cả sáu mức. Mức 4 đạt 29%, thấp hơn mức 6 đúng 7 điểm phần trăm."]
+    ]
+  },
+  "51": {
+    "title": "Dự báo với đường qua gốc",
+    "question": "Hồi quy bình phương tối thiểu qua gốc có Σxy = 89, Σx² = 55. Giữ độ chính xác đến khi kết thúc, dự đoán tại x = 5 xấp xỉ bao nhiêu?",
+    "choices": ["1,618","10","8,091"],
+    "answer": 2,
+    "solution": [
+      [1,"Đạo hàm tổng (y − wx)² theo w rồi cho bằng 0, thu được wΣx² = Σxy."],
+      [2,"Giải 55w = 89 cho độ dốc w = 89/55. Đường bị ràng buộc đi qua gốc nên không có số hạng chặn."],
+      [3,"Thế x = 5, dự đoán ŷ = 5 × 89/55 = 445/55 ≈ 8,091. Giá trị 10 là nhãn quan sát của điểm cuối."]
+    ],
+    "inputs": {"y":10},
+    "step": 3
+  },
+  "52": {
+    "title": "Mức co của Ridge",
+    "question": "Đường Ridge qua gốc có Σxy = 89, Σx² = 55 và λ = 90. Với mục tiêu SSE + λw², dự đoán tại x = 5 gần nhất với giá trị nào?",
+    "choices": ["3,069","0","8,091"],
+    "answer": 0,
+    "solution": [
+      [1,"Không phạt, nghiệm OLS là 89/55. Đạo hàm của λw² thêm 2λw vào phương trình tối ưu."],
+      [2,"Chia phương trình cho 2 được (55 + 90)w = 89. Suy ra w = 89/145 ≈ 0,614."],
+      [3,"Nhân với 5 được ŷ = 445/145 ≈ 3,069. Hệ số co mạnh về 0 nhưng vẫn dương."]
+    ],
+    "inputs": {"y":10,"l":90},
+    "step": 3
+  },
+  "53": {
+    "title": "Ngưỡng mềm làm mất hệ số",
+    "question": "Lasso một biến qua gốc dùng mục tiêu SSE/2 + λ∣w∣. Với Σxy = 89, Σx² = 55 và λ = 90, hệ số w bằng bao nhiêu?",
+    "choices": ["−1/55","0","89/145"],
+    "answer": 1,
+    "solution": [
+      [1,"Đặt t = Σxy = 89. Nếu bỏ phạt thì nghiệm là t/55 > 0. Lasso áp dụng ngưỡng mềm lên t trước khi chia."],
+      [2,"Vì ∣t∣ = 89 < 90, phần vượt ngưỡng max(89 − 90, 0) bằng 0. Không kéo hệ số qua 0 sang phía âm."],
+      [4,"Chia tử số đã co cho 55 được w = 0. Mọi dự đoán trên đường qua gốc đều bằng 0."]
+    ],
+    "inputs": {"y":10,"l":90},
+    "step": 4
+  },
+  "54": {
+    "title": "Chia mức phạt cho L1 và L2",
+    "question": "Elastic Net qua gốc có Σxy = 89, Σx² = 55. Chia đều mức phạt 90 cho ngưỡng mềm và phần cộng vào mẫu số. Dự đoán tại x = 5 bằng bao nhiêu?",
+    "choices": ["0","2,2","3,069"],
+    "answer": 1,
+    "solution": [
+      [1,"Mỗi thành phần nhận 90/2 = 45. Ngưỡng mềm giữ phần dương vượt 45 của 89, tức 89 − 45 = 44."],
+      [2,"Thành phần L2 tăng mẫu số lên 55 + 45 = 100. Độ dốc mới bằng 44/100 = 0,44."],
+      [3,"Dự đoán là 5 × 0,44 = 2,2. Mức phạt 90 không được dùng trọn vẹn cho cả hai thành phần."]
+    ],
+    "inputs": {"y":10,"l":90},
+    "step": 3
+  },
+  "55": {
+    "title": "Đánh giá đường bậc hai",
+    "question": "Khớp ŷ = wx + bx² với λ = 10 được hệ 65w + 225b = 89 và 225w + 989b = 379. Tại x = 5, dự đoán gần bằng bao nhiêu?",
+    "choices": ["9,442","8,091","1,005"],
+    "answer": 0,
+    "solution": [
+      [1,"Tính định thức từ hai cột x và x² đã thêm phạt trên đường chéo. D = 65 × 989 − 225² = 13 660."],
+      [2,"Khử ẩn được w = (89 × 989 − 225 × 379)/D = 2 746/D và b = (65 × 379 − 225 × 89)/D = 4 610/D."],
+      [3,"Thế vào 5w + 25b, được (13 730 + 115 250)/13 660 ≈ 9,442. Ở đây b nhân với x²."]
+    ],
+    "inputs": {"y":10},
+    "step": 3
+  },
+  "56": {
+    "title": "Giảm ảnh hưởng của điểm xa",
+    "question": "Huber bắt đầu từ đường qua gốc với Σxy = 89, Σx² = 55. Với δ = 1, điểm (5,10) nhận trọng số min(1, δ/∣e∣) nào trong vòng khớp lại đầu tiên?",
+    "choices": ["1","0,404","0,524"],
+    "answer": 2,
+    "solution": [
+      [0,"Xét riêng điểm cuối có hoành độ 5 và nhãn 10. Cần tính phần dư so với đường OLS trước khi khớp lại."],
+      [1,"Độ dốc OLS là 89/55. Dự đoán tại 5 bằng 445/55 = 89/11 nên phần dư là 10 − 89/11 = 21/11."],
+      [2,"Vì 21/11 > 1, trọng số bằng 1/(21/11) = 11/21 ≈ 0,524. Trọng số giảm giúp điểm xa ít chi phối lần khớp kế."]
+    ],
+    "inputs": {"y":10},
+    "step": 2
+  },
+  "57": {
+    "title": "Chuyển logit sang xác suất",
+    "question": "Sau lượt huấn luyện, điểm truy vấn (4,1) có logit g = 2,574 cho lớp B. Xác suất lớp B theo hồi quy logistic gần bằng bao nhiêu?",
+    "choices": ["92,9%","7,1%","72,0%"],
+    "answer": 0,
+    "solution": [
+      [0,"Mô hình tính điểm g = w₁x + w₂z + b. Điểm này có thể lớn hơn 1 nên cần chuyển qua sigmoid."],
+      [6,"Dùng tham số sau khi đã học đủ các mẫu. Với g = 2,574, tính exp(−g) ≈ 0,0762."],
+      [12,"P(B) = 1/(1 + 0,0762) ≈ 0,929, tức 92,9%. Phần bù 7,1% thuộc lớp còn lại."]
+    ],
+    "inputs": {"x":4},
+    "step": 12
+  },
+  "58": {
+    "title": "Kiểm tra dấu sau lần học đầu",
+    "question": "Perceptron khởi tạo w = (0,0), b = 0. Mẫu đầu (−3,−1) có nhãn −1. Cập nhật với tốc độ 1 khi lề ≤ 0. Điểm g tại truy vấn (4,1) bằng bao nhiêu nếu năm mẫu sau đều không gây cập nhật?",
+    "choices": ["14","0","12"],
+    "answer": 2,
+    "solution": [
+      [1,"Ở mẫu đầu, tích có dấu y(w·x + b) bằng 0 nên phải cập nhật."],
+      [2,"Thêm yx = (3,1) vào w và y = −1 vào b. Thu được w = (3,1), b = −1."],
+      [12,"Năm mẫu sau giữ nguyên tham số. Tính g = 3 × 4 + 1 × 1 − 1 = 12, thuộc nửa không gian dương của lớp B."]
+    ],
+    "inputs": {"x":4},
+    "step": 12
+  },
+  "59": {
+    "title": "Đúng lớp và ở ngoài lề",
+    "question": "Trước mẫu thứ 5, SVM có w₁ ≈ 0,843, b = −0,15. Lề có dấu của mẫu là 1,465. Với λ = 0,2, tốc độ học 0,15 và không phạt b, sau bước này w₁ và b gần bằng gì?",
+    "choices": ["0,843 và −0,15","0,818 và −0,15","0,818 và 0"],
+    "answer": 1,
+    "solution": [
+      [8,"Hệ số co do phạt L2 bằng 1 − ηλ = 1 − 0,15 × 0,2 = 0,97. Áp dụng cho trọng số trước bước học."],
+      [9,"Vì lề 1,465 > 1, mất mát hinge bằng 0 và không đóng góp gradient từ mẫu này."],
+      [10,"Chỉ còn co trọng số. w₁ mới ≈ 0,97 × 0,843 = 0,818. Hệ số chặn không bị phạt nên vẫn là −0,15."]
+    ],
+    "inputs": {"x":4},
+    "step": 10
+  },
+  "60": {
+    "title": "Đóng góp của mẫu hỗ trợ mới",
+    "question": "Tại điểm (4,1), điểm SVM trước mẫu thứ 6 là 0,00274. Mẫu dương có x = 3, z = 1,5 có lề 0,012. Mô hình co điểm cũ theo 0,97 rồi cộng 0,15K nếu lề dưới 1. Với K = exp(−0,55d²), điểm mới gần bằng bao nhiêu?",
+    "choices": ["0,078","0,153","0,003"],
+    "answer": 0,
+    "solution": [
+      [10,"Mẫu thứ sáu có x = 3 và z = 1,5. Tới truy vấn, d² = (4 − 3)² + (1 − 1,5)² = 1,25."],
+      [11,"Lề 0,012 < 1 nên có cập nhật. Nhân RBF cho K = exp(−0,55 × 1,25) ≈ 0,5028."],
+      [12,"Điểm mới là 0,97 × 0,00274 + 0,15 × 0,5028 ≈ 0,078. Điểm dương nên mô hình chọn B."]
+    ],
+    "inputs": {"x":4},
+    "step": 12
+  },
+  "61": {
+    "title": "Khử hạng chung trong LDA",
+    "question": "Hai lớp có tiên nghiệm bằng nhau, chung ma trận hiệp phương sai. Tại (4,1), bình phương khoảng cách Mahalanobis tới A và B là 41,5667 và 4,6852. Hiệu điểm g(B) − g(A) gần bao nhiêu?",
+    "choices": ["−18,441","18,441","36,882"],
+    "answer": 1,
+    "solution": [
+      [2,"Hai lớp dùng chung ma trận và cùng tiên nghiệm nên các số hạng log định thức và log tiên nghiệm triệt tiêu khi lấy hiệu."],
+      [3,"Mỗi điểm còn phần −d²/2. Khoảng cách bình phương tới A lớn hơn tới B là 41,5667 − 4,6852 = 36,8815."],
+      [4,"Lấy g(B) − g(A) được 36,8815/2 ≈ 18,441. Dấu dương xác nhận mô hình chọn B."]
+    ],
+    "inputs": {"x":4},
+    "step": 4
+  },
+  "62": {
+    "title": "Khi hai lớp có độ phân tán khác nhau",
+    "question": "QDA có tiên nghiệm bằng nhau. Tại (4,1), các cặp gồm d² và định thức lần lượt là A (43,1711 và 0,9437), B (4,6247 và 0,9770). Dùng g = −(d² + ln det)/2. Hiệu g(B) − g(A) gần bằng bao nhiêu?",
+    "choices": ["19,273","−19,256","19,256"],
+    "answer": 2,
+    "solution": [
+      [2,"Mỗi lớp dùng ma trận riêng nên giữ log định thức. Với A, g(A) = −(43,1711 + ln 0,9437)/2 ≈ −21,5566."],
+      [3,"Với B, g(B) = −(4,6247 + ln 0,9770)/2 ≈ −2,3007. Phần tiên nghiệm chung không làm thay đổi hiệu."],
+      [4,"Lấy −2,3007 − (−21,5566) ≈ 19,256. B có điểm cao hơn. Bỏ phần định thức sẽ cho khoảng 19,273."]
+    ],
+    "inputs": {"x":4},
+    "step": 4
+  },
+  "63": {
+    "title": "Cộng bằng chứng trong miền log",
+    "question": "Gaussian Naive Bayes có hai lớp đồng xác suất. Tại (4,1), log tỷ số mật độ B trên A của đặc trưng x là 18,462 và của z là 0,568. Điểm log odds cuối cùng là bao nhiêu?",
+    "choices": ["19,03","17,894","10,487"],
+    "answer": 0,
+    "solution": [
+      [2,"Hai tiên nghiệm bằng nhau nên log tỷ số ban đầu là ln(1) = 0. Đặt đúng chiều B trên A cho cả hai đặc trưng."],
+      [3,"Giả thiết độc lập có điều kiện cho phép nhân các mật độ trong từng lớp. Lấy log biến phép nhân thành phép cộng."],
+      [4,"Cộng 0 + 18,462 + 0,568 = 19,03. Điểm dương nên mẫu được xếp vào B."]
+    ],
+    "inputs": {"x":4},
+    "step": 4
+  },
+  "64": {
+    "title": "Số lần từ xuất hiện",
+    "question": "Hai lớp thư có tiên nghiệm bằng nhau. Sáu lần từ “quà” góp tổng cộng 9,024 vào log odds rác trên thường. Một từ “họp” và một từ “mai” lần lượt góp −1,253 và −0,693. Xác suất thư rác gần nhất với mức nào?",
+    "choices": ["88,9%","0,1%","99,9%"],
+    "answer": 2,
+    "solution": [
+      [2,"Log odds ban đầu bằng 0. Giá trị 9,024 đã tính đủ sáu lần từ “quà”, không nhân thêm 6."],
+      [4,"Cộng các đóng góp theo dấu được 9,024 − 1,253 − 0,693 ≈ 7,078. Sai lệch nhỏ với mô hình do làm tròn từng hạng."],
+      [5,"Chuyển về xác suất bằng 1/(1 + exp(−7,078)) ≈ 0,99916. Đổi ra phần trăm được khoảng 99,9%."]
+    ],
+    "inputs": {"x":6},
+    "step": 5
+  },
+  "65": {
+    "title": "So hai ngưỡng của CART",
+    "question": "Theo x từ 1 đến 8, nhãn là 0, 0, 1, 0, 1, 1, 1, 1. So ngưỡng x ≤ 2,5 và x ≤ 4,5. Ngưỡng nào cho Gini có trọng số nhỏ hơn và bằng bao nhiêu?",
+    "choices": ["2,5 với 0,2083","4,5 với 0,375","4,5 với 0,1875"],
+    "answer": 2,
+    "solution": [
+      [0,"Dùng Gini nhị phân 2p(1 − p) với p là tỷ lệ dương trong mỗi lá. Lá thuần có Gini bằng 0."],
+      [1,"Tách ở 2,5 cho lá trái toàn 0, lá phải có 5 dương trong 6. Chi phí bằng (6/8) × 2 × 5/6 × 1/6 ≈ 0,2083."],
+      [3,"Ở 4,5 chỉ lá trái lẫn nhãn. Chi phí bằng (4/8) × 2 × 1/4 × 3/4 = 0,1875. Chọn 4,5 do chi phí thấp hơn."]
+    ],
+    "inputs": {"x":8},
+    "step": 3
+  },
+  "66": {
+    "title": "Độ lợi thông tin của một phép chia",
+    "question": "Nút cha có 5 mẫu dương trong 8 mẫu. Chia tại x ≤ 4,5 được lá trái có 1 dương trong 4, lá phải có 4 dương trong 4. Với H(5/8) ≈ 0,9544 và H(1/4) ≈ 0,8113, độ lợi thông tin gần bằng bao nhiêu bit?",
+    "choices": ["0,406","0,143","0,549"],
+    "answer": 2,
+    "solution": [
+      [0,"Trước khi chia, entropy bằng H(5/8) ≈ 0,9544 bit. Đây là mức bất định cần giảm."],
+      [1,"Hai lá có trọng số bằng nhau. Lá phải thuần nên H(1) = 0, entropy còn lại là 0,5 × 0,8113 + 0,5 × 0 = 0,40565."],
+      [3,"Độ lợi là entropy ban đầu trừ phần còn lại, bằng 0,9544 − 0,40565 = 0,54875 ≈ 0,549 bit."]
+    ],
+    "inputs": {"x":8},
+    "step": 3
+  },
+  "67": {
+    "title": "Ba cây trên ba mẫu bootstrap",
+    "question": "Ba cây bagging lần lượt tách x tại 2,5 · 4,5 · 2,5. Mỗi cây trả 0 ở bên trái gồm cả ngưỡng và 1 ở bên phải. Với x = 3, lớp 1 nhận bao nhiêu phiếu?",
+    "choices": ["1 trong 3","3 trong 3","2 trong 3"],
+    "answer": 2,
+    "solution": [
+      [1,"Cây đầu kiểm tra 3 ≤ 2,5, kết quả sai. Đi sang phải, được một phiếu cho lớp 1."],
+      [3,"Cây thứ hai kiểm tra 3 ≤ 4,5, kết quả đúng. Lá trái bỏ phiếu cho lớp 0 nên tổng phiếu 1 chưa tăng."],
+      [5,"Cây cuối cũng tách tại 2,5, cho thêm một phiếu 1. Tổng là 2/3 nên lớp 1 chiếm đa số."]
+    ],
+    "inputs": {"x":3,"z":1},
+    "step": 5
+  },
+  "68": {
+    "title": "Bỏ phiếu trên hai đặc trưng",
+    "question": "Rừng có ba cây lần lượt tách x, z, x tại 2,5. Mỗi cây trả 0 nếu giá trị ≤ 2,5 và 1 nếu lớn hơn. Với x = 1, z = 3, rừng dự đoán lớp nào?",
+    "choices": ["Lớp 1 với 2 phiếu","Lớp 0 với 3 phiếu","Lớp 0 với 2 phiếu"],
+    "answer": 2,
+    "solution": [
+      [1,"Cây đầu dùng x = 1 ≤ 2,5 nên chọn lá trái và bỏ phiếu 0."],
+      [3,"Cây thứ hai chỉ xét z. Vì 3 > 2,5 nên nó chọn lá phải và bỏ phiếu 1."],
+      [6,"Cây thứ ba lại xét x, cho thêm phiếu 0. Tổng hợp dãy 0, 1, 0 được lớp 0 với hai phiếu."]
+    ],
+    "inputs": {"x":1},
+    "step": 6
+  },
+  "69": {
+    "title": "Tổng phiếu có dấu",
+    "question": "Tại x = 3, z = 1, ba cây AdaBoost lần lượt bỏ phiếu +1, −1, −1 với trọng số xấp xỉ 0,973 · 1,282 · 1,242. Tổng điểm gần bằng bao nhiêu?",
+    "choices": ["−1,55","3,50","−0,31"],
+    "answer": 0,
+    "solution": [
+      [1,"Cây đầu có lỗi 0,125 nên α₁ = 0,5 ln(0,875/0,125) ≈ 0,973. Phiếu dương cho điểm đầu 0,973."],
+      [3,"Cây thứ hai bỏ phiếu âm, được 0,973 − 1,282 ≈ −0,309. Tổng tạm đã đổi dấu."],
+      [5,"Trừ tiếp 1,242 được khoảng −1,55. Tổng âm nên quyết định cuối là lớp 0. Mô hình dùng trọng số đầy đủ trước khi làm tròn."]
+    ],
+    "inputs": {"x":3,"z":1},
+    "step": 5
+  },
+  "70": {
+    "title": "Cập nhật bù phần dư",
+    "question": "Gradient Boosting bắt đầu với F₀ = 0,625. Tại x = 8, z = 3, ba lá lần lượt trả 0,375 · 0,14583 · −0,14375. Tốc độ học 0,5. Dự đoán cuối gần bằng bao nhiêu?",
+    "choices": ["0,814","0,885","1,003"],
+    "answer": 0,
+    "solution": [
+      [1,"Cây đầu bù một nửa giá trị lá. F₁ = 0,625 + 0,5 × 0,375 = 0,8125."],
+      [3,"Cây thứ hai tiếp tục trên dự đoán hiện tại. F₂ = 0,8125 + 0,5 × 0,14583 ≈ 0,8854."],
+      [5,"Lá cuối mang dấu âm nên F₃ ≈ 0,88542 − 0,5 × 0,14375 ≈ 0,814. Từng cây điều chỉnh phần còn thiếu của cả nhóm."]
+    ],
+    "inputs": {"x":8},
+    "step": 5
+  },
+  "71": {
+    "title": "Lá có phạt trong XGBoost",
+    "question": "Tại nút lá đầu, tổng gradient G = −1,5, tổng Hessian H = 4, phạt λ = 1. Dự đoán đầu 0,625 và tốc độ học 0,5. Khi chuẩn bị huấn luyện cây thứ hai, dự đoán hiện tại là bao nhiêu?",
+    "choices": ["0,8125","0,925","0,775"],
+    "answer": 2,
+    "solution": [
+      [0,"Từ mẫu thuộc lá phải, tính mẫu số H + λ = 4 + 1 = 5. Phạt làm giảm biên độ hiệu chỉnh."],
+      [1,"Trọng số tối ưu của lá là −G/(H + λ) = 1,5/5 = 0,3. Cập nhật 0,625 + 0,5 × 0,3 = 0,775."],
+      [2,"Trước khi cộng cây thứ hai, F vẫn là 0,775. Độ lợi khi tìm phép tách không phải giá trị cộng vào dự đoán."]
+    ],
+    "inputs": {"x":8},
+    "step": 2
+  },
+  "72": {
+    "title": "Sai số quanh hai tâm mới",
+    "question": "K-means tạo hai cụm, mỗi cụm 4 điểm. Cụm trái có tổng tọa độ (−10 và −1,5), tổng bình phương chuẩn 28,25. Cụm phải có tổng (11 và 2), tổng bình phương chuẩn 35. SSE sau khi cập nhật tâm bằng bao nhiêu?",
+    "choices": ["3,75","6,4375","8,25"],
+    "answer": 1,
+    "solution": [
+      [2,"Tâm là tổng tọa độ chia 4. Tâm trái có x = −2,5 và z = −0,375, tâm phải có x = 2,75 và z = 0,5."],
+      [4,"Với mỗi cụm, SSE bằng tổng bình phương chuẩn trừ 4 lần bình phương chuẩn của tâm. Bên trái được 28,25 − 4 × (2,5² + 0,375²) = 2,6875."],
+      [5,"Bên phải được 35 − 4 × (2,75² + 0,5²) = 3,75. Tổng SSE là 6,4375, hiển thị làm tròn 6,438."]
+    ],
+    "inputs": {"x":4},
+    "step": 5
+  },
+  "73": {
+    "title": "Điểm biên hay nhiễu?",
+    "question": "DBSCAN dùng ε = 1,65, MinPts = 3 tính cả bản thân. Điểm P = (4,1) chỉ có một hàng xóm khác trong bán kính, là điểm lõi (3,0). P được phân loại thế nào?",
+    "choices": ["Điểm lõi","Điểm biên","Điểm nhiễu"],
+    "answer": 1,
+    "solution": [
+      [1,"Lân cận đóng của P có chính P và một điểm khác, tức 2 điểm. Vì 2 < 3, P không phải lõi."],
+      [7,"Khoảng cách từ (3,0) tới P bằng √(1² + 1²) ≈ 1,414 < 1,65. Khi mở rộng từ lõi này, P được đưa vào cụm."],
+      [9,"Điểm thuộc cụm nhưng không đủ mật độ làm lõi là điểm biên. Mô hình kết thúc với 2 cụm và 0 điểm nhiễu."]
+    ],
+    "inputs": {"x":4},
+    "step": 9
+  },
+  "74": {
+    "title": "Cạnh cuối trong liên kết đơn",
+    "question": "Phân cụm phân cấp bắt đầu từ 8 điểm. Sau 5 lần gộp, cụm chứa (3,0) có cạnh ngắn nhất tới điểm đơn (4,1). Khi gộp cạnh này, còn bao nhiêu cụm và độ cao gộp bằng bao nhiêu?",
+    "choices": ["3 cụm, độ cao √2","2 cụm, độ cao √2","2 cụm, độ cao 2"],
+    "answer": 1,
+    "solution": [
+      [3,"Mỗi lần gộp hai cụm thành một làm tổng số cụm giảm 1. Sau ba lần gộp còn 8 − 3 = 5 cụm."],
+      [5,"Sau năm lần gộp còn 3 cụm. Liên kết đơn đo bằng khoảng cách giữa cặp điểm gần nhất của hai cụm."],
+      [6,"Cạnh mới dài √((4 − 3)² + (1 − 0)²) = √2. Lần gộp thứ sáu để lại 3 − 1 = 2 cụm."]
+    ],
+    "inputs": {"x":4},
+    "step": 6
+  },
+  "75": {
+    "title": "Từ trách nhiệm đến trọng số trộn",
+    "question": "Hai Gaussian có tâm x = −2 và x = 2, cùng z = 0, hiệp phương sai đơn vị, trọng số đầu bằng nhau. Với điểm vàng x = 0,5 và z = 0, bảy điểm khác có tổng trách nhiệm đỏ xấp xỉ 3. Sau bước M đầu, trọng số đỏ gần bằng bao nhiêu?",
+    "choices": ["0,485","0,881","0,375"],
+    "answer": 0,
+    "solution": [
+      [0,"Đỏ là tâm bên phải. Bình phương khoảng cách từ điểm vàng đến đỏ và xanh là 1,5² = 2,25 và 2,5² = 6,25."],
+      [1,"Ở bước E, hai trọng số bằng nhau nên trách nhiệm đỏ là 1/(1 + exp(−(6,25 − 2,25)/2)) ≈ 0,881."],
+      [2,"Bước M lấy trung bình trách nhiệm của cả 8 điểm. Trọng số đỏ mới ≈ (3 + 0,881)/8 ≈ 0,485."]
+    ],
+    "inputs": {"x":0.5,"z":0},
+    "step": 2
+  },
+  "76": {
+    "title": "Dừng khi tâm dịch đủ ít",
+    "question": "Hai tâm dò Mean Shift liên tiếp có tọa độ x, z lần lượt là 2,31915 và 0,31468 rồi 2,31363 và 0,31854. Dùng chuẩn Euclid, dừng khi độ dịch dưới 0,01. Có nên dừng không?",
+    "choices": ["Tiếp tục, Δ ≈ 0,067","Dừng, Δ ≈ 0,000045","Dừng, Δ ≈ 0,0067"],
+    "answer": 2,
+    "solution": [
+      [3,"Đọc tọa độ tâm cũ rồi lấy mới trừ cũ trên trục x. Ta có Δx = 2,31363 − 2,31915 = −0,00552."],
+      [4,"Độ dịch trục z là 0,31854 − 0,31468 = 0,00386. Tổng bình phương hai độ dịch khoảng 0,0000454."],
+      [5,"Lấy căn trước khi so ngưỡng. Δ ≈ √0,0000454 ≈ 0,0067 < 0,01 nên dừng. Mô hình hiển thị 0,007 sau làm tròn."]
+    ],
+    "inputs": {"x":4},
+    "step": 5
+  },
+  "77": {
+    "title": "Phương sai giữ lại với một trục",
+    "question": "PCA trên 5 mẫu có phương sai hai tọa độ 2,5 và 1,7. Sau khi chiếu lên trục chính đầu, tổng bình phương khoảng cách vuông góc là 0,242. Dùng mẫu số n − 1, giữ lại gần bao nhiêu phần trăm phương sai?",
+    "choices": ["94,2%","1,4%","98,6%"],
+    "answer": 2,
+    "solution": [
+      [1,"Tổng phương sai bằng vết ma trận hiệp phương sai, tức 2,5 + 1,7 = 4,2."],
+      [3,"Tổng sai số chiếu là 0,242. Chia cho n − 1 = 4 để có phương sai bị mất 0,0605."],
+      [4,"Tỷ lệ giữ lại là 1 − 0,0605/4,2 ≈ 0,9856, tương đương 98,6%. Tỷ lệ 1,4% là phần bị bỏ."]
+    ],
+    "inputs": {"last":2},
+    "step": 4
+  },
+  "78": {
+    "title": "Sai số xấp xỉ hạng một",
+    "question": "Ma trận 2 × 2 có AᵀA với vết 17 và định thức 36. Nếu chỉ giữ thành phần SVD lớn nhất, bình phương chuẩn Frobenius của phần bỏ đi xấp xỉ bao nhiêu?",
+    "choices": ["1,575","2,479","14,521"],
+    "answer": 1,
+    "solution": [
+      [1,"Trị riêng của AᵀA thỏa λ² − 17λ + 36 = 0. Hai nghiệm là (17 ± √145)/2."],
+      [3,"Xấp xỉ hạng 1 giữ hướng có giá trị kỳ dị lớn nhất. Phần bỏ đi còn một giá trị kỳ dị, bằng căn của nghiệm nhỏ."],
+      [4,"Bình phương chuẩn phần bỏ bằng σ₂², tức (17 − √145)/2 ≈ 2,479. Giá trị 1,575 mới là σ₂."]
+    ],
+    "inputs": {"b":2},
+    "step": 4
+  },
+  "79": {
+    "title": "Một ô trong tích không âm",
+    "question": "Sau vòng NMF đầu, hàng đầu của W là 1,13639 và 0,12534. Cột đầu của H là 4,63576 và 0,41284. Nếu X₁₁ = 6, ô này đóng góp xấp xỉ bao nhiêu vào tổng lỗi bình phương?",
+    "choices": ["0,463","0,680","5,320"],
+    "answer": 0,
+    "solution": [
+      [1,"Ở vòng đầu, mô hình cập nhật H trước. Để tái tạo một ô sau cả vòng, lấy cột H này ghép với hàng của W vừa cập nhật."],
+      [2,"Tích vô hướng cho (WH)₁₁ ≈ 1,13639 × 4,63576 + 0,12534 × 0,41284 ≈ 5,3198."],
+      [3,"Phần dư xấp xỉ 6 − 5,3198 = 0,6802. Bình phương được 0,4627 ≈ 0,463. Đây là phần đóng góp của một ô trong tổng 5,311."]
+    ],
+    "inputs": {"x":6},
+    "step": 3
+  },
+  "80": {
+    "title": "Dịch điểm vàng theo gradient",
+    "question": "t-SNE có tọa độ điểm vàng ban đầu x = −0,6 và y = 0,6. Gradient KL tại điểm đó có hai thành phần 0,071 và 0,103. Với tốc độ học 3 và không dùng động lượng, tọa độ mới gần bằng gì?",
+    "choices": ["x = −0,387 và y = 0,909","x = −0,813 và y = 0,291","x = −0,671 và y = 0,497"],
+    "answer": 1,
+    "solution": [
+      [2,"Sau khi chuẩn hóa Q, dùng vị trí cũ của tất cả các điểm để tính gradient của KL. Lưu cả hai tọa độ cũ trước cập nhật."],
+      [3,"Nhân gradient với 3 cho độ lớn bước theo hai trục là 0,213 và 0,309. Cần trừ các thành phần này để hạ mục tiêu."],
+      [4,"Tọa độ mới là −0,6 − 0,213 = −0,813 và 0,6 − 0,309 ≈ 0,291. KL sau bước đồng thời đầu tiên giảm còn khoảng 0,057."]
+    ],
+    "inputs": {"perp":4.5},
+    "step": 4
+  },
+  "81": {
+    "title": "Đo độ thưa tương đối",
+    "question": "Với k = 2, điểm X có hai khoảng cách tiếp cận là 7 và 8. Cả hai láng giềng đều có mật độ tiếp cận cục bộ bằng 2/3. LOF của X bằng bao nhiêu?",
+    "choices": ["5","0,2","7,5"],
+    "answer": 0,
+    "solution": [
+      [3,"Trung bình khoảng cách tiếp cận là (7 + 8)/2 = 7,5. Lấy nghịch đảo cho LRD(X) = 2/15."],
+      [5,"Chia mật độ của mỗi láng giềng cho mật độ tại X. Cả hai tỷ số đều là (2/3)/(2/15) = 5."],
+      [6,"Lấy trung bình hai tỷ số được LOF = (5 + 5)/2 = 5. Vùng quanh X thưa hơn rõ rệt so với vùng quanh láng giềng."]
+    ],
+    "inputs": {"x":11},
+    "step": 6
+  },
+  "82": {
+    "title": "Đường ngắn và điểm ngoại lệ",
+    "question": "Năm cây Isolation Forest cho các độ dài đường cô lập 2, 1, 1, 3, 2. Dùng hệ số chuẩn hóa c(8) ≈ 3,436 và điểm 2 mũ (−h trung bình / c). Điểm bất thường gần bao nhiêu?",
+    "choices": ["0,524","0,305","0,695"],
+    "answer": 2,
+    "solution": [
+      [7,"Ba cây đầu cô lập điểm sau tổng cộng 2 + 1 + 1 = 4 bước. Các lá đơn không cần hiệu chỉnh thêm độ dài."],
+      [14,"Hai cây cuối thêm 3 + 2 = 5. Độ dài trung bình h là (4 + 5)/5 = 1,8."],
+      [15,"Chuẩn hóa được 1,8/3,436 ≈ 0,524. Tính 2^(−0,524) ≈ 0,695. Đường ngắn làm điểm gần 1 hơn."]
+    ],
+    "inputs": {"x":15},
+    "step": 15
+  },
+  "83": {
+    "title": "Gợi ý trước khi làm tròn",
+    "question": "Mai chưa chấm phim 3 và 4. Sau 8 lượt, mô hình dự đoán 1,36851 và 0,70744 cho hai phim. Phim nào được gợi ý và hơn khoảng bao nhiêu điểm nếu làm tròn ở cuối?",
+    "choices": ["Phim 3 hơn 0,662","Phim 3 hơn 0,661","Phim 4 hơn 0,661"],
+    "answer": 1,
+    "solution": [
+      [5,"Chỉ so hai ô chưa chấm. Các dự đoán còn thay đổi qua từng lượt học nên chưa chốt theo số ở lượt 3."],
+      [10,"Sau lượt 8, phim 3 có dự đoán cao hơn. Trừ trước khi làm tròn, được 1,36851 − 0,70744 = 0,66107."],
+      [11,"Làm tròn ba chữ số thập phân được 0,661 điểm nghiêng về phim 3. Trừ hai số đã làm tròn trên màn hình có thể lệch một phần nghìn."]
+    ],
+    "inputs": {"rating":1},
     "step": 11
+  },
+  "84": {
+    "title": "Độ tin cậy cao hơn hay thấp hơn nền?",
+    "question": "Trong 6 giỏ có 5 giỏ chứa A, 4 giỏ chứa B và 3 giỏ chứa cả hai. Dù ngưỡng phổ biến là 5 giỏ, nếu tính để đối chiếu thì lift của A → B bằng bao nhiêu?",
+    "choices": ["0,9","0,6","1,2"],
+    "answer": 0,
+    "solution": [
+      [0,"Tỷ lệ nền của B là 4/6. B không qua ngưỡng 5 giỏ nên Apriori không giữ cặp này trong tập phổ biến."],
+      [2,"Để đối chiếu, xét riêng 5 giỏ có A. Trong đó 3 giỏ có B, nên độ tin cậy A → B là 3/5 = 0,6."],
+      [3,"Lift = (3/5)/(4/6) = 0,9. Giá trị dưới 1 cho thấy B xuất hiện trong nhóm có A ít hơn tỷ lệ nền."]
+    ],
+    "inputs": {"min":5},
+    "step": 3
   },
   "85": {
     "title": "Tập nào góp vào giá trị trung bình?",
     "question": "Chia 12 mẫu thành 4 phần đều nhau. Tổng các nhãn là 159. Lượt đầu giữ riêng ba mẫu có nhãn 2, 11 và 16. Mô hình dự đoán trung bình nhãn huấn luyện sẽ trả về bao nhiêu?",
-    "choices": [
-      "13,25",
-      "9,67",
-      "Khoảng 14,44"
-    ],
+    "choices": ["13,25","9,67","Khoảng 14,44"],
     "answer": 2,
-    "why": "Ba mẫu xác thực có tổng 2 + 11 + 16 = 29. Chín mẫu còn lại có tổng 159 − 29 = 130. Lấy 130 chia 9, ta được khoảng 14,44 cho mỗi dự đoán.",
     "limit": "Mỗi lượt phải tính lại trung bình từ phần học tương ứng. Với chuỗi thời gian, còn cần chia theo thời gian để tránh dùng tương lai dự đoán quá khứ.",
-    "inputs": {
-      "folds": 1,
-      "reg": 1
-    },
-    "step": 2
+    "inputs": {"folds":1,"reg":1},
+    "step": 2,
+    "solution": [
+      [0,"Mỗi phần chứa 12/4 = 3 mẫu. Khi giữ một phần để xác thực, tập học còn 12 − 3 = 9 mẫu."],
+      [1,"Ba nhãn giữ riêng có tổng 2 + 11 + 16 = 29. Loại chúng khỏi tổng ban đầu để tránh dùng nhãn xác thực khi học."],
+      [2,"Trung bình trên tập học là (159 − 29)/9 = 130/9 ≈ 14,44. Mô hình hằng dùng cùng dự đoán này cho cả ba mẫu."]
+    ]
   },
   "86": {
     "title": "Phân biệt precision và recall",
     "question": "Có 3 ca dương thật. Ở ngưỡng 50, hệ thống báo dương cả 3 ca và báo nhầm thêm 1 ca âm. Precision và recall lần lượt là bao nhiêu?",
-    "choices": [
-      "100% và 75%",
-      "75% và 100%",
-      "75% và 75%"
-    ],
+    "choices": ["100% và 75%","75% và 100%","75% và 75%"],
     "answer": 1,
-    "why": "Trong 4 ca được báo dương có 3 ca đúng, nên precision bằng 3 chia 4, tức 75%. Trong 3 ca dương thật, cả 3 đều được tìm thấy, nên recall bằng 100%.",
     "limit": "Thử đổi ngưỡng và giữ nguyên điểm số để xem hai tỷ lệ thay đổi. AUC được tính từ nhiều ngưỡng, nên không chỉ dựa vào một cặp tỷ lệ này.",
-    "inputs": {
-      "cut": 50,
-      "negative": 65
-    },
-    "step": 10
+    "inputs": {"cut":50,"negative":65},
+    "step": 10,
+    "solution": [
+      [6,"Đếm theo ngưỡng đã chọn. Có TP = 3 ca báo đúng, FP = 1 ca báo nhầm và FN = 3 − 3 = 0 ca bỏ sót."],
+      [7,"Precision lấy mẫu số là số lần báo dương. Tỷ lệ đúng trong các lần báo là TP/(TP + FP) = 3/4 = 75%."],
+      [10,"Recall lấy mẫu số là số ca dương thật. Tỷ lệ tìm được là TP/(TP + FN) = 3/3 = 100%, tương ứng TPR = 1."]
+    ]
+  },
+  "87": {
+    "title": "Hai bước SGD liên tiếp",
+    "question": "Dự báo hằng w bắt đầu ở 8, tốc độ học 0,5. Lần lượt rút nhãn 5 rồi 1. Với mất mát (w − y)²/2 trên từng mẫu, w sau hai bước là bao nhiêu?",
+    "choices": ["3,75","4,5","6,5"],
+    "answer": 0,
+    "solution": [
+      [2,"Gradient mẫu đầu bằng 8 − 5 = 3. Cập nhật w₁ = 8 − 0,5 × 3 = 6,5."],
+      [3,"Tính lại gradient ngay tại w₁ với mẫu thứ hai. Lần này g₂ = 6,5 − 1 = 5,5."],
+      [4,"Cập nhật lần hai cho w₂ = 6,5 − 0,5 × 5,5 = 3,75. Hai bước dùng hai gradient riêng."]
+    ],
+    "inputs": {"w":8},
+    "step": 4
+  },
+  "88": {
+    "title": "Thêm bất định của quan sát",
+    "question": "Hồi quy Bayes y = wx + nhiễu có phương sai tiên nghiệm của w bằng 3 và phương sai nhiễu bằng 1. Sau ba mẫu x = 1, 2, 3, phương sai dự đoán của quan sát mới tại x = 2 gần bằng bao nhiêu?",
+    "choices": ["0,279","1,279","0,070"],
+    "answer": 1,
+    "solution": [
+      [3,"Độ chính xác tiên nghiệm là 1/3. Hai mẫu đầu cộng 1² và 2² vào độ chính xác, được 1/3 + 5 = 16/3."],
+      [5,"Mẫu thứ ba cộng 3² nên độ chính xác hậu nghiệm là 43/3. Lấy nghịch đảo cho Var(w) = 3/43."],
+      [7,"Tại x = 2, phương sai của wx bằng 4 × 3/43. Thêm phương sai nhiễu của quan sát mới được 1 + 12/43 ≈ 1,279."]
+    ],
+    "inputs": {"v":3},
+    "step": 7
+  },
+  "89": {
+    "title": "Đích học khi robot sắp đi nhánh xấu",
+    "question": "Ván 3, S → J nhận −1. Q(S) = 2,6, Q(J,A) = 6, Q(J,B) = −5. Robot sắp chọn B. Với Q-learning, α = 1 và γ = 0,9, Q(S) mới bằng bao nhiêu?",
+    "choices": ["−5,5","2,6","4,4"],
+    "answer": 2,
+    "solution": [
+      [9,"Q-learning đánh giá hành động tốt nhất tại J dù robot sắp thử B. Giá trị dùng để tính đích là max(6, −5) = 6."],
+      [10,"Mục tiêu y = −1 + 0,9 × 6 = 4,4. Chi phí tức thời −1 không nhân hệ số chiết khấu."],
+      [11,"Áp dụng Q(S) mới = 2,6 + 1 × (4,4 − 2,6) = 4,4. Kết quả này chưa dùng phần thưởng thực tế của nhánh B."]
+    ],
+    "inputs": {"alpha":100},
+    "step": 11
+  },
+  "90": {
+    "title": "Đích học theo hành động đã chọn",
+    "question": "Ván 3, S → J nhận −1. Q(S) = 2,6, Q(J,A) = 6, Q(J,B) = −5. Robot đã chọn B cho bước kế. Với SARSA, α = 1 và γ = 0,9, Q(S) mới bằng bao nhiêu?",
+    "choices": ["−5,5","4,4","−5"],
+    "answer": 0,
+    "solution": [
+      [9,"SARSA lấy giá trị của hành động kế tiếp trong chính sách đang chạy. Robot chọn B nên dùng Q(J,B) = −5."],
+      [10,"Tính mục tiêu y = −1 + 0,9 × (−5) = −5,5. Dùng 6 ở bước này sẽ cho đích của Q-learning."],
+      [11,"Sai số là −5,5 − 2,6 = −8,1. Cập nhật Q(S) = 2,6 + 1 × (−8,1) = −5,5."]
+    ],
+    "inputs": {"alpha":100},
+    "step": 11
+  },
+  "91": {
+    "title": "Đổi đại diện có đáng không?",
+    "question": "PAM trên dãy 0, 1, 2, 6, 7, 8, 15 dùng khoảng cách tuyệt đối. Tổng chi phí đổi từ hai đại diện 1 và 6 sang 1 và 7 giảm bao nhiêu?",
+    "choices": ["1","0","2"],
+    "answer": 2,
+    "solution": [
+      [1,"Với đại diện 1 và 6, các khoảng cách nhỏ nhất là 1, 0, 1, 0, 1, 2, 9. Tổng là 14."],
+      [3,"Đổi 6 thành 7, các khoảng cách trở thành 1, 0, 1, 1, 0, 1, 8. Tổng mới là 12 nên chấp nhận phép đổi."],
+      [5,"Chi phí giảm 14 − 12 = 2. Phép đổi tiếp theo nếu chỉ giữ nguyên 12 sẽ không được chấp nhận."]
+    ],
+    "inputs": {"x":15},
+    "step": 5
+  },
+  "92": {
+    "title": "Lấy mẫu theo bình phương khoảng cách",
+    "question": "K-means++ đã chọn tâm 0 và 12. Dữ liệu xếp tăng là 0, 1, 2, 6, 7, 8, 12. Rút u = 0,55 theo trọng số D² tới tâm gần nhất. Tâm thứ ba là số nào?",
+    "choices": ["6","8","7"],
+    "answer": 2,
+    "solution": [
+      [4,"Sau khi thêm 12, tính lại bình phương khoảng cách tới tâm gần nhất. Bảy trọng số là 0, 1, 4, 36, 25, 16, 0."],
+      [6,"Tổng trọng số là 82. Nhân số rút với tổng được mốc chọn 0,55 × 82 = 45,1."],
+      [8,"Tích lũy đến điểm 6 mới đạt 41. Thêm trọng số của 7 được 66, lần đầu vượt 45,1 nên chọn tâm 7."]
+    ],
+    "inputs": {"u":0.99},
+    "step": 8
+  },
+  "93": {
+    "title": "Tách đồ thị bằng dấu véc-tơ riêng",
+    "question": "Đồ thị đường đi có 6 đỉnh và các cạnh trọng số 1. Véc-tơ riêng thứ hai của Laplacian có dấu theo thứ tự −, −, −, +, +, +. Nếu tách tại 0, có bao nhiêu đỉnh mỗi cụm và bao nhiêu cạnh bị cắt?",
+    "choices": ["2 và 4, cắt 1 cạnh","3 và 3, cắt 1 cạnh","3 và 3, cắt 3 cạnh"],
+    "answer": 1,
+    "solution": [
+      [2,"Bỏ véc-tơ hằng ứng với trị riêng 0. Dùng hướng ứng với λ₂ ≈ 0,2679 để phân biệt các đỉnh."],
+      [3,"So tọa độ từng đỉnh với 0. Ba đỉnh đầu âm, ba đỉnh cuối dương, tạo hai nhóm bằng nhau."],
+      [4,"Trên đường đi chỉ hai đỉnh liên tiếp ở vị trí thứ ba và thứ tư khác dấu. Có 3 đỉnh mỗi cụm và đúng 1 cạnh nối hai cụm."]
+    ],
+    "inputs": {"weight":1},
+    "step": 4
+  },
+  "94": {
+    "title": "Cây điều kiện rỗng",
+    "question": "Với ngưỡng đếm 4, cơ sở mẫu điều kiện của hậu tố C gồm AB hai lần, A một lần, B một lần. Có bao nhiêu tập phổ biến chứa C và ít nhất một mặt hàng khác?",
+    "choices": ["1","0","2"],
+    "answer": 1,
+    "solution": [
+      [7,"Tổng số lần xuất hiện các tiền tố là 2 + 1 + 1 = 4, nên bản thân C đủ ngưỡng."],
+      [8,"Trong các tiền tố, A xuất hiện 2 + 1 = 3 lần, B cũng chỉ 3 lần. Cặp AB cùng xuất hiện 2 lần."],
+      [9,"Không mục nào đạt 4 khi đi kèm C, nên cây điều kiện không sinh được tập mở rộng nào. Số cần tìm là 0."]
+    ],
+    "inputs": {"min":4},
+    "step": 9
+  },
+  "95": {
+    "title": "Tỷ lệ phương sai trong không gian nhân",
+    "question": "Ma trận nhân đã định tâm có năm phần tử đường chéo xấp xỉ 0,796 · 0,776 · 0,776 · 0,776 · 0,796. Trị riêng lớn nhất là 1,05. Giữ một thành phần bảo toàn gần bao nhiêu phần trăm phương sai?",
+    "choices": ["21%","26,8%","50%"],
+    "answer": 1,
+    "solution": [
+      [1,"Dùng ma trận sau khi trừ trung bình hàng và cột rồi cộng trung bình chung. Vết của nó là 2 × 0,796 + 3 × 0,776 = 3,92."],
+      [2,"Vết bằng tổng các trị riêng. Thành phần đầu có trị riêng 1,05, nên tỷ lệ cần tìm là 1,05 trên tổng 3,92."],
+      [4,"Chia được 1,05/3,92 ≈ 0,26786, tức 26,8%. Dùng vết 5 của nhân chưa định tâm sẽ cho 21%."]
+    ],
+    "inputs": {"gamma":3},
+    "step": 4
+  },
+  "96": {
+    "title": "Đối xứng của quá trình Gaussian",
+    "question": "Hai mẫu ở −1 và 1, nhãn −1 và 1, dùng nhân RBF độ dài 2 và nhiễu có phương sai 0,04. Tại x = 0, mô hình cho phương sai hàm 0,054. Trung bình và độ lệch chuẩn của hàm gần bằng gì?",
+    "choices": ["0 và 0,232","0 và 0,054","1 và 0,232"],
+    "answer": 0,
+    "solution": [
+      [2,"Giải hệ nhân đã cộng nhiễu cho hai hệ số đối dấu, xấp xỉ −2,307 và 2,307."],
+      [3,"Điểm 0 cách đều hai điểm học nên hai giá trị nhân bằng nhau. Tích vô hướng với hai hệ số đối dấu triệt tiêu, cho μ = 0."],
+      [4,"Lấy căn phương sai hàm, s = √0,054 ≈ 0,232. Không cộng thêm nhiễu quan sát vì đang hỏi giá trị hàm."]
+    ],
+    "inputs": {"len":2},
+    "step": 4
+  },
+  "97": {
+    "title": "Hội tụ dù hướng đổi dấu",
+    "question": "Sau khi quay hai nguồn chuẩn hóa 90°, FastICA khởi đầu với w = (1,0) và cho hướng chuẩn hóa mới v = (−1,0). Nếu tiêu chuẩn dừng là 1 − ∣wᵀv∣ < 0,001 thì điều gì xảy ra?",
+    "choices": ["Tiếp tục, sai khác bằng 2","Tiếp tục, sai khác bằng 1","Dừng, sai khác bằng 0"],
+    "answer": 2,
+    "solution": [
+      [1,"Hướng khởi đầu nằm trên trục thứ nhất. Sau phép quay 90°, trục này biểu diễn nguồn thứ hai tới một dấu."],
+      [2,"Tích vô hướng của hai hướng đơn vị là 1 × (−1) + 0 × 0 = −1. Chúng ngược chiều nhưng cùng trục."],
+      [3,"Lấy trị tuyệt đối được 1 − ∣−1∣ = 0 < 0,001. Thuật toán dừng vì đổi dấu không làm mất nguồn đã tách."]
+    ],
+    "inputs": {"mix":90},
+    "step": 3
+  },
+  "98": {
+    "title": "Độ lợi của lần tách cuối",
+    "question": "LightGBM bắt đầu với một lá có SSE = 27,5. Các lần tách tốt nhất lần lượt giảm SSE đi 12,5 · 12 · 1,5. Khi đạt giới hạn 4 lá, SSE còn bao nhiêu?",
+    "choices": ["3","15","1,5"],
+    "answer": 2,
+    "solution": [
+      [2,"Mỗi lần tách thay một lá bằng hai, số lá tăng một. Lần đầu có 2 lá và SSE = 27,5 − 12,5 = 15."],
+      [4,"Chọn lá có độ lợi 12 để tách tiếp. Với 3 lá, SSE còn 15 − 12 = 3."],
+      [7,"Tách lần ba cho 4 lá, giảm thêm 1,5. Dừng tại SSE = 3 − 1,5 = 1,5."]
+    ],
+    "inputs": {"y":1},
+    "step": 7
+  },
+  "99": {
+    "title": "Không nhìn nhãn đang mã hóa",
+    "question": "Chuỗi nhóm A, B, A, A, B, B có nhãn 1, 0, 1, 0, 1, 0. Mã hóa mẫu thứ 6 theo (s + 5 × 0,5)/(n + 5), với n và s chỉ tính mẫu trước cùng nhóm. Giá trị là bao nhiêu?",
+    "choices": ["0,4375","0,5","0,4167"],
+    "answer": 1,
+    "solution": [
+      [12,"Trước mẫu thứ 5, B mới xuất hiện một lần ở vị trí 2 với nhãn 0. Mẫu thứ 5 cũng là B và mang nhãn 1."],
+      [15,"Đến trước mẫu thứ 6, lịch sử B có n = 2 và s = 0 + 1 = 1. Chưa thêm nhãn của mẫu đang mã hóa."],
+      [16,"Thay số được (1 + 2,5)/(2 + 5) = 3,5/7 = 0,5. Nếu đưa nhãn hiện tại vào sẽ bị rò rỉ dữ liệu."]
+    ],
+    "inputs": {"a":5},
+    "step": 16
+  },
+  "100": {
+    "title": "Ghép hai dự báo ngoài mẫu",
+    "question": "Stacking học được trọng số 0,964 cho B từ dự báo ngoài mẫu. Sau khi học lại toàn bộ, tại x = 4 mô hình A trả 4,833 và B trả 5,619. Nếu trọng số cộng thành 1, kết quả gần bằng bao nhiêu?",
+    "choices": ["5,59","5,23","4,86"],
+    "answer": 0,
+    "solution": [
+      [1,"Khi học trọng số, mỗi dự báo phải đến từ mô hình chưa thấy nhãn của chính mẫu đó. Nhờ vậy tầng kết hợp dùng dự báo ngoài mẫu."],
+      [3,"Trọng số B là 0,964 nên A nhận 1 − 0,964 = 0,036. Mô hình B sẽ chi phối kết quả."],
+      [4,"Ghép hai dự báo sau khi khớp lại, được 0,036 × 4,833 + 0,964 × 5,619 ≈ 5,59. Kết quả nằm giữa A và B."]
+    ],
+    "inputs": {"y":10},
+    "step": 4
+  },
+  "101": {
+    "title": "Dự đoán trên mặt phẳng",
+    "question": "Hồi quy có ba cột gồm hằng, x và z. Biết XᵀX = 4I và Xᵀy = (24,12,8). Tại x = z = 0,5, dự đoán bằng bao nhiêu?",
+    "choices": ["2,5","8,5","11"],
+    "answer": 1,
+    "solution": [
+      [1,"Phương trình chuẩn là 4Iβ = Xᵀy. Các cột trực giao nên chỉ cần chia mỗi thành phần của vế phải cho 4."],
+      [4,"Thu được β₀ = 6, β₁ = 3, β₂ = 2. Hệ số 6 đi với cột hằng 1, không nhân với 0,5."],
+      [5,"Thay vào mặt phẳng ŷ = 6 + 3 × 0,5 + 2 × 0,5 = 8,5."]
+    ],
+    "inputs": {"last":12},
+    "step": 5
+  },
+  "102": {
+    "title": "Đường phân vị gần đuôi trên",
+    "question": "Hai nhóm x = 0 và 1 có thời gian 1, 2, 3, 5, 8 và 3, 5, 6, 8, 12 phút. Chọn hạng ⌈nτ⌉ với τ = 0,95 cho mỗi nhóm. Độ dốc đường phân vị bằng bao nhiêu?",
+    "choices": ["12","8","4"],
+    "answer": 2,
+    "solution": [
+      [2,"Mỗi nhóm có n = 5 nên lấy hạng ⌈4,75⌉ = 5. Ở x = 0, phần tử thứ năm là 8."],
+      [3,"Cùng quy tắc tại x = 1 cho giá trị 12. Đường cần đi qua hai điểm (0,8) và (1,12)."],
+      [4,"Độ dốc bằng (12 − 8)/(1 − 0) = 4. Do đó q(x) = 8 + 4x."]
+    ],
+    "inputs": {"tau":0.95},
+    "step": 4
+  },
+  "103": {
+    "title": "Từ tốc độ đến xác suất đếm",
+    "question": "Một ca ghi 12 cuộc gọi trong 3 giờ. Giả sử tốc độ Poisson không đổi. Trong 1,5 giờ, xác suất nhận đúng 2 cuộc gần bao nhiêu?",
+    "choices": ["14,65%","0,25%","4,46%"],
+    "answer": 2,
+    "solution": [
+      [2,"Tốc độ ước lượng là 12/3 = 4 cuộc mỗi giờ. Nhân với thời gian quan sát được μ = 4 × 1,5 = 6."],
+      [4,"Bắt đầu P(0) = exp(−6) ≈ 0,002479. Dùng truy hồi Poisson được P(1) = P(0) × 6 ≈ 0,014873."],
+      [5,"P(2) = P(1) × 6/2 ≈ 0,0446175. Đổi sang phần trăm được khoảng 4,46%."]
+    ],
+    "inputs": {"time":1.5},
+    "step": 5
+  },
+  "104": {
+    "title": "Khớp lại trên nhóm đồng thuận",
+    "question": "RANSAC chọn 5 điểm đạt ngưỡng có trung bình x bằng 2, trung bình y bằng 3,02. Tổng tích độ lệch là 10, tổng bình phương độ lệch x cũng là 10. Sau khi khớp lại, hệ số chặn bằng bao nhiêu?",
+    "choices": ["1,4","3,02","1,02"],
+    "answer": 2,
+    "solution": [
+      [7,"Với δ = 1, điểm có độ lệch 2 bị loại. Chỉ dùng thống kê của 5 điểm còn lại để khớp lại đường."],
+      [12,"Tỷ số tổng tích độ lệch và tổng bình phương độ lệch x cho độ dốc a = 10/10 = 1."],
+      [13,"Đường OLS có hệ số chặn đi qua trọng tâm. Suy ra b = ȳ − a x̄ = 3,02 − 1 × 2 = 1,02."]
+    ],
+    "inputs": {"delta":1},
+    "step": 13
+  },
+  "105": {
+    "title": "Điểm nằm đúng trên biên ống",
+    "question": "SVR qua gốc có các điểm (−2,−3), (−1,−1), (1,1), (2,3). Tại w = 1,125, ε = 0,75 và C = 0,5, mục tiêu w²/2 cộng C lần tổng mất mát ngoài ống bằng bao nhiêu?",
+    "choices": ["0,75781","1,26563","0,63281"],
+    "answer": 2,
+    "solution": [
+      [0,"Mất mát mỗi điểm là max(0, ∣y − wx∣ − ε). Với x = ±2, độ lệch là 3 − 2 × 1,125 = 0,75, đúng bằng ε."],
+      [4,"Với x = ±1, độ lệch chỉ bằng 1,125 − 1 = 0,125. Cả bốn điểm đều ở trong hoặc trên biên ống nên tổng phạt bằng 0."],
+      [8,"Mục tiêu chỉ còn 1,125²/2 + 0,5 × 0 = 0,6328125, xấp xỉ 0,63281."]
+    ],
+    "inputs": {"eps":0.75},
+    "step": 8
+  },
+  "106": {
+    "title": "Trung bình cả láng giềng trùng điểm",
+    "question": "Với truy vấn x = 5 và k = 3, ba mẫu gần nhất là (5,9), (4,6), (3,7). Hồi quy kNN trọng số đều dự đoán gì?",
+    "choices": ["7,333","9","7,5"],
+    "answer": 0,
+    "solution": [
+      [2,"Khoảng cách đến ba mẫu lần lượt là 0, 1, 2. Mẫu trùng hoành độ được giữ với cùng trọng số như hai mẫu kia."],
+      [4,"Cộng ba nhãn đã chọn, S = 9 + 6 + 7 = 22. Không lấy trung bình các khoảng cách."],
+      [5,"Chia cho k = 3, được ŷ = 22/3 ≈ 7,333. Chỉ lấy nhãn 9 sẽ tương ứng k = 1."]
+    ],
+    "inputs": {"query":5},
+    "step": 5
+  },
+  "107": {
+    "title": "Mất mát trước khi cập nhật",
+    "question": "Ba lớp A, B, C có logit 2, 0, −2. Nhãn thật là B. Cross-entropy một mẫu dùng log tự nhiên trước khi cập nhật gần bằng bao nhiêu?",
+    "choices": ["0,220","2,143","0,143"],
+    "answer": 1,
+    "solution": [
+      [1,"Trừ logit lớn nhất 2 khỏi cả ba giá trị để ổn định số. Lấy mũ được 1, exp(−2) ≈ 0,13534 và exp(−4) ≈ 0,01832."],
+      [3,"Tổng gần 1,15365 nên pB ≈ 0,13534/1,15365 = 0,11731. Phải lấy xác suất của lớp thật B."],
+      [5,"L = −ln(pB) ≈ 2,143. Giá trị 0,220 là mất mát sau bước chỉnh trọng số tiếp theo."]
+    ],
+    "inputs": {"x":2},
+    "step": 5
+  },
+  "108": {
+    "title": "Đếm cả từ vắng mặt",
+    "question": "Thư chỉ có từ “họp”, thiếu “quà”. Với lớp rác, xác suất có hai từ theo thứ tự quà và họp là 0,625 và 0,25. Với thư thường là 0,25 và 0,5. Hai lớp đồng xác suất. Hậu nghiệm thư rác là bao nhiêu?",
+    "choices": ["33,33%","80%","20%"],
+    "answer": 2,
+    "solution": [
+      [4,"Bernoulli dùng xác suất vắng “quà”. Hai thừa số lần lượt là 1 − 0,625 = 0,375 và 1 − 0,25 = 0,75."],
+      [6,"Nhân với tiên nghiệm và xác suất có “họp”. Điểm rác bằng 0,5 × 0,375 × 0,25 = 0,046875, điểm thường là 0,5 × 0,75 × 0,5 = 0,1875."],
+      [8,"Chuẩn hóa được 0,046875/(0,046875 + 0,1875) = 0,2. Thư rác có xác suất 20%."]
+    ],
+    "inputs": {"mask":2},
+    "step": 8
+  },
+  "109": {
+    "title": "Chia mức thuộc giữa hai tâm",
+    "question": "Fuzzy C-means có hai tâm A = 1 và B = 9, tham số m = 2. Tại X = 7, trước khi cập nhật tâm lần đầu, mức thuộc cụm B bằng bao nhiêu?",
+    "choices": ["0,1","0,9","0,75"],
+    "answer": 1,
+    "solution": [
+      [0,"Khoảng cách ban đầu là dA = ∣7 − 1∣ = 6 và dB = ∣7 − 9∣ = 2."],
+      [1,"Số mũ 2/(m − 1) = 2. Suy ra uA = 1/(1 + (6/2)²) = 1/10 = 0,1."],
+      [2,"Hai mức thuộc cộng bằng 1, nên uB = 1 − 0,1 = 0,9. X gần B hơn nhưng vẫn có phần thuộc A."]
+    ],
+    "inputs": {"x":7},
+    "step": 2
+  },
+  "110": {
+    "title": "Gộp vào mục CF cuối",
+    "question": "BIRCH đang có một mục chỉ chứa 12. Thêm 13 với ngưỡng bán kính 2 và dùng R² = SS/N − (LS/N)². Mục sau khi thử gộp có kết quả nào?",
+    "choices": ["Gộp, tâm 12,5 và R = 0,5","Tách, vì LS = 25 > 2","Gộp, tâm 12,5 và R = 1"],
+    "answer": 0,
+    "solution": [
+      [21,"Sau khi thêm 13, bộ đặc trưng cụm có N = 2, LS = 12 + 13 = 25 và SS = 12² + 13² = 313."],
+      [22,"Tính R² = 313/2 − (25/2)² = 156,5 − 156,25 = 0,25. Vậy R = 0,5."],
+      [23,"So bán kính 0,5 với ngưỡng 2. Mục hợp lệ nên gộp và cập nhật tâm thành 25/2 = 12,5."]
+    ],
+    "inputs": {"threshold":2},
+    "step": 23
+  },
+  "111": {
+    "title": "Nối hai vùng qua một điểm thưa",
+    "question": "OPTICS trên 0, 1, 2, 5, 8, 9, 10, 16 có khoảng cách tiếp cận theo thứ tự là ∞, 2, 1, 3, 3, 2, 1, ∞. Cắt ở 4, MinPts = 3, điểm 0 là lõi còn 16 không phải lõi. Thu được gì?",
+    "choices": ["2 cụm và 1 điểm nhiễu","1 cụm và 1 điểm nhiễu","2 cụm và 0 điểm nhiễu"],
+    "answer": 1,
+    "solution": [
+      [9,"Điểm 0 có thể mở cụm vì là lõi. Đến điểm 5, khoảng cách tiếp cận 3 vẫn dưới ngưỡng 4 nên không ngắt cụm."],
+      [18,"Các điểm 8, 9, 10 có khoảng cách tiếp cận lần lượt 3, 2, 1. Đến 16, khoảng cách tiếp cận và khoảng cách lõi đều vô hạn."],
+      [19,"Điểm 16 không nối được vào cụm trước và cũng không thể mở cụm mới. Kết quả là một cụm gồm 7 điểm và một điểm nhiễu."]
+    ],
+    "inputs": {"cut":4},
+    "step": 19
+  },
+  "112": {
+    "title": "Mật độ ở đuôi ba hạt nhân",
+    "question": "KDE Gaussian có ba mẫu −2, 0, 2 và băng thông h = 1. Tại x = 4, cho K(6) ≈ 0, K(4) ≈ 0,0001338, K(2) ≈ 0,053991. Mật độ ước lượng gần bằng bao nhiêu?",
+    "choices": ["0,01804","0,05412","0,05399"],
+    "answer": 0,
+    "solution": [
+      [4,"Tính các độ lệch chuẩn hóa (4 − xᵢ)/h được 6, 4 và 2. Hai điểm xa chỉ đóng góp khoảng 0,0001338."],
+      [6,"Cộng hạt nhân của điểm gần nhất vào tổng được 0,0001338 + 0,053991 ≈ 0,054125."],
+      [7,"KDE chia cho nh = 3 × 1. Mật độ là 0,054125/3 ≈ 0,01804."]
+    ],
+    "inputs": {"x":4},
+    "step": 7
+  },
+  "113": {
+    "title": "Từ trị riêng đến tọa độ MDS",
+    "question": "MDS cổ điển cho hai trị riêng dương 25 và 4. Phần tử của điểm A trong véc-tơ riêng đơn vị thứ nhất là −0,5. Tọa độ thứ nhất của A bằng bao nhiêu?",
+    "choices": ["−12,5","−0,5","−2,5"],
+    "answer": 2,
+    "solution": [
+      [1,"MDS định tâm kép ma trận bình phương khoảng cách để tạo ma trận Gram. Các trị riêng của Gram biểu diễn bình phương mức co giãn theo trục."],
+      [2,"Trục thứ nhất có trị riêng lớn nhất là 25. Do đó hệ số nhân tọa độ là √25 = 5."],
+      [3,"Lấy phần tử ứng với A nhân hệ số, được −0,5 × 5 = −2,5. Dấu phụ thuộc hướng véc-tơ đã cho."]
+    ],
+    "inputs": {"width":5},
+    "step": 3
+  },
+  "114": {
+    "title": "Cạnh tắt trong đồ thị lân cận",
+    "question": "Isomap dùng bán kính 2,2. Khoảng cách thẳng A–G là 2, các cạnh mang độ dài Euclid. Sau khi trải một chiều, A và G cách nhau 2,643. Sai lệch tuyệt đối so với đường ngắn nhất trên đồ thị bằng bao nhiêu?",
+    "choices": ["2","2,643","0,643"],
+    "answer": 2,
+    "solution": [
+      [0,"Vì 2 ≤ 2,2 nên A và G nối trực tiếp. Đã tồn tại một đường đi có độ dài 2."],
+      [7,"Theo bất đẳng thức tam giác, mọi đường vòng qua đỉnh khác dài ít nhất 2. Khoảng cách đường đi ngắn nhất vì thế bằng 2."],
+      [8,"Độ lệch sau khi giảm còn một chiều là ∣2,643 − 2∣ = 0,643. Không dùng bình phương khoảng cách 4 ở phép trừ này."]
+    ],
+    "inputs": {"r":2.2},
+    "step": 8
+  },
+  "115": {
+    "title": "Dựng lại điểm từ hai láng giềng",
+    "question": "Trong LLE, C có x = 0, y = 2,5. Hai láng giềng B = (−1,1), D = (1,1) đối xứng, cùng trọng số và tổng trọng số bằng 1. Sai số dựng lại bình phương là bao nhiêu?",
+    "choices": ["1,5","3,25","2,25"],
+    "answer": 2,
+    "solution": [
+      [0,"Hai láng giềng đối xứng qua trục dọc đi qua C. Do hai trọng số bằng nhau và có tổng 1, mỗi trọng số là 1/2."],
+      [1,"Dựng lại theo từng trục. Hoành độ là (−1 + 1)/2 = 0 và tung độ là (1 + 1)/2 = 1."],
+      [2,"Bình phương khoảng cách từ C tới điểm dựng lại là (0 − 0)² + (2,5 − 1)² = 2,25."]
+    ],
+    "inputs": {"height":2.5},
+    "step": 2
+  },
+  "116": {
+    "title": "Điểm nền và độ lệch có dấu",
+    "question": "Mai chấm ba phim 1, 1, 3 điểm. Khi dự đoán phim D, tổng độ lệch đã nhân độ giống là −1,0204 và tổng trị tuyệt đối độ giống là 2,6024. Điểm dự đoán gần bằng bao nhiêu?",
+    "choices": ["2,059","−0,392","1,275"],
+    "answer": 2,
+    "solution": [
+      [0,"Bỏ phim D chưa có điểm. Trung bình ba đánh giá đã biết là (1 + 1 + 3)/3 = 5/3."],
+      [5,"Giữ dấu của tử số và dùng tổng độ lớn ở mẫu. Hiệu chỉnh bằng −1,0204/2,6024 ≈ −0,3921."],
+      [6,"Cộng trở lại trung bình nền, được 5/3 − 0,3921 ≈ 1,275. Dấu âm kéo dự đoán xuống dưới trung bình."]
+    ],
+    "inputs": {"rating":1},
+    "step": 6
+  },
+  "117": {
+    "title": "Chuẩn hóa xác suất tiến",
+    "question": "HMM ngày 2 có khối tiến mưa 0,0952 và nắng 0,0672. Hai xác suất chuyển tới mưa là 0,95 và 0,25. Quan sát ngày 3 có khả năng 0,8 nếu mưa, 0,2 nếu nắng. Sau quan sát, xác suất ngày 3 mưa gần bằng bao nhiêu?",
+    "choices": ["88,61%","8,58%","96,82%"],
+    "answer": 0,
+    "solution": [
+      [8,"Cộng hai đường tới mưa rồi nhân khả năng quan sát. Khối mưa bằng (0,0952 × 0,95 + 0,0672 × 0,25) × 0,8 = 0,085792."],
+      [10,"Xác suất chuyển sang nắng là phần bù. Khối nắng bằng (0,0952 × 0,05 + 0,0672 × 0,75) × 0,2 = 0,011032."],
+      [12,"Cộng hai khối được xác suất chuỗi 0,096824. Tỷ lệ mưa là 0,085792/0,096824 ≈ 88,61%."]
+    ],
+    "inputs": {"stay":95},
+    "step": 12
+  },
+  "118": {
+    "title": "Đường đi có điểm cao nhất",
+    "question": "Ngày đầu Viterbi có điểm M = 0,48, N = 0,08. Xác suất chuyển tới M từ M và N là 0,95 và 0,25. Khả năng quan sát ở M hai ngày sau là 0,2 rồi 0,8. Điểm N ngày 2 là 0,048 và ngày 3 là 0,0072. Đường tối ưu có điểm nào?",
+    "choices": ["0,096824","0,085792","0,069312"],
+    "answer": 2,
+    "solution": [
+      [4,"Đến M ngày 2, lấy max(0,48 × 0,95, 0,08 × 0,25) × 0,2 = 0,0912. Lưu cha M do nhánh đầu lớn hơn."],
+      [8,"Đến M ngày 3, lấy max(0,0912 × 0,95, 0,048 × 0,25) × 0,8 = 0,069312. Cha tiếp tục là M."],
+      [13,"Vì 0,069312 > 0,0072, kết thúc tại M. Theo hai nút cha được M → M → M với điểm 0,069312. Viterbi chỉ giữ đường tốt nhất."]
+    ],
+    "inputs": {"stay":95},
+    "step": 13
+  },
+  "119": {
+    "title": "Chuẩn hóa theo trạng thái nguồn",
+    "question": "Baum–Welch cho số lần chuyển kỳ vọng M → M là 1,47253 và M → N là 0,07923. Sau bước M, xác suất ở lại M gần bằng bao nhiêu?",
+    "choices": ["0,79468","0,68944","0,94894"],
+    "answer": 2,
+    "solution": [
+      [5,"Ở bước E, cộng xác suất hậu nghiệm của từng chuyển tiếp M → M qua các ngày. Số lần kỳ vọng được phép là số thập phân."],
+      [6,"Phải chuẩn hóa theo các chuyển tiếp cùng xuất phát từ M. Tổng hàng là 1,47253 + 0,07923 = 1,55176."],
+      [9,"Chia riêng ô M → M cho tổng hàng được 1,47253/1,55176 ≈ 0,94894. Phần còn lại là xác suất sang N."]
+    ],
+    "inputs": {"stay":95},
+    "step": 9
+  },
+  "120": {
+    "title": "Hòa trộn dự báo và cảm biến",
+    "question": "Kalman một chiều có x = 5 m, phương sai 2. Nhiễu quá trình có phương sai 1, cảm biến báo 11 m với phương sai 3. Sau lần đo đầu, vị trí và phương sai mới là bao nhiêu?",
+    "choices": ["8 m và 1,5 m²","8 m và 3 m²","11 m và 1,5 m²"],
+    "answer": 0,
+    "solution": [
+      [1,"Trong mô hình không dịch chuyển, x⁻ = 5. Cộng nhiễu quá trình cho P⁻ = 2 + 1 = 3 m²."],
+      [2,"Độ lợi K = P⁻/(P⁻ + R) = 3/(3 + 3) = 0,5. Sai lệch đo là 11 − 5 = 6 m."],
+      [5,"Cập nhật x = 5 + 0,5 × 6 = 8 m. Phương sai mới P = (1 − 0,5) × 3 = 1,5 m²."]
+    ],
+    "inputs": {"first":11},
+    "step": 5
+  },
+  "121": {
+    "title": "Phần thưởng khám phá UCB1",
+    "question": "Trước lượt t = 5, ba máy A, B, C đã được kéo 2, 1, 1 lần và nhận tổng thưởng 1, 0, 1. Dùng U = trung bình + √(2 ln t / n). Máy nào có chỉ số cao nhất và bằng bao nhiêu?",
+    "choices": ["C, khoảng 2,794","A, khoảng 1,769","B, khoảng 1,794"],
+    "answer": 0,
+    "solution": [
+      [10,"Chia tổng thưởng cho số lần kéo. Trung bình hiện tại của A, B, C lần lượt là 0,5, 0 và 1."],
+      [11,"A có phần cộng √(2 ln 5/2) ≈ 1,269. B và C mới thử một lần nên đều được cộng √(2 ln 5) ≈ 1,794."],
+      [12,"Ba chỉ số là 1,769, 1,794 và 2,794. C cân bằng giữa thưởng cao và ít lần thử nên được chọn."]
+    ],
+    "inputs": {"rounds":12},
+    "step": 12
+  },
+  "122": {
+    "title": "Dùng giá trị vừa cập nhật",
+    "question": "Đầu ván 2, V(A) = 4 và V(B) = 1. TD(0) dùng α = 1, γ = 0,9. Đi A → B nhận 0 rồi B → A nhận 1. Sau lần chuyển thứ hai, V(B) bằng bao nhiêu?",
+    "choices": ["4,6","0,9","1,81"],
+    "answer": 2,
+    "solution": [
+      [16,"Với α = 1, mỗi cập nhật thay giá trị cũ bằng mục tiêu. Bước đầu cho V(A) = 0 + 0,9 × 1 = 0,9."],
+      [18,"Ngay khi đi từ B về A, dùng V(A) vừa cập nhật. Mục tiêu ở B là 1 + 0,9 × 0,9 = 1,81."],
+      [20,"Sai số TD bằng 1,81 − 1 = 0,81. Cập nhật V(B) = 1 + 1 × 0,81 = 1,81."]
+    ],
+    "inputs": {"alpha":100},
+    "step": 20
+  },
+  "123": {
+    "title": "Bốn lần thăm cùng một trạng thái",
+    "question": "Hai ván đều đi A → B → A → đích. Thưởng ván đầu 0, 1, 4 và ván sau 0, 1, 2. Với γ = 0,9, Monte Carlo tính mọi lần thăm cho V(A) bằng bao nhiêu?",
+    "choices": ["3,33","3,165","4,07"],
+    "answer": 1,
+    "solution": [
+      [9,"Ván đầu, tại A lần cuối thu được 4. Tại A lần đầu thu được 0 + 0,9 × (1 + 0,9 × 4) = 4,14. Trung bình tạm là 4,07."],
+      [13,"Ván hai, tại A lần cuối thu được 2 và tại A lần đầu thu được 0,9 × (1 + 0,9 × 2) = 2,52."],
+      [19,"Tính cả bốn lần thăm, V(A) = (4,14 + 4 + 2,52 + 2)/4 = 3,165. Nếu chỉ tính lần đầu mỗi ván sẽ được 3,33."]
+    ],
+    "inputs": {"every":1},
+    "step": 19
+  },
+  "124": {
+    "title": "Cập nhật theo hướng tăng phần thưởng",
+    "question": "REINFORCE chọn phải hai lần, nhận −1 rồi −2. Ban đầu θ = 2, p(phải) = 0,8808, γ = 0,9. Dùng g = (G₀ + γG₁)(1 − p) và tốc độ học 0,2. Tham số mới gần bao nhiêu?",
+    "choices": ["1,8903","2,1097","0,8688"],
+    "answer": 0,
+    "solution": [
+      [4,"Tính ngược lợi tức. G₁ = −2 và G₀ = −1 + 0,9 × (−2) = −2,8."],
+      [6,"Gradient log xác suất đi phải là 1 − 0,8808 = 0,1192. Hai lần chọn góp g = (−2,8 − 1,8) × 0,1192 ≈ −0,5483."],
+      [7,"Đây là bước tăng mục tiêu nên cộng gradient. θ mới = 2 + 0,2 × (−0,5483) ≈ 1,8903. Xác suất đi phải giảm còn 0,8688."]
+    ],
+    "inputs": {"theta":2},
+    "step": 7
+  },
+  "125": {
+    "title": "Điền khuyết trước khi tính z",
+    "question": "Cột học có 2, 4, một ô thiếu và 9. Điền bằng trung vị rồi chuẩn hóa theo độ lệch chuẩn tổng thể của cả cột đã điền. Điểm mới 12 có z gần bằng bao nhiêu?",
+    "choices": ["2,586","2,804","1,521"],
+    "answer": 1,
+    "solution": [
+      [1,"Ba số quan sát được đã xếp tăng là 2, 4, 9. Trung vị là 4 nên cột sau điền là 2, 4, 4, 9."],
+      [2,"Tâm μ = 19/4 = 4,75. Dùng trung bình bình phương trừ bình phương trung bình, σ² = 117/4 − 4,75² = 6,6875."],
+      [3,"Điểm mới không tham gia khớp thống kê. z = (12 − 4,75)/√6,6875 ≈ 2,804."]
+    ],
+    "inputs": {"x":12},
+    "step": 3
+  },
+  "126": {
+    "title": "Từ khóa có độc lập với nhãn?",
+    "question": "Hai lớp mỗi lớp 20 thư. Từ khóa có mặt ở 18 thư lớp đầu và 6 thư lớp sau. Không hiệu chỉnh liên tục, thống kê Pearson χ² bằng bao nhiêu?",
+    "choices": ["15","6","7,5"],
+    "answer": 0,
+    "solution": [
+      [0,"Có 24 thư chứa từ và 16 thư không chứa. Nếu độc lập, mỗi lớp kỳ vọng 12 thư có từ và 8 thư không có."],
+      [3,"Hai ô có từ góp (18 − 12)²/12 + (6 − 12)²/12 = 6. Hai ô không có từ quan sát được 2 và 14, mỗi ô góp 36/8 = 4,5."],
+      [6,"Cộng bốn ô được χ² = 6 + 4,5 + 4,5 = 15. Với 1 bậc tự do, giá trị này vượt ngưỡng 3,841 ở mức 5%."]
+    ],
+    "inputs": {"a":18},
+    "step": 6
+  },
+  "127": {
+    "title": "Nội suy tới láng giềng thứ hai",
+    "question": "SMOTE bắt đầu tại A = (1, 1), chọn láng giềng C = (2, 4) và hệ số u = 0,6. Tọa độ mới theo thứ tự x và y là gì?",
+    "choices": ["1,6 và 2,8","0,6 và 1,8","1,4 và 2,2"],
+    "answer": 0,
+    "solution": [
+      [1,"Lấy tọa độ của C trừ A để có hướng dịch. Vectơ C − A = (2 − 1, 4 − 1) = (1, 3)."],
+      [2,"Đi 60% đoạn thẳng nên độ dời theo x là 0,6 × 1 = 0,6, theo y là 0,6 × 3 = 1,8."],
+      [3,"Cộng lại điểm xuất phát, được x = 1 + 0,6 = 1,6 và y = 1 + 1,8 = 2,8. Cả hai đều nằm giữa hai đầu đoạn."]
+    ],
+    "inputs": {"u":0.6,"n":1},
+    "step": 3
+  },
+  "128": {
+    "title": "Học lại sau khi chọn λ",
+    "question": "Với λ = 0, hai lượt kiểm định cho MSE 2,6 và 20,5. Với λ = 2 và 10, MSE trung bình là 17,145 và 27,535. Toàn bộ dữ liệu có Σxy = 67 và Σx² = 30. Hệ số Ridge học lại bằng bao nhiêu?",
+    "choices": ["2,094","2,233","1,4"],
+    "answer": 1,
+    "solution": [
+      [4,"Hai phần kiểm định có cùng kích thước. Lấy MSE trung bình tại λ = 0 được (2,6 + 20,5)/2 = 11,55."],
+      [13,"So ba cột 11,55, 17,145 và 27,535. Chọn λ = 0 vì có lỗi trung bình thấp nhất."],
+      [14,"Học lại trên cả bốn mẫu bằng w = Σxy/(Σx² + λ) = 67/(30 + 0) ≈ 2,233. Hệ số của riêng một lượt không dùng làm kết quả cuối."]
+    ],
+    "inputs": {"y":12},
+    "step": 14
+  },
+  "129": {
+    "title": "Gộp khối theo số mẫu",
+    "question": "Năm nhóm điểm tăng dần, mỗi nhóm 10 mẫu, có lần lượt 1, 10, 5, 3, 9 mẫu dương. Sau hồi quy đẳng điệu không giảm, xác suất của nhóm thứ hai là bao nhiêu?",
+    "choices": ["0,75","0,525","0,6"],
+    "answer": 2,
+    "solution": [
+      [2,"Tỷ lệ của nhóm 2 là 1, cao hơn nhóm 3 là 0,5. Gộp thành (10 + 5)/20 = 0,75."],
+      [4,"Khối mới vẫn cao hơn nhóm 4 là 0,3. Khối này đã chứa 20 mẫu nên phải gộp theo số đếm, được (15 + 3)/(20 + 10) = 0,6."],
+      [5,"Ba khối còn lại có tỷ lệ 0,1 ≤ 0,6 ≤ 0,9. Không còn vi phạm, nhóm 2 nhận giá trị 0,6 của khối giữa."]
+    ],
+    "inputs": {"a":10},
+    "step": 5
+  },
+  "130": {
+    "title": "Cập nhật đồng thời trên đường đi",
+    "question": "Đường 5 nút có hai đầu cố định 0 và 1. Ba nút giữa đều khởi tạo 0,5. Cạnh sát đầu 0 có trọng số 5, còn lại bằng 1. Mỗi vòng lấy trung bình có trọng số của láng giềng vòng trước. Nút chính giữa sau hai vòng bằng bao nhiêu?",
+    "choices": ["0,5","0,292","0,417"],
+    "answer": 2,
+    "solution": [
+      [1,"Vòng đầu, nút sát đầu 0 nhận (5 × 0 + 0,5)/6 = 1/12. Các nút khác vẫn đọc dữ liệu cũ."],
+      [2,"Nút sát đầu 1 nhận (0,5 + 1)/2 = 0,75. Lúc này nút chính giữa vẫn nhận (0,5 + 0,5)/2 = 0,5."],
+      [4,"Vòng hai, nút chính giữa mới dùng hai láng giềng vừa cập nhật. Giá trị là (1/12 + 0,75)/2 = 5/12 ≈ 0,417."]
+    ],
+    "inputs": {"w":5},
+    "step": 4
+  },
+  "131": {
+    "title": "Trung bình độ tăng lỗi",
+    "question": "Mô hình dự đoán đúng cả 4 nhãn nên MSE gốc bằng 0. Ba lần hoán vị z có tổng bình phương sai số lần lượt là 4, 0, 4. Độ quan trọng đo bằng trung bình độ tăng MSE là bao nhiêu?",
+    "choices": ["2,667","1","0,667"],
+    "answer": 2,
+    "solution": [
+      [2,"Chia tổng lỗi mỗi lần cho 4 mẫu. Lần đầu MSE tăng từ 0 lên 4/4 = 1."],
+      [4,"Hoán vị lần hai không làm đổi dự đoán, độ tăng là 0. Lần ba lại tăng 4/4 = 1."],
+      [5,"Lấy trung bình cả ba lần, kể cả lần không tăng. Độ quan trọng là (1 + 0 + 1)/3 ≈ 0,667."]
+    ],
+    "inputs": {"j":1},
+    "step": 5
+  },
+  "132": {
+    "title": "Chia phần tương tác trong SHAP",
+    "question": "Một mô hình có f(∅) = 1, f(x) = 7, f(z) = 2, f(x,z) = 11. Với hai thứ tự thêm biến đồng xác suất, giá trị SHAP của x là bao nhiêu?",
+    "choices": ["6","9","7,5"],
+    "answer": 2,
+    "solution": [
+      [1,"Nếu thêm x trước, phần tăng là f(x) − f(∅) = 7 − 1 = 6. Nếu thêm x sau z, phần tăng là 11 − 2 = 9."],
+      [2,"Lấy trung bình hai đóng góp biên được φₓ = (6 + 9)/2 = 7,5. Phần tương tác làm hai thứ tự cho hai số khác nhau."],
+      [4,"Kiểm tra bằng φ_z = ((2 − 1) + (11 − 7))/2 = 2,5. Nền cộng hai đóng góp là 1 + 7,5 + 2,5 = 11."]
+    ],
+    "inputs": {"x":3},
+    "step": 4
+  },
+  "559": {
+    "title": "Khi R² âm",
+    "question": "Phần dư của bốn mẫu là 1, −1, 0 và 8. Tổng bình phương độ lệch nhãn quanh trung bình SST = 20. Hệ số R² của mô hình là bao nhiêu?",
+    "choices": ["0,175","−2,3","3,3"],
+    "answer": 1,
+    "solution": [
+      [2,"Bình phương từng phần dư rồi cộng. SSE = 1 + 1 + 0 + 64 = 66. Không chia cho 4 vì cần tổng."],
+      [3,"Dự đoán bằng trung bình có tổng lỗi bình phương 20. Tỷ số lỗi của mô hình so với mốc này là 66/20 = 3,3."],
+      [4,"Theo định nghĩa R² = 1 − SSE/SST = 1 − 3,3 = −2,3. Giá trị âm cho biết mô hình kém hơn mốc trung bình."]
+    ],
+    "inputs": {"hat":16},
+    "step": 4
+  },
+  "560": {
+    "title": "Phát hiện thống kê bị rò rỉ",
+    "question": "Tập học gồm 2, 4, 6 và mẫu kiểm thử là 10. Một quy trình sai gộp cả bốn để tính trung bình và độ lệch chuẩn tổng thể. Quy trình này trả z nào cho 10?",
+    "choices": ["3,674","4,5","1,521"],
+    "answer": 2,
+    "solution": [
+      [2,"Trộn cả điểm kiểm thử cho tâm μ = (2 + 4 + 6 + 10)/4 = 5,5, trong khi riêng tập học có tâm 4."],
+      [3,"Tổng bình phương độ lệch quanh 5,5 là 12,25 + 2,25 + 0,25 + 20,25 = 35. Suy ra σ = √(35/4) ≈ 2,958."],
+      [4,"Thế vào z = (10 − 5,5)/2,958 ≈ 1,521. Giá trị này làm điểm kiểm thử có vẻ gần tâm hơn do chính nó tham gia tính thống kê."]
+    ],
+    "inputs": {"leak":1},
+    "step": 4
+  },
+  "561": {
+    "title": "Dự đoán giống nhau vẫn có lỗi",
+    "question": "Hai lần huấn luyện đều dự đoán 6 tại cùng một điểm. Trung bình thật là 5 và phương sai nhiễu nhãn bằng 1. Theo phân rã chệch và phương sai, MSE kỳ vọng là bao nhiêu?",
+    "choices": ["2","1","0"],
+    "answer": 0,
+    "solution": [
+      [1,"Trung bình dự đoán là (6 + 6)/2 = 6. Chệch bình phương bằng (6 − 5)² = 1."],
+      [2,"Cả hai mô hình đều trùng với trung bình dự đoán nên phương sai mô hình là (0² + 0²)/2 = 0."],
+      [4,"Cộng chệch bình phương, phương sai mô hình và nhiễu nhãn. MSE = 1 + 0 + 1 = 2."]
+    ],
+    "inputs": {"spread":0},
+    "step": 4
+  },
+  "562": {
+    "title": "Ngưỡng có lấy dấu bằng?",
+    "question": "Sáu mẫu có điểm 0,9 · 0,8 · 0,6 · 0,5 · 0,3 · 0,1 và nhãn 1, 0, 1, 1, 0, 0. Báo dương khi điểm ≥ 0,5. F1 gần bằng bao nhiêu?",
+    "choices": ["0,667","0,857","0,750"],
+    "answer": 1,
+    "solution": [
+      [1,"Giữ bốn mẫu đầu, kể cả mẫu đúng bằng 0,5. Hai mẫu dưới ngưỡng được dự đoán âm."],
+      [2,"Trong bốn cảnh báo có ba dương thật và một dương giả. Không bỏ sót ca dương nào nên TP = 3, FP = 1, FN = 0."],
+      [4,"F1 = 2TP/(2TP + FP + FN) = 6/(6 + 1 + 0) = 6/7 ≈ 0,857."]
+    ],
+    "inputs": {"t":0.5},
+    "step": 4
+  },
+  "563": {
+    "title": "Hai nhóm lệch ngược chiều",
+    "question": "Các xác suất 0,2 · 0,4 · 0,6 · 0,8 ứng với nhãn 0, 1, 1, 0. Chia hai nhóm theo ngưỡng 0,5. Sai số hiệu chuẩn kỳ vọng ECE là bao nhiêu?",
+    "choices": ["0","0,3","0,2"],
+    "answer": 2,
+    "solution": [
+      [2,"Nhóm dưới 0,5 có dự báo trung bình (0,2 + 0,4)/2 = 0,3 và tần suất dương 1/2. Độ lệch tuyệt đối là 0,2."],
+      [3,"Nhóm còn lại có dự báo trung bình 0,7 và tần suất 0,5. Độ lệch tuyệt đối cũng bằng 0,2 dù lệch theo hướng ngược lại."],
+      [4,"Mỗi nhóm chiếm 2/4 mẫu. ECE = 0,5 × 0,2 + 0,5 × 0,2 = 0,2. Lấy trị tuyệt đối trước khi cộng nên hai sai lệch không triệt tiêu."]
+    ],
+    "inputs": {"miss":1},
+    "step": 4
+  },
+  "564": {
+    "title": "Đo sai số trước hai ngày",
+    "question": "Dãy ngày 3 đến 8 là 5, 4, 8, 7, 9, 12. Tại mỗi mốc từ ngày 3 đến 6, lấy số cuối đã thấy để dự báo trước 2 ngày. MAE cuốn chiếu bằng bao nhiêu?",
+    "choices": ["2","3","4"],
+    "answer": 1,
+    "solution": [
+      [3,"Tại ngày 3, dự báo ngày 5 là 5, thực tế 8 nên lệch 3. Dịch tới ngày 4, dự báo ngày 6 là 4, thực tế 7 cũng lệch 3."],
+      [11,"Tại ngày 5, dự báo ngày 7 là 8, thực tế 9 nên lệch 1. Dữ liệu ngày 6 chưa được dùng tại mốc này."],
+      [16,"Tại ngày 6, dự báo ngày 8 là 7, thực tế 12 nên lệch 5. MAE = (3 + 3 + 1 + 5)/4 = 3."]
+    ],
+    "inputs": {"h":2},
+    "step": 16
+  },
+  "565": {
+    "title": "Hai đuôi phân phối bootstrap",
+    "question": "Từ [1,2,9], liệt kê mọi bộ ba có thứ tự khi lấy có hoàn lại. Sắp trung bình tăng dần, giữ cả giá trị trùng. Hạng 3 và 25 tính từ 1 là bao nhiêu?",
+    "choices": ["1 và 9","2 và 6,333","1,333 và 6,667"],
+    "answer": 2,
+    "solution": [
+      [2,"Có 3³ = 27 bộ đồng khả năng. Bộ (1,1,1) cho trung bình nhỏ nhất là 1, bộ (9,9,9) cho lớn nhất là 9."],
+      [3,"Ba hoán vị của (1,1,2) chiếm các hạng 2 đến 4 với trung bình 4/3. Ba hoán vị của (2,9,9) chiếm hạng 24 đến 26 với trung bình 20/3."],
+      [4,"Hạng 3 thuộc nhóm đầu, hạng 25 thuộc nhóm sau. Hai mốc lần lượt là 4/3 ≈ 1,333 và 20/3 ≈ 6,667."]
+    ],
+    "inputs": {"a":9},
+    "step": 4
+  },
+  "566": {
+    "title": "Tách tỷ lệ chọn khỏi sai số",
+    "question": "Ngưỡng 6 chọn 4 trong 6 người ở mỗi nhóm. A có 4 dương thật và cả 4 được chọn. B có 2 dương thật và cả 2 được chọn. Dù tỷ lệ chọn và TPR đều bằng nhau, tỷ lệ dương giả FPR của A và B lần lượt là bao nhiêu?",
+    "choices": ["0% và 33,3%","100% và 100%","0% và 50%"],
+    "answer": 2,
+    "solution": [
+      [2,"Nhóm A chọn đủ 4 người dương nên FP = 4 − 4 = 0. B chọn 4 người nhưng chỉ có 2 dương nên FP = 2."],
+      [3,"TPR hai nhóm đều là 100%. Để tính FPR, chuyển mẫu số sang số người âm thật, lần lượt là 6 − 4 = 2 và 6 − 2 = 4."],
+      [4,"FPR của A là 0/2 = 0%, của B là 2/4 = 50%. Bằng nhau về tỷ lệ chọn và TPR vẫn có thể đi kèm chênh lệch dương giả."]
+    ],
+    "inputs": {"t":6},
+    "step": 4
   },
   "567": {
     "title": "Tám mẫu có đủ cho khoảng hữu hạn?",
     "question": "Mô hình dự báo 12. Có 8 sai số hiệu chuẩn, lớn nhất là 2. Với mức phủ 85%, quy tắc conformal trong bài cho khoảng nào?",
-    "choices": [
-      "Từ 10 đến 14",
-      "Từ 10,5 đến 13,5",
-      "Toàn bộ trục số"
-    ],
+    "choices": ["Từ 10 đến 14","Từ 10,5 đến 13,5","Toàn bộ trục số"],
     "answer": 0,
-    "why": "Chín nhân 0,85 bằng 7,65. Làm tròn lên được hạng 8, bán kính 2. Trừ và cộng 2 vào 12 ta được hai đầu 10 và 14.",
     "limit": "Tăng mức phủ lên 90% đòi hạng 9 vì 9 × 0,9 = 8,1. Lấy sai số lớn nhất thay thế chỉ bảo đảm mức 8/9, xấp xỉ 88,9% trong trường hợp liên tục và hoán đổi được. Bảo đảm chung không suy ra mức phủ cho từng nhóm.",
-    "inputs": {
-      "alpha": 0.15,
-      "pred": 12
-    },
-    "step": 4
+    "inputs": {"alpha":0.15,"pred":12},
+    "step": 4,
+    "solution": [
+      [1,"Với n = 8 và mức phủ 1 − α = 0,85, hạng cần tìm là ⌈(n + 1) × 0,85⌉ = ⌈7,65⌉ = 8."],
+      [3,"Sắp các sai số tuyệt đối tăng dần. Hạng 8 là sai số lớn nhất trong 8 mẫu, nên lấy bán kính q = 2."],
+      [4,"Khoảng đối xứng quanh dự báo 12 có cận dưới 12 − 2 = 10 và cận trên 12 + 2 = 14. Vậy khoảng là [10, 14]."]
+    ]
   }
 }

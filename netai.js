@@ -149,6 +149,11 @@ function search(which,{walls,order=0,goal,mode}){
  f.push(Object.assign(netFrame(line,msg,'Đã xét '+count,'Đích '+name(goal),found?(trail.length-1)+' bước':'Ô '+name(v)),{state:{start,here:v,goal,list,open:[...open],seen:[...seen],trail,cost:{...cost},h:h(v),score:score(v),which}}))
  }
  push(0,dfs?'Chạm ô để sửa mê cung. S là điểm đầu. Thử đổi hướng ưu tiên để tìm đường khác.':'Chạm ô để sửa mê cung. S là điểm đầu. Dấu chân chỉ ô đã xét, màu vàng chỉ ô chờ.',start)
+ if(astar){
+  const dx=Math.abs(start%5-goal%5),dy=Math.abs(Math.floor(start/5)-Math.floor(goal/5))
+  push(1,'Từ '+name(start)+' đến '+name(goal)+', bỏ qua tường. Lệch '+dx+' cột và '+dy+' hàng nên h = '+dx+' + '+dy+' = '+h(start)+'.',start)
+  f.at(-1).state.estimate={dx,dy}
+ }
  if(dfs)seen.push(start)
  while(open.length){
  let v=dfs?open.at(-1):open.shift()

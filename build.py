@@ -62,10 +62,28 @@ packs = {
     "systems": "../systems sys3",
     "network-ai": "../netai net3",
     "learning": "../learning learn3",
-    "algorithms": "algo algo3 algoSort algoGraphs algoDynamic algoConcepts",
-    "ml": "ml patterns reduce eval extra mlRegression mlSequences mlUnsupervised mlWorkflow",
-    "dl": "dlTraining dlVision dlSequence dlGenerative",
-    "ai": "aiSearch aiLogic aiProbability aiPlanning",
+    # Keep related scenes together so opening one exercise does not fetch a
+    # semester's worth of examples. The sort benchmark runs all 19 algorithms.
+    "algorithms": "algo algo3 algoSort",
+    "algorithms-concepts": "algoConcepts",
+    "algorithms-graphs": "algoGraphs",
+    "algorithms-dynamic": "algoDynamic",
+    "ml": "ml extra",
+    "ml-patterns": "patterns",
+    "ml-reduce": "reduce",
+    "ml-eval": "eval",
+    "ml-regression": "mlRegression",
+    "ml-sequences": "mlSequences",
+    "ml-unsupervised": "mlUnsupervised",
+    "ml-workflow": "mlWorkflow",
+    "dl-training": "dlTraining",
+    "dl-vision": "dlVision",
+    "dl-sequence": "dlSequence",
+    "dl-generative": "dlGenerative",
+    "ai-search": "aiSearch",
+    "ai-logic": "aiLogic",
+    "ai-probability": "aiProbability",
+    "ai-planning": "aiPlanning",
     "link": "netLink",
     "internet": "netInternet",
     "transport": "netTransport",
@@ -79,9 +97,9 @@ primitives = ("range,fmt,bits,hex,sign,num,opt,frame,quiz,lines,lab,"
               "stepPick,maxId,totalOfValues,meanOf,labelPct")
 kit = ("const workshopKit=(()=>{\n"+read("arch/kit workshop/scene")
        +"\nreturn {"+primitives+"}\n})();")
-engine = read("engine")+"\n"+kit
+engine = read("engine algoArray")+"\n"+kit
 shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse arch/course arch/terms learningGuides pathways studyGuide course")
-app = read("reader resume progress app")
+app = read("reader resume progress review app")
 # Restrict the lab bundle to our own local sources. Neither build loads any AI weights.
 lab_files = "python domain arrays math trees grid network paths scatter optimizer intent plan scene story downloads model cache threads study assistant ui".split()
 lab_source = read(" ".join("lab/"+name for name in lab_files))
@@ -94,16 +112,10 @@ web_app = app.replace("/*lab-url*/null",json.dumps(lab_url))
 offline_app = app.replace("/*lab-embedded*/",lab_code.replace("</script",r"<\/script"))
 
 three = read("three.min")
-questions = json.loads((src/"workshop/questions.json").read_text())
 def lesson_pack(name, files):
     if name.startswith("arch-") or files.startswith("workshop/"):
         return ";(({"+primitives+"})=>{\n"+read(files)+"\n})(workshopKit)"
-    source = read(files)
-    # Ship the experiment questions with their own subject, outside the main bundle.
-    if name in questions:
-        prompts = json.dumps(questions[name],ensure_ascii=False)
-        source += "\n;for(const [id,text] of Object.entries("+prompts+"))lessons[id].experiment=text"
-    return source
+    return read(files)
 blocks = {name:lesson_pack(name,files) for name,files in packs.items()}
 
 # Find the owning module for each stable ID before hashing the web assets.
@@ -122,23 +134,34 @@ def unique_keys(pairs):
         result[key] = value
     return result
 
-def add_supplements(folder, field, kind):
+def add_supplements(sources, field, kind, *, required=True):
     by_pack = {name: {} for name in blocks}
-    for path in sorted((src / folder).glob("*.json")):
-        for key, note in json.loads(path.read_text(), object_pairs_hook=unique_keys).items():
+    missing = {str(i) for i, entry in enumerate(catalog) if entry}
+    for source, entries in sources:
+        for key, note in entries.items():
             if not key.isdecimal() or str(int(key)) != key or int(key) >= len(catalog) or not catalog[int(key)]:
-                raise ValueError(f"Unknown lesson {key} in {path}")
+                raise ValueError(f"Unknown lesson {key} in {source}")
+            if key not in missing or not isinstance(note, kind) or not note:
+                raise ValueError(f"Duplicate or invalid {field} for lesson {key} in {source}")
+            missing.remove(key)
             pack = catalog[int(key)]["pack"]
-            if key in by_pack[pack] or not isinstance(note, kind) or not note:
-                raise ValueError(f"Duplicate or invalid {field} for lesson {key} in {path}")
             by_pack[pack][key] = note
+    if required and missing:
+        raise ValueError(f"Missing {field} for lessons {sorted(missing, key=int)}")
     for name, notes in by_pack.items():
         if notes:
             data = json.dumps(notes, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
             blocks[name] += f"\n;for(const [id,note] of Object.entries({data}))lessons[id].{field}=note"
 
-add_supplements("readings", "reading", str)
-add_supplements("practice", "review", dict)
+def supplements(folder):
+    for path in sorted((src / folder).glob("*.json")):
+        yield path, json.loads(path.read_text(), object_pairs_hook=unique_keys)
+
+# Each extension follows its lesson ID, even if subjects are split into more packs.
+questions = json.loads((src/"workshop/questions.json").read_text(), object_pairs_hook=unique_keys)
+add_supplements(questions.items(), "experiment", str, required=False)
+add_supplements(supplements("readings"), "reading", str)
+add_supplements(supplements("practice"), "review", dict)
 
 # A single offline file uses the same source as the web modules.
 full = "\n;\n".join([engine, *blocks.values(), shared])
