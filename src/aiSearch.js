@@ -727,7 +727,9 @@
      const track=[[-4.47,.48,-.31],[-2.59,.48,z],[2.59,.48,z],[4.47,.48,-.31]]
      for(let i=1;i<track.length;i++)stick(d,track[i-1],track[i],c,r)
      for(const x of [-2.59,2.59]){
-       const g=d.group(x,0,z,{name:j?'Tăng bay hơi':'Giảm bay hơi',click:()=>d.set('rho',p.rho+(j?.1:-.1),true)})
+       const next=j?Math.min(.9,p.rho+.1):Math.max(.1,p.rho-.1)
+       const g=d.group(x,0,z,next===p.rho?{name:'Bay hơi đã ở giới hạn '+fmt(next,1)}:
+        {name:j?'Tăng bay hơi':'Giảm bay hơi',click:()=>d.set('rho',next,true)})
        disc(d,0,0,0,.528,c,g)
        d.cyl(0,.398,0,.322,.363,c,g)
        text3(d,0,.882,0,x<0?(j?'B · ':'A · ')+s.lens[j]:'τ '+fmt(s.tau[j],2),c,g)

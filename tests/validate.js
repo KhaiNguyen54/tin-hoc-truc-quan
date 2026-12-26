@@ -15,7 +15,8 @@ function checkWeb(){
   vm.runInContext(fs.readFileSync('public/'+file,'utf8'),context)
   const loaded=vm.runInContext('({lessons,models})',context)
   for(const [id,l] of catalog.entries())if(l?.pack===file){
-   if(l.title!==loaded.lessons[id].title||!loaded.lessons[id].sim||!loaded.models[id])
+   if(l.title!==loaded.lessons[id].title||!loaded.lessons[id].sim||!loaded.models[id]||
+      l.reading||!loaded.lessons[id].reading?.trim())
     throw Error('Incomplete web module '+file+' for lesson '+id)
   }
  }
@@ -29,6 +30,7 @@ const ml=courses[5]
 assert.equal(new Set(order).size,total,'Repeated lesson')
 assert.deepEqual(ml,mlGroups.flatMap(group=>group[1]),'Missing lesson in build')
 assert.equal(lessons.filter(Boolean).length,total,'Unlisted lesson')
+for(const id of order)assert.ok(lessons[id].reading?.trim(),'Missing formula reading '+id)
 assert.deepEqual(courses[6],dlGroups.flatMap(group=>group[1]),'Missing deep learning lesson')
 assert.equal(dlGroups.length,dlProjects.length)
 assert.deepEqual(courses[4],aiGroups.flatMap(group=>group[1]),'Missing AI lesson')
@@ -111,6 +113,7 @@ for(const id of [...archIds,...osIds]){
 }
 require('./architecture.cjs')({assert,near,last,lessons,archIds,archComparison})
 require('./workshops.cjs')({assert,near,last,lessons})
+require('./practice.cjs')({assert,lessons,order,guides})
 near(last(101).pred,6.5)
 assert.deepEqual(last(102).q,[5,8])
 near(last(103).mu,2)
@@ -436,26 +439,60 @@ for(let a=1;a<=8;a++)for(let c=0;c<=7;c++){
 // intermediate frames. Browser tests cover real meshes, raycasting and gestures.
 const aiIds=new Set(courses[4])
 for(const id of aiIds)assert.ok(lessons[id].formula||aiExamples[id]?.[0],'AI formula '+id)
+let frames,actionCount=0
 function checkGeometry(id,p,k,frame){
- let shapes=0,draggable=false
+ const buttons=[]
+ let action,edited
+ let shapes=0,draggable=false,clickable=false
  function shape(...args){
   if(!args.flat().every(x=>typeof x!=='number'||Number.isFinite(x)))throw Error('bad geometry '+k)
   shapes++
   return {rotation:{},scale:{setScalar(){}}}
  }
  const scene={
+  params:lessons[id].params,lastStep:frames.length-1,
+  jump(i){
+   // An edit may build a new trace with a different length before jumping.
+   if(!Number.isInteger(i)||i<0||!edited&&i>=frames.length)throw Error('Invalid step '+i)
+   action=i
+  },
+  set(key,value){
+   const changes=typeof key==='object'?key:{[key]:value}
+   for(const [field,v] of Object.entries(changes)){
+    const a=lessons[id].params.find(a=>a.name===field)
+    if(!a||v==null)throw Error('Missing input '+field)
+    if(a.hidden)continue
+    if(a.pattern?!(new RegExp(a.pattern).test(v)):a.options?!Number.isInteger(v)||!a.options[v]:
+     !Number.isFinite(v)||v<a.min-1e-6||v>a.max+1e-6)throw Error('Invalid edit '+field+' '+v)
+   }
+   edited=true
+  },
   box:shape,cyl:shape,ball:shape,line:shape,view:shape,base:shape,hint(){},
   tag(x,y,z,label,h){
    if(label==null||/NaN|undefined|Infinity/.test(label))throw Error('bad label '+label)
    return shape(x,y,z,h)
   },
   group(x,y,z,opts){
-   if(typeof opts?.drop==='function')draggable=true
+   if(typeof opts?.drop==='function'){
+    draggable=true
+    if(!opts.click)throw Error('Drag without keyboard action '+opts.name)
+   }
+   if(typeof opts?.click==='function'){
+    clickable=true
+    buttons.push(opts)
+   }
    return shape(x,y,z)
   }
  }
  models[id](scene,p,k,frame)
- if(shapes<4||(!k&&!draggable))throw Error('Incomplete 3D scene '+id+' at '+k)
+ for(const {name,click} of buttons){
+  action=null;edited=false
+  click();actionCount++
+  if(!name||!edited&&action===null)throw Error('Missing label or action '+name)
+  if(/^(Xem|Đến) bước -?[0-9]+$/.test(name)&&Number(name.split(' ').at(-1))!==action)
+   throw Error('Label '+name+' points to step '+action)
+ }
+ if(shapes<4||!clickable||(!k&&!draggable))throw Error('Incomplete 3D scene '+id+' at '+k)
 }
 let tot=0,sims=0,errors=[]
 for(let i of order){
@@ -468,12 +505,13 @@ for(let i of order){
  for(const x of [p,...opts]){
  let pp={...p,...x}
  try{
- const f=l.sim(pp)
+ const f=frames=l.sim(pp)
  if(!f.length)throw Error('empty')
  for(let j=0;j<f.length;j++){
  let frame=f[j]
  checkGeometry(i,pp,j,frame)
  const listing=f[0].program?.lines||f[0].listing||l.code
+ if(frame.svg!==undefined)throw Error('Unused 2D frame '+i)
  if(!frame.msg||!Number.isInteger(frame.line)||!frame.stats.length||frame.line>=listing.length||frame.line<0||/undefined|NaN|Infinity/.test(frame.msg+frame.stats))throw Error('bad data '+frame.msg+' '+frame.stats)
  if(frame.score instanceof Function&&!isFinite(frame.score(1,1)))throw Error('bad score')
  }
@@ -482,6 +520,7 @@ for(let i of order){
  }
  console.log(i,number(i),l.title,l.code.length,l.detail.length)
 }
+console.log('object actions',actionCount)
 console.log('tested',tot,sims,errors.length)
 if(errors.length)process.exitCode=1
 `)

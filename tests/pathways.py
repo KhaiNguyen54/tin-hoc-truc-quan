@@ -128,8 +128,22 @@ def recover(browser):
     page.wait_for_selector("#retryPage")
     page.click("#content .primary")
     page.wait_for_function("index===558 && !!studio")
+    page.close()
+    page = browser_page(browser, 320, 640)
+    page.route("**/book-*.js", lambda route: route.abort(), times=1)
+    page.goto(url + "#bai-17")
+    page.wait_for_selector("#retryBook")
+    assert page.evaluate("document.querySelector('.shell').inert")
+    page.click("#retryBook")
+    page.wait_for_function("index===17 && !!studio")
+    page.route("**/ml-audit-*.js", lambda route: route.abort(), times=1)
+    page.evaluate("go(567)")
+    page.wait_for_selector(".reloadPage")
+    assert page.evaluate("index===17")
+    page.click(".reloadPage")
+    page.wait_for_function("location.hash==='#bai-567' && index===567 && !!studio")
     assert not errors, errors
-    print("Recovered interrupted first load, navigation, duplicate requests and 3D library", flush=True)
+    print("Recovered interrupted script, first load, navigation, retired module and 3D library", flush=True)
     page.close()
 
 

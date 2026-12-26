@@ -11,6 +11,27 @@ module.exports=({lessons,assert,last,near})=>{
    else assert.deepEqual(state[key],value,id+' · '+key)
   }
  }
+ // Check the exact frame opened from each optional pencil-and-paper case.
+ const reviews=[
+  [527,1,{rate:80,t:2}],
+  [534,2,{reads:3,remain:0}],
+  [536,0,{ack:0,blocks:[[100,300],[400,600]]}],
+  [543,1,{copy:4,copies:7,cost:12}],
+  [554,2,{a:66,b:72,adjA:62,adjB:52,effect:10}],
+  [567,0,{rank:8,q:2,low:10,high:14}],
+  [572,1,{rho:.25,l:1.5,u:5,out:10/3}]
+ ]
+ for(const [id,answer,expected] of reviews){
+  const {review:r,params}=lessons[id]
+  assert.equal(r.answer,answer)
+  assert.equal(r.choices.length,3)
+  assert.deepEqual(Object.keys(r.inputs).sort(),params.map(p=>p.name).sort())
+  const state=run(id,r.inputs)[r.step].state
+  for(const [key,value] of Object.entries(expected)){
+   if(typeof value==='number')near(state[key],value)
+   else assert.deepEqual(state[key],value)
+  }
+ }
  for(const m of [1,1.25,1.5,1.75])for(const positive of [0,1]){
   const value=(positive?6:-6)*m/2
   check(521,{value,stored:Math.floor(Math.log2(Math.abs(value)))+127},{m,positive})
@@ -146,6 +167,11 @@ module.exports=({lessons,assert,last,near})=>{
  }
  check(554,{a:58,b:72,adjA:70,adjB:60,effect:10})
  check(554,{adjA:86,adjB:76,effect:10},{share:90})
+ for(let easy=10;easy<=90;easy+=10)for(let share=10;share<=90;share+=10){
+  const adjusted=(p,lo,hi)=>((100-p)*lo+p*hi)/100
+  const adjA=adjusted(share,50,90),adjB=adjusted(share,40,80)
+  check(554,{a:adjusted(easy,50,90),b:adjusted(80,40,80),adjA,adjB,effect:adjA-adjB},{easy,share})
+ }
  check(555,{end:8,slack:[0,2]})
  check(555,{end:7,slack:[0,0]},{left:4,right:4})
  check(555,{end:10,slack:[6,0]},{left:1,right:7})
@@ -180,6 +206,11 @@ module.exports=({lessons,assert,last,near})=>{
  check(566,{rate:2/3,gap:0,tpr:[1,1]},{t:6})
  check(567,{rank:7,q:1.5,low:8.5,high:11.5})
  check(567,{rank:9,q:null,low:null,high:null},{alpha:.1})
+ for(let pct=5;pct<=50;pct+=5)for(let pred=4;pred<=14;pred++){
+  const rank=Math.floor((9*(100-pct)+99)/100)
+  const q=[.2,.4,.5,.8,1,1.2,1.5,2,null][rank-1]
+  check(567,{rank,q,low:q===null?null:pred-q,high:q===null?null:pred+q},{pred,alpha:pct/100})
+ }
  check(568,{product:[[0,5],[2,11]],Y:[[1,4],[3,10]]})
  check(568,{Y:[[1,-4],[3,-6]],i:0,j:1},{w:-2,cell:2})
  check(569,{est:24.08,err:.08,g:24})

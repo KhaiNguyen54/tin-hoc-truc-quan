@@ -57,6 +57,15 @@ def exercise(browser, gpu):
         wait("x=>Math.abs(studio.camera.position.x-x)>1", arg=before)
         ev("studio.reset()")
         kx, ky = knob()
+        # Switching apps can hide a tab before the OS sends pointerup.
+        touch("Start", (kx, ky))
+        touch("Move", (kx + .18 * w, ky))
+        ev("""window.dispatchEvent(new Event('pagehide'))
+              window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))""")
+        touch("End")
+        assert ev("values") == values and ev("pos===0 && !run"), (lesson, "pagehide")
+        assert abs(ev("studio.camera.position.x") - before) < .01
+        assert abs(knob()[0] - kx) < .5, (lesson, "revert drag")
         touch("Start", (kx, ky))
         touch("Move", (kx + (-.32 if kx > mid_x + 20 else .32) * w, ky))
         touch("End")
@@ -69,7 +78,21 @@ def exercise(browser, gpu):
         assert ev("document.body.scrollWidth===innerWidth")
     page.tap("#zoom")
     wait("big.open")
-    page.set_viewport_size({"width": 844, "height": 390})
+    for width, height in [(320, 640), (360, 740), (390, 844), (560, 760), (768, 1024), (844, 390)]:
+        page.set_viewport_size({"width": width, "height": height})
+        wait("big.scrollWidth<=big.clientWidth+1")
+        assert ev("""()=>{
+          const controls=all('#cam button')
+          return controls.every(btn=>{
+            const r=btn.getBoundingClientRect()
+            return btn.scrollWidth<=btn.clientWidth+2 && controls.every(other=>{
+              if(other===btn)return true
+              const o=other.getBoundingClientRect()
+              return r.bottom<=o.top||o.bottom<=r.top||r.right<=o.left||o.right<=r.left
+            })
+          })
+        }"""), (width, "camera controls")
+        page.tap("#homeView")
     wait("big.scrollWidth<=big.clientWidth+1")
     page.tap("#zoom")
     wait("!big.open && $('lab').parentElement.matches('.spread')")

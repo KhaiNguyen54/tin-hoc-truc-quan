@@ -1,0 +1,139 @@
+{
+  "21": {
+    "title": "Thử một hành động bị chặn",
+    "question": "Robot ở C3, ô C2 ngay phía trên là tường. Robot nhận lệnh đi lên. Trong mô hình này, sau một lượt nó ở đâu?",
+    "choices": [
+      "C2",
+      "C3",
+      "C4"
+    ],
+    "answer": 1,
+    "why": "Đi lên từ C3 sẽ tới C2. Cảm biến báo tường nên bộ chuyển trạng thái từ chối bước đi. Vị trí sau lượt vẫn là C3.",
+    "limit": "Tác tử không tự đổi sang một hướng khác trong ví dụ này. Bỏ tường ở C2 rồi thử lại để thấy cùng lệnh cho kết quả khác.",
+    "inputs": {
+      "move": 3
+    },
+    "step": 6
+  },
+  "22": {
+    "title": "Khôi phục đường đi bằng ô cha",
+    "question": "Trên lưới trống 5 × 5, xuất phát ở A5 và cần đến A1. Mỗi lượt chỉ được đi ngang hoặc dọc một ô. Đường BFS ngắn nhất có mấy bước?",
+    "choices": [
+      "5 bước",
+      "8 bước",
+      "4 bước"
+    ],
+    "answer": 2,
+    "why": "Đường thẳng gồm A5, A4, A3, A2, A1. Có 5 ô nhưng chỉ 4 cạnh nối giữa chúng. Mỗi bước giảm số hàng nhiều nhất 1 nên không thể ngắn hơn.",
+    "limit": "BFS tối ưu số cạnh khi chi phí của mỗi cạnh như nhau. Số ô đã xét khi tìm kiếm còn phụ thuộc thứ tự thăm láng giềng.",
+    "inputs": {
+      "mode": 1,
+      "walls": 0,
+      "goal": 0
+    },
+    "step": 15
+  },
+  "24": {
+    "title": "Ước lượng tại điểm xuất phát",
+    "question": "Trên lưới trống chỉ đi ngang dọc, từ A5 đến E1, mỗi bước tốn 1. A* dùng khoảng cách Manhattan. Giá trị f tại A5 mới khởi hành bằng bao nhiêu?",
+    "choices": [
+      "8",
+      "4",
+      "0"
+    ],
+    "answer": 0,
+    "why": "Chưa di chuyển nên chi phí đã trả g bằng 0. Từ A đến E lệch 4 cột, từ hàng 5 đến hàng 1 lệch 4 hàng. Tổng h bằng 8. Cộng g với h được 8.",
+    "limit": "Không có vật cản nên h đúng bằng độ dài ngắn nhất. Nếu cho phép đi chéo với chi phí 1 thì cùng công thức Manhattan có thể ước lượng quá cao.",
+    "inputs": {
+      "mode": 1,
+      "walls": 0,
+      "goal": 4
+    },
+    "step": 1
+  },
+  "25": {
+    "title": "Giữ được ít nhất bao nhiêu điểm?",
+    "question": "MAX chọn trái hoặc phải rồi MIN chọn một lá. Hai lá trái có điểm 7 và 5. Hai lá phải có điểm 6 và 9. Nếu cả hai chơi tối ưu, MAX nên chọn gì?",
+    "choices": [
+      "Trái, bảo đảm 7",
+      "Phải, bảo đảm 9",
+      "Phải, bảo đảm 6"
+    ],
+    "answer": 2,
+    "why": "MIN sẽ để lại điểm thấp hơn ở mỗi nhánh. Nhánh trái chỉ còn 5, nhánh phải còn 6. MAX lấy số lớn hơn trong hai mức bảo đảm nên chọn phải.",
+    "limit": "Nếu đối thủ chọn ngẫu nhiên theo xác suất đã biết, cần tính kỳ vọng cho các nhánh ngẫu nhiên. Minimax ở đây giả sử MIN luôn giảm điểm của MAX.",
+    "inputs": {
+      "a": 7,
+      "b": 6
+    },
+    "step": 4
+  },
+  "42": {
+    "title": "Cập nhật Bellman lần thứ hai",
+    "question": "Dừng nhận ngay 4 điểm. Nếu thử, xác suất 1/2 nhận 10 điểm rồi kết thúc, còn lại mất 1 điểm và quay về. Hệ số chiết khấu 0,8. Cho V₁ = 4,5. V₂ bằng bao nhiêu?",
+    "choices": [
+      "4,5",
+      "7,5",
+      "6,3"
+    ],
+    "answer": 2,
+    "why": "Nhánh quay về có giá trị −1 + 0,8 × 4,5 = 2,6. Trung bình hai nhánh thử là (10 + 2,6) chia 2 bằng 6,3. So với dừng nhận 4, chọn thử.",
+    "limit": "6,3 là giá trị sau hai lượt cập nhật. Chạy tới cuối để đối chiếu với nghiệm cố định 7,5 trong bài.",
+    "inputs": {
+      "prob": 50,
+      "gamma": 80
+    },
+    "step": 5
+  },
+  "43": {
+    "title": "Tắt đường chéo của mạng",
+    "question": "Bốn trạm nối thành vòng A–B–C–D–A, không có đường chéo. Hai trạm nối trực tiếp phải khác kênh. Theo thứ tự A, B, C, D, cách gán nào thỏa mãn?",
+    "choices": [
+      "1, 2, 2, 1",
+      "1, 2, 1, 2",
+      "1, 1, 2, 2"
+    ],
+    "answer": 1,
+    "why": "Đặt A vào kênh 1 thì B phải dùng kênh 2. C quay lại kênh 1 và D dùng kênh 2. Kiểm tra cạnh cuối D–A cũng thấy hai kênh khác nhau.",
+    "limit": "Nếu nối thêm đường chéo A–C, hai trạm cùng kênh 1 sẽ xung đột. Khi đó xuất hiện tam giác nên hai kênh không còn đủ.",
+    "inputs": {
+      "channels": 2,
+      "diag": 1
+    },
+    "step": 5
+  },
+  "205": {
+    "title": "Cảnh báo đúng trong bao nhiêu trường hợp?",
+    "question": "Trong 1 000 ngày, 10% có mưa. Máy báo mưa trong 80% ngày mưa và cũng báo nhầm trong 20% ngày khô. Khi máy báo mưa, xác suất thực sự có mưa khoảng bao nhiêu?",
+    "choices": [
+      "30,77%",
+      "80%",
+      "10%"
+    ],
+    "answer": 0,
+    "why": "Trong 100 ngày mưa có 80 cảnh báo đúng. Trong 900 ngày khô có 180 cảnh báo nhầm. Tổng là 260 cảnh báo. Xác suất cần tìm bằng 80 chia 260, xấp xỉ 30,77%.",
+    "limit": "80% là xác suất nhận cảnh báo khi đã biết trời mưa. Câu hỏi đảo chiều điều kiện, nên phải tính cả tỷ lệ ngày mưa ban đầu.",
+    "inputs": {
+      "p": 0.1,
+      "fp": 0.2
+    },
+    "step": 4
+  },
+  "554": {
+    "title": "Hai nhóm đơn có cùng độ khó chưa?",
+    "question": "A nhận 40% đơn dễ, B nhận 80%. Trong từng nhóm, A đạt 90% và 50%, B đạt 80% và 40%. Khi cả hai cùng xử lý 30% đơn dễ, A hơn B bao nhiêu điểm phần trăm?",
+    "choices": [
+      "−6 điểm",
+      "6 điểm",
+      "10 điểm"
+    ],
+    "answer": 2,
+    "why": "Quan sát gộp cho A 66% và B 72%, nên chênh −6 điểm. Chuẩn hóa về 30% đơn dễ cho A 27 + 35 = 62% và B 24 + 28 = 52%. A hơn 10 điểm.",
+    "limit": "Chênh lệch giữ nguyên khi đổi cơ cấu đích vì trong ví dụ này A hơn B đúng 10 điểm ở cả hai mức. Nếu độ khó chưa chặn đủ đường gây nhiễu, chênh sau chuẩn hóa chưa chứng minh tác động nhân quả.",
+    "inputs": {
+      "easy": 40,
+      "share": 30
+    },
+    "step": 4
+  }
+}

@@ -1,16 +1,21 @@
-# Việc cần kiểm tra tiếp sau bản 576 bài
+# Việc cần kiểm tra tiếp
 
-Bản này đã được thử trên Chromium ở nhiều kích thước màn hình, bằng WebGL qua SwiftShader và chế độ vẽ bằng CPU. Các mục dưới đây cần thiết bị hoặc phản hồi thực tế.
+## Thử trên thiết bị thật
 
-## Ưu tiên kiểm tra trên thiết bị thật
+- [ ] **iPhone với Safari và Android với Chrome.** Từ [lộ trình](https://khainguyen54.github.io/tin-hoc-truc-quan/#lo-trinh), mở [bài bộ nhớ KV](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-571), đổi số token, tới bước 2 rồi phóng to. Kéo, chụm hai ngón, xoay ngang, chuyển ứng dụng giữa lúc kéo rồi quay lại. Kiểm tra góc nhìn, nút đặt lại và bước vừa chọn.
+- [ ] **Máy ít bộ nhớ.** Chuyển giữa 7 môn và phóng to cảnh trong ít nhất 15 phút. Ghi mức pin, độ mượt, bộ nhớ và hiện tượng tải lại. Nếu tải lại cùng tab, kiểm tra dữ liệu số và bước đã xác nhận. Chế độ này không khôi phục mã tự viết hoặc thí nghiệm AI.
+- [ ] **VoiceOver và TalkBack.** Mở [bài khoảng dự báo](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-567), bật **Đọc công thức bằng lời**, tra “độ phủ biên”. Vào **Đọc mô hình**, đổi dữ liệu, tiến và lùi, chọn vật thể. Kiểm tra thứ tự đọc, cách phát âm ký hiệu và vị trí lấy nét khi đóng hộp thoại.
+- [ ] **Chuyển máy.** Từ **Tùy chỉnh → Sao lưu và nhập tiến độ**, tải tệp trên điện thoại rồi mở ở máy tính. Kiểm tra màn hình xem trước, gộp hai lần và thử chiều ngược lại. Tệp mang theo dấu trang, mã bài đã trả lời đúng và bài gần nhất. Cần tải tệp trước khi xóa dữ liệu trình duyệt.
 
-- [ ] **Safari trên iPhone và Chrome trên Android.** Mở [lộ trình](https://khainguyen54.github.io/tin-hoc-truc-quan/#lo-trinh), chọn một chặng, thử kéo núm trong [bài KV](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-571), chụm hai ngón, xoay ngang, chuyển ứng dụng rồi quay lại. Xác minh cảnh vẫn nhận thao tác và giữ đúng bước khi trình duyệt chưa tải lại trang.
-- [ ] **Máy ít bộ nhớ.** Thử chuyển liên tục giữa các môn và phóng to mô hình trong 15 phút. Ghi thiết bị, phiên bản trình duyệt, bài, bước và mức dùng bộ nhớ khi có dấu hiệu chậm hoặc tải lại. Phép đo số tam giác trong trình giả lập chưa thay thế được phép đo tốc độ khung hình và pin trên thiết bị thật.
-- [ ] **Khả năng tiếp cận.** Dùng VoiceOver hoặc TalkBack để chọn chặng, đọc công thức, đổi dữ liệu và mở bước khác biệt đầu tiên. Ghi lại ký hiệu đọc chưa rõ. Khi bật chữ lớn trên màn hình thấp, người học có thể cần cuộn dọc để tới thanh điều khiển.
+## Kiểm chứng với người học và giảng viên
 
-## Kiểm chứng với người học
+- [ ] Mời người mới hoàn thành một tuyến 7 bài nhập môn, thử **Tính tay → Thử sức** rồi tự mở mô phỏng kiểm tra. Ghi bước khó hiểu và thuật ngữ cần giải thích.
+- [ ] Đối chiếu với đề cương từng môn. Ưu tiên điều kiện áp dụng trong các bài [điều chỉnh nhiễu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-554), [khoảng dự báo](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-567) và [Softmax theo khối](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-572).
 
-- [ ] Mời sinh viên thử một tuyến 7 bài nhập môn rồi tự chọn chặng trong cùng môn. Ghi lại thuật ngữ chưa được giải thích hoặc kiến thức tiền đề còn thiếu theo mã `#bai-ID`.
-- [ ] Nhờ giảng viên từng môn đối chiếu công thức, giả định và ví dụ với đề cương đang dạy. Ưu tiên các ví dụ dễ bị áp dụng ngoài điều kiện của mô hình như [điều chỉnh nhiễu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-554), [khoảng dự báo](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-567) và [Softmax theo khối](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-572).
+Khi ghi nhận lỗi, kèm thiết bị, trình duyệt, đường dẫn `#bai-ID`, bước, đầu vào, điều mong đợi và kết quả thực tế.
 
-Tiến độ tính theo số bài trả lời đúng câu dự đoán và lưu trong trình duyệt hiện tại. Xóa dữ liệu trang hoặc chuyển thiết bị có thể làm mất tiến độ trên máy đó.
+## Phạm vi đã kiểm tra bằng phần mềm
+
+- Đủ 576 bài, 7 tuyến nhập môn, 28 chặng, 576 diễn giải công thức và 56 câu Thử sức. Các bài kiểm tra trong `tests/validate.js` chạy cùng quy trình GitHub Actions.
+- Đã thử điều khiển bằng bàn phím, khôi phục bước và chuyển tiến độ trên Chromium, Firefox và WebKit. Màn hình nhỏ trong kiểm thử là kích thước mô phỏng.
+- Đã chạy `tests/endurance.py` trên Chromium với CPU và với WebGL qua SwiftShader, hơn 15 phút mỗi chế độ, 728 lượt mở bài mỗi lượt thử. Không ghi nhận lỗi JavaScript hoặc mất ngữ cảnh WebGL. Thử nghiệm này chưa đo được pin, nhiệt độ và hiệu năng GPU di động thực tế.

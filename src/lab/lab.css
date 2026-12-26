@@ -48,7 +48,7 @@ body.usingLab{display:block;margin:0;min-height:100svh;padding:0 0 8px}
 #alAnswer{white-space:pre-line;max-height:14em;overflow:auto}
 .alCodeHead{margin:1em 0 .55em;font-size:.93em}
 #alSource{position:relative;overflow:auto;max-height:13.4em;scrollbar-width:thin;padding:.34em 0;border:1px solid #d9c9ab;border-radius:.62em;background:#fffdf5bb;box-shadow:0 2px 3px #7d5c2510}
-#alSource button{display:grid;grid-template-columns:2.45em auto;text-align:left;justify-content:stretch;white-space:pre-wrap;overflow-wrap:anywhere;font:500 .94em/1.45 'DejaVu Sans Mono',monospace;width:100%;padding:.21em .5em .21em 0}
+#alSource button{display:grid;min-height:27px;grid-template-columns:2.45em auto;text-align:left;justify-content:stretch;white-space:pre-wrap;overflow-wrap:anywhere;font:500 .94em/1.45 'DejaVu Sans Mono',monospace;width:100%;padding:.21em .5em .21em 0}
 #alSource button:before{content:attr(data-line);color:#856d4c;text-align:center;border-right:1px solid var(--edge);margin-right:.54em}
 #alSource button:disabled{opacity:.65}
 #alSource button[aria-current=true]{box-shadow:inset 3px 0 #c37625;background:#ffe29a;color:#302617}
@@ -140,7 +140,7 @@ body.usingLab{display:block;margin:0;min-height:100svh;padding:0 0 8px}
  #aiScreen #alLevel{font-size:1em}
  #alHeading{text-transform:none;letter-spacing:normal;font-size:1.14em}
  .alHead>div{min-width:0}
- #alSource button{padding-block:.36em}
+ #alSource button{min-height:36px;padding-block:.36em}
  .alWide #alSurface{height:auto;max-width:100%;aspect-ratio:1.6}
 }
 @media(max-width:620px){

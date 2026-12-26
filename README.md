@@ -1,12 +1,12 @@
 # Tin học trực quan
 
-[Mở sách 3D](https://khainguyen54.github.io/tin-hoc-truc-quan/) · [Lộ trình 7 môn](https://khainguyen54.github.io/tin-hoc-truc-quan/#lo-trinh) · [Vào Phòng AI](https://khainguyen54.github.io/tin-hoc-truc-quan/#phong-ai)
+[Mở sách 3D](https://khainguyen54.github.io/tin-hoc-truc-quan/) · [Lộ trình 7 môn](https://khainguyen54.github.io/tin-hoc-truc-quan/#lo-trinh) · [Phòng AI](https://khainguyen54.github.io/tin-hoc-truc-quan/#phong-ai)
 
-1. Chọn **Lộ trình** để học 7 bài nhập môn hoặc theo 4 chặng. Sách lưu bài gần nhất và các câu trả lời đúng trên trình duyệt. Dùng **Mục lục** để tìm nhanh.
-2. Bấm **Từng bước** hoặc **Chạy**. Kéo nền để xoay, cuộn hoặc chụm hai ngón để thu phóng. Mở **Dữ liệu** để thử đầu vào khác.
-3. Ở [bài hợp ngữ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-468), chọn **Sửa lệnh và xem thanh ghi**, chỉnh mã rồi bấm **Nạp vào mô hình**.
-4. Trong **Phòng AI**, thử `Pancake Sort [6, 2, 8, 3, 5]`. Ở **Nhờ AI viết**, chọn **Tự động** để ưu tiên mẫu có sẵn, **Python** cho thuật toán mới hoặc **Kịch bản 3D** để phát lại các bước. Kiểm tra bản nháp rồi bấm **Dựng mô phỏng**.
-5. Trong **AI trên máy**, chọn **Qwen2.5 Coder 1.5B** để dùng WebGPU nếu có. Khi chạy bằng CPU, thử **Mở CPU đa luồng** nếu trình duyệt hỗ trợ.
-6. Dùng **Lưu thí nghiệm** để giữ bài lâu dài trên trình duyệt. Có thể xóa kết quả tạm và tệp mô hình trong **AI trên máy**.
+1. Chọn **Lộ trình** để học 7 bài nhập môn hoặc đi theo 4 chặng của mỗi môn. Dùng **Mục lục** để tìm bài và dải ruy băng đỏ để đánh dấu.
+2. Mở **Lý thuyết & tính tay → Đọc công thức bằng lời**. Chạm từ gạch chân để tra nghĩa. Ở [bài nổi bọt](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-17), chọn **Tính tay → Thử sức** rồi nạp dữ liệu để kiểm tra đáp án.
+3. Bấm **Từng bước** hoặc **Chạy**. Kéo nền để xoay, cuộn hoặc chụm hai ngón để thu phóng. Chọn **Đọc mô hình** hoặc nhấn Enter khi đang chọn cảnh 3D để đổi dữ liệu và điều khiển vật thể bằng bàn phím.
+4. Trong **Tùy chỉnh**, bật hoặc tắt tiếp tục đúng bước khi tải lại tab. Dùng **Sao lưu và nhập tiến độ** để mang kết quả và dấu trang sang máy khác.
+5. Ở [bài hợp ngữ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-468), chọn **Sửa lệnh và xem thanh ghi**, chỉnh mã rồi bấm **Nạp vào mô hình**.
+6. Trong **Phòng AI**, thử `Pancake Sort [6, 2, 8, 3, 5]`. Chọn **Tự động**, **Python** hoặc **Kịch bản 3D**, kiểm tra bản nháp rồi **Dựng mô phỏng**. Dùng **Lưu thí nghiệm** để giữ bài trên trình duyệt.
 
-Miễn phí, không cần khóa API. Mẫu và mã Python chạy ngay. Qwen 1.5B là tùy chọn, cần tải khoảng 1,13 GB lần đầu và có thể trả lời sai.
+Miễn phí, không cần khóa API. Mẫu và mã Python chạy ngay. **Qwen2.5 Coder 1.5B** trong **AI trên máy** là tùy chọn, cần tải khoảng 1,13 GB lần đầu và có thể trả lời sai. Ưu tiên WebGPU nếu có hoặc chọn **Mở CPU đa luồng** khi được hỗ trợ.

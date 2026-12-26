@@ -1,8 +1,9 @@
 function ioBoard(b,p,k,{nodes,active,path,events,cursor}){
  b.tip('Chạm một sự kiện bên dưới để xem bên nào đang giữ dữ liệu.')
- rack(b,nodes,active,nodes.map((_,j)=>({name:'Tìm '+nodes[j][0],click:()=>{
+ rack(b,nodes,active,nodes.map(([name],j)=>({name:'Tìm '+name,click:()=>{
   const i=frames.findIndex(f=>f.state.active===j)
-  if(i>=0)b.jump(i)
+  // A CPU copy has no completion interrupt. RAM is full at the last transfer.
+  b.jump(i>=0?i:frames.length-1)
  }})))
  if(path!==undefined)b.pulse(path,-.73,'',gold,.43)
  b.row(.63,events,cursor,i=>b.go(i+1),i=>i<cursor?mint:steel)

@@ -1,0 +1,135 @@
+{
+  "16": {
+    "title": "Có hai lần xuất hiện",
+    "question": "Tìm 4 từ trái sang phải trong dãy [5, 2, 4, 4, 9]. Dừng ở kết quả đầu tiên. Với chỉ số bắt đầu từ 0, thuật toán trả về gì và đã so sánh mấy phần tử?",
+    "choices": [
+      "Chỉ số 2 sau 3 lần",
+      "Chỉ số 3 sau 4 lần",
+      "Chỉ số 2 sau 2 lần"
+    ],
+    "answer": 0,
+    "why": "5 khác 4, rồi 2 khác 4. Lần so sánh thứ ba gặp 4 ở chỉ số 2. Thuật toán dừng nên chưa cần đọc số 4 kế tiếp.",
+    "limit": "Để tìm tất cả vị trí thì phải tiếp tục đến cuối dãy. Trường hợp xấu nhất của tìm tuyến tính vẫn cần xét n phần tử.",
+    "inputs": {
+      "a": "5, 2, 4, 4, 9",
+      "x": 4
+    },
+    "step": 4
+  },
+  "17": {
+    "title": "Đếm lần đổi chỗ qua nghịch thế",
+    "question": "Sắp tăng dãy [3, 1, 4, 2, 5] bằng nổi bọt. Chỉ đổi hai phần tử liền kề khi phần tử trước lớn hơn phần tử sau. Có tổng cộng bao nhiêu lần đổi chỗ?",
+    "choices": [
+      "2 lần",
+      "3 lần",
+      "10 lần"
+    ],
+    "answer": 1,
+    "why": "Ba cặp sai thứ tự là (3, 1), (3, 2) và (4, 2). Mỗi lần đổi hai phần tử liền kề sai thứ tự xóa đúng một cặp. Sau 3 lần đổi chỗ, dãy đã tăng.",
+    "limit": "Mô hình này chạy đủ 4 lượt với 10 lần so sánh. Một phép so sánh có thể giữ nguyên hai phần tử, nên hai bộ đếm khác nhau.",
+    "inputs": {
+      "a": "3, 1, 4, 2, 5"
+    },
+    "step": 26
+  },
+  "18": {
+    "title": "Lúc nào biết khóa không tồn tại?",
+    "question": "Tìm 7 trong [1, 2, 4, 5, 8]. Chỉ số từ 0, đoạn tìm kiếm gồm cả hai đầu và chỉ số giữa được làm tròn xuống. Cặp biên nào kết thúc việc tìm?",
+    "choices": [
+      "L = 3 và R = 4",
+      "L = 4 và R = 4",
+      "L = 4 và R = 3"
+    ],
+    "answer": 2,
+    "why": "So với 4 ở giữa, cần tìm bên phải nên L thành 3. So tiếp với 5, L thành 4. Giá trị 8 quá lớn nên R lùi về 3. L lớn hơn R, đoạn không còn phần tử nào.",
+    "limit": "Khi L bằng R thì vẫn còn một phần tử phải xét. Quy tắc này dựa trên đoạn đóng và dãy đã sắp xếp tăng dần.",
+    "inputs": {
+      "x": 7,
+      "z": 0
+    },
+    "step": 7
+  },
+  "19": {
+    "title": "Hai buổi kết thúc cùng giờ",
+    "question": "Phòng trống từ đầu ngày. Ba yêu cầu là A [1,3), B [2,3), C [4,5). Xét buổi kết thúc sớm nhất trước, nếu hòa thì xét A trước B. Lịch nào được chọn?",
+    "choices": [
+      "A và C",
+      "A và B",
+      "B và C"
+    ],
+    "answer": 0,
+    "why": "A và B cùng kết thúc lúc 3. Theo quy tắc xử lý hòa, chọn A. B bắt đầu lúc 2 khi phòng còn bận nên phải bỏ qua. C bắt đầu lúc 4 nên được chọn.",
+    "limit": "B và C cũng đạt hai buổi nếu xử lý hòa theo thứ tự khác. Chọn kết thúc sớm nhất tối ưu số lượng buổi, không bảo đảm tổng giá trị lớn nhất khi giá trị mỗi buổi khác nhau.",
+    "inputs": {
+      "s": 4,
+      "b": 3
+    },
+    "step": 10
+  },
+  "20": {
+    "title": "Truy vết cách đổi tiền",
+    "question": "Có vô hạn đồng mệnh giá 1, 3 và 4. Dùng bảng số đồng ít nhất để đổi đúng 8. Từ ô 8, đi theo lựa chọn tối ưu sẽ gặp những ô nào?",
+    "choices": [
+      "8 → 5 → 2 → 1 → 0",
+      "8 → 4 → 0",
+      "8 → 7 → 4 → 0"
+    ],
+    "answer": 1,
+    "why": "Ba lựa chọn đầu đưa về 7, 5 hoặc 4, cần lần lượt 2, 2 hoặc 1 đồng nữa. Chọn đồng 4 hai lần. Từ ô 8 trừ 4 đến ô 4 rồi trừ 4 về ô 0.",
+    "limit": "Muốn truy vết cách đổi cần lưu lựa chọn hoặc kiểm tra lại các ô trước. Nếu số lượng từng đồng bị giới hạn thì trạng thái quy hoạch động cần phản ánh giới hạn đó.",
+    "inputs": {
+      "n": 8,
+      "k": 0
+    },
+    "step": 9
+  },
+  "49": {
+    "title": "Tách số so sánh ở lượt trộn cuối",
+    "question": "Khi sắp [2, 5, 1, 3, 4], lượt trộn cuối ghép [1, 2, 5] với [3, 4]. Các lượt trước đã dùng 3 phép so sánh khóa. Cả quá trình cần bao nhiêu phép so sánh khóa?",
+    "choices": [
+      "4 phép",
+      "8 phép",
+      "7 phép"
+    ],
+    "answer": 2,
+    "why": "So 1 với 3 rồi 2 với 3, lấy 1 và 2. So 5 với 3 rồi 5 với 4, lấy 3 và 4. Đoạn phải hết, chỉ cần chép 5. Cộng 4 phép vừa dùng với 3 phép trước được 7.",
+    "limit": "Chép phần còn lại vẫn tốn công ghi dữ liệu nhưng không cần so sánh hai khóa. Đổi đầu vào sẽ thay đổi số so sánh cụ thể.",
+    "inputs": {
+      "a": "2, 5, 1, 3, 4"
+    },
+    "step": 20
+  },
+  "271": {
+    "title": "Đếm một miền tam giác",
+    "question": "Với mỗi i từ 1 đến 6, vòng trong chạy từ 1 đến i và tăng biến đếm một lần mỗi lượt. Ban đầu biến đếm bằng 0. Cuối cùng nó bằng bao nhiêu?",
+    "choices": [
+      "36",
+      "21",
+      "15"
+    ],
+    "answer": 1,
+    "why": "Số lần tăng là 1 + 2 + 3 + 4 + 5 + 6. Ghép 1 với 6, 2 với 5, 3 với 4 được ba cặp cùng bằng 7. Kết quả là 21.",
+    "limit": "Tổng chính xác là n nhân với (n + 1) rồi chia 2. Ký hiệu Θ(n²) tả tốc độ tăng, nên không dùng n² để thay cho kết quả đếm chính xác.",
+    "inputs": {
+      "n": 6
+    },
+    "step": 28
+  },
+  "543": {
+    "title": "Chi phí của riêng lần thêm thứ năm",
+    "question": "Mảng rỗng có sức chứa ban đầu là 1 và luôn tăng gấp đôi khi đầy. Tính cả ghi mới và chép ô cũ. Riêng lần thêm phần tử thứ 5 cần bao nhiêu lần ghi?",
+    "choices": [
+      "1 lần",
+      "5 lần",
+      "12 lần"
+    ],
+    "answer": 1,
+    "why": "Bốn ô đã đầy nên phải chép 4 ô và ghi 1 ô mới. Qua cả năm lần thêm, tổng là 5 lần ghi mới cộng 1 + 2 + 4 lần chép, tức 12 lần ghi.",
+    "limit": "Chi phí khấu hao hằng số mô tả cả chuỗi thao tác. Một lần phải mở rộng vẫn có thể tốn thời gian tuyến tính.",
+    "inputs": {
+      "n": 5,
+      "linear": 0
+    },
+    "step": 5
+  }
+}

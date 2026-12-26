@@ -175,7 +175,7 @@ models[9]=osModel((d,{same},k,{state:{a,b,w1,w2,dead}})=>{
  for(const j of [0,1]){
   const x=j?3.69:-3.69,held=j?b:a,waiting=j?w2:w1
   const dest=X=>d.set('same',X<0?1:0)
-  const g=block(x,0,-1.84,2.58,1.46,colors[j],'P'+(j+1)+(waiting?' chờ':''),j?{name:'Chọn khóa đầu tiên của P2',click:()=>d.set('same',1-same),drop:dest}:{name:'Xem bước kế',click:()=>d.jump(k+1)},.79,!!waiting)
+  const g=block(x,0,-1.84,2.58,1.46,colors[j],'P'+(j+1)+(waiting?' chờ':''),j?{name:'Chọn khóa đầu tiên của P2',click:()=>d.set('same',1-same),drop:dest}:sceneStep(d,k===d.lastStep?0:k+1),.79,!!waiting)
   const h=lock(x,1.68,!!held,{name:'P2 xin khóa '+(j?'B':'A')+' trước',click:()=>d.set('same',1-j),drop:()=>d.set('same',1-j)},dead?orange:held?gold:lime)
   d.tag(0,.24,.85,j?'Khóa B':'Khóa A',.47,light,navy,h)
   if(held)route([[x,1.1],[held===1?-3.69:3.69,-.94]],true,lime,.22)
@@ -235,11 +235,11 @@ models[39]=osModel((d,{algo,size},k,{state:{refs,ram,index,slot,hit}})=>{
  const w=10.5/size
  ram.forEach((num,j)=>{
   const x=(j-(size-1)/2)*w,selected=j===slot
-  const g=d.group(x,0,.06,{name:'Khung '+j,click:()=>d.jump(k+1)})
+  const g=d.group(x,0,.06,sceneStep(d,k===d.lastStep?0:k+1))
   d.box(0,.15,0,w-.19,.26,2.16,night,g)
   for(const sign of [-1,1])d.box((w/2-.18)*sign,.36,0,.14,.36,2.16,selected?gold:metal,g)
   d.tag(0,.52,.93,'K'+j,.45,white,navy,g)
-  if(num!==null)block(x,.28,-.13,w-.55,1.24,selected?(hit?lime:orange):blue,'T'+num,{id:'page'+num,name:'Trang '+num,click:()=>d.jump(k+1)},.63,selected,.53)
+  if(num!==null)block(x,.28,-.13,w-.55,1.24,selected?(hit?lime:orange):blue,'T'+num,{id:'page'+num,...sceneStep(d,k===d.lastStep?0:k+1)},.63,selected,.53)
   else d.tag(x,.45,-.27,'—',.54,white,navy)
  })
  d.tag(-3.15,.4,2.14,slot<0?'RAM':hit?'Trúng':'Lỗi trang',.49,night,slot<0?light:hit?lime:orange)

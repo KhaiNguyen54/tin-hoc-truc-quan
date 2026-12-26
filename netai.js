@@ -1,24 +1,5 @@
 // Chương 03 & 05 • hệ thống minh họa mạng và tìm kiếm.
 ;(()=>{
-const ink='#243949',mute='#536975',cream='#fff6dd',jade='#177361',gold='#f7b542',rust='#a33c27',azure='#2866a0';
-const box=(x,y,w,h,fill,r=7,stroke="none",sw=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`,
-t=(x,y,str,size=16,color=ink,weight=650,pos='middle')=>`<text x="${x}" y="${y}" font-family="Arial, sans-serif" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${pos}">${str}</text>`,
-dot=(x,y,r,fill,stroke='none',w=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`,
-oval=(x,y,rx,ry,fill='#57371725')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}"/>`,
-path=(d,f='none',s='none',w=1,extra='')=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`,
-g=(x,y,s,content)=>`<g transform="translate(${x} ${y}) scale(${s})">${content}</g>`,
-arr=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),
-p=id=>'url(#na'+id+')',
-metal=p('metal'),carbon=p('carbon'),sky=p('sky'),amber=p('amber'),mint=p('mint'),tile=p('tile'),
-defs='<defs>'+Object.entries({carbon:['#597889','#304b5e','#183045'],metal:['#fffdee','#bcd7d9','#7893a0'],sky:['#87e8f5','#4ea8d7','#2b638d'],amber:['#fff3aa','#ffc656','#eb832d'],mint:['#9bedda','#42bd9d','#17897b'],tile:['#fffdf4','#fff1d6','#f5dfb0'],coral:['#ffcda7','#ef815b','#b74e35']}).map(([id,a])=>`<linearGradient id="na${id}" x2=".19" y2="1">${a.map((c,i)=>`<stop offset="${i*50}%" stop-color="${c}"/>`).join('')}</linearGradient>`).join('')+'</defs>';
-// Đặt vị trí cuối trong hình tĩnh, chỉ nội suy quãng đi của bước đang diễn ra.
-const glide=(content,dx,dy=0,dur=.35)=>dx||dy?`<g><animateTransform attributeName="transform" type="translate" values="${dx} ${dy};0 0" dur="${dur}s"/>${content}</g>`:content
-const tag=(x,y,w,label,bg=carbon,fg='white',fs=16)=>box(x-w/2,y-15,w,30,bg,9)+t(x,y+5,label,fs,fg)
-const raised=(x,y,w,h,fill=tile,edge='#c7aa77',d=5,r=12)=>box(x+1,y+d+3,w,h,'#75532720',r)+box(x,y+d,w,h,edge,r)+box(x,y,w,h,fill,r,edge,1.5)
-function tree(x,y,k){return g(x,y,k,oval(5,1,17,5)+box(-3,-20,6,22,'#734733',2)+dot(0,-28,16,mint,'#437569',1.5)+path('M-11 -28Q-9 -38 0 -39','none','#ebffb980',4))}
-function bubble(x,y,txt,w=145){return raised(x-w/2,y-18,w,36,tile,'#c8ac7d',3)+t(x,y+6,txt,17)}
-function click(name,value,label,content,keep=false){return `<g role="button" aria-label="${label}" style="cursor:pointer" data-set="${name}" data-value="${value}" ${keep?'data-keep="1"':''}><title>${label}</title>${content}</g>`}
-const frame=(svg,line,msg,...stats)=>({svg:defs+svg,line,msg,stats})
 const netFrame=(line,msg,...stats)=>({line,msg,stats})
 const sel=(name,label,...options)=>({name,label,options,value:0})
 const hidden=(name,value=0)=>({name,value,hidden:true})
@@ -132,57 +113,12 @@ sim({drop}){
  return frames
 }}
 // Bản đồ có 25 vị trí. Bit thứ i của walls bằng 1 nếu ô i bị khóa.
-const up=[-5,1,5,-1],dir=['Lên','Phải','Xuống','Trái'],sign=['↑','→','↓','←'],
- at=i=>[44+i%5*58,45+Math.floor(i/5)*51],
+const up=[-5,1,5,-1],dir=['Lên','Phải','Xuống','Trái'],
  name=i=>'ABCDE'[i%5]+(1+Math.floor(i/5)),
  distance=(a,b)=>Math.abs(a%5-b%5)+Math.abs(Math.floor(a/5)-Math.floor(b/5)),
  walls0=[6,11,12,18,22,24].reduce((s,q)=>s+(1<<q),0),
  orders=[[1,0,3,2],[0,1,2,3],[3,2,1,0]],
  inside=(a,b)=>b>=0&&b<25&&distance(a,b)===1;
-function robot(x,y,k){
- return g(x,y,k,oval(1,27,25,5)+box(-16,18,13,11,carbon,4,ink)+box(3,18,13,11,carbon,4,ink)
- +box(-22,6,44,12,mint,5,ink,2)+box(-14,4,28,19,metal,6,ink,2)
- +dot(0,15,4,'#fb8b38',ink,1.5)+path('M0 -20v-9','none',ink,3)+dot(0,-30,4,amber,ink,2)
- +box(-26,-15,52,16,amber,4,ink,1.8)+box(-22,-23,44,32,metal,10,ink,2)
- +box(-17,-17,34,20,carbon,8,ink,1.6)
- +box(-11,-12,5,10,'#79ffe3',2.5)+box(6,-12,5,10,'#79ffe3',2.5)
- +path('M-14 -19Q0 -22 12 -19','none','#fffddd',1.8))
-}
-function boulder(x,y,k=1){
- return g(x,y,k,oval(2,12,25,9)+path('M-21 -10L-11 -20L21 -20L13 -10Z','#9bb2ae','#3b5059',1.5)+path('M13 -10L21 -20V7L13 17Z','#314e5b','#223844',1.5)+box(-21,-10,34,27,carbon,2,'#253f4d',1.5)+path('M-15 -4L6 11M6 -4L-15 11','none','#8a9b9b',4))
-}
-function flag(x,y,k){
- return g(x,y,k,oval(0,18,15,5)+box(-12,12,23,7,carbon,3)+path('M-2 12v-34','none',ink,3)+path('M0 -20Q8 -22 19 -17L14 -11L19 -5Q7 -10 0 -6Z',p('coral'),'#933621',1.4)+dot(-2,-22,3,gold,ink))
-}
-function field({walls,start,goal,mode,here,trail=[],open=[],seen=[],agent=false,status=[],tested=-1}){
- const route=trail.length>1;
- let art=raised(6,10,307,273,carbon,ink,5,17)
- +arr(4,i=>dot(14+291*(i%2),18+256*Math.floor(i/2),3,metal))
- let front=''
- for(let i=0;i<25;i++){
-  let [x,y]=at(i),block=(walls>>i)&1,active=here===i,waiting=open.includes(i),done=seen.includes(i),onPath=route&&trail.includes(i),focus=agent&&tested===i;
-  let face=block?'#8c9d96':active||focus?amber:onPath?mint:waiting?'#fcd991':done?'#a6dccc':tile
-  art+=raised(x-26,y-22,52,42,face,block?'#455a5e':'#a3895b',3,6)
-  let top=block?boulder(x,y):'';
-  if(!block&&waiting&&!active&&!route)top+=`<rect x="${x-21}" y="${y-17}" width="42" height="32" rx="5" fill="none" stroke="#835328" stroke-width="2" stroke-dasharray="5 4"/>`;
-  if(done&&!onPath&&!active&&i!==start&&i!==goal)top+=g(x,y,.93,'<g transform="rotate(28)">'+oval(-6,3,4,8,jade)+oval(6,-4,4,8,jade)+'</g>')
-  if(i===goal&&!active)top+=flag(x-3,y,.93)
-  if(i===start&&!active)top+=dot(x,y,13,jade,'#edffe9',2)+t(x,y+6,'S',17,'white')
-  if(active)top+=glide(robot(x,y-2,.8),agent&&route?at(start)[0]-x:0,agent&&route?at(start)[1]-y:0)
-  if(agent&&i!==start&&status[i]!=null)top+=status[i]?t(x,y+8,sign[up.indexOf(i-start)],28,ink):dot(x+12,y-9,10,rust)+t(x+12,y-3,'×',18,cream)
-  let changeGoal=mode===1,canEdit=i!==start&&i!==goal&&(!changeGoal||!block);
-  if(canEdit)top=click(changeGoal?'goal':'walls',changeGoal?i:walls^(1<<i),(changeGoal?'Đặt đích ở ':block?'Bỏ vật cản ở ':'Thêm vật cản ở ')+name(i),top+box(x-28,y-24,56,49,'transparent'))
-  front+=top
- }
- if(route){
-  let d='M'+trail.map(i=>at(i).join(' ')).join('L');
-  art+=path(d,'none','#efffcf',9)+path(d,'none',jade,5)+trail.map(i=>dot(...at(i),5,jade)).join('')
- }
- return art+front+arr(5,i=>t(44+i*58,305,'ABCDE'[i],16,mute)+t(321,50+i*51,i+1,15,mute))
-}
-function panel(top,content){
- return raised(329,10,183,273,tile,'#c4a16f',5,14)+box(329,10,183,43,carbon,12)+t(420,38,top,17,cream)+content
-}
 lessons[21]={
 title:'Tác tử và hành động',
 intro:'Một tác tử quan sát môi trường rồi chọn hành động. Với robot trong mê cung, trước tiên phải biết nó được phép bước tới đâu.',
@@ -196,10 +132,8 @@ sim({move,walls}){
  return Array.from({length:7},(_,i)=>{
  let done=i===6,here=done&&ok[selected]?target:start,n=Math.min(i,4),valid=ok.slice(0,n).filter(Boolean).length,st=[]
  if(!done)points.slice(0,n).forEach((q,j)=>st[q]=ok[j])
- let art=field({walls,start,here,agent:true,status:st,tested:i>0&&i<=4?points[i-1]:-1,trail:done&&here!==start?[start,target]:[]})
- +panel('Từ ô C3',arr(4,j=>box(340,65+j*42,160,35,j===i-1||i>=5&&j===selected?amber:'#efdfc5',7)+t(352,88+j*42,dir[j],16,ink,650,'start')+t(484,88+j*42,j>=n?'…':ok[j]?'✓ '+name(points[j]):'× Chặn',16,j>=n?mute:ok[j]?jade:rust,700,'end'))+tag(421,254,150,valid+' hướng mở',carbon))
  let msg=i===0?'Nhấn ô trống để đặt vật cản, nhấn vào vật cản để bỏ. Chọn hướng robot sẽ thử đi.':i<=4?`${dir[i-1]} tới ${name(points[i-1])}. `+(ok[i-1]?'Ô trống nên có thể đi.':'Vật cản chặn lối này.'):i===5?'Đã kiểm tra bốn hướng. Có '+valid+' bước hợp lệ.':ok[selected]?'Robot đi từ C3 đến '+name(target)+'. Đó là trạng thái mới.':'Hướng này bị chặn. Robot đứng yên ở C3.'
- return Object.assign(frame(art,i===0?0:i<=4?ok[i-1]?1:2:i===5?3:4,msg,'Ô '+name(here),'Đã xét '+n+'/4','Hợp lệ '+valid),{state:{start,here,status:st,tested:i>0&&i<=4?points[i-1]:-1,selected}})
+ return Object.assign(netFrame(i===0?0:i<=4?ok[i-1]?1:2:i===5?3:4,msg,'Ô '+name(here),'Đã xét '+n+'/4','Hợp lệ '+valid),{state:{start,here,status:st,tested:i>0&&i<=4?points[i-1]:-1,selected}})
  })
 }}
 function searchParams(which){
@@ -212,25 +146,7 @@ function search(which,{walls,order=0,goal,mode}){
  const h=v=>distance(v,goal),score=v=>cost[v]+h(v)
  function push(line,msg,v,trail=[]){
  let list=dfs?[...open].reverse():[...open],count=seen.length,found=trail.length>0;
- let art=field({walls,start,goal,mode,here:v,open:dfs?[]:open,seen,trail})
- let sub=''
- if(found){
- sub=t(420,93,'Đường đi',19)+t(420,137,(trail.length-1)+' bước',23,jade)+t(420,174,name(start)+' → '+name(goal),18)
- +tag(420,245,149,'✓ Tới đích',jade)
- }else if(!list.length&&line===4){
- sub=t(420,126,'Không còn ô',17)+t(420,153,'để thử tiếp',17)+tag(420,239,139,'Bị chặn',rust)
- }else if(astar){
- sub=t(421,79,'Ô '+name(v),18,ink)+t(420,110,`f = ${cost[v]} + ${h(v)} = ${score(v)}`,18,jade)
- +path('M346 130h147','none','#b39366',1)+t(421,154,'Đợi xét',16,mute)
- +list.slice(0,3).map((q,k)=>t(420,181+27*k,name(q)+'   ·   f = '+score(q),16)).join('')+t(420,264,list.length>3?'+ '+(list.length-3)+' ô nữa':list.length?'Nhỏ nhất trước':'Trống',15,mute)
- }else{
- sub=t(420,79,dfs?'Đỉnh ở trên':'Đầu hàng',16,mute)
- +list.slice(0,4).map((q,k)=>tag(420,108+36*k,143,name(q)+'   ·   '+cost[q]+' bước',k?'#dfd1b6':amber,ink,16)).join('')
- +(!line?path('M348 149h146','none','#c7ad84',1)+t(420,178,'Điểm đầu   '+name(start),16,mute)+t(420,211,'Đích đến   '+name(goal),16,mute):'')
- +t(420,260,list.length>4?'+ '+(list.length-4)+' ô nữa':list.length?'Tổng '+list.length+' ô':'Trống',16,mute)
- }
- art+=panel(found?'Kết quả':astar?'A*  ·  g + h':dfs?'Ngăn xếp':'Hàng đợi',sub)
- f.push(Object.assign(frame(art,line,msg,'Đã xét '+count,'Đích '+name(goal),found?(trail.length-1)+' bước':'Ô '+name(v)),{state:{start,here:v,goal,list,open:[...open],seen:[...seen],trail,cost:{...cost},h:h(v),score:score(v),which}}))
+ f.push(Object.assign(netFrame(line,msg,'Đã xét '+count,'Đích '+name(goal),found?(trail.length-1)+' bước':'Ô '+name(v)),{state:{start,here:v,goal,list,open:[...open],seen:[...seen],trail,cost:{...cost},h:h(v),score:score(v),which}}))
  }
  push(0,dfs?'Chạm ô để sửa mê cung. S là điểm đầu. Thử đổi hướng ưu tiên để tìm đường khác.':'Chạm ô để sửa mê cung. S là điểm đầu. Dấu chân chỉ ô đã xét, màu vàng chỉ ô chờ.',start)
  if(dfs)seen.push(start)
@@ -288,10 +204,6 @@ code:['đặt g(ô đầu) = 0','lấy ô có f = g + h nhỏ nhất','nếu là
 detail:'Trong lưới bốn hướng, mỗi bước tốn 1. Khoảng cách Manhattan là tổng độ lệch hàng và cột. Ví dụ từ A5 đến E1, cần ít nhất 4 bước ngang và 4 bước dọc. Tường chỉ có thể làm hành trình dài hơn.\nƯớc lượng này nhất quán nên khi lấy đích ra khỏi danh sách chờ, A* đã tìm được đường ngắn nhất. Nếu hai ô cùng f, mô phỏng ưu tiên ô có h nhỏ hơn.\nChuyển sang đặt đích và nhấn một ô trống. So số ô đã xét với BFS trên cùng bản đồ.',
 quiz:['Ô A có g = 2, h = 4. Ô B có g = 4, h = 1. A* chọn ô nào?',['Ô A','Ô B','Cả hai bằng nhau'],1,'A có f = 6, B có f = 5. Dù g của B lớn hơn, tổng chi phí dự kiến của B thấp hơn.'],
 params:searchParams('astar'),sim:p=>search('astar',p)}
-function pawn(x,y,k,max){
- let a=max?sky:p('coral')
- return g(x,y,k,oval(0,24,21,5)+path('M-4 -4Q-6 10 -14 13H14Q6 10 4 -4Z',a,ink,1.7)+box(-17,12,34,8,a,4,ink,1.6)+box(-20,18,40,6,a,3,ink,1.6)+box(-10,-7,20,6,a,3,ink,1.6)+dot(0,-14,11,a,ink,1.7)+dot(-3,-18,3,'#fffcd4ab'))
-}
 lessons[25]={
 title:'Minimax trong trò chơi',
 intro:'Bạn muốn đạt điểm cao, còn đối thủ muốn hạ điểm của bạn. Minimax tính ngược từ kết quả cuối để tìm nước đi bảo đảm nhất.',
@@ -304,24 +216,7 @@ sim({a,b}){
  let leaves=[a,5,b,9],m=[Math.min(a,5),Math.min(b,9)],best=Math.max(...m),tie=m[0]===m[1],
  choice=tie?'Cả hai':m[0]>m[1]?'Trái':'Phải'
  return ['Đọc bốn điểm ở hàng dưới cùng. Tất cả đều được tính theo góc nhìn của MAX.',`Bên trái, MIN chọn giá trị nhỏ hơn giữa ${a} và 5. Kết quả là ${m[0]}.`,`Bên phải, MIN chọn giá trị nhỏ hơn giữa ${b} và 9. Kết quả là ${m[1]}.`,`MAX so sánh ${m[0]} và ${m[1]}. Điểm bảo đảm là ${best}.`,tie?'Cả hai nhánh đều bảo đảm cùng số điểm. MAX có thể chọn bên nào cũng được.':`Chọn nhánh ${choice.toLowerCase()}. Dù đối thủ đáp lại ra sao, MAX cũng được ít nhất ${best} điểm.`].map((msg,i)=>{
- let art='',node=(x,y,value,max)=>{
- let bg=max?sky:p('coral')
- return raised(x-69,y-28,138,54,tile,'#a77d4a',5,12)+pawn(x-47,y,.73,max)+t(x-9,y+6,max?'MAX':'MIN',17,max?azure:rust)+dot(x+40,y,20,value==null?'#e4d7be':bg,ink,1.3)+t(x+40,y+7,value??'?',20)
- }
- for(let j=0;j<2;j++){
- let x=130+260*j,chosen=i>=3&&m[j]===best
- art+=path(`M260 58L${x} 120`,'none',chosen?jade:'#aa9075',chosen?7:3)
- +tag(x+(j?-8:8),77,85,j?'Phải':'Trái',chosen?jade:carbon)
- for(let k=0;k<2;k++){
- let q=j*2+k,lx=65+q*130,keep=i>j&&leaves[q]===m[j],on=keep&&(i<4||chosen)
- art+=path(`M${x} 154L${lx} 226`,'none',on?jade:'#aa9075',on?6:3)
- +raised(lx-43,214,86,57,on?mint:tile,on?jade:'#ad916b',5,13)+t(lx,251,leaves[q],27)+t(lx,300,['a','Cố định','b','Cố định'][q],16,mute)
- if(keep)art+=dot(lx+32,219,12,jade)+t(lx+32,225,'✓',16,'white')
- }
- art+=node(x,139,i>j?m[j]:null,false)
- }
- art+=node(260,38,i>2?best:null,true)
- return Object.assign(frame(art,i,msg,'Trái '+(i>0?m[0]:'?'),'Phải '+(i>1?m[1]:'?'),'MAX '+(i>2?best:'?')),{state:{leaves,m,best,tie,choice}})
+ return Object.assign(netFrame(i,msg,'Trái '+(i>0?m[0]:'?'),'Phải '+(i>1?m[1]:'?'),'MAX '+(i>2?best:'?')),{state:{leaves,m,best,tie,choice}})
  })
 }}
 // Phân tích định lượng. Giữ giả thiết của mỗi bài ngay cạnh phép tính để người đọc có thể tự kiểm chứng.

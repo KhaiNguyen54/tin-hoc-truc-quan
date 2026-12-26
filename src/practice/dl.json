@@ -1,0 +1,135 @@
+{
+  "31": {
+    "title": "Hai đầu vào trái dấu sau khi nhân",
+    "question": "Nơ-ron nhận (2, 3), trọng số (2, −2) và độ chệch 2. Trước khi áp dụng hàm kích hoạt, tổng z bằng bao nhiêu?",
+    "choices": [
+      "−2",
+      "0",
+      "12"
+    ],
+    "answer": 1,
+    "why": "Hai tích là 2 × 2 = 4 và 3 × (−2) = −6. Cộng hai tích được −2 rồi cộng độ chệch 2 nên z bằng 0.",
+    "limit": "Tổng bằng 0 chưa xác định đầu ra sau kích hoạt nếu chưa biết hàm. ReLU cho 0, còn sigmoid cho 0,5.",
+    "inputs": {
+      "w1": 2,
+      "w2": -2
+    },
+    "step": 3
+  },
+  "32": {
+    "title": "ReLU có chặn trên ở 1?",
+    "question": "Tín hiệu đưa vào ReLU là 3. Dùng quy tắc lấy số lớn hơn giữa 0 và tín hiệu. Đầu ra và độ dốc tại điểm này lần lượt là gì?",
+    "choices": [
+      "1 và 0",
+      "3 và 3",
+      "3 và 1"
+    ],
+    "answer": 2,
+    "why": "Giá trị 3 lớn hơn 0 nên đầu ra bằng 3. Trên nửa trục dương, tăng đầu vào một lượng nhỏ thì đầu ra cũng tăng đúng lượng đó. Độ dốc là 1.",
+    "limit": "Ở phía âm, đầu ra và độ dốc đều bằng 0. Riêng tại 0, hai đạo hàm một phía khác nhau và thư viện cần dùng một quy ước khi lan truyền ngược.",
+    "inputs": {
+      "z": 3
+    },
+    "step": 2
+  },
+  "33": {
+    "title": "Một nhánh bị tắt",
+    "question": "Cho x = 4. Hai nhánh ẩn lần lượt tính ReLU(x − 1) và ReLU(3 − x). Nút đầu ra chỉ cộng hai nhánh. Đầu ra là bao nhiêu?",
+    "choices": [
+      "3",
+      "2",
+      "4"
+    ],
+    "answer": 0,
+    "why": "Nhánh một nhận 4 − 1 = 3 và giữ nguyên 3. Nhánh hai nhận 3 − 4 = −1 nên trả về 0. Cộng hai kết quả được 3.",
+    "limit": "Không thể cộng hai tín hiệu trước rồi mới áp dụng ReLU. Mỗi nhánh đã đi qua một phép biến đổi phi tuyến riêng.",
+    "inputs": {
+      "x": 4
+    },
+    "step": 3
+  },
+  "34": {
+    "title": "Đừng quên đạo hàm của phép nhân",
+    "question": "Mô hình dự đoán bằng w nhân x, với x = 2, w = 0,5 và nhãn thật 3. Mất mát là bình phương sai số. Sau một bước hạ gradient với tốc độ 0,1, trọng số bằng bao nhiêu?",
+    "choices": [
+      "0,9",
+      "−0,3",
+      "1,3"
+    ],
+    "answer": 2,
+    "why": "Dự đoán là 1 nên sai số bằng −2. Đạo hàm của bình phương sai số theo dự đoán là −4. Nhân tiếp với x được gradient −8. Lấy 0,5 trừ 0,1 nhân (−8), ta được 1,3.",
+    "limit": "Nếu dùng một nửa bình phương sai số, gradient giảm một nửa. Hãy kiểm tra định nghĩa mất mát trước khi so với ví dụ khác.",
+    "inputs": {
+      "w": 0.5,
+      "x": 2
+    },
+    "step": 4
+  },
+  "35": {
+    "title": "Từ bản đồ đặc trưng tới nhãn",
+    "question": "Ba ô trên cùng của bản đồ đặc trưng đều bằng 1. Luật của mô hình cộng ba ô này thành S rồi chỉ chọn số 7 nếu S lớn hơn 6, còn lại chọn số 1. Kết quả nào đúng?",
+    "choices": [
+      "S = 9, chọn 7",
+      "S = 3, chọn 1",
+      "S = 3, chọn 7"
+    ],
+    "answer": 1,
+    "why": "Cộng ba ô đầu được 1 + 1 + 1 = 3. Vì 3 không vượt 6, bộ phân loại chọn số 1. Sáu ô còn lại không được dùng trong luật quyết định này.",
+    "limit": "Đây là bộ lọc và ngưỡng đặt bằng tay. Thử sửa các điểm ảnh sáng ở hàng trên để xem độ nhạy của luật. CNN thực tế thường học các trọng số từ dữ liệu.",
+    "inputs": {
+      "digit": 1
+    },
+    "step": 20
+  },
+  "44": {
+    "title": "Bước đầu tiên của Adam",
+    "question": "Tại w = 5, gradient là 4. Hai mômen khởi tạo bằng 0. Sau hiệu chỉnh độ chệch ở bước đầu tiên, mômen lần lượt là 4 và 16. Tốc độ học bằng 0,5. Bỏ qua epsilon rất nhỏ, w mới xấp xỉ bao nhiêu?",
+    "choices": [
+      "4,5",
+      "3",
+      "5,5"
+    ],
+    "answer": 0,
+    "why": "Căn bậc hai của 16 là 4. Chia mômen thứ nhất cho căn của mômen thứ hai được 1. Mức giảm là 0,5 nhân 1. Trừ khỏi 5 được 4,5.",
+    "limit": "Từ bước sau trở đi, hai mômen giữ thông tin của nhiều gradient. Không thể mặc định mọi lần cập nhật đều dài đúng bằng tốc độ học.",
+    "inputs": {
+      "alpha": 0.5,
+      "start": 5
+    },
+    "step": 4
+  },
+  "164": {
+    "title": "Nhãn mềm đổi hướng cập nhật thế nào?",
+    "question": "Ba logit đều bằng 0, lớp đúng là A. Trộn 40% nhãn gốc với 60% phân phối đều trên ba lớp. Gradient của entropy chéo theo logit A là bao nhiêu?",
+    "choices": [
+      "Khoảng +0,267",
+      "Khoảng −0,267",
+      "Khoảng −0,667"
+    ],
+    "answer": 1,
+    "why": "Ba xác suất dự đoán đều bằng 1/3. Xác suất đích của A là 0,4 + 0,6/3 = 0,6. Gradient p trừ q bằng 1/3 trừ 0,6, xấp xỉ −0,267.",
+    "limit": "Hạ gradient sẽ tăng logit A. Ở đây phần làm trơn được chia cho cả ba lớp, gồm cả lớp đúng. Nếu chỉ chia cho hai lớp sai thì kết quả sẽ khác.",
+    "inputs": {
+      "x": 0,
+      "e": 0.6
+    },
+    "step": 3
+  },
+  "572": {
+    "title": "Che một token khi cực đại thay đổi",
+    "question": "Bốn giá trị là 1, 3, 4, 6. Trọng số trước chuẩn hóa là 1, 1, 4, 4. Che vị trí thứ tư. Đầu ra attention là bao nhiêu?",
+    "choices": [
+      "8/3",
+      "10/3",
+      "4"
+    ],
+    "answer": 1,
+    "why": "Tính trực tiếp được (1 + 3 + 4 × 4) chia (1 + 1 + 4), tức 20/6. Theo khối, nhân cả hai tổng cũ với 1/4. Mẫu mới là 0,5 + 1 = 1,5 và tử mới là 1 + 4 = 5. Cả hai cách đều cho 10/3.",
+    "limit": "Vị trí bị che không đóng góp vào tử hoặc mẫu. Ví dụ minh họa phép tính chính xác trên một hàng. Nó không dự báo mức tăng tốc phần cứng hay sai số làm tròn của một kiểu số cụ thể.",
+    "inputs": {
+      "factor": 4,
+      "mask": 1
+    },
+    "step": 5
+  }
+}

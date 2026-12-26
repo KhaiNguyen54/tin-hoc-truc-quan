@@ -30,7 +30,7 @@ function board(d,p,k,params){
   const param=find(key)
   return ()=>edit(key,param.options?(p[key]+1)%param.options.length:p[key]>=param.max?param.min:p[key]+param.step)
  }
- const go=i=>({name:'Xem bước '+i,click:()=>jump(i)})
+ const go=i=>sceneStep(d,i)
  const flip=key=>({name:'Đổi '+find(key).label,click:cycle(key)})
  function label(x,y,z,s,h=.47,bg=ink,g,limit=10.8){
   const size=Math.min(h,limit/(.53*String(s).length+.52))

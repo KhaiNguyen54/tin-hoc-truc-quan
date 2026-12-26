@@ -10,7 +10,15 @@ const guides={
 }
 let quickCourse=-1
 for(const g of Object.values(guides)){
- const names=Object.keys(g.terms).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))
+ // Recognize sentence-initial nouns without conflating case-sensitive acronyms.
+ const entries=Object.keys(g.terms)
+ g.lookup=new Map(entries.map(term=>[term,term]))
+ for(const term of entries){
+  if(term.toLowerCase()!==term)continue
+  const capital=term[0].toUpperCase()+term.slice(1)
+  if(!g.lookup.has(capital))g.lookup.set(capital,term)
+ }
+ const names=[...g.lookup.keys()].sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))
  // Keep the leading boundary separate for browsers without lookbehind.
  g.pattern=new RegExp('(^|[^\\p{L}\\d])('+names.join('|')+')(?![\\p{L}\\d])','gu')
 }
@@ -38,13 +46,41 @@ function afterQuiz(){
   content.lastChild.onclick=()=>{quickCourse=-1;panel.close();go(following)}
  }
 }
-function guidedText(){
- const {pattern}=guides[chapter],seen=new Set()
- return s=>esc(s).replace(pattern,(match,prefix,word)=>{
-  if(seen.has(word))return match
-  seen.add(word)
+// Common words such as "chốt" can be verbs instead of technical terms.
+function termFits(term,s,start,end,formula=false){
+ if(term==='chốt')return [50,244,277].includes(index)
+ if(term==='cầu')return !/yêu $/i.test(s.slice(0,start))
+ if(term==='nhân')return !formula&&!/(nạn|nguyên|cá|tác) $/i.test(s.slice(0,start))&&!/^ (đôi|với|bản|số)/i.test(s.slice(end))
+ if(term==='mẫu')return !/^ số/i.test(s.slice(end))
+ return true
+}
+function guidedText(formula=false){
+ const {pattern,lookup}=guides[chapter],seen=new Set()
+ return s=>esc(s).replace(pattern,(match,prefix,word,offset,text)=>{
+  const term=lookup.get(word)
+  if(seen.has(term)||!termFits(term,text,offset+prefix.length,offset+match.length,formula))return match
+  seen.add(term)
   return prefix+'<button class="term" aria-label="Giải thích '+word+'">'+word+'</button>'
  })
+}
+function linkFormulaTerms(article){
+ const box=article.querySelector('.formulaWords')
+ if(!box)return
+ const {lookup,terms}=guides[chapter]
+ const buttons=all('.term',box)
+ if(!buttons.length)return
+ const meaning=box.appendChild(document.createElement('div'))
+ meaning.className='wordMeaning'
+ meaning.setAttribute('role','status')
+ for(const button of buttons){
+  button.setAttribute('aria-expanded','false')
+  button.onclick=()=>{
+   const term=lookup.get(button.textContent)
+   const open=button.getAttribute('aria-expanded')!=='true'
+   buttons.forEach(b=>b.setAttribute('aria-expanded',open&&b===button))
+   meaning.textContent=open?term+' · '+terms[term]:''
+  }
+ }
 }
 function guidedTrial(article){
  const [key,v,hint,caption]=trialFor(index),p=L.params.find(a=>a.name===key)
@@ -61,11 +97,20 @@ function guidedTrial(article){
  }
 }
 function termDialog(word=''){
- const {terms,pattern}=guides[chapter]
+ const {terms,pattern,lookup}=guides[chapter]
+ word=lookup.get(word)||''
  dialog('Tra thuật ngữ · '+subjects[chapter],'<input type="search" class="search" placeholder="Tìm tên hoặc ý nghĩa…" aria-label="Tìm thuật ngữ"><dl></dl>','lexicon')
  const list=content.querySelector('dl'),field=content.querySelector('input')
  const words=Object.keys(terms).sort((a,b)=>a.localeCompare(b))
- const local=new Set(Array.from([L.title,L.intro,...L.steps,L.detail].join(' ').matchAll(pattern),m=>m[2]))
+ const notes=notebook(index)
+ const local=new Set()
+ for(const s of [L.title,L.intro,...L.steps,L.detail,L.reading,notes.formula,...notes.steps,L.review?.question,L.review?.why]){
+  if(!s)continue
+  for(const m of s.matchAll(pattern)){
+   const term=lookup.get(m[2])
+   if(termFits(term,s,m.index+m[1].length,m.index+m[0].length,s===L.reading))local.add(term)
+  }
+ }
  const show=()=>{
   const q=normalizeTitle(field.value)
   const matched=words.filter(t=>normalizeTitle(t+' '+terms[t]).includes(q))

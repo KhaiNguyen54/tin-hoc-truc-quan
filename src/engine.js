@@ -1,12 +1,21 @@
 const models=[]
+// The initial frame is step 0. Resolve both the label and the callback
+// against the current trace, even for a "last" or "next" chip.
+function sceneStep(d,i){
+ const target=Math.min(d.lastStep,Math.max(0,Math.round(i)))
+ return {name:'Xem bước '+target,click:()=>d.jump(target)}
+}
+function cycleParameter(d,p,key,keep=true){
+ const param=d.params.find(a=>a.name===key)
+ return ()=>d.set(key,p[key]>=param.max?param.min:p[key]+(param.step||1),keep)
+}
 function makeStudio(){
  // One renderer and one set of GPU caches serve the book and the optional AI lab.
  let host=null
- const halt=()=>host?host.stop():stop()
+ const halt=()=>host?host.stop():stopPlayback()
  function mount(next){
   if(host===next)return
-  halt();cancelHover();cancelAnimationFrame(raf);cancelAnimationFrame(paintFrame);paintFrame=0
-  touches.clear();active=null;last=-1;host=next
+  halt();settle();last=-1;host=next
  }
  const T=THREE,V=T.Vector3,vec=(...a)=>new V(...a),scene=new T.Scene(),camera=new T.OrthographicCamera(-7,7,4,-4,.1,180)
  // Both renderers use the same world transforms. Update them once per paint
@@ -20,7 +29,8 @@ function makeStudio(){
  renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFSoftShadowMap
  }catch{canvas=document.createElement('canvas')}
  canvas.tabIndex=0
- canvas.setAttribute('aria-label','Cảnh 3D. Phím mũi tên để xoay, dấu cộng và trừ để thu phóng, phím 0 để đặt lại góc nhìn.')
+ canvas.setAttribute('aria-label','Cảnh 3D. Nhấn Enter để đọc và chọn vật thể, phím mũi tên để xoay, cộng và trừ để thu phóng, 0 để đặt lại góc nhìn.')
+ canvas.setAttribute('aria-keyshortcuts','Enter')
  const light=(x,y,z,c,p)=>{let l=new T.DirectionalLight(c,p);l.position.set(x,y,z);scene.add(l);return l}
  const sun=light(-5,11,6,0xfff1d9,2.05)
  sun.castShadow=true;const shadowSize=mobile?512:1024
@@ -29,6 +39,20 @@ function makeStudio(){
  light(6,6,-6,0xc3efff,1.35);light(4,3,6,0xffeeee,.57)
  scene.add(root,new T.HemisphereLight(0xfffcf0,0xd5c8b1,1.62))
  const objects=[],targets=new Set(),tracked=new Set(),tags=[],materials=new Map(),geoms=new Map(),sprites=new Map()
+ // A long row of results can cost more than dozens of digits. Limit the
+ // cache by pixel count as well as item count, keeping the current frame.
+ const spriteBudget=mobile?1048576:2621440
+ const usedSprites=new Set()
+ let spritePixels=0
+ function trimSprites(clear=false){
+  for(const [key,m] of sprites){
+   if(!clear&&sprites.size<=220&&spritePixels<=spriteBudget)break
+   if(!clear&&usedSprites.has(m))continue
+   const {width,height}=m.map.image
+   spritePixels-=width*height
+   m.map.dispose();m.dispose();sprites.delete(key)
+  }
+ }
  function attach(obj,x,y,z,parent){obj.position.set(x,y,z);(parent||root).add(obj);return obj}
  function group(x,y,z,options={},parent){
  const g=attach(new T.Group(),x,y,z,parent);g.userData=options
@@ -76,10 +100,12 @@ function makeStudio(){
  if(bg){ctx.fillStyle=bg;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(0,0,cv.width,96,23);else ctx.rect(0,0,cv.width,96);ctx.fill()}
  ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(text),cv.width/2,50)
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace
+ spritePixels+=cv.width*cv.height
  sprites.set(key,new T.SpriteMaterial({map:tex,depthTest:false,depthWrite:false,transparent:true}))
  }
  const m=sprites.get(key),s=new T.Sprite(m);s.scale.set(h*m.map.image.width/96,h,1);s.renderOrder=8
- tags.push({sprite:s,anchor:vec(x,y,z),point:vec(),w:s.scale.x/2,h:h/2})
+ usedSprites.add(m)
+ tags.push({text:String(text),sprite:s,anchor:vec(x,y,z),point:vec(),w:s.scale.x/2,h:h/2})
  return attach(s,x,y,z,parent)
  }
  function base(){
@@ -104,9 +130,10 @@ function makeStudio(){
  values[k]=v}
  inputs();calc(keep?(groupsByChapter[chapter]&&pos===frames.length-1?Infinity:pos):0);ping()
  }
- const jump=i=>{if(host)return host.jump(i);stop();pos=clamp(Math.round(i),0,frames.length-1);draw();ping()}
+ const jump=i=>{if(host)return host.jump(i);stopPlayback();pos=clamp(Math.round(i),0,frames.length-1);draw();ping()}
  const hint=s=>{if(host)host.hint(s);else update('modelHint',s);canvas.title=s}
- const tools={box,ball,cyl,line,tag,group,base,view,set,jump,hint}
+ const tools={box,ball,cyl,line,tag,group,base,view,set,jump,hint,
+  get lastStep(){return frames.length-1},get params(){return L.params}}
  // Bound the drawing buffer even on high-DPI displays and large projectors.
  function resize(redraw=true){
  const {clientWidth:cw,clientHeight:ch}=canvas
@@ -125,9 +152,7 @@ function makeStudio(){
  else window.addEventListener('resize',()=>resize(false))
  if(renderer){
  canvas.addEventListener('webglcontextlost',event=>{
- event.preventDefault();contextLost=true;halt()
- cancelAnimationFrame(raf);cancelAnimationFrame(paintFrame);paintFrame=0
- touches.clear();active=null
+ event.preventDefault();contextLost=true;halt();settle()
  // Preserve controls on the original canvas while WebGL is unavailable.
  fallback=document.createElement('canvas')
  fallback.setAttribute('aria-hidden','true')
@@ -256,9 +281,9 @@ function makeStudio(){
  function build(){
  const id=host?host.id():index
  const surface=host?host.surface:$('graphic')
- cancelAnimationFrame(raf);cancelHover();touches.clear();active=null;objects.length=0;root.clear()
- tags.length=0;tracked.clear();targets.clear()
- if(sprites.size>220||last!==id){sprites.forEach(m=>{m.map.dispose();m.dispose()});sprites.clear()}
+ cancelAnimationFrame(raf);raf=0;cancelHover();cancelGesture();objects.length=0;root.clear()
+ tags.length=0;tracked.clear();targets.clear();usedSprites.clear()
+ if(last!==id)trimSprites(true)
  if(geoms.size>230||last!==id){geoms.forEach(g=>g.dispose());geoms.clear()}
  if(last!==id)prev.clear()
  if(materials.size>160||last!==id){materials.forEach(m=>m.dispose());materials.clear()}
@@ -266,6 +291,7 @@ function makeStudio(){
  view();hint('Kéo nền để xoay, cuộn để thu phóng.');track=[]
  if(host)host.render(tools)
  else models[index](tools,{...values},pos,frames[pos])
+ trimSprites()
  invalidateShadows()
  if(last!==id){az=home.yaw;el=home.elevation;mag=1;target=vec(0,home.y,0)}last=id
  resize()
@@ -275,7 +301,7 @@ function makeStudio(){
  let t0=performance.now()
  function slide(t){let q=clamp((t-t0)/415,0,1),f=q*q*(3-2*q)
  for(let {g,goal,start} of moves){g.position.lerpVectors(start,goal,f);if(keyIsRod(g)&&goal.x!==start.x)g.position.z+=Math.sin(Math.PI*f)*(goal.x>start.x?1:-1)}
- invalidateShadows();paint();if(q<1)raf=requestAnimationFrame(slide)}
+ invalidateShadows();paint();raf=q<1?requestAnimationFrame(slide):0}
  raf=requestAnimationFrame(slide)
  }
  }
@@ -286,11 +312,52 @@ function makeStudio(){
  const hits=rc.intersectObjects(objects,true)
  for(let {object:o} of hits){while(o&&o!==root){if(targets.has(o))return o;o=o.parent}}
  }
+ // Read the authored labels, including ones outside the zoomed viewport.
+ // Only walk the parent chain when a reader requests the text view.
+ function describe(){
+  const names=new Map(objects.map(o=>[o,[]])),labels=[]
+  for(const {sprite,text} of tags){
+   if(!text.trim())continue
+   let node=sprite.parent
+   while(node&&node!==root&&!names.has(node))node=node.parent
+   ;(names.get(node)||labels).push(text)
+  }
+  const items=objects.map(o=>{
+   const {id,name,click,drop}=o.userData
+   return {id,name:String(name||''),labels:names.get(o),click,draggable:!!drop}
+  })
+  return {labels,items}
+ }
  let hoverFrame=0,hoverEvent
  function cancelHover(){
   cancelAnimationFrame(hoverFrame);hoverFrame=0;hoverEvent=null
   canvas.style.cursor='grab'
  }
+ function cancelGesture(){
+  if(active?.o)active.o.position.copy(active.origin)
+  active=null
+  for(const id of touches.keys()){
+   if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id)
+  }
+  touches.clear()
+ }
+ // A backgrounded phone may never deliver the final pointerup or animation
+ // tick. Cancel an uncommitted drag, finish the step and retain the camera.
+ function settle(){
+  cancelAnimationFrame(raf);raf=0
+  cancelAnimationFrame(paintFrame);paintFrame=0
+  cancelHover();cancelGesture()
+  for(const {g,goal} of track)g.position.copy(goal)
+  invalidateShadows()
+ }
+ function suspend(){halt();settle()}
+ const resume=()=>{if(!document.hidden&&canvas.isConnected)resize()}
+ document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume())
+ window.addEventListener('pagehide',suspend)
+ window.addEventListener('pageshow',e=>{if(e.persisted)resume()})
+ window.addEventListener('blur',()=>{
+  if(active){settle();if(!document.hidden)requestPaint()}
+ })
  function hover(){
   hoverFrame=0
   if(!hoverEvent||active)return
@@ -377,11 +444,17 @@ function makeStudio(){
  }
  }
  canvas.onkeydown=e=>{
+ if(e.key==='Enter'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+  e.preventDefault();e.stopPropagation()
+  if(host)host.read()
+  else openSceneReader()
+  return
+ }
  if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','+','=','-','0'].includes(e.key))return
  e.preventDefault();e.stopPropagation()
  if(e.key==='0')reset()
  else if(e.key.length===1)zoom(mag*(e.key==='-'?.8:1.25))
  else{az+=e.key==='ArrowLeft'?-12:e.key==='ArrowRight'?12:0;el=clamp(el+(e.key==='ArrowUp'?9:e.key==='ArrowDown'?-9:0),-84,88);paint()}
  }
- return {build,mount,reset,zoom:v=>zoom(mag*v),objects,canvas,camera,paint,resize,renderer,scene,tools}
+ return {build,mount,reset,zoom:v=>zoom(mag*v),objects,canvas,camera,paint,resize,renderer,scene,tools,describe}
 }

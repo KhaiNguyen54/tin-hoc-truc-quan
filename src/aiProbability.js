@@ -22,7 +22,7 @@ function slider(d,p,key,title,min,max,z=2.26,x1=-4.6,x2=4.6,inc=(max-min)/4){
  const x=x1+(x2-x1)*(p[key]-min)/(max-min),mid=(x1+x2)/2
  d.box(mid,.16,z,x2-x1+.74,.3,.64,dark)
  for(let i=0;i<=10;i++)d.box(x1+i*(x2-x1)/10,.32,z,.04,.038,.43,metal)
- const g=d.group(x,.48,z,{id:key,name:title,drop:X=>d.set(key,min+(X-x1)*(max-min)/(x2-x1),true),click:()=>d.set(key,p[key]>=max?min:p[key]+inc,true)})
+ const g=d.group(x,.48,z,{id:key,name:title,drop:X=>d.set(key,min+(X-x1)*(max-min)/(x2-x1),true),click:()=>d.set(key,p[key]>=max?min:Math.min(max,p[key]+inc),true)})
  d.cyl(0,.02,0,.328,.425,gold,g);d.cyl(0,.235,0,.21,.04,orange,g)
  tag(d,0,.045,.63,title+' '+f(p[key],3),paper,g,.422)
 }
@@ -149,10 +149,10 @@ lab(206,{
  }
 },(d,p,k,{state:s})=>{
  board(d,'Kéo p đổi xác suất mưa. Nhấn cột để xét từng cấu hình.',37,.78)
- node(d,-4.47,-1.66,'Mưa R',pct(p.p),sky,{click:()=>d.jump(0)},false,.76)
+ node(d,-4.47,-1.66,'Mưa R',pct(p.p),sky,sceneStep(d,0),false,.76)
  node(d,-4.47,.56,'Tưới S',pct(p.s),green,{name:'Đổi xác suất tưới',click:()=>d.set('s',p.s>=.9?.1:p.s+.1,true)},false,.76)
  for(const z of [-1.66,.56])arrow(d,[-3.72,.48,z],[-3.07,.48,-.55],gold)
- node(d,-2.2,-.55,'Ướt W',pct(s.evidence),violet,{click:()=>d.jump(5)},k===5,.75)
+ node(d,-2.2,-.55,'Ướt W',pct(s.evidence),violet,sceneStep(d,5),k===5,.75)
  const mx=Math.max(...s.weights)
  s.weights.forEach((v,i)=>{
   const x=-.52+1.63*i
@@ -202,7 +202,7 @@ lab(207,{
  node(d,1.4,-.42,'D',p.e===2?'Báo':'?',orange,toggle,p.e===2,.77)
  ;[s.q,s.q2].forEach((v,i)=>{
   const x=3.31+1.46*i
-  block(d,x,-.55,1.3,1.34,.12+v*2.28,i?green:sky,pct(v),{click:()=>d.jump(i+2)},k===i+2)
+  block(d,x,-.55,1.3,1.34,.12+v*2.28,i?green:sky,pct(v),sceneStep(d,i+2),k===i+2)
   tag(d,x,.36,.79,i?'S = 1':'S ?')
  })
  slider(d,p,'p','p',.1,.8)
@@ -289,9 +289,9 @@ lab(209,{
  }
 },(d,p,k,{state:s})=>{
  board(d,'Chạm V để đổi quan sát. Kéo núm để đổi xác suất mây.',44,.64)
- node(d,-4.16,-.51,'Mây C',pct(k>=4?s.bc:p.cloud),sky,{click:()=>d.jump(4)},k===4)
- node(d,0,-.51,'Mưa R',pct(k>=6?s.posterior:s.priorR),violet,{click:()=>d.jump(6)},k===1||k===6)
- node(d,4.06,-1.81,'W','Báo',green,{click:()=>d.jump(1)},k===0,.76)
+ node(d,-4.16,-.51,'Mây C',pct(k>=4?s.bc:p.cloud),sky,sceneStep(d,4),k===4)
+ node(d,0,-.51,'Mưa R',pct(k>=6?s.posterior:s.priorR),violet,sceneStep(d,6),k===1||k===6)
+ node(d,4.06,-1.81,'W','Báo',green,sceneStep(d,1),k===0,.76)
  node(d,4.06,.7,'V',['Báo','Tắt','?'][p.obs],orange,{name:'Đổi V',click:()=>d.set('obs',(p.obs+1)%3,true)},k===0,.76)
  for(const z of [-1.81,.7])arrow(d,[3.18,.53,z],[.98,.53,-.51],k<=1?gold:metal)
  const route=[[-1.02,.42,-.51],[-3.19,.42,-.51]]
@@ -525,15 +525,15 @@ lab(214,{
  }
 },(d,p,k,{state:s})=>{
  board(d,'Kéo núm để đổi phí. Nhấn nhánh dự báo để chọn bước.',44,.81)
- node(d,-4.35,-.51,'Trước',f(s.before),violet,{click:()=>d.jump(0)},!k)
+ node(d,-4.35,-.51,'Trước',f(s.before),violet,sceneStep(d,0),!k)
  ;[s.wetP,s.dryP].forEach((v,i)=>{
   const z=i?.64:-1.66
   arrow(d,[-3.38,.46,-.51],[-2.21,.46,z],k===i+2?gold:metal)
-  node(d,-1.2,z,i?'Báo khô':'Báo mưa',pct(v),i?sky:green,{click:()=>d.jump(i+2)},k===i+2,.87)
+  node(d,-1.2,z,i?'Báo khô':'Báo mưa',pct(v),i?sky:green,sceneStep(d,i+2),k===i+2,.87)
   arrow(d,[-.2,.45,z],[.75,.45,z],k===4?gold:metal)
-  block(d,1.71,z,1.79,1.36,.39,v>=.2?green:orange,v>=.2?'Mang':'Bỏ',{click:()=>d.jump(i+2)})
+  block(d,1.71,z,1.79,1.36,.39,v>=.2?green:orange,v>=.2?'Mang':'Bỏ',sceneStep(d,i+2))
  })
- node(d,4.09,-.5,'EVSI',f(s.evsi),s.net>=0?green:orange,{click:()=>d.jump(5)},k>=4)
+ node(d,4.09,-.5,'EVSI',f(s.evsi),s.net>=0?green:orange,sceneStep(d,5),k>=4)
  slider(d,p,'fee','Phí',0,2)
 })
 
@@ -579,7 +579,7 @@ lab(215,{
  const policy=line===3?s.next:s.pi
  for(let i=0;i<2;i++){
   const sign=i?1:-1,x=3.51*sign,z=i?.29:-1.48,act=policy[i]
-  node(d,x,-.56,'Trạm '+'AB'[i],line?'V '+f(s.V[i],3):act?'Đổi':'Ở',i?green:sky,{click:()=>d.jump(5*(s.iteration-1)+2+i)},s.focus===i,1.1)
+  node(d,x,-.56,'Trạm '+'AB'[i],line?'V '+f(s.V[i],3):act?'Đổi':'Ở',i?green:sky,sceneStep(d,5*(s.iteration-1)+2+i),s.focus===i,1.1)
   arrow(d,[2.52*sign,.56,z],[-2.52*sign,.56,z],act?gold:metal,act?.109:.05)
   tag(d,0,.98,z,i?'B → A  +'+f(p.reward):'A → B  +0',act?gold:dark)
   const col=act?metal:gold

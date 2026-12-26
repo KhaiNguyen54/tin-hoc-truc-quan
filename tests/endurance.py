@@ -1,0 +1,78 @@
+"""Optional long run on the static site. This limits V8 old space, not phone RAM."""
+import argparse
+import json
+import os
+import time
+from playwright.sync_api import sync_playwright
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--minutes", type=float, default=15)
+parser.add_argument("--interval", type=float, default=1.25, help="Minimum seconds on each lesson")
+parser.add_argument("--cpu", action="store_true")
+args = parser.parse_args()
+url = os.environ.get("BOOK_URL", "http://127.0.0.1:3000/")
+# One heavier board and one recent workshop per subject.
+lessons = [468, 387, 353, 245, 219, 65, 150, 527, 534, 541, 546, 558, 567, 571]
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path="/usr/bin/chromium", args=[
+        "--no-sandbox", "--js-flags=--max-old-space-size=128",
+        "--disable-webgl" if args.cpu else "--enable-unsafe-swiftshader"])
+    page = browser.new_page(is_mobile=True, has_touch=True, device_scale_factor=3,
+                            viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.set_default_timeout(20000)
+    page.goto(url + "#bai-571")
+    page.wait_for_function("!!studio && !!L")
+    ev = page.evaluate
+    assert ev("!!studio.renderer") != args.cpu
+    client = page.context.new_cdp_session(page)
+    ev("document.fonts.ready")
+    ev("""window.originalCanvas=studio.canvas
+          window.dropped=0
+          studio.canvas.addEventListener('webglcontextlost',()=>window.dropped++)""")
+    start = time.monotonic()
+    cycles = visits = 0
+    while True:
+        for lesson in lessons:
+            began = time.monotonic()
+            ok = ev("""async id=>{
+                await go(id)
+                if(index!==id || panel.open)throw Error("bad load "+id)
+                $('zoom').click()
+                studio.tools.jump(Math.floor(frames.length/2))
+                studio.zoom(1.35)
+                await new Promise(requestAnimationFrame)
+                studio.reset()
+                $('zoom').click()
+                $('readScene').click()
+                if(!panel.open || !$('readerSeek'))throw Error("no reader "+id)
+                $('readerNext').click()
+                if(+$('readerSeek').value!==pos)throw Error("step mismatch "+id)
+                panel.close()
+                studio.tools.jump(frames.length-1)
+                return index===id && !big.open && originalCanvas===studio.canvas &&
+                    studio.canvas.isConnected && pos===frames.length-1 &&
+                    !!$('code').querySelector('.lit') && all('#graphic canvas').length===1 &&
+                    !dropped && !studio.renderer?.getContext()?.isContextLost()
+            }""", lesson)
+            assert ok and not errors, (lesson, errors)
+            visits += 1
+            page.wait_for_timeout(max(0, args.interval - (time.monotonic()-began)) * 1000)
+        cycles += 1
+        # Sample at the same step, after a complete cycle through all subjects.
+        client.send("HeapProfiler.collectGarbage")
+        heap = client.send("Runtime.getHeapUsage")
+        dom = client.send("Memory.getDOMCounters")
+        print(json.dumps({
+            "seconds": round(time.monotonic()-start, 1), "visits": visits, "cycles": cycles,
+            "heapMiB": round(heap["usedSize"]/1048576, 2),
+            "backingMiB": round(heap.get("backingStorageSize", 0)/1048576, 2),
+            "nodes": dom["nodes"], "listeners": dom["jsEventListeners"],
+            "lost": ev("dropped"), "errors": errors, "gl": ev("studio.renderer?.info.memory")
+        }), flush=True)
+        if time.monotonic()-start >= 60*args.minutes:
+            break
+    assert not errors and ev("dropped") == 0
+    browser.close()

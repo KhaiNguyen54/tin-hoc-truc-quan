@@ -33,7 +33,7 @@ function arrow(d,a,b,c=steel,r=.065){
 function slider(d,p,key,name,min,max,z=2.23,left=-4.72,right=4.72,keep=false){
  const move=x=>d.set(key,x,keep)
  const g=d.group(left+(p[key]-min)/(max-min)*(right-left),.42,z,{
-  name,id:'drag'+key,click:()=>move(p[key]>=max?min:p[key]+(max-min)/4),drop:x=>move(min+(x-left)/(right-left)*(max-min))
+  name,id:'drag'+key,click:()=>move(p[key]>=max?min:Math.min(max,p[key]+(max-min)/4)),drop:x=>move(min+(x-left)/(right-left)*(max-min))
  })
  d.box((left+right)/2,.13,z,right-left+.78,.25,.66,dark)
  seq(11).forEach(i=>d.box(left+i*(right-left)/10,.27,z,.045,.04,.42,steel))
@@ -140,8 +140,8 @@ lesson(154,{
 models[154]=(d,p,k,{state:s})=>{
  begin(d,'Kéo mẫu giả trên trục. Nhấn D để xem bước cập nhật.',37,.78)
  const th=k===5?s.theta1:p.theta,w=k>=3?s.w1:p.w
- disk(d,-4.43,-1.58,'Thật','1,5',green,k<2,{click:()=>d.jump(0)})
- disk(d,-4.43,.76,'G',fmt(th),coral,k>=4,{click:()=>d.jump(4)})
+ disk(d,-4.43,-1.58,'Thật','1,5',green,k<2,sceneStep(d,0))
+ disk(d,-4.43,.76,'G',fmt(th),coral,k>=4,sceneStep(d,4))
  for(const z of [-1.58,.76])arrow(d,[-3.54,.66,z],[-1.12,.66,-.66],z<0?green:coral)
  disk(d,0,-.66,'D','w '+fmt(w,2),violet,k===3,{name:'Bước của D',click:()=>d.jump(3)},1.08)
  ;[1.5,th].forEach((x,i)=>{

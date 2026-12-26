@@ -335,7 +335,20 @@ function inspectDialog(){
   '<code>'+esc(r.code[f.line])+'</code>'+
   '<dl class="alValues">'+rows.map(([key,v])=>'<dt>'+esc(key)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'+
   '<div class="alActions"><button id="alPrevState" class="alOutline">Lùi một bước</button><button id="alNextState" class="alPrimary">Bước tiếp</button>'+
-  '<button id="alStateTrace" class="alLink">Nhật ký</button></div>')
+  '<button id="alStateTrace" class="alLink">Nhật ký</button></div>'+
+  '<details class="objectReader"><summary>Chọn vật thể trên mô hình</summary>'+
+  '<div class="objectChoices"></div><p class="objectNotes"></p></details>')
+ const objects=el('Content').querySelector('.objectReader')
+ sceneChoices(objects,viewer,r.frames.length-1,(action,i)=>{
+  const tab=pageTab
+  closeDialog();action()
+  if(!active||el('Dialog').open||pageTab!==tab)return
+  inspectDialog()
+  const group=el('Content').querySelector('.objectReader')
+  group.open=true
+  const target=group.querySelector('.objectChoices').children[i]||group.querySelector('summary')
+  target.focus()
+ })
  el('PrevState').disabled=position===0
  el('NextState').disabled=position===r.frames.length-1
  const step=(delta,id)=>{jumpTo(position+delta);inspectDialog();el(id).focus({preventScroll:true})}

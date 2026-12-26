@@ -39,7 +39,7 @@ function tile(d,x,y,z,w,color,text,action){
  if(text!==null)tag(d,0,.21,.16,text,color,g,.45)
  return g
 }
-const move=(d,i)=>({name:'Xem bước '+i,click:()=>d.jump(i)})
+const move=sceneStep
 function meter(d,text,v,limit,y,z,c,step){
  const g=d.group(0,y,z,move(d,step))
  d.box(0,0,0,10.55,.41,.55,ink,g)

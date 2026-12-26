@@ -205,10 +205,10 @@ lab(436,'Làm tròn về số chẵn gần nhất','IEEE 754 rounding nearest ti
   const h=2**(1-prec),q=Math.floor(x/h),r=x/h-q,up=r>.5||r===.5&&q%2===1,y=(q+Number(up))*h
   return walk({h,q,r,y,up},['Bước lưới Δ = '+fmt(h,5)+'.','Chỉ số dưới là '+q+', ứng với '+fmt(q*h,5)+'.','Phần dư theo đơn vị bước là '+fmt(r,5)+'.',r===.5?'Hòa. Chỉ số chẵn là '+y/h+'.':'Chọn đầu '+(up?'trên':'dưới')+' vì gần hơn.','Kết quả '+fmt(y,5)+', sai số '+fmt(Math.abs(x-y),5)+'.'],k=>['x = '+fmt(x,5),'Δ = '+fmt(h,5),k>=3?'Lưu '+fmt(y,5):'p = '+prec])
  },
- ({tip,tile,line,group,ball,label,edit,go},{x},k,{h,q,r,y,up})=>{
+ ({tip,tile,line,group,ball,label,edit,go,cycle},{x},k,{h,q,r,y,up})=>{
   tip('Kéo quả cầu giữa hai mốc để thử các giá trị gần ranh giới.')
   line([-4,.35,-1.2],[4,.35,-1.2],.1,steel)
-  const g=group((r-.5)*8,.48,-1.2,{name:'Giá trị cần làm tròn',drop:a=>edit('x',(q+between(a/8+.5,0,1))*h)})
+  const g=group((r-.5)*8,.48,-1.2,{name:'Đổi giá trị cần làm tròn',click:cycle('x'),drop:a=>edit('x',(q+between(a/8+.5,0,1))*h)})
   ball(0,0,0,.35,gold,g)
   label(0,.81,0,fmt(x,5),.48,cream,g)
   for(const j of [0,1])tile((j-.5)*7.8,.48,2.9,fmt((q+j)*h,5),k>=3&&j===+up?gold:blue,{name:'Chọn mốc '+j,click:()=>edit('x',Math.min(1.96875,(q+j)*h))})

@@ -13,7 +13,7 @@ function lab(id,title,alias,intro,steps,code,formula,theory,worked,quiz,params,t
 }
 function base(d,hint,el=30,y=1.06,yaw=-5){d.view(yaw,el,y,14);d.base();d.hint(hint)}
 function label(d,x,y,z,t,c=ink,g,h=.48){d.tag(x,y,z,t,h,c===ink?cream:ink,c,g)}
-function step(d,i){return {name:'Xem bước '+i,click:()=>d.jump(i)}}
+const step=sceneStep
 function edit(d,p,a){
  const {name,label,min=0,max,options,step=1}=a,hi=max??options.length-1
  return {name:'Thay đổi '+label,click:()=>d.set(name,p[name]+step>hi?min:p[name]+step,true)}

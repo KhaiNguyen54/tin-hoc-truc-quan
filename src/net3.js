@@ -170,7 +170,7 @@ models[14]=(d,p,k,f)=>{
  server(d,4.07,-1.22,'DNS',1.04)
  signal(d,[-4.2,.21,-.82],[-.3,.21,-.82],!external)
  signal(d,[-.3,.21,-.82],[4.2,.21,-.82],external)
- const obj=mail(d,[-2.45,-2.12,1.42,-2.44,2.60][pos],1.05,-.63,1.02,{id:'dns',name:'Chạm để chuyển bước',click:()=>d.jump(k+1)},response?mint:gold)
+ const obj=mail(d,[-2.45,-2.12,1.42,-2.44,2.60][pos],1.05,-.63,1.02,{id:'dns',...sceneStep(d,k===d.lastStep?0:k+1)},response?mint:gold)
  chip(d,0,.77,-.04,response?'192.0.2.8':'lab.example',.44,navy,white,obj)
  const memo=d.group(-3.73,.04,1.54,{name:'Bật hoặc tắt bộ đệm',click:()=>d.set('cache',1-p.cache)})
  tier(d,0,0,0,2.66,.58,1.41,p.cache?steel:green,memo)
@@ -248,12 +248,12 @@ function board(d,p,s,agent=false){
  each(25,i=>{
  const [x,z]=tile(i)
  const closed=seen.includes(i),active=here===i,pending=open.includes(i),matched=trail.includes(i)
- const opt=i!==start&&i!==goal?{name:(p.mode?'Đặt đích tại ':wall(i)?'Bỏ chặn ':'Chặn ')+idx(i),click:()=>p.mode?place(i):toggle(i)}:{}
+ const opt=i!==start&&i!==goal&&!wall(i)?{name:(p.mode?'Đặt đích tại ':'Chặn ')+idx(i),click:()=>p.mode?place(i):toggle(i)}:{}
  const cell=d.group(x,.11,z,opt)
  const color=active||tested===i?gold:matched?mint:closed?'#87c7b5':pending?'#fdd08b':ivory
  tier(d,0,0,0,1.022,.17,1.008,wall(i)?steel:color,cell)
  if(wall(i)){
- const cube=d.group(x,.28,z,{name:'Kéo khối hoặc chạm để dỡ',click:()=>toggle(i),drop:(x,y,z)=>{
+ const cube=d.group(x,.28,z,{name:'Bỏ chặn '+idx(i),click:()=>toggle(i),drop:(x,y,z)=>{
  const q=toCell(x,z)
  if(q>=0&&q!==start&&q!==goal&&!wall(q))d.set('walls',(p.walls^(1<<i))|(1<<q))
  else if(q<0)toggle(i)
@@ -265,7 +265,12 @@ function board(d,p,s,agent=false){
  d.box(side*.31,.33,.45,.07,.52,.07,silver,cube)
  }
  }
- if(i===goal&&!active)flag(d,x,.29,z,red,{name:'Kéo cờ để chuyển đích',drop:(x,y,z)=>place(toCell(x,z))})
+ if(i===goal&&!active)flag(d,x,.29,z,red,{name:'Đổi vị trí đích '+idx(goal),click:()=>{
+  for(let offset=1;offset<25;offset++){
+   const next=(goal+offset)%25
+   if(next!==start&&!wall(next))return place(next)
+  }
+ },drop:(x,y,z)=>place(toCell(x,z))})
  if(agent&&i!==start&&status[i]!=null)chip(d,x,status[i]?.37:1.15,z,status[i]?['→','↓','←','↑'][vec.indexOf(i-start)]:'×',.45,status[i]?green:red)
  if(closed&&!active&&!matched&&!agent&&i!==start)for(const side of [-1,1])d.box(side*.13,.314,side*.11,.154,.071,.3,green,cell).rotation.y=.40
  if(i===start&&!active)chip(d,x,.42,z,'S',.46,green)
@@ -388,10 +393,10 @@ models[41]=(d,p,k,f)=>{
  chip(d,0,.07,1.41,j,.40,navy,white,g)
  if(j===0||j===11)d.cyl(0,2,-.6,.053,4,steel,g)
  })
- const marker=d.group(0,.24+unit*threshold,-1.17,{name:'Kéo để đổi ngưỡng ban đầu',plane:'xy',drop:(_,y)=>d.set('limit',Math.round((y-.24)/unit))})
+ const marker=d.group(0,.24+unit*threshold,-1.17,{name:'Đổi ngưỡng ban đầu',plane:'xy',click:cycleParameter(d,p,'limit',false),drop:(_,y)=>d.set('limit',Math.round((y-.24)/unit))})
  d.box(0,0,0,10.11,.09,.15,gold,marker)
  chip(d,3.58,3.5-.24-unit*threshold,-.63,'Ngưỡng '+threshold,.43,navy,white,marker)
- const obj=flag(d,xpos(p.loss),.06,2.61,red,{name:'Kéo ngang để đặt vòng sự cố',drop:x=>d.set('loss',Math.round((x+4.95)/.9))})
+ const obj=flag(d,xpos(p.loss),.06,2.61,red,{name:'Đổi vòng sự cố',click:cycleParameter(d,p,'loss',false),drop:x=>d.set('loss',Math.round((x+4.95)/.9))})
  obj.scale.setScalar(.58)
  d.box(0,.055,2.57,10.25,.076,.33,navy)
  chip(d,-3.63,.26,2.53,'Vòng · '+i,.47)
@@ -403,7 +408,7 @@ models[42]=(d,p,k,f)=>{
  const {v,opt,q,action}=f.state
  const final=f.line===4
  const choice=action==='Thử',finished=action==='Dừng'
- bot(d,-.65,.18,-.68,1.24,{name:'Tính bước tiếp theo',click:()=>d.jump(k+1)})
+ bot(d,-.65,.18,-.68,1.24,sceneStep(d,k===d.lastStep?0:k+1))
  chip(d,-.63,2.88,-.67,(final?'V* = ':'V = ')+F(final?opt:v),.52,green)
  signal(d,[-.65,.21,-.68],[-4.08,.21,-.68],finished||action==='Hòa',gold)
  signal(d,[-.65,.21,-.68],[2.08,.21,-.68],choice||action==='Hòa',gold)

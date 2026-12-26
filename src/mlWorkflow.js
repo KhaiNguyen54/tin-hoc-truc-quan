@@ -20,11 +20,11 @@ function bar(d,x,z,height,txt,c,opts={}){
  d.box(0,.17+h/2,0,.8,h,.8,c,g)
  d.tag(0,h+.49,0,txt,.45,cream,ink,g)
 }
-function rail(d,p,key,lo,hi,label){
+function rail(d,p,key,lo,hi,label,step=1){
  const x=-4.5+9*(p[key]-lo)/(hi-lo)
  d.line([-4.5,.25,2],[4.5,.25,2],.06,cream)
  for(let n of [-4.5,4.5])d.cyl(n,.22,2,.15,.38,blue)
- const g=d.group(x,.33,2,{name:label,plane:'xy',drop:v=>d.set(key,lo+(v+4.5)*(hi-lo)/9,true)})
+ const g=d.group(x,.33,2,{name:'Đổi '+label,plane:'xy',click:()=>d.set(key,p[key]>=hi?lo:p[key]+step,true),drop:v=>d.set(key,lo+(v+4.5)*(hi-lo)/9,true)})
  d.ball(0,0,0,.33,gold,g);d.tag(0,.67,0,label+' '+fmt(p[key]),.46,ink,cream,g)
 }
 lab(125,'Điền khuyết và chuẩn hóa','imputation standard scaler z-score rò rỉ dữ liệu',
@@ -43,7 +43,7 @@ lab(125,'Điền khuyết và chuẩn hóa','imputation standard scaler z-score 
  },(d,p,k,f)=>{
  base(d,'Kéo cột vàng. Chạm cột thứ ba để đổi cách điền.')
  ;[...f.X,p.x].forEach((v,i)=>{
- const x=2.05*i-4.1,opts=i===4?{name:'Mẫu mới',plane:'xy',drop:(_,y)=>d.set('x',p.x+y/.3,true)}:i===2?{name:'Đổi cách điền',click:()=>d.set('mode',1-p.mode,true)}:{}
+ const x=2.05*i-4.1,opts=i===4?{name:'Đổi mẫu mới',plane:'xy',click:cycleParameter(d,p,'x'),drop:(_,y)=>d.set('x',p.x+y/.3,true)}:i===2?{name:'Đổi cách điền',click:()=>d.set('mode',1-p.mode,true)}:{}
  if(i===2&&!k){const g=d.group(x,0,0,opts);for(let j=0;j<4;j++)d.box(0,.24+j*.3,0,.8,.09,.8,cream,g);d.tag(x,1.65,0,'?')}
  if(i!==2||k)bar(d,x,0,v*.3,v,i===4?gold:i===2?teal:blue,opts)
  d.tag(x,.2,1.57,i===4?(k===3?'z '+fmt(f.z):'Mới'):'x'+(i+1))
@@ -65,10 +65,10 @@ lab(126,'Chọn biến bằng kiểm định χ²','chi squared feature selectio
  step(2,list(c)+' là các phần đóng góp. Tổng χ² ≈ '+fmt(s)+'.',['χ² '+fmt(s)],data),
  step(3,'df = 1. '+(s>3.841459?'Vượt mốc 3,841, bác bỏ':'Chưa vượt mốc 3,841, chưa bác bỏ')+' giả thuyết độc lập ở mức 5%.',['χ² '+fmt(s),'df 1'],data)]
  },(d,p,k,f)=>{
- base(d,'Kéo hai cột đầu. Vạch trắng là kỳ vọng. Dấu + chỉ thư có từ.')
+ base(d,'Chạm hoặc kéo một trong hai cột đầu. Vạch trắng là kỳ vọng. Dấu + chỉ thư có từ.')
  f.O.forEach((v,i)=>{
  const x=-4.2+i*2.8,key=i?'b':'a'
- bar(d,x,0,v*.2,v,k===i+1?gold:i%2?teal:blue,i<2?{plane:'xy',name:'Số thư '+(i?'thường':'rác'),drop:(_,y)=>d.set(key,v+y/.2,true)}:{})
+ bar(d,x,0,v*.2,v,k===i+1?gold:i%2?teal:blue,i<2?{plane:'xy',name:'Đổi số thư '+(i?'thường':'rác')+' có từ',click:()=>d.set(key,v>=(i?12:18)?(i?6:4):v+1,true),drop:(_,y)=>d.set(key,v+y/.2,true)}:{})
  d.box(x,.17+.2*f.E[i],0,1.14,.07,1.14,cream)
  d.tag(x,.2,1.65,['Rác +','Thường +','Rác −','Thường −'][i],.45)
  })
@@ -97,7 +97,7 @@ lab(127,'Tạo mẫu thiểu số với SMOTE','oversampling class imbalance',
  const [x,y,z]=pt(f.X),g=d.group(x,y+.22,z,{id:'new'})
  d.ball(0,0,0,.26,gold,g);d.line([x,y,z],[x,y+1.6,z],.035,gold);d.tag(2,3.28,-1.8,'Mẫu mới  ('+list(f.X)+')',.47,ink,cream)
  }
- rail(d,p,'u',0,1,'u')
+ rail(d,p,'u',0,1,'u',.05)
  })
 lab(128,'Tìm kiếm lưới với Grid Search','hyperparameter tuning cross validation',
  'Chọn mức phạt Ridge bằng dự đoán trên mẫu chưa tham gia khớp. Mỗi cột là một ứng viên, mỗi hàng là một nếp.',
@@ -159,11 +159,11 @@ lab(129,'Hiệu chuẩn bằng hồi quy đẳng điệu','isotonic regression p
  push(3,'Xác suất không giảm. Chấm đỏ giữ lại tần suất gốc để đối chiếu.')
  return out
  },(d,p,k,f)=>{
- base(d,'Kéo cột 2 hoặc 4 để đổi số dương. Chấm đỏ là tỉ lệ gốc.')
+ base(d,'Chạm hoặc kéo cột 2 hay 4 để đổi số dương. Chấm đỏ là tỉ lệ gốc.')
  const pt=(v,i)=>[2.1*i-4.2,.17+v*3.2,.51]
  f.rates.forEach((v,i)=>{
  const x=pt(v,i)[0],key=i===1?'a':'b'
- bar(d,x,0,3.2*v,fmt(v),f.ids.includes(i)?gold:i%2?blue:teal,i%2?{name:'Nhóm '+(i+1),plane:'xy',drop:(_,y)=>d.set(key,10*v+y/.32)}:{})
+ bar(d,x,0,3.2*v,fmt(v),f.ids.includes(i)?gold:i%2?blue:teal,i%2?{name:'Đổi số dương nhóm '+(i+1),plane:'xy',click:()=>d.set(key,(p[key]+1)%11),drop:(_,y)=>d.set(key,10*v+y/.32)}:{})
  d.ball(...pt(f.orig[i]/10,i),.13,red)
  if(i)d.line(pt(f.rates[i-1],i-1),pt(v,i),.04,cream)
  d.tag(x,.15,1.72,'G'+(i+1))
@@ -187,7 +187,7 @@ lab(130,'Lan truyền nhãn trên đồ thị','label propagation semi-supervise
  }
  return out
  },(d,p,k,f)=>{
- base(d,'Kéo nút vàng để đổi trọng số cạnh đầu. Độ cao biểu thị p.')
+ base(d,'Chạm hoặc kéo nút vàng để đổi trọng số cạnh đầu. Độ cao biểu thị p.')
  const pt=i=>[2.25*i-4.5,.56+2.5*f.a[i],i%2?-.95:-.48]
  f.a.forEach((v,i)=>{
  if(i)d.line(pt(i-1),pt(i),i===1?.056*p.w:.065,i===1?gold:cream)
@@ -196,7 +196,7 @@ lab(130,'Lan truyền nhãn trên đồ thị','label propagation semi-supervise
  d.ball(0,0,0,.37,i===0?blue:i===4?red:teal,g)
  d.tag(0,.72,0,'p'+i+' · '+fmt(v),.43,cream,ink,g)
  })
- rail(d,p,'w',.5,5,'w')
+ rail(d,p,'w',.5,5,'w',.5)
  })
 lab(131,'Tầm quan trọng qua hoán vị','permutation feature importance PFI explainability',
  'Phá liên hệ giữa một cột và nhãn trong tập đánh giá. Mức tăng sai số cho biết mô hình dựa vào cột đó đến đâu.',
@@ -231,7 +231,7 @@ lab(131,'Tầm quan trọng qua hoán vị','permutation feature importance PFI 
  bar(d,x,0,v*.3,'ŷ '+v,p.j?teal:blue,{name:'Đổi cột hoán vị',click:()=>d.set('j',1-p.j,true)})
  const y=.17+.3*f.y[i]
  d.line([x,y,.61],[x,.17+.3*v,.61],.044,gold)
- const g=d.group(x,y,.61,i===3?{name:'Nhãn cuối',plane:'xy',drop:(_,v)=>d.set('last',(v-.17)/.3,true)}:{})
+ const g=d.group(x,y,.61,i===3?{name:'Đổi nhãn cuối',plane:'xy',click:cycleParameter(d,p,'last'),drop:(_,v)=>d.set('last',(v-.17)/.3,true)}:{})
  d.ball(0,0,0,.19,red,g)
  const j=(i+f.r)%4,t=d.group(x,.2,1.9,{id:'cell'+j})
  d.tag(0,0,0,(p.j?'z '+j%2:'x '+(j+1)),.5,ink,cream,t)
@@ -258,7 +258,7 @@ lab(132,'Giải thích dự đoán với SHAP','Shapley values additive explanat
  if(k>=3)d.tag(.12,3.37,-1.5,'φ_z = '+fmt(f.v),.52,cream,'#096450')
  items.forEach((v,i)=>{
  const x=(i-1.5)*2.54
- const opts=i===1||i===2?{plane:'xy',name:i===1?'Giá trị x':'Giá trị z',drop:(_,h)=>d.set(i===1?'x':'z',(v-1+h/scale)/(i===1?2:1),true)}:i===3?{name:'Kiểm tra tổng',click:()=>d.jump(4)}:{}
+ const opts=i===1||i===2?{plane:'xy',name:i===1?'Đổi giá trị x':'Đổi giá trị z',click:cycleParameter(d,p,i===1?'x':'z'),drop:(_,h)=>d.set(i===1?'x':'z',(v-1+h/scale)/(i===1?2:1),true)}:i===3?{name:'Kiểm tra tổng',click:()=>d.jump(4)}:{}
  if(i!==3||k<2)bar(d,x,0,v*scale,v,[ink,blue,teal,gold][i],opts)
  else {
  const g=d.group(x,0,0,opts);let h=.17

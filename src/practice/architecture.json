@@ -1,0 +1,137 @@
+{
+  "1": {
+    "title": "Đọc các bit đang bật",
+    "question": "Byte 1010 0101 có giá trị bao nhiêu khi được coi là số nguyên không dấu?",
+    "choices": [
+      "165",
+      "155",
+      "−91"
+    ],
+    "answer": 0,
+    "why": "Đếm vị trí từ phải sang trái, bắt đầu từ 0. Các bit 7, 5, 2 và 0 đóng góp 128, 32, 4 và 1. Cộng lại được 165.",
+    "limit": "Cùng byte này nếu đọc theo bù hai 8 bit sẽ là 165 trừ 256, tức −91. Cần biết cách diễn giải trước khi tính.",
+    "inputs": {
+      "v": 165
+    },
+    "step": 9
+  },
+  "2": {
+    "title": "Lệnh trừ có làm PC lùi lại?",
+    "question": "PC đang ở 0x108. CPU thực thi sub x3, x1, x2 với x1 = 5 và x2 = 3. Sau khi ghi kết quả, cặp x3 và PC là gì?",
+    "choices": [
+      "2 và 0x104",
+      "2 và 0x10C",
+      "8 và 0x10C"
+    ],
+    "answer": 1,
+    "why": "Khối số học trừ 3 khỏi 5 nên ghi 2 vào x3. Đây là lệnh tuần tự dài 4 byte trong RV32I. Cộng 4 vào 0x108 được 0x10C.",
+    "limit": "Nếu là lệnh nhảy hoặc nhánh được chọn, CPU còn phải tính địa chỉ đích. Quy tắc tăng 4 áp dụng cho lệnh tuần tự 32 bit trong bài.",
+    "inputs": {
+      "op": 1,
+      "start": 1
+    },
+    "step": 4
+  },
+  "3": {
+    "title": "Ghi vào thanh ghi x0",
+    "question": "Ban đầu x1 = 9, x2 = −4. Sau lệnh add x0, x1, x2 trên RISC-V, khi đọc x0 ta nhận được bao nhiêu?",
+    "choices": [
+      "5",
+      "−4",
+      "0"
+    ],
+    "answer": 2,
+    "why": "Bộ cộng cho 9 cộng âm 4 bằng 5. Thanh ghi đích là x0 nên lần ghi bị bỏ qua. Mọi lần đọc x0 vẫn trả về 0.",
+    "limit": "Chuyển đích sang x3 trong mô hình để phân biệt kết quả ở bộ cộng với kết quả được lưu vào thanh ghi.",
+    "inputs": {
+      "a": 9,
+      "b": -4,
+      "zero": 1
+    },
+    "step": 1
+  },
+  "4": {
+    "title": "Byte nào ở địa chỉ thấp hơn?",
+    "question": "Lệnh sw lưu số 513 tại địa chỉ 0x100 cộng 8 trên máy little-endian. Hai byte ở 0x108 và 0x109, theo đúng thứ tự địa chỉ, là gì?",
+    "choices": [
+      "01 rồi 02",
+      "02 rồi 01",
+      "00 rồi 00"
+    ],
+    "answer": 0,
+    "why": "513 bằng 2 nhân 256 cộng 1, viết hệ 16 là 0x00000201. Byte ít quan trọng nhất được ghi trước, nên bốn byte theo địa chỉ tăng dần là 01, 02, 00, 00.",
+    "limit": "Tiến thêm một bước để xem lw ghép 1 cộng 2 nhân 256 và thu lại 513. Đảo thứ tự byte sẽ làm thay đổi cách đọc số.",
+    "inputs": {
+      "val": 513,
+      "off": 8
+    },
+    "step": 1
+  },
+  "5": {
+    "title": "Đếm cả lần kiểm tra cuối",
+    "question": "Vòng lặp giảm x5 đi 1 rồi chạy bne để quay lại nếu x5 khác 0. Ban đầu x5 = 5. Tổng cộng CPU thực hiện mấy lệnh trong vòng?",
+    "choices": [
+      "9 lệnh",
+      "10 lệnh",
+      "5 lệnh"
+    ],
+    "answer": 1,
+    "why": "Có 5 lần giảm. Mỗi lần đều cần một lệnh kiểm tra, kể cả khi x5 vừa thành 0. Tổng là 5 nhân 2 bằng 10 lệnh, trong đó chỉ có 4 lần nhảy về.",
+    "limit": "Bài đặt sẵn x5. Nếu chương trình có lệnh khởi tạo hoặc lệnh kiểm tra trước vòng thì phải đếm riêng những lệnh đó.",
+    "inputs": {
+      "n": 5
+    },
+    "step": 10
+  },
+  "428": {
+    "title": "Hai đường truyền cùng hoạt động",
+    "question": "Cần lấy 4 lệnh và chuyển 4 từ dữ liệu, mỗi mục dài 4 byte. Hai bus độc lập, mỗi bus chuyển được một mục trong một lượt. Cần tối thiểu bao nhiêu lượt?",
+    "choices": [
+      "2 lượt",
+      "4 lượt",
+      "8 lượt"
+    ],
+    "answer": 1,
+    "why": "Mỗi lượt lấy một lệnh và chuyển một từ, tổng cộng 8 byte. Bốn lượt chuyển đủ 32 byte. Nếu dùng chung một bus thì phải làm lần lượt 8 lần.",
+    "limit": "Kết quả giả sử cả hai bên luôn có dữ liệu sẵn sàng và mỗi lượt dài như nhau.",
+    "inputs": {
+      "n": 4,
+      "split": 1
+    },
+    "step": 4
+  },
+  "446": {
+    "title": "Phép cộng vượt quá bốn bit",
+    "question": "Cộng hai số không dấu 1101 và 0110. Nếu chỉ giữ bốn bit thấp, ta nhận được kết quả và bit nhớ ra nào?",
+    "choices": [
+      "0011 và 0",
+      "1001 và 1",
+      "0011 và 1"
+    ],
+    "answer": 2,
+    "why": "1101 là 13, còn 0110 là 6. Tổng 19 viết thành 10011. Tách bit ngoài cùng bên trái được nhớ ra 1, bốn bit còn lại là 0011, tức 3.",
+    "limit": "Bộ cộng chỉ giữ bốn bit cho kết quả theo môđun 16. Bit nhớ ra báo tràn không dấu, còn tràn số có dấu dùng quy tắc khác.",
+    "inputs": {
+      "a": 13,
+      "b": 6
+    },
+    "step": 5
+  },
+  "527": {
+    "title": "Tốc độ đỉnh có phải tốc độ thực?",
+    "question": "Một máy đạt đỉnh 80 GFLOP/s, băng thông 20 GB/s. Với 160 GFLOP và cường độ 6 FLOP/byte, Roofline cho biết điều gì?",
+    "choices": [
+      "Chắc chắn xong sau 2 giây",
+      "Cần ít nhất 2 giây",
+      "Cần đúng 1,33 giây"
+    ],
+    "answer": 1,
+    "why": "Bộ nhớ có thể cấp dữ liệu cho 20 × 6 = 120 GFLOP/s. Khối tính chỉ đạt tối đa 80 GFLOP/s, nên thời gian ít nhất là 160 chia 80, bằng 2 giây.",
+    "limit": "Đây là cận lý tưởng. Chi phí đồng bộ, độ trễ và mức sử dụng thực tế có thể làm chương trình chậm hơn.",
+    "inputs": {
+      "bw": 20,
+      "intensity": 6
+    },
+    "step": 3
+  }
+}

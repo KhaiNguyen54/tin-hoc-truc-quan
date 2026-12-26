@@ -1,0 +1,136 @@
+{
+  "6": {
+    "title": "CPU làm gì khi chỉ có một tiến trình?",
+    "question": "P1 chạy 2 ms, chờ đĩa 3 ms rồi dùng CPU thêm 1 ms. Nếu đây là tiến trình duy nhất, trong 6 ms quan sát, CPU bận bao nhiêu phần trăm?",
+    "choices": [
+      "33,3%",
+      "50%",
+      "100%"
+    ],
+    "answer": 1,
+    "why": "P1 dùng CPU trong 2 + 1 = 3 ms. Ba mili giây còn lại CPU rảnh. Lấy 3 chia 6 rồi nhân 100 được 50%.",
+    "limit": "Bật thêm P2 để xem CPU có thể chạy việc khác trong khi P1 chờ. Mức sử dụng cao hơn chưa chắc làm thao tác đĩa của P1 nhanh hơn.",
+    "inputs": {
+      "solo": 1
+    },
+    "step": 5
+  },
+  "8": {
+    "title": "Khóa phải bao trọn những bước nào?",
+    "question": "Hai luồng cùng tăng biến ban đầu bằng 0. Lịch yêu cầu xen kẽ 121212. Mỗi luồng lấy cùng một khóa trước khi đọc và nhả sau khi ghi. Giá trị cuối là bao nhiêu?",
+    "choices": [
+      "1",
+      "2",
+      "Có thể là 1 hoặc 2"
+    ],
+    "answer": 1,
+    "why": "T1 đọc 0, tính 1 và ghi 1 trước khi nhả khóa. T2 chỉ vào sau đó nên đọc được 1 rồi ghi 2. Mô hình thực thi phần được bảo vệ theo thứ tự 111222.",
+    "limit": "Nếu chỉ khóa riêng lúc ghi, hai luồng vẫn có thể cùng đọc giá trị cũ. Vùng cần bảo vệ ở đây gồm cả đọc, tính và ghi.",
+    "inputs": {
+      "order": 0,
+      "lock": 1
+    },
+    "step": 11
+  },
+  "10": {
+    "title": "Đổi khung, giữ nguyên độ lệch",
+    "question": "Trang dài 1 024 byte. Địa chỉ ảo 3 079 nằm trong một trang được ánh xạ đến khung số 2. Địa chỉ vật lý là bao nhiêu?",
+    "choices": [
+      "2 055",
+      "2 048",
+      "3 079"
+    ],
+    "answer": 0,
+    "why": "Chia 3 079 cho 1 024 được thương 3 và dư 7. Đổi số trang 3 thành số khung 2. Đặt lại độ lệch 7 vào khung mới được 2 nhân 1 024 cộng 7 bằng 2 055.",
+    "limit": "Trang và khung đều đánh số từ 0. Kết quả chỉ dùng được khi mục trong bảng trang hợp lệ và quyền truy cập được chấp nhận.",
+    "inputs": {
+      "addr": 3079,
+      "dest": 2
+    },
+    "step": 4
+  },
+  "403": {
+    "title": "Bị từ chối vẫn tốn thời gian",
+    "question": "Yêu cầu đọc 6 KiB bị từ chối. Vào nhân mất 1 µs, kiểm tra quyền 2 µs, trở về ứng dụng 1 µs. Sau bao lâu ứng dụng nhận kết quả và được bao nhiêu byte?",
+    "choices": [
+      "4 µs và 0 byte",
+      "4 µs và 6 144 byte",
+      "0 µs và 0 byte"
+    ],
+    "answer": 0,
+    "why": "Cộng ba khoảng thời gian, ta có 1 + 2 + 1 = 4 µs. Kiểm tra quyền thất bại trước bước sao chép, nên ứng dụng nhận mã lỗi và không nhận dữ liệu.",
+    "limit": "Đây là các thời gian giả định trong mô hình. Dữ liệu yêu cầu lớn hơn cũng không làm phát sinh bước sao chép nếu bị từ chối ngay.",
+    "inputs": {
+      "size": 6,
+      "deny": 1
+    },
+    "step": 3
+  },
+  "405": {
+    "title": "Khối nhỏ có đáng dùng DMA?",
+    "question": "Cần chép 128 byte. CPU tự chép tốn 2 chu kỳ cho mỗi từ 4 byte. Phương án DMA tốn 40 chu kỳ thiết lập và 20 chu kỳ xử lý hoàn tất. Tiết kiệm được bao nhiêu chu kỳ CPU?",
+    "choices": [
+      "32 chu kỳ",
+      "60 chu kỳ",
+      "4 chu kỳ"
+    ],
+    "answer": 2,
+    "why": "Có 128 chia 4 bằng 32 từ. CPU tự chép tốn 32 nhân 2 bằng 64 chu kỳ. DMA cần 40 cộng 20 bằng 60 chu kỳ CPU. Chênh lệch là 4.",
+    "limit": "Phép tính xét thời gian CPU bận. Muốn so thời gian hoàn tất toàn bộ, còn phải tính tốc độ thiết bị và thời gian truyền trên bus.",
+    "inputs": {
+      "b": 128
+    },
+    "step": 3
+  },
+  "411": {
+    "title": "Tính thời gian chờ trung bình",
+    "question": "P1, P2, P3 đến ở các mốc 0, 1, 2 ms và cần lần lượt 4, 3, 1 ms CPU. Chạy theo FCFS, thời gian chờ trung bình là bao nhiêu?",
+    "choices": [
+      "4 ms",
+      "3,67 ms",
+      "Khoảng 2,67 ms"
+    ],
+    "answer": 2,
+    "why": "P1 bắt đầu ở 0, P2 ở 4, P3 ở 7. Trừ thời điểm đến tương ứng, ba thời gian chờ là 0, 3, 5 ms. Trung bình bằng 8 chia 3, xấp xỉ 2,67 ms.",
+    "limit": "Ở đây mỗi việc chỉ có một đợt chạy, không có ngắt hay chi phí chuyển ngữ cảnh. Khi có nhiều đợt chạy phải cộng mọi khoảng chờ trong hàng sẵn sàng.",
+    "inputs": {
+      "burst": 4
+    },
+    "step": 9
+  },
+  "426": {
+    "title": "Đọc lại sau khi bị đẩy khỏi bộ đệm",
+    "question": "Hai lần đọc cùng khối, lần đầu chưa có trong bộ đệm và khối bị đẩy ra trước lần thứ hai. Mỗi lần tra và chép mất tổng cộng 30 µs. Mỗi lần đọc đĩa cần 3 ms. Hai lần đọc tốn bao lâu?",
+    "choices": [
+      "3 060 µs",
+      "6 060 µs",
+      "6 000 µs"
+    ],
+    "answer": 1,
+    "why": "Cả hai lần đều phải đọc đĩa vì khối không còn trong bộ đệm. Đổi 3 ms thành 3 000 µs, cộng 30 µs được 3 030 µs mỗi lần. Nhân đôi được 6 060 µs.",
+    "limit": "Chọn giữ khối trong bộ đệm để kiểm tra lần đọc thứ hai. Khi trúng, chỉ còn phần tra và chép của ví dụ.",
+    "inputs": {
+      "ms": 3,
+      "evict": 1
+    },
+    "step": 7
+  },
+  "534": {
+    "title": "Khi nào nên dừng đọc?",
+    "question": "Một socket không chặn có sẵn 6 byte và không nhận thêm dữ liệu. Dùng epoll theo cạnh, đọc tối đa 4 byte mỗi lần đến khi gặp EAGAIN. Có mấy lần gọi đọc?",
+    "choices": [
+      "1 lần",
+      "2 lần",
+      "3 lần"
+    ],
+    "answer": 2,
+    "why": "Lần đầu nhận 4 byte, lần thứ hai nhận 2 byte. Lần thứ ba nhận EAGAIN vì tạm thời không còn byte nào để đọc.",
+    "limit": "Socket trong bài vẫn mở. Cuối luồng và lỗi thật phải được xử lý riêng. Nếu dữ liệu cũ chưa đọc hết, chờ cạnh mới có thể khiến chương trình bỏ lỡ công việc.",
+    "inputs": {
+      "edge": 1,
+      "drain": 1,
+      "n": 4
+    },
+    "step": 4
+  }
+}

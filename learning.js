@@ -1,61 +1,11 @@
 (() => {
-  const ink='#203953', blue='#275ea0', teal='#047764', red='#b4482d', gold='#e69b24', white='#fffdf1', muted='#62768a';
   const fmt = n => Number(n.toFixed(4)).toString().replace('.',',').replace('-','−');
-  const sig = n => (n>0?'+':'')+fmt(n);
   const fac = n => n<0?'('+fmt(n)+')':fmt(n);
   const range = n => Array.from({length:n},(_,i)=>i);
-  const grad = (id,colors,rad=false) => {
-    const tag = rad?'radialGradient':'linearGradient';
-    return '<'+tag+' id="edu-'+id+'" '+(rad?'cx=".32" cy=".22" r=".8"':'x1="0" x2="0" y1="0" y2="1"')+'>'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</'+tag+'>'
-  };
-  const paint = id => 'url(#edu-'+id+')';
-  const defs = '<defs>'+[
-    grad('sky',['#fffee9','#f2ead2']),
-    grad('aqua',['#e3fff9','#a3d7ce']),
-    grad('ice',['#f7fdfd','#cadeed']),
-    grad('peach',['#fff1df','#f0b995']),
-    grad('slate',['#466482','#1d344b']),
-    grad('yellow',['#fff8ba','#ffca58']),
-    grad('ball',['#fffee1','#ffcf55','#d98418'],true),
-    grad('sea',['#e0fffd','#66c5bc','#128275'],true),
-    grad('fire',['#ffead2','#fd9e67','#c64b2f'],true),
-    grad('lapis',['#eff9fe','#88bdeb','#326ba7'],true),
-    '<pattern id="edu-grid" patternUnits="userSpaceOnUse" width="22" height="22"><path d="M22 0H0V22" fill="none" stroke="#6ea6b3" stroke-width=".8" opacity=".42"/></pattern>'
-  ].join('')+'</defs>';
-  const rect=(x,y,w,h,fill,stroke='none',r=6,b=1.4) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${b}"/>`;
-  const txt=(x,y,s,size=18,color=ink,w=600,align='middle')=>`<text x="${x}" y="${y+size*.34}" fill="${color}" text-anchor="${align}" font-size="${size}" font-weight="${w}" font-family="Arial,sans-serif">${s}</text>`;
-  const circ=(x,y,r,fill,stroke='none',sw=1.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
-  const path=(d,c=ink,w=2,fill='none',more='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" fill="${fill}" ${more}/>`;
-  const ln=(x,y,X,Y,c=ink,w=1.7,dash='')=>path(`M${x},${y} L${X},${Y}`,c,w,'none',dash?'stroke-dasharray="'+dash+'"':'');
-  const arrow=(x,y,X,Y,c=ink,w=2) => {
-    const a=Math.atan2(Y-y,X-x),l=11, dx=l*Math.cos(a),dy=l*Math.sin(a);
-    return ln(x,y,X-dx/2,Y-dy/2,c,w)+path(`M${X},${Y} l${-dx+dy*.5},${-dy-dx*.5} l${-dy},${dx}Z`,c,1,c);
-  };
-  const plate=(x,y,w,h,g,stroke=muted,r=9,z=4)=>rect(x+1,y+z,w,h,'#26365033','none',r)+rect(x,y+z-1,w,h,stroke,stroke,r)+rect(x,y,w,h,paint(g),stroke,r)+ln(x+r,y+2,x+w-r,y+2,'#ffffffaa',1);
-
-  const canvas = (art) => defs+rect(1,2,518,304,paint('grid'),'#9fb3ad',12,1)+art;
-  const chip = (x,y,w,s,bg=ink,fg=white,sz=17)=>rect(x-w/2,y-15,w,30,bg,'none',8)+txt(x,y,s,sz,fg,700);
-  const pick = (key,val,art)=>'<g data-set="'+key+'" data-value="'+val+'" style="cursor:pointer">'+art+'</g>';
-  const frame=(line,msg,svg,...stats)=>({line,msg,svg:canvas(svg),stats});
+  const frame=(line,msg,...stats)=>({line,msg,stats})
   const number=(name,label,value,min,max,step=1)=>({name,label,value,min,max,step,slider:true});
   const choice=(name,label,options,value=0)=>({name,label,value,options});
   const hidden=(name,value)=>({name,value,hidden:true});
-  const dot=(x,y,r,g='sea',s=teal)=>circ(x+1,y+2,r,'#26365033')+circ(x,y,r,paint(g),s);
-  const motion=()=>typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches
-  function slide(art,dx,dy,duration=.42){
-    if(!motion()||!dx&&!dy)return art
-    return '<g><animateTransform attributeName="transform" type="translate" from="'+dx+' '+dy+'" to="0 0" dur="'+duration+'s" calcMode="spline" keySplines=".22 .71 .24 1" values="'+dx+' '+dy+';0 0"/>'+art+'</g>'
-  }
-  function pulse(x,y,X,Y){
-    if(!motion())return ''
-    return '<g pointer-events="none"><animateTransform attributeName="transform" type="translate" from="'+x+' '+y+'" to="'+X+' '+Y+'" dur=".54s" fill="freeze"/><animate attributeName="opacity" values="0;1;1;0" dur=".54s" fill="freeze"/>'+dot(0,0,7,'ball','#a6631a')+'</g>'
-  }
-  const tag=(x,y,w,s,active=false)=>chip(x,y,w,s,active?'#ffdc85':'#fef8e9',active?'#633917':ink,17);
-  const apart=(x,y,n)=> {
-    let out=rect(x-27,y-16,54,40,'#b1d3db',ink,2)+rect(x-19,y-23,38,47,'#efce91',ink,2)
-    for(let a=0;a<3;a++)for(let b=0;b<3;b++)out+=rect(x-14+11*a,y-18+11*b,6,7,(n+a*b)%3?'#507893':'#fffbcb',ink,1,1);
-    return out+rect(x-6,y+14,12,10,ink,ink,1)+ln(x-30,y+25,x+30,y+25,ink,3)
-  };
   lessons[26]={
     alias:'train test split, feature, label',
     title:'Đặc trưng, nhãn và chia tập',
@@ -71,27 +21,10 @@
       const train=i=>bits>>i&1,T=ord.filter(train),K=ord.filter(i=>!train(i))
       const w=T.reduce((a,i)=>a+prices[i]/areas[i],0)/T.length
       return range(4).map(t=>{
-        let art=txt(260,23,'Chạm thẻ để chuyển nhóm',17)
-        ord.forEach(i=>{
-          const x=58+i*101,h=train(i),color=h?teal:blue,next=bits^(1<<i)
-          let card=plate(x-46,48,92,136,h?'aqua':'ice',color,7)+txt(x,63,'Căn '+ 'ABCDE'[i],17,color,700)+apart(x,103,i)
-          card+=txt(x,145,areas[i]+' m²',17)+txt(x,169,h||t===3?prices[i]:'? triệu',18,color)
-          card+=arrow(x,194,x,216,color)+chip(x,238,92,h?'Học':'Kiểm thử',h?teal:white,h?white:blue,16)
-          if(t===1&&h)card+=chip(x,279,88,fmt(prices[i]/areas[i])+'/m²',ink)
-          if(t>=2&&!h)card+=chip(x,279,93,(t===2?'≈ ':'Δ ')+fmt(Math.round(t===2?w*areas[i]:Math.abs(w*areas[i]-prices[i]))),t===3?red:ink)
-          art+=next===31||next===0?card:pick('mask'+group,next,card)
-        })
-        if(!t)art+=txt(260,277,'Giá bán tính theo triệu đồng',17,muted)
         const msgs=['Kéo căn hộ để đổi nhóm. Mỗi nhóm cần ít nhất một căn. Giá kiểm thử được che khi học.','Chia giá cho diện tích từng căn học. Đơn giá trung bình là '+fmt(+w.toFixed(2))+' triệu đồng/m².','Lấy đơn giá đã học nhân với diện tích từng căn kiểm thử. Kết quả làm tròn đến triệu đồng.','Mở nhãn kiểm thử. Δ là độ lệch tuyệt đối giữa giá dự đoán và giá thật, làm tròn đến triệu đồng.']
-        return {...frame(t,msgs[t],art,'Học · '+T.length,'Kiểm thử · '+K.length,...(t?['w ≈ '+fmt(+w.toFixed(2))]:[])),state:{areas,prices,bits,w}}
+        return {...frame(t,msgs[t],'Học · '+T.length,'Kiểm thử · '+K.length,...(t?['w ≈ '+fmt(+w.toFixed(2))]:[])),state:{areas,prices,bits,w}}
       })
     }
-  }
-  const axes=(xs,ys,X,Y,xlabel,ylabel)=>{
-    let out=''
-    xs.forEach(v=>{out+=ln(X(v),44,X(v),261,'#7892aa66',1)+txt(X(v),281,fmt(v),16)})
-    ys.forEach(v=>{out+=ln(55,Y(v),485,Y(v),'#7892aa66',1)+txt(42,Y(v),fmt(v),16,ink,600,'end')})
-    return out+arrow(55,261,500,261,ink)+arrow(55,261,55,33,ink)+txt(26,19,ylabel,17,ink,700,'start')+txt(508,283,xlabel,17,ink,700,'end')
   }
   lessons[27]={
     alias:'linear regression',
@@ -103,20 +36,11 @@
     quiz:['Với x = 3, w = 2 và b = 1, mô hình dự đoán bao nhiêu?',['7','9','6'],0,'Nhân 2 với 3 rồi cộng 1 được 7. Giá trị thật 9 chưa tham gia phép dự đoán.'],
     params:[number('w','Hệ số w',2,0,3,.5),number('b','Độ lệch b',1,0,4)],
     sim({w,b}) {
-      const X=x=>55+95*x,Y=y=>261-13.5*y,p=3*w+b,e=9-p
+      const p=3*w+b,e=9-p
       const pts=[[.4,2],[.9,3.4],[1.5,3.9],[2,6.7],[2.5,5.4],[3,9],[3.4,7.9],[3.9,10.5],[4.25,10]]
       return range(4).map(t=>{
-        let art=axes(range(5),[0,4,8,12,16],X,Y,'x','y')+chip(258,22,204,'ŷ = '+fmt(w)+'x + '+b)
-        art+=ln(55,Y(b),X(4.45),Y(4.45*w+b),teal,4)+ln(X(3),261,X(3),Y(Math.max(p,9)),red,2,'4 5')
-        if(t===3)art+=pts.map(([x,y])=>ln(X(x),Y(y),X(x),Y(w*x+b),red,2,'4 3')).join('')
-        pts.forEach(([x,y])=>{art+=dot(X(x),Y(y),x===3?9:6,'lapis',blue)})
-        art+=chip(X(3)-63,Y(9)-19,76,'y = 9',blue)
-        if(t>0){
-          art+=ln(X(3),Y(p),X(3),Y(9),red,t>1?5:2)+circ(X(3),Y(p),10,'none',red,3)
-          art+=chip(X(3)+63,p<3?Y(p)-22:p>=9?Y(p)-22:Y(p)+11,86,'ŷ = '+fmt(p),red)
-        }
         const msgs=['Đổi w để xoay đường, đổi b để nâng hoặc hạ đường. Chấm lớn là điểm cần xét tại x = 3.','Tại x = 3, dự đoán ŷ = '+fmt(w)+' × 3 + '+b+' = '+fmt(p)+'.','Sai số e = 9 − '+fmt(p)+' = '+fmt(e)+'. '+(e>0?'Mô hình dự đoán thấp.':e<0?'Mô hình dự đoán cao.':'Đường đi qua điểm thật.'),'L = '+fac(e)+'² = '+fmt(e*e)+' cho riêng điểm x = 3. Các đoạn đỏ còn lại minh họa sai số tại điểm khác.']
-        return {...frame(t,msgs[t],art,'x = 3','y = 9',t===0?'b = '+fmt(b):t===1?'ŷ = '+fmt(p):t===2?'e = '+fmt(e):'L = '+fmt(e*e)),state:{pts}}
+        return {...frame(t,msgs[t],'x = 3','y = 9',t===0?'b = '+fmt(b):t===1?'ŷ = '+fmt(p):t===2?'e = '+fmt(e):'L = '+fmt(e*e)),state:{pts}}
       })
     }
   }
@@ -132,27 +56,12 @@
     sim({eta,start}){
       const states=[start]
       while(states.length<5&&states.at(-1)!==3)states.push(states.at(-1)-eta*2*(states.at(-1)-3))
-      const a=Math.max(3,Math.ceil(Math.abs(states.at(-1)-3))),X=w=>257+(w-3)*191/a,Y=L=>261-202*L/a**2
+      const a=Math.max(3,Math.ceil(Math.abs(states.at(-1)-3)))
       const loss=w=>(w-3)**2
-      let art=axes([3-a,3,3+a],[0,a*a],X,Y,'w','L')+path('M'+X(3-a)+',59 Q257,463 '+X(3+a)+',59',teal,4)
-      art+=chip(260,22,191,'L = (w − 3)²',ink)
       const f=[]
       function add(i,line,msg){
-        const w=states[i],q=states[i+1],x=X(w),y=Y(loss(w))
-        let s=art
-        states.slice(0,i).forEach((v,j)=>{
-          let n=states[j+1]
-          s+=ln(X(v),Y(loss(v)),X(n),Y(loss(n)),muted,2,'3 5')+circ(X(v),Y(loss(v)),5,white,muted)
-        })
-        s+=ln(x,y,x,261,red,1.5,'4 4')
-        if(line===1&&w!==3){
-          const h=.26*a,g=2*(w-3)
-          s+=ln(X(w-h),Y(loss(w)-g*h),X(w+h),Y(loss(w)+g*h),red,3)
-        }
-        if(line===2&&q!==undefined&&Math.abs(X(q)-x)>12)s+=arrow(x,y,X(q),Y(loss(q)),blue,3)
-        const prev=states[i-1]??w
-        s+=slide(dot(x,y,14,'ball','#a76316'),X(prev)-x,Y(loss(prev))-y)+chip(257,71,125,'w = '+fmt(w),ink)
-        f.push({...frame(line,msg,s,'L = '+fmt(loss(w)),'g = '+fmt(2*(w-3)),'Lần '+i),state:{w,i,q,a,states}})
+        const w=states[i],q=states[i+1]
+        f.push({...frame(line,msg,'L = '+fmt(loss(w)),'g = '+fmt(2*(w-3)),'Lần '+i),state:{w,i,q,a,states}})
       }
       add(0,0,start===3?'Đã ở đáy. Đổi w ban đầu để xem các bước cập nhật.':'Viên bi bắt đầu ở w = '+start+'. Đích là đáy đường cong tại w = 3.')
       states.forEach((w,i)=>{
@@ -178,35 +87,12 @@
     quiz:['Ba điểm gần nhất lần lượt là tròn, tam giác, tam giác. Với k = 3, chọn gì?',['Tròn','Tam giác','Hòa phiếu'],1,'Hai láng giềng mang nhãn tam giác. Mẫu gần nhất chỉ có một phiếu như hai mẫu còn lại.'],
     params:[number('k','Số láng giềng k',3,1,7,2),hidden('cell',34)],
     sim({k,cell}){
-      const x=cell%10,y=Math.floor(cell/10),X=v=>36+36*v,Y=v=>268-36*v
+      const x=cell%10,y=Math.floor(cell/10)
       const pts=[[3.48,3.48,0],[5.40,3.52,1],[4.5,1.48,1],[2.5,4.5,0],[1.5,2.5,0],[5.6,5.5,1],[2.5,1.5,0],[7.5,2.5,1],[6.5,.5,1],[1.5,5.6,0],[3.5,5.5,0],[7.5,4.5,1]].map(([u,v,t])=>({u,v,t,d:Math.hypot(u-x,v-y)})).sort((a,b)=>a.d-b.d)
-      const shape=(u,v,t)=>t?path('M'+u+','+(v-11)+'l11,19h-22Z',red,2,paint('fire')):dot(u,v,9,'lapis',blue)
-      let base='<defs><clipPath id="edu-knn"><rect x="7" y="6" width="344" height="297"/></clipPath></defs>'
-      range(9).forEach(i=>{
-        base+=ln(X(i),Y(0),X(i),Y(6),'#829aaa',1)+txt(X(i),287,i,15)
-        if(i<7)base+=ln(X(0),Y(i),X(8),Y(i),'#829aaa',1)+txt(19,Y(i),i,15)
-      })
-      base+=arrow(X(0),Y(0),344,Y(0))+arrow(X(0),Y(0),X(0),27)+txt(50,24,'y')+txt(343,286,'x')
       return range(4).map(t=>{
         const near=pts.slice(0,k),B=near.filter(o=>o.t).length,A=k-B
-        let art=base+'<g clip-path="url(#edu-knn)">'
-        if(t>=2)art+=circ(X(x),Y(y),near.at(-1).d*36,'#eeb94830',gold,2)
-        pts.forEach((o,i)=>{
-          if(t<2||i<k)art+=ln(X(x),Y(y),X(o.u),Y(o.v),t<2?'#596e8790':ink,t<2?1:2,'5 4')
-        })
-        pts.forEach(({u,v,t:m},i)=>{
-          if(t>=2&&i<k)art+=circ(X(u),Y(v),15,'none',gold,3)
-          art+=shape(X(u),Y(v),m)
-        })
-        if(t===1)art+=ln(X(x),Y(y),X(near[0].u),Y(near[0].v),red,3)+circ(X(near[0].u),Y(near[0].v),14,'none',gold,3)
-        art+=circ(X(x),Y(y),12,'#ffdf8b',ink,2)+(t===3?shape(X(x),Y(y),A>B?0:1):txt(X(x),Y(y),'?',18))+'</g>'
-        for(let i=1;i<8;i++)for(let j=1;j<6;j++)art+=pick('cell',j*10+i,rect(X(i)-18,Y(j)-18,36,36,'transparent','none',0))
-        art+=plate(358,21,149,264,'sky',muted)+txt(432,48,'Bỏ phiếu',19)+chip(432,86,126,'k = '+k,ink)
-        art+=shape(378,126,0)+txt(403,126,'Tròn',16,ink,600,'start')+txt(490,126,t>=2?A:'–',19,blue)
-        art+=shape(378,164,1)+txt(397,164,'Tam giác',16,ink,600,'start')+txt(490,164,t>=2?B:'–',19,red)
-        art+=ln(373,192,490,192,muted,1)+txt(432,216,t===1?'Gần nhất':'Kết quả',16)+chip(432,252,128,t===3?(A>B?'Tròn':'Tam giác'):t===1?'d ≈ '+fmt(+near[0].d.toFixed(2)):'?',t===3?(A>B?blue:red):muted)
         const msg=['Kéo viên vàng đến một giao điểm trong lưới. Hai trục có cùng tỉ lệ.','Mẫu gần nhất cách điểm mới khoảng '+fmt(+near[0].d.toFixed(2))+' đơn vị, thuộc nhóm '+(near[0].t?'tam giác.':'tròn.'),'Độ dài đoạn vàng xa nhất xấp xỉ '+fmt(+near[k-1].d.toFixed(2))+'. Đế vàng đánh dấu '+k+' mẫu được chọn.','Nhóm '+(A>B?'tròn':'tam giác')+' thắng '+Math.max(A,B)+'–'+Math.min(A,B)+'. Đổi k và thử lại.']
-        return {...frame(t,msg[t],art,'Điểm ('+x+', '+y+')','k = '+k,'12 mẫu'),state:{pts,x,y,A,B}}
+        return {...frame(t,msg[t],'Điểm ('+x+', '+y+')','k = '+k,'12 mẫu'),state:{pts,x,y,A,B}}
       })
     }
   }
@@ -221,23 +107,10 @@
     params:[number('m','Độ phức tạp tối đa',8,2,8),choice('noise','Nhiễu',['Thấp','Cao'])],
     sim({m,noise}){
       const tr=noise?[43,35,24,15,10,7,4,1]:[37,27,18,12,8,6,4,2],va=noise?[45,37,31,29,31,36,41,46]:[39,29,21,16,14,16,19,24]
-      const X=v=>62+(v-1)*59,Y=v=>261-4.25*v
-      let base=axes(range(8).map(i=>i+1),[0,10,20,30,40,50],X,Y,'m','Lỗi (%)')
-      base+=chip(222,23,164,'Huấn luyện',teal)+chip(406,23,151,'Xác thực',red)
       const f=[]
       function draw(i,line,msg){
         const b=va.indexOf(Math.min(...va.slice(0,i+1)))
-        let art=base+ln(X(i+1),48,X(i+1),261,muted,1.5,'5 4')
-        if(line===3)art+=rect(X(b+1)-16,49,32,212,'#f4bd4d4a',gold)
-        for(const a of [tr,va]){
-          const c=a===tr?teal:red
-          a.forEach((v,j)=>{
-            if(j)art+=ln(X(j),Y(a[j-1]),X(j+1),Y(v),j>i?c+'55':c,j>i?2:3,a===tr?'':'6 4')
-            art+=circ(X(j+1),Y(v),j===i?7:5,a===tr?(j<=i?c:c+'55'):white,j>i?c+'55':c,2.4)
-          })
-        }
-        if(line===3)art+=chip(X(b+1),va[b]>30?217:78,97,'✓ m = '+(b+1),ink)
-        f.push({...frame(line,msg,art,'m = '+(i+1),'Học '+tr[i]+'%','Xác thực '+va[i]+'%'),state:{tr,va,i,b}})
+        f.push({...frame(line,msg,'m = '+(i+1),'Học '+tr[i]+'%','Xác thực '+va[i]+'%'),state:{tr,va,i,b}})
       }
       draw(0,0,'Cột xanh là lỗi học, cột đỏ là lỗi xác thực. Cột xám thuộc những mức chưa xét.')
       for(let i=1;i<m;i++){
@@ -251,16 +124,6 @@
   }
 
 
-  const node=(x,y,r,v,on=false,color='ice',sz=23)=>{
-    const stroke=on?'#a76b20':ink
-    return circ(x+1,y+5,r+4,'#35425340')+circ(x,y+3,r+3,ink,ink)+circ(x,y,r+3,paint('slate'),ink)+circ(x,y,r-2,paint(on?'yellow':color),stroke,2)+path('M'+(x-r+5)+','+y+' A'+(r-5)+','+(r-5)+' 0 0 1 '+(x+r-5)+','+y,'#ffffffba',2)+txt(x,y,v,sz,ink,700)
-  }
-  const wire=(x,y,X,Y,on=false,v=1)=>{
-    const w=2+Math.abs(v)*1.6,c=on?gold:v<0?red:teal
-    return ln(x,y,X,Y,'#2b425b',w+2)+ln(x,y,X,Y,c,w)+ln(x,y-1,X,Y-1,'#fffdfa88',1.4)+ (on?pulse(x,y,X,Y):'')
-  }
-  const nextVal=(v,lo=0,hi=5)=>v===hi?lo:v+1
-  const labelNode=(x,y,v,l,on,c='ice')=>node(x,y,33,v,on,c)+txt(x,y+56,l,17)
   lessons[31]={
     alias:'neuron, affine, perceptron',
     title:'Nơ-ron và tổng có trọng số',
@@ -273,14 +136,8 @@
     sim({w1,w2,x1,x2,b}){
       const a=x1*w1,c=x2*w2,z=a+c+b
       return range(4).map(t=>{
-        let art=wire(64,76,290,164,t===0,w1)+wire(64,227,290,164,t===1,w2)+wire(290,53,290,164,t===2)+arrow(329,164,406,164,t===3?teal:ink,4)
-        art+=tag(162,63,119,'w₁ = '+sig(w1),t===0)+tag(162,249,115,'w₂ = '+sig(w2),t===1)
-        art+=pick('x1',nextVal(x1),labelNode(64,76,x1,'x₁',t===0))+pick('x2',nextVal(x2),labelNode(64,227,x2,'x₂',t===1))
-        art+=pick('b',nextVal(b,-2,2),node(290,53,31,sig(b),t===2,'peach'))+txt(345,53,'b',20)
-        art+=node(290,164,39,'Σ',t===2,'aqua',32)+node(450,164,37,t===3?fmt(z):'?',t===3,'aqua')+txt(450,221,'Tổng z')
-        art+=chip(292,265,136,t===0?'p₁ = '+fmt(a):t===1?'p₂ = '+fmt(c):'z = '+fmt(z),ink)
         const msg=['Chạm x₁, x₂ hoặc b để đổi số. Nhánh trên cho '+x1+' × '+fac(w1)+' = '+fmt(a)+'.','Nhánh dưới cho '+x2+' × '+fac(w2)+' = '+fmt(c)+'. '+(w2===0?'Trọng số 0 loại bỏ ảnh hưởng của đầu vào.':''),'Cộng cả hai nhánh và độ lệch. '+fmt(a)+' + '+fac(c)+' + '+fac(b)+' = '+fmt(z)+'.','Nơ-ron chuyển tổng z = '+fmt(z)+' đến hàm kích hoạt.']
-        return frame(t,msg[t],art,'p₁ = '+fmt(a),'p₂ = '+fmt(c),'b = '+fmt(b),...(t>=2?['z = '+fmt(z)]:[]))
+        return frame(t,msg[t],'p₁ = '+fmt(a),'p₂ = '+fmt(c),'b = '+fmt(b),...(t>=2?['z = '+fmt(z)]:[]))
       })
     }
   }
@@ -295,21 +152,10 @@
     quiz:['Nếu z = −2 thì ReLU(z) bằng bao nhiêu?',['−2','0','2'],1,'Giá trị lớn hơn giữa 0 và −2 là 0. ReLU không lấy trị tuyệt đối.'],
     params:[number('z','Đầu vào z',-2,-4,4)],
     sim({z}){
-      const a=relu(z),X=v=>173+34*v,Y=v=>221-40*v
+      const a=relu(z)
       return [0,z<=0?1:2,3].map((line,t)=>{
-        let art=chip(174,26,222,'a = max(0, z)',ink)
-        for(let i=-4;i<=4;i++){
-          art+=ln(X(i),60,X(i),221,'#7f9bab88',1)+txt(X(i),243,fmt(i),16)
-          if(i>0)art+=ln(37,Y(i),309,Y(i),'#7f9bab88',1)+txt(155,Y(i),i,16)
-        }
-        art+=arrow(21,221,337,221)+arrow(X(0),232,X(0),42)+txt(333,240,'z')+txt(191,52,'a')
-        art+=path('M37,221H173L309,61',teal,4)+ln(X(z),221,X(z),Y(a),red,2,'5 4')+ln(X(z),Y(a),173,Y(a),red,2,'5 4')
-        art+=dot(X(z),Y(a),11,'ball',red)
-        range(9).forEach(i=>{art+=pick('z',i-4,rect(X(i-4)-16,54,32,202,'transparent','none',0))})
-        art+=wire(431,57,431,247,t===1)+node(431,57,32,fmt(z),!t)+plate(374,128,114,44,'sky',ink)+txt(431,150,'ReLU',18)+node(431,247,33,t===2?a:'?',t===2,'aqua')
-        art+=chip(172,280,194,'z = '+fmt(z)+'   →   a = '+(t===2?a:'?'),ink)
         const msg=['Chạm một phím số để chọn z. Viên bi đánh dấu điểm trên đường ReLU.',z>0?'z dương, giữ nguyên giá trị. Điểm nằm trên nhánh đi lên.':z===0?'Hai nhánh gặp nhau tại gốc. Cả hai cách đều cho 0.':'z âm nên 0 lớn hơn z. Nhánh bên trái nằm ngang.','ReLU('+fmt(z)+') = '+a+'. Đổi dấu đầu vào rồi quan sát nhánh còn lại.']
-        return frame(line,msg[t],art,'z = '+fmt(z),'a = '+(t===2?a:'?'))
+        return frame(line,msg[t],'z = '+fmt(z),'a = '+(t===2?a:'?'))
       })
     }
   }
@@ -325,13 +171,8 @@
     sim({x}){
       const a=relu(x-1),b=relu(3-x)
       return range(4).map(t=>{
-        let art=txt(62,27,'Đầu vào')+txt(260,27,'Lớp ẩn')+txt(455,27,'Đầu ra')
-        art+=wire(63,158,260,96,t===1)+wire(63,158,260,222,t===2,-1)+wire(260,96,454,158,t===3)+wire(260,222,454,158,t===3)
-        art+=tag(135,85,110,'x − 1',t===1)+tag(135,232,110,'3 − x',t===2)+tag(367,85,76,'× 1')+tag(367,232,76,'× 1')
-        art+=labelNode(63,158,fmt(x),'x',t===0)+node(260,96,32,t>0?a:'?',t===1,'aqua')+node(260,222,32,t>1?b:'?',t===2,'aqua')+labelNode(454,158,t===3?a+b:'Σ','ŷ',t===3,'peach')
-        art+=chip(260,159,123,'ReLU',ink)+txt(260,281,'ŷ = '+(t>0?a:'?')+' + '+(t>1?b:'?')+' = '+(t===3?a+b:'?'),19)
         const msg=['Tín hiệu x = '+fmt(x)+' tách thành hai nhánh. Mỗi nhánh có trọng số và độ lệch riêng.','Nhánh trên tính ReLU('+fmt(x-1)+') = '+a+'.','Nhánh dưới tính ReLU('+fmt(3-x)+') = '+b+'.','Nút đầu ra cộng '+a+' + '+b+' = '+(a+b)+'. Thử x nằm ngoài đoạn từ 1 đến 3.']
-        return frame(t,msg[t],art,'x = '+fmt(x),'h₁ = '+(t>0?a:'?'),'h₂ = '+(t>1?b:'?'),...(t===3?['ŷ = '+(a+b)]:[]))
+        return frame(t,msg[t],'x = '+fmt(x),'h₁ = '+(t>0?a:'?'),'h₂ = '+(t>1?b:'?'),...(t===3?['ŷ = '+(a+b)]:[]))
       })
     }
   }
@@ -349,20 +190,8 @@
     sim({x,w}){
       const p=x*w,e=p-3,g=2*e*x,n=w-.1*g,L=e*e,L2=(x*n-3)**2
       return range(5).map(t=>{
-        let art=chip(260,25,216,'Lan truyền xuôi',teal)
-        art+=arrow(109,92,216,92,teal,4)+arrow(300,92,404,92,teal,4)
-        if(t<2)art+=t?pulse(300,92,404,92):pulse(109,92,216,92)
-        art+=txt(160,68,'× '+x,18,teal)+txt(352,68,'(ŷ − 3)²',18,teal)
-        art+=labelNode(67,92,fmt(w),'w',t===4)+labelNode(260,92,fmt(p),'ŷ',t===0,'aqua')+labelNode(448,92,t?fmt(L):'?', 'L',t===1,'peach')
-        art+=path('M448 165 V193 Q448 205 435 205 H407',red,3)
-        art+=arrow(410,205,276,205,t>=2?red:muted,3)+arrow(244,205,77,205,t>=3?red:muted,3)
-        if(t===2)art+=pulse(410,205,276,205)
-        if(t===3)art+=pulse(244,205,77,205)
-        art+=txt(353,180,'× 2(ŷ − 3)',17,red)+txt(156,180,'× x',17,red)+circ(260,205,7,red)
-        art+=tag(353,231,109,t>=2?fmt(2*e):'?',t===2)+tag(156,231,127,t>=3?'g = '+fmt(g):'g = ?',t===3)
-        art+=chip(260,278,288,t===4?'w mới = '+fmt(n)+'   ·   L mới = '+fmt(L2):'Lan truyền ngược',t===4?ink:red)
         const msgs=['Chạy xuôi. Nhân trọng số với đầu vào để được ŷ = '+fmt(w)+' × '+x+' = '+fmt(p)+'.','Mất mát L = ('+fmt(p)+' − 3)² = '+fmt(L)+'.','Đi ngược qua phép bình phương. dL/dŷ = 2 × '+fac(e)+' = '+fmt(2*e)+'.','Nhân với dŷ/dw = x. Ta có g = '+fmt(2*e)+' × '+x+' = '+fmt(g)+'.','Cập nhật w = '+fmt(w)+' − 0,1 × '+fac(g)+' = '+fmt(n)+'. '+(!x?'x bằng 0 nên đổi w cũng không làm ŷ đổi.':g?'Mất mát giảm sau một bước.':'Dự đoán đã đúng.')]
-        return frame(t,msgs[t],art,'x = '+x,'y = 3','w = '+fmt(t<4?w:n))
+        return frame(t,msgs[t],'x = '+x,'y = 3','w = '+fmt(t<4?w:n))
       })
     }
   }
@@ -382,28 +211,9 @@
       const sum=a=>a.reduce((s,v)=>s+v,0)
       const F=range(9).map(k=>sum(patch(k))),S=sum(F.slice(0,3))
       function render(k,phase){
-        let art=txt(103,28,'Ảnh 5 × 5')+txt(280,28,'Bộ lọc')+txt(439,28,'Đặc trưng')
         const [r,c]=[Math.floor(k/3),k%3],done=phase>=3
-        img.forEach((v,i)=>{
-          const x=15+i%5*35,y=51+Math.floor(i/5)*35
-          art+=pick('flips'+digit,flips^(1<<i),rect(x,y,33,33,v?paint('slate'):white,'#728595',3)+txt(x+16.5,y+16.5,v,17,v?white:muted,600))
-        })
-        if(!done){
-          const box=rect(13+c*35,49+r*35,107,107,'#ffcf4428','#c37d12',5,4)+rect(13+c*35,49+r*35,107,37,'#eca92535','#ffdf70',4,3)
-          art+='<g pointer-events="none">'+(phase===1&&k?slide(box,c?-35:70,c?0:-35):box)+'</g>'
-        }
-        range(9).forEach(i=>{
-          const x=i%3*37,y=83+Math.floor(i/3)*37,a=i<3,active=i===k&&!done,seen=done||i<k||active&&phase===2
-          art+=rect(225+x,y,35,35,a?paint('yellow'):paint('sky'),a?'#986116':muted,4)+txt(242+x,y+17,a?1:0,18,a?ink:muted)
-          art+=rect(385+x,y,35,35,active?paint('yellow'):done&&a?paint('aqua'):seen?paint('ice'):white,active?gold:muted,4)
-          art+=txt(402+x,y+17,seen?F[i]:active?'?':'·',19)
-        })
-        art+=txt(207,139,'×',23)+arrow(343,139,376,139,ink,3)
-        art+=txt(280,216,'Dịch 1 ô',16,muted)+txt(440,216,'3 × 3',16,muted)
-        const calc=phase===0?'?':patch(k).join(' + ')+' = '+(phase===2?F[k]:'?')
-        art+=chip(260,268,465,done?'S = '+F.slice(0,3).join(' + ')+' = '+S+(phase===4?'    →    Số '+(S>6?'7':'1'):''):'F['+r+', '+c+'] = '+calc,done?teal:ink)
         const msgs=['Chạm ô để sửa ảnh. Cửa sổ vàng chọn vùng đầu tiên. Bộ lọc chỉ giữ hàng trên cùng.','Nhân ba ô hàng trên với 1 và sáu ô còn lại với 0.','Ghi '+F[k]+' vào ô ['+r+', '+c+'] của bản đồ đặc trưng.','Tầng phân loại cộng ba ô đầu bản đồ. S = '+S+'.','S '+(S>6?'lớn hơn 6 nên chọn 7.':'không vượt 6 nên chọn 1.')+' Đây là quy tắc đặt tay, chỉ minh họa hai lớp.']
-        return {...frame(phase,msgs[phase],art,'Vùng '+(k+1)+'/9',done?'S = '+S:'Hàng '+r+' · Cột '+c),state:{img,F,k,S,phase}}
+        return {...frame(phase,msgs[phase],'Vùng '+(k+1)+'/9',done?'S = '+S:'Hàng '+r+' · Cột '+c),state:{img,F,k,S,phase}}
       }
       const f=[render(0,0)]
       for(let k=0;k<9;k++)f.push(render(k,1),render(k,2))
@@ -468,20 +278,7 @@
 
 
   const approx=v=>fmt(+v.toFixed(3))
-  // A compact calculation trail is available in diagram mode on older devices.
-  function trail(line,msg,state,stats,labels,values,active=line){
-    const dx=492/labels.length
-    let art=chip(260,34,356,'Các đại lượng trong phép tính')
-    labels.forEach((label,i)=>{
-      const x=14+dx*(i+.5),on=i===active,v=values[i]
-      if(i)art+=arrow(x-dx+39,148,x-39,148,teal,3)
-      art+=node(x,148,36,v===null?'?':approx(v),on,'ice',17)
-      art+=txt(x,87,label,17,ink)
-      art+=txt(x,212,'Bước '+(i+1),16,on?red:muted)
-    })
-    art+=chip(260,267,467,stats.join('    •    '),teal)
-    return {...frame(line,msg,art,...stats),state}
-  }
+  const trail=(line,msg,state,stats)=>({line,msg,stats,state})
   lessons[44]={
     alias:'Adam, adaptive moments',
     title:'Tối ưu bằng Adam',
@@ -502,7 +299,7 @@
         const msgs=['Lần '+t+'. Tại w ≈ '+approx(w)+', gradient g ≈ '+approx(g)+'.','Mômen thứ nhất m ≈ '+fmt(m)+'. Các gradient gần đây có trọng số lớn hơn.','Mômen thứ hai v ≈ '+fmt(v)+'. Dấu âm biến mất khi bình phương gradient.','Hiệu chỉnh độ chệch. m̂ ≈ '+approx(mh)+' và v̂ ≈ '+approx(vh)+'.','Dịch trọng số khoảng '+approx(next-w)+'. Khi đó w ≈ '+approx(next)+' và L ≈ '+approx((next-3)**2)+'.']
         msgs.forEach((s,j)=>{
           const a=j>=1?m:oldM,b=j>=2?v:oldV
-          out.push(trail(j,s,{t,w,g,m:a,v:b,mh,vh,next},['t = '+t,'w ≈ '+approx(j===4?next:w),'g ≈ '+approx(g)],['g','m','v','m̂','w mới'],[g,a,b,j>=3?mh:null,j===4?next:null]))
+          out.push(trail(j,s,{t,w,g,m:a,v:b,mh,vh,next},['t = '+t,'w ≈ '+approx(j===4?next:w),'g ≈ '+approx(g)]))
         })
         w=next
       }
@@ -522,7 +319,7 @@
       const u=[[.82,.16,.62,.38],[.26,.93,.07,.78],[.11,.37,.46,.65]][seed],q=1-p
       const h=[1,2,3,4],mask=u.map(v=>+(v>=p)),a=h.map((v,i)=>v*mask[i]/q),sum=a.reduce((s,v)=>s+v,0)
       const msgs=['Bốn nhánh truyền các giá trị 1, 2, 3 và 4. Xác suất giữ là '+fmt(q)+'.','Giữ các nhánh có số ngẫu nhiên từ p trở lên. Mặt nạ là ['+mask.join(', ')+'].','Chia mỗi kích hoạt còn lại cho '+fmt(q)+'. Nhánh bị tắt chỉ truyền 0.','Tổng lúc học với mặt nạ này xấp xỉ '+approx(sum)+'.','Khi suy luận, bật lại cả bốn nhánh. Tổng bằng 10, không cần chia cho q.']
-      return msgs.map((s,j)=>trail(j,s,{h,a,mask,u,sum},['p = '+fmt(p),'q = '+fmt(q),j===4?'Học '+fmt(sum)+' · Suy luận 10':'Học'],['h₁','h₂','h₃','h₄','Tổng'],[...(j===0||j===4?h:j===1?mask:a),j<3?null:j===3?sum:10],j<3?-1:4))
+      return msgs.map((s,j)=>trail(j,s,{h,a,mask,u,sum},['p = '+fmt(p),'q = '+fmt(q),j===4?'Học '+fmt(sum)+' · Suy luận 10':'Học']))
     }
   }
   lessons[46]={
@@ -540,7 +337,7 @@
       candidates.forEach((a,i)=>{
         const u=forget*prev,v=.5*a,c=u+v,h=.8*Math.tanh(c)
         const msgs=['Bước '+(i+1)+'. Giữ '+fmt(forget)+' × '+fmt(prev)+' = '+fmt(u)+' từ bộ nhớ trước.','Cổng vào cho ghi 0,5 × '+fac(a)+' = '+fmt(v)+'.','Kết hợp hai luồng để được c = '+fmt(u)+' + '+fac(v)+' = '+fmt(c)+'.','Qua cổng ra, h = 0,8 × tanh('+fmt(c)+') ≈ '+approx(h)+'.']
-        msgs.forEach((s,j)=>out.push(trail(j,s,{prev,a,u,v,c,h,i,candidates},['t = '+(i+1),'f = '+fmt(forget),j===3?'h ≈ '+approx(h):'o = 0,8'],['Giữ','Ghi','c mới','h'],[u,j>=1?v:null,j>=2?c:null,j===3?h:null])))
+        msgs.forEach((s,j)=>out.push(trail(j,s,{prev,a,u,v,c,h,i,candidates},['t = '+(i+1),'f = '+fmt(forget),j===3?'h ≈ '+approx(h):'o = 0,8'])))
         prev=c
       })
       return out
@@ -558,7 +355,7 @@
     sim({r,mask}){
       const s=[r/Math.SQRT2,0,-r/Math.SQRT2],v=[1,2,4],e=s.map((x,i)=>mask&&i===2?0:Math.exp(x)),sum=e.reduce((a,b)=>a+b),a=e.map(x=>x/sum),z=v.reduce((t,x,i)=>t+x*a[i],0)
       const msgs=['Truy vấn q = ['+fmt(r)+', 0]. Tích vô hướng chia √2 cho điểm ['+s.map(approx).join(' • ')+'].',mask?'Đang ở vị trí 2 nên phải che vị trí 3. Điểm bị che tương ứng với −∞.':'Chế độ mở cho phép cả ba vị trí đóng góp.','Softmax tạo trọng số ['+a.map(approx).join(' • ')+']. Tổng bằng 1 trước khi làm tròn.','Nhân trọng số với 1, 2, 4 và cộng lại. z ≈ '+approx(z)+'.']
-      return msgs.map((msg,j)=>trail(j,msg,{s,v,a,z},['r = '+fmt(r),j===3?'z ≈ '+approx(z):'d = 2',mask?'Nhân quả':'Mở'],['Vị trí 1','Vị trí 2','Vị trí 3','z'],[...(j<2?s.map((x,i)=>j&&mask&&i===2?null:x):a),j===3?z:null],j<3?-1:3))
+      return msgs.map((msg,j)=>trail(j,msg,{s,v,a,z},['r = '+fmt(r),j===3?'z ≈ '+approx(z):'d = 2',mask?'Nhân quả':'Mở']))
     }
   }
   lessons[48]={
@@ -574,7 +371,7 @@
       const x=range(4).map(i=>Math.floor(p['pixels'+p.example]/10**i)%10)
       const z=p.mode?[x.reduce((a,b)=>a+b)/4]:[(x[0]+x[1])/2,(x[2]+x[3])/2],y=x.map((_,i)=>z[p.mode?0:i>>1]),loss=x.reduce((t,v,i)=>t+(v-y[i])**2,0)/4
       const msgs=['Bốn cột đầu vào biểu diễn mức xám từ 0 đến 8.','Nén bốn mức thành mã ['+z.map(fmt).join(' • ')+'].','Giải mã bằng cách chép giá trị chung cho từng thành viên trong nhóm.','MSE = '+fmt(loss)+'. '+(loss?'Hai mức khác nhau trong một nhóm không thể cùng bằng trung bình.':'Các điểm trong mỗi nhóm giống nhau nên tái tạo chính xác.')]
-      return msgs.map((msg,j)=>trail(j,msg,{x,z,y,loss},['Đầu vào 4','Mã '+z.length,j===3?'MSE '+approx(loss):'Đầu ra 4'],['Ô 1','Ô 2','Ô 3','Ô 4','MSE'],[...(j>=2?y:x),j===3?loss:null],j<3?-1:4))
+      return msgs.map((msg,j)=>trail(j,msg,{x,z,y,loss},['Đầu vào 4','Mã '+z.length,j===3?'MSE '+approx(loss):'Đầu ra 4']))
     }
   }
 })();

@@ -7,7 +7,7 @@ const seq=n=>Array.from({length:n},(_,i)=>i)
 const fmt=n=>String(+n.toFixed(3)).replace('.',',')
 const F=(line,msg,stats,state)=>({line,msg,stats,state})
 const tag=(d,x,y,z,t,c=ink,g,h=.47)=>d.tag(x,y,z,t,h,c===ink?paper:ink,c,g)
-const jump=(d,i)=>({name:'Xem bước '+(i+1),click:()=>d.jump(i)})
+const jump=sceneStep
 const cycle=(d,field,value)=>({name:'Đổi '+field.label,click:()=>d.set(field.name,(value+1)%field.options.length,true)})
 function lab(id,title,alias,intro,steps,code,formula,theory,worked,quiz,params,trial,sim,model){
  const detail=[...theory,...worked.map((s,i)=>'Bước '+(i+1)+'. '+s)].join('\n')

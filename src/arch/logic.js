@@ -195,7 +195,7 @@ lab(445,'Thời gian thiết lập và giữ','setup hold slack clock skew path 
   const min=2+delay,slack=period-min,f=1000/min
   return walk({min,slack,f},['Tối thiểu 1 + '+delay+' + 1 = '+min+' ns.','Dư setup = '+period+' − '+min+' = '+slack+' ns.','Đường nhanh nhất còn dư hold 1 − 0,8 = 0,2 ns.',slack<0?'Vi phạm setup. Tăng chu kỳ ít nhất '+-slack+' ns.':'Đạt cả hai điều kiện thời gian.'],()=>['Dư '+slack+' ns','f tối đa '+fmt(f,1)+' MHz'])
  },
- ({tip,box,group,label,edit,tile,go},{delay,period},k,{slack,min})=>{
+ ({tip,box,group,label,edit,tile,go,cycle},{delay,period},k,{slack,min})=>{
   tip('Kéo cọc đồng hồ sang trái hoặc phải để chỉnh chu kỳ T.')
   let x=-5
   for(const [i,w] of [1,delay,1].entries()){
@@ -203,7 +203,7 @@ lab(445,'Thời gian thiết lập và giữ','setup hold slack clock skew path 
    label(x+w*.35,.97,-1.5,w,.43,cream)
    x+=w*.7
   }
-  const g=group(-5+period*.7,0,-1.55,{name:'Đổi chu kỳ',drop:x=>edit('period',(x+5)/.7)})
+  const g=group(-5+period*.7,0,-1.55,{name:'Đổi chu kỳ',click:cycle('period'),drop:x=>edit('period',(x+5)/.7)})
   box(0,.97,0,.12,1.94,1.83,slack<0?red:gold,g)
   label(0,2,0,'T '+period,.43,gold,g)
   tile(-2.7,.6,4.6,'Cần '+min+' ns',blue,go(0))

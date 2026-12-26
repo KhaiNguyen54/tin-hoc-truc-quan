@@ -28,7 +28,7 @@ function rail(d,p,key,low,high,caption){
  const x=-4.6+9.2*(p[key]-low)/(high-low)
  d.box(0,.16,2.1,10,.26,.68,navy);d.box(0,.308,2.1,9.3,.05,.08,ice)
  for(let j=0;j<=10;j++)d.box(-4.6+j*.92,.31,2.24,.035,.05,.14,white)
- const g=d.group(x,.47,2.1,{name:caption,id:key,plane:'xy',drop:v=>d.set(key,low+(v+4.6)*(high-low)/9.2,true)})
+ const g=d.group(x,.47,2.1,{name:'Đổi '+caption,id:key,plane:'xy',click:cycleParameter(d,p,key),drop:v=>d.set(key,low+(v+4.6)*(high-low)/9.2,true)})
  d.cyl(0,0,0,.32,.25,gold,g);d.cyl(0,.145,0,.14,.05,white,g)
  tag(d,0,-.58,.78,caption+' '+fmt(p[key]),white,g,.435)
 }
@@ -217,7 +217,7 @@ function descent(d,p,k,{state:s}){
  for(const z of [-1.8,-.45,.9])graph(d,range(43).map(j=>pt(j/7-1,z)),z===-.45?mint:ice,.048)
  for(const w of [-1,0,1,2,3,4,5])d.line(pt(w,-1.8),pt(w,.9),.036,ice)
  tag(d,0,.17,1.55,'w* = 2')
- const start=d.group(...pt(p.start,1),{name:'Điểm khởi tạo',plane:'xy',drop:x=>d.set('start',2+x/1.7,true)})
+ const start=d.group(...pt(p.start,1),{name:'Đổi điểm khởi tạo',plane:'xy',click:cycleParameter(d,p,'start'),drop:x=>d.set('start',2+x/1.7,true)})
  d.ball(0,0,0,.28,gold,start)
  const pos=s.path.map((w,i)=>pt(w,-1.65+.32*i))
  graph(d,pos,red,.056)
@@ -306,13 +306,15 @@ lab(172,'Cắt theo chuẩn gradient','gradient norm clipping exploding gradient
  const r=Math.hypot(x,y),s=r?min(1,c/r):1,g=[s*x,s*y]
  return ['Điểm vàng biểu diễn g = '+vec([x,y])+'.','r = √('+fmt(x*x)+' + '+fmt(y*y)+') ≈ '+fmt(r)+'.',r?'Hệ số min(1, '+fmt(c)+' / '+fmt(r)+') ≈ '+fmt(s)+'.':'Chuẩn bằng 0 nên giữ s = 1.','g′ = '+vec(g)+'. Độ dài mới ≈ '+fmt(r*s)+'.'].map((msg,i)=>frame(i,msg,['r '+fmt(r),'c '+fmt(c),...(i>=2?['s '+fmt(s)]:[])],{g,r,s}))
  },(d,p,k,{state:s})=>{
- table(d,'Kéo đầu vàng trong mặt phẳng. Đoạn xanh là gradient sau cắt.',52,.45)
+ table(d,'Kéo hoặc chạm đầu vàng. Đoạn xanh là gradient sau cắt.',52,.45)
  const v=(x,y)=>[x*.7,.28,-y*.7]
  graph(d,range(65).map(i=>v(p.c*cos(i*PI/32),p.c*Math.sin(i*PI/32))),ice,.035)
  for(let a of [-1,1])d.line(v(0,0),v(4*a,0),.027,white)
  d.line(v(0,-4),v(0,4),.027,white)
  d.line(v(0,0),v(p.x,p.y),.071,red)
- const g=d.group(...v(p.x,p.y),{name:'Gradient',drop:(x,_,z)=>d.set({x:x/.7,y:-z/.7},null,true)})
+ const g=d.group(...v(p.x,p.y),{name:s.r?'Thử gradient bằng 0':'Thử gradient (3, 4)',
+  click:()=>d.set(s.r?{x:0,y:0}:{x:3,y:4},null,true),
+  drop:(x,_,z)=>d.set({x:x/.7,y:-z/.7},null,true)})
  d.ball(0,0,0,.28,gold,g)
  if(k>=2){const [x,,z]=v(...s.g);d.line([0,.49,0],[x,.49,z],.086,mint);d.cyl(x,.5,z,.18,.22,mint)}
  tag(d,-4.28,.36,-1.75,'g '+vec([p.x,p.y]),white)
@@ -465,7 +467,7 @@ lab(178,'Tối ưu chính sách PPO','proximal policy optimization clipped surro
  const fn=r=>min(r*p.a,min(1.2,max(.8,r))*p.a)
  graph(d,[0,.8,1.2,2].map(r=>xy(r,r*p.a)),red,.04)
  if(k>=2)graph(d,[0,.8,1.2,2].map(r=>xy(r,fn(r))),mint,.079)
- node(d,...xy(s.r,k===3?s.J:s.u),fmt(k===3?s.J:s.u),gold,{name:'Tỉ số',plane:'xy',drop:x=>d.set('p',(x/5+1)/2,true)})
+ node(d,...xy(s.r,k===3?s.J:s.u),fmt(k===3?s.J:s.u),gold,{name:'Đổi tỉ số',plane:'xy',click:cycleParameter(d,p,'p'),drop:x=>d.set('p',(x/5+1)/2,true)})
  tag(d,-3.48,4.32,0,'rA',white)
  })
 lab(179,'Lấy mẫu token với top-k và top-p','temperature nucleus sampling next token decoding',

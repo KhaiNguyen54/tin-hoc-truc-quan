@@ -217,7 +217,7 @@ function arrayBoard(b,p,k,s){
   else b.jump(0)
  }}))
  for(const i of range(items))b.label(xx(i,items),.26,-1,start+len*i,.38,ink)
- const g=b.group(xx(between(at,0,items-1),items),.21,-.47,{name:'Con trỏ',id:'p',drop:x=>{
+ const g=b.group(xx(between(at,0,items-1),items),.21,-.47,{name:'Đổi đầu vào bằng con trỏ',id:'p',click:b.cycle(bytes?'text':p.i===undefined?'n':'i'),drop:x=>{
   const j=between(Math.round(x*items/10.7+(items-1)/2),0,items-1)
   if(bytes)b.edit('text',j%3)
   else b.edit(p.i===undefined?'n':'i',p.i===undefined?j+1:j)

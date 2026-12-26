@@ -1,0 +1,138 @@
+{
+  "11": {
+    "title": "Đếm cả phần cuối khung",
+    "question": "Thông điệp HTTP dài 100 byte. TCP và IPv4 đều thêm 20 byte. Ethernet thêm 14 byte đầu và 4 byte kiểm tra cuối. Khung có tổng cộng bao nhiêu byte?",
+    "choices": [
+      "140 byte",
+      "154 byte",
+      "158 byte"
+    ],
+    "answer": 2,
+    "why": "100 cộng 20 bằng 120 byte ở TCP. Thêm IPv4 được 140. Cộng tiếp 14 và 4 của Ethernet, ta có khung 158 byte.",
+    "limit": "Độ dài này tính từ địa chỉ MAC đích đến hết phần kiểm tra khung. Ví dụ bỏ qua tùy chọn TCP và IPv4, thẻ VLAN, phần mở đầu vật lý và khoảng cách giữa các khung.",
+    "inputs": {
+      "verb": 1
+    },
+    "step": 3
+  },
+  "13": {
+    "title": "Hai địa chỉ khác octet thứ ba",
+    "question": "A dùng 192.168.1.10/23 và B dùng 192.168.0.20/23 trên cùng liên kết. Địa chỉ mạng của hai máy là gì?",
+    "choices": [
+      "Khác mạng, mỗi máy một /24",
+      "Cùng mạng 192.168.0.0/23",
+      "Cùng mạng 192.168.1.0/23"
+    ],
+    "answer": 1,
+    "why": "Mặt nạ /23 là 255.255.254.0. Tại octet thứ ba, 1 AND 254 bằng 0 và 0 AND 254 cũng bằng 0. Octet cuối bị xóa khi lấy tiền tố. Cả hai cùng có địa chỉ mạng 192.168.0.0.",
+    "limit": "Đổi độ dài tiền tố sang /24 để thấy hai mạng tách ra. Chỉ so ba octet đầu sẽ bỏ qua độ dài tiền tố thực tế.",
+    "inputs": {
+      "n": 23,
+      "b": 0
+    },
+    "step": 3
+  },
+  "14": {
+    "title": "Hỏi lại đúng lúc TTL hết hạn",
+    "question": "Lần đầu chưa có bản ghi. Sau khi nhận câu trả lời có TTL 30 giây, chờ đúng 30 giây rồi hỏi lại. Theo quy tắc bộ đệm của bài, tổng cộng cần tra bên ngoài mấy lần?",
+    "choices": [
+      "2 lần",
+      "1 lần",
+      "0 lần"
+    ],
+    "answer": 0,
+    "why": "Lần đầu cần tra bên ngoài để lấy bản ghi. Sau 30 giây, TTL còn 30 trừ 30 bằng 0. Bản ghi hết hạn nên lần hỏi thứ hai lại phải tra bên ngoài.",
+    "limit": "Thử chờ 29 giây để thấy còn 1 giây hiệu lực. Mô hình không áp dụng làm mới sớm hoặc trả dữ liệu cũ khi nguồn không phản hồi.",
+    "inputs": {
+      "cache": 0,
+      "wait": 30
+    },
+    "step": 8
+  },
+  "325": {
+    "title": "Dùng lại kết nối HTTPS",
+    "question": "Trình duyệt đã có kết nối HTTPS sẵn dùng. RTT là 60 ms. Máy chủ xử lý yêu cầu trong 10 ms. Theo mô hình này, từ lúc gửi yêu cầu đến byte đầu tiên mất bao lâu?",
+    "choices": [
+      "190 ms",
+      "70 ms",
+      "40 ms"
+    ],
+    "answer": 1,
+    "why": "Yêu cầu đi mất nửa RTT, tức 30 ms. Máy chủ xử lý 10 ms rồi byte đầu quay về trong 30 ms nữa. Tổng 30 cộng 10 cộng 30 bằng 70 ms.",
+    "limit": "Nếu phải mở kết nối mới theo mô hình TCP và TLS 1.3 trong bài, cần cộng thêm hai RTT. Trường hợp này đã có kết nối sẵn dùng.",
+    "inputs": {
+      "r": 60,
+      "reuse": 1
+    },
+    "step": 1
+  },
+  "336": {
+    "title": "Bit cuối đến sau bao lâu?",
+    "question": "Một gói 1 000 byte đi trên đường 12 Mb/s dài 600 km. Tín hiệu truyền với tốc độ 200 000 km/s. Bỏ qua xếp hàng và xử lý, bit cuối tới đích sau bao lâu?",
+    "choices": [
+      "Khoảng 3,667 ms",
+      "Đúng 3 ms",
+      "Khoảng 0,667 ms"
+    ],
+    "answer": 0,
+    "why": "Đổi 1 000 byte thành 8 000 bit. Chia cho 12 triệu bit mỗi giây được khoảng 0,667 ms để phát. Đi 600 km mất thêm 3 ms. Tổng khoảng 3,667 ms.",
+    "limit": "Tăng tốc độ liên kết chỉ giảm thời gian đưa các bit lên đường truyền. Cùng chiều dài và môi trường, độ trễ lan truyền vẫn giữ nguyên.",
+    "inputs": {
+      "rate": 12,
+      "km": 600
+    },
+    "step": 3
+  },
+  "345": {
+    "title": "Hai bên có hai dãy số riêng",
+    "question": "A gửi SYN với SEQ 250. B đáp bằng SYN có SEQ 750 và xác nhận dữ liệu từ A. Không kèm dữ liệu ứng dụng. Hai số ACK lần lượt do B và A gửi là gì?",
+    "choices": [
+      "250 và 750",
+      "751 và 251",
+      "251 và 751"
+    ],
+    "answer": 2,
+    "why": "SYN chiếm một vị trí trong dãy số. B đã nhận SYN 250 của A nên mong 251. A đã nhận SYN 750 của B nên mong 751 và gửi ACK cuối.",
+    "limit": "Số ACK chỉ vị trí tiếp theo mong đợi ở chiều ngược lại. Một ACK thuần túy không tự chiếm thêm vị trí trong dãy số.",
+    "inputs": {
+      "x": 250,
+      "y": 750
+    },
+    "step": 3
+  },
+  "354": {
+    "title": "Byte đầu chưa phải toàn bộ trang",
+    "question": "DNS có sẵn. Mở TCP, bắt tay TLS và nhận byte đầu, mỗi chặng dùng một RTT bằng 30 ms. Sau đó cần tải 400 kbit ở tốc độ 15 Mb/s. Tổng thời gian là bao nhiêu?",
+    "choices": [
+      "90 ms",
+      "Khoảng 26,67 ms",
+      "Khoảng 116,67 ms"
+    ],
+    "answer": 2,
+    "why": "Ba lượt đi về tốn 3 nhân 30 bằng 90 ms. Đổi 15 Mb/s thành 15 000 kbit/s. Truyền 400 kbit mất 400 chia 15 000 giây, khoảng 26,67 ms. Cộng hai phần được 116,67 ms.",
+    "limit": "Đây là một tài nguyên với tốc độ coi như cố định. Nhiều tài nguyên tải song song hoặc mất gói sẽ khiến thời gian tải cả trang khác đi.",
+    "inputs": {
+      "rtt": 30,
+      "r": 15,
+      "hit": 1
+    },
+    "step": 4
+  },
+  "536": {
+    "title": "Đã nhận 400 byte thì ACK có bằng 400?",
+    "question": "Đánh số từ byte 0. Sáu đoạn dài 100 byte, thiếu đoạn 1 và 4. Sau khi nhận đủ các đoạn còn lại, ACK tích lũy là bao nhiêu?",
+    "choices": [
+      "0",
+      "400",
+      "600"
+    ],
+    "answer": 0,
+    "why": "Đã có các byte 100 đến 299 và 400 đến 599, nhưng vẫn thiếu byte 0. SACK báo cả hai khoảng. ACK chỉ tăng lên 300 sau khi nhận bù đoạn đầu.",
+    "limit": "Bài dùng số thứ tự tương đối và bỏ qua SYN. Đầu phải của mỗi khối SACK là byte ngay sau khoảng đã nhận.",
+    "inputs": {
+      "lost": 1,
+      "second": 0
+    },
+    "step": 4
+  }
+}

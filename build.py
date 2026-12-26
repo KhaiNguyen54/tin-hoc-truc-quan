@@ -81,7 +81,7 @@ kit = ("const workshopKit=(()=>{\n"+read("arch/kit workshop/scene")
        +"\nreturn {"+primitives+"}\n})();")
 engine = read("engine")+"\n"+kit
 shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse arch/course arch/terms learningGuides pathways studyGuide course")
-app = read("app")
+app = read("reader resume progress app")
 # Restrict the lab bundle to our own local sources. Neither build loads any AI weights.
 lab_files = "python domain arrays math trees grid network paths scatter optimizer intent plan scene story downloads model cache threads study assistant ui".split()
 lab_source = read(" ".join("lab/"+name for name in lab_files))
@@ -106,6 +106,40 @@ def lesson_pack(name, files):
     return source
 blocks = {name:lesson_pack(name,files) for name,files in packs.items()}
 
+# Find the owning module for each stable ID before hashing the web assets.
+# The plain-language notes then travel with that module, outside the catalog.
+collect = ["'use strict';const lessons=[],catalog=[];", engine]
+for name,source in blocks.items():
+    collect.extend([source, "lessons.forEach(({title,alias},i)=>{catalog[i]??={title,alias,pack:'"+name+"'}})"])
+collect.append("process.stdout.write(JSON.stringify(catalog))")
+catalog = json.loads(subprocess.run(["node","-"], input="\n;\n".join(collect), text=True,
+                                    check=True, stdout=subprocess.PIPE).stdout)
+def unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate key {key} in lesson supplement")
+        result[key] = value
+    return result
+
+def add_supplements(folder, field, kind):
+    by_pack = {name: {} for name in blocks}
+    for path in sorted((src / folder).glob("*.json")):
+        for key, note in json.loads(path.read_text(), object_pairs_hook=unique_keys).items():
+            if not key.isdecimal() or str(int(key)) != key or int(key) >= len(catalog) or not catalog[int(key)]:
+                raise ValueError(f"Unknown lesson {key} in {path}")
+            pack = catalog[int(key)]["pack"]
+            if key in by_pack[pack] or not isinstance(note, kind) or not note:
+                raise ValueError(f"Duplicate or invalid {field} for lesson {key} in {path}")
+            by_pack[pack][key] = note
+    for name, notes in by_pack.items():
+        if notes:
+            data = json.dumps(notes, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+            blocks[name] += f"\n;for(const [id,note] of Object.entries({data}))lessons[id].{field}=note"
+
+add_supplements("readings", "reading", str)
+add_supplements("practice", "review", dict)
+
 # A single offline file uses the same source as the web modules.
 full = "\n;\n".join([engine, *blocks.values(), shared])
 offline = template.replace("/*fonts*/","").replace("/*css*/",style(embed))
@@ -113,19 +147,34 @@ offline = offline.replace("/*three*/",three).replace("/*lessons*/",full).replace
 Path("Mo-phong.html").write_text(offline+"\n<!-- "+licenses.replace("--","—")+" -->")
 Path("public/Mo-phong.html").write_bytes(Path("Mo-phong.html").read_bytes())
 
-# Collect actual registered IDs using Node, also used in CI for validation.
-collect = ["'use strict';const lessons=[],models=[],catalog=[];",kit]
-for name,source in blocks.items():
-    url = publish(name+".js","'use strict';\n"+source)
-    collect.extend([source, "lessons.forEach(({title,alias},i)=>{catalog[i]??={title,alias,pack:'"+url+"'}})"])
-collect.append("process.stdout.write(JSON.stringify(catalog))")
-catalog = subprocess.run(["node","-"],input="\n;\n".join(collect),text=True,
-                         check=True,stdout=subprocess.PIPE).stdout
+urls = {name:publish(name+".js","'use strict';\n"+source) for name,source in blocks.items()}
+for entry in catalog:
+    if entry:
+        entry["pack"] = urls[entry["pack"]]
+catalog = json.dumps(catalog,ensure_ascii=False,separators=(",",":"))
 core = publish("book.js","'use strict';const lessons="+catalog+";\n"+engine+"\n;\n"+shared+"\n;\n"+web_app)
 library = publish("three.js",three)
 web = template.split("<script>/*three*/")[0].replace("/*fonts*/","")
 web = web.replace("/*css*/",style(lambda f:publish(f.name,f.read_bytes())))
 web = web.replace("</head>", f'<script defer src="{library}"></script><script defer src="{core}"></script></head>')
+# A failed main script cannot render the normal retry dialog. Keep this
+# last-resort button independent of the book and the 3D engine.
+web += """<noscript><p id="noScripts">Cần bật JavaScript để mở sách và mô phỏng.</p></noscript>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ if(typeof window.openRoute==='function'&&window.onhashchange===window.openRoute)return
+ document.querySelector('.shell').inert=true
+ const tip=document.getElementById('tip')
+ tip.textContent='Chưa mở được sách. Kiểm tra kết nối rồi thử lại. '
+ const retry=document.createElement('button')
+ retry.id='retryBook'
+ retry.className='paperBtn'
+ retry.textContent='Tải lại sách'
+ retry.onclick=()=>location.reload()
+ tip.append(retry)
+ retry.focus()
+})
+</script>\n"""
 Path("public/index.html").write_text(web+'</body></html>\n<!-- '+licenses.replace("--","—")+' -->')
 
 # GitHub Pages has no custom response headers. Only the opt-in CPU page

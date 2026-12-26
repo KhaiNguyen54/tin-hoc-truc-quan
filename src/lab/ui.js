@@ -111,7 +111,7 @@ function renderFrame(){
  }
  const inspect=document.createElement('button')
  inspect.id='alInspect';inspect.textContent='Chi tiết'
- label(inspect,'Xem giá trị ở bước '+position)
+ label(inspect,'Chi tiết các giá trị ở bước '+position)
  inspect.onclick=inspectDialog
  el('Stats').append(inspect)
  el('Back').disabled=el('Start').disabled=!position
@@ -174,7 +174,7 @@ const actions={
 const host={
  get surface(){return el('Surface')},get hintText(){return el('Hint').textContent},
  id:()=>'ai-'+revision,
- stop:stopRun,jump:jumpTo,set:(k,v,keep)=>changeInputs({[k]:v},keep),
+ stop:stopRun,read:inspectDialog,jump:jumpTo,set:(k,v,keep)=>changeInputs({[k]:v},keep),
  hint:t=>put('Hint',t),render:d=>scenes[current.kind](d,current,position,actions)
 }
 function toWide(on){
@@ -317,6 +317,7 @@ function setup(){
  click('Speed',()=>{
   speed=speed===1?1.5:speed===1.5?2:speed===2?.5:1
   put('Speed',fmt(speed)+'×')
+  label(el('Speed'),el('Speed').textContent+' · Đổi tốc độ')
   if(playing){clearTimeout(tick);tick=setTimeout(advance,1350/speed)}
  })
  el('Seek').oninput=()=>{

@@ -33,6 +33,33 @@ function firstTraceChange(lesson,baseline,actual){
  }
  return actual.length<baseline.length?actual.length-1:-1
 }
+// An optional second problem. It neither replaces the opening quiz nor
+// changes the learner's inputs until they explicitly load the case.
+function reviewCase(article,task){
+ if(!task)return
+ const box=document.createElement('details')
+ box.className='reviewCase'
+ box.innerHTML='<summary>Thử sức · '+esc(task.title)+'</summary>'+
+  '<p>'+esc(task.question)+'</p><div class="reviewAnswers">'+task.choices.map(s=>
+  '<button aria-pressed="false">'+esc(s)+'</button>').join('')+'</div>'+
+  '<div class="reviewResult" role="status" aria-atomic="true"></div>'+
+  '<button class="reviewLaunch">Nạp dữ liệu và xem bước '+task.step+' '+icon('cube')+'</button>'
+ article.querySelector('.worked').after(box)
+ const choices=all('.reviewAnswers button',box)
+ choices.forEach((button,i)=>button.onclick=()=>{
+  choices.forEach(b=>b.setAttribute('aria-pressed',b===button))
+  const result=box.querySelector('.reviewResult')
+  result.innerHTML='<b>'+(i===task.answer?'Chính xác.':'Đáp án đúng là '+esc(task.choices[task.answer])+'.')+
+   '</b> '+esc(task.why)+'<p>'+esc(task.limit)+'</p>'
+ })
+ box.querySelector('.reviewLaunch').onclick=()=>{
+  panel.close()
+  values=Object.fromEntries(L.params.map(p=>[p.name,task.inputs[p.name]??p.value]))
+  inputs();calc(task.step);ping()
+  $('counter').focus({preventScroll:true})
+  if(small.matches&&!big.open)$('lab').scrollIntoView()
+ }
+}
 function study(initial=0){
  const [title,need,reading,task,solution]=curriculum[chapter]
  const projects=[archProjects,osProjects,netProjects,algoProjects,aiProjects,mlProjects,dlProjects][chapter]
@@ -44,7 +71,8 @@ function study(initial=0){
  dialog(L.title,'<div class="readingbar">'+tabs.map(s=>'<button>'+s+'</button>').join('')+'</div><article></article>','reading')
  const article=content.lastChild,buttons=all('.readingbar button')
  const paragraph=s=>'<p>'+esc(s)+'</p>'
- const formula=guided?'<div class="mathBlock">'+esc(notes.formula)+'</div>':''
+ const wording=L.reading?'<details class="formulaWords"'+(prefs.words?' open':'')+'><summary>Đọc công thức bằng lời</summary><p>'+guidedText(true)(L.reading)+'</p></details>':''
+ const formula=guided?wording+'<div class="mathBlock">'+esc(notes.formula)+'</div>':''
  function theory(){
  const paragraphs=notes?.paragraphs||L.detail.split('\n').filter(Boolean)
  article.innerHTML='<h3>'+esc(L.family||topic)+'</h3>'+paragraph(paragraphs[0])+
@@ -70,6 +98,7 @@ function study(initial=0){
  article.innerHTML='<h3>Ví dụ tính tay</h3>'+formula+(notes.lead?paragraph(notes.lead):'')+
  '<ol class="worked">'+notes.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+
  '<p class="readHint">Ví dụ này dùng số liệu cố định. Mở phần mô phỏng để tính theo dữ liệu đang chọn.</p><button class="primary">Xem các bước mô phỏng '+icon('right')+'</button>'
+ reviewCase(article,L.review)
  article.querySelector('.primary').onclick=()=>show(tabs.length-2)
  }
  function trace(){
@@ -86,7 +115,9 @@ function study(initial=0){
  else compare+='<p class="readHint">Ở dữ liệu này, các bước và chỉ số hiển thị vẫn giống mẫu ban đầu.</p>'
  }
  article.innerHTML='<h3>Dữ liệu hiện tại</h3><p>'+args.join(' · ')+'</p>'+compare+
+ '<button class="readObjects">Đọc mô hình và chọn vật thể '+icon('book')+'</button>'+
  '<p>Chọn một bước để mở mô hình tại thời điểm đó.</p>'+frames.map((f,i)=>'<button class="trace" aria-current="'+(pos===i)+'"><b>'+i+'</b><span>'+esc(f.msg)+'<code>'+esc(currentCode()[f.line]||'')+'</code><small>'+f.stats.map(esc).join(' · ')+'</small></span></button>').join('')
+ article.querySelector('.readObjects').onclick=openSceneReader
  if(chapter===0||chapter===1)addLessonComparison(article,article.querySelector('.trace').previousElementSibling)
  const openFrame=i=>{panel.close();studio.tools.jump(i);if(small.matches&&!big.open)$('lab').scrollIntoView()}
  if(first>=0)article.querySelector('.firstDiff').onclick=()=>openFrame(first)
@@ -99,6 +130,7 @@ function study(initial=0){
  else if(L.complexity&&tab===2)showCosts(article)
  else if(tab===tabs.length-1)article.innerHTML='<h3>'+esc(topic)+'</h3>'+paragraph(project)+'<details><summary>Gợi ý và tiêu chí kiểm tra</summary>'+paragraph(guide)+'</details><h4>Đọc thêm</h4>'+paragraph(reading)
  else trace()
+ if(tab===0||tab===1)linkFormulaTerms(article)
  panel.scrollTop=0
  }
  buttons.forEach((b,i)=>b.onclick=()=>show(i));show(initial)

@@ -1,0 +1,136 @@
+{
+  "26": {
+    "title": "Học đơn giá trước khi mở tập kiểm thử",
+    "question": "Ba căn dùng để học có diện tích 40, 60, 80 m² và giá lần lượt là 800, 1 080, 1 520 triệu đồng. Mô hình lấy trung bình ba đơn giá. Dự đoán giá căn kiểm thử 50 m² là bao nhiêu?",
+    "choices": [
+      "1 100 triệu",
+      "950 triệu",
+      "1 000 triệu"
+    ],
+    "answer": 1,
+    "why": "Chia từng giá cho diện tích tương ứng, ta có 20, 18 và 19 triệu đồng mỗi mét vuông. Trung bình là 19. Nhân 19 với 50 được 950 triệu đồng.",
+    "limit": "Giá thật 1 100 triệu chỉ được mở sau khi dự đoán. Nếu đưa nó vào bước học thì phép đánh giá sẽ dùng thông tin của tập kiểm thử.",
+    "inputs": {
+      "group": 1
+    },
+    "step": 3
+  },
+  "27": {
+    "title": "Bình phương sai số của một điểm",
+    "question": "Đường hồi quy có trọng số 1,5 và hệ số chặn 2. Tại x = 3, giá trị thật là 9. Mất mát bình phương của riêng điểm này bằng bao nhiêu?",
+    "choices": [
+      "−2,5",
+      "2,5",
+      "6,25"
+    ],
+    "answer": 2,
+    "why": "Dự đoán bằng 1,5 nhân 3 cộng 2, được 6,5. Theo quy ước của bài, lấy giá trị thật 9 trừ dự đoán 6,5 được 2,5. Bình phương sai số cho 6,25.",
+    "limit": "MSE của cả tập cần cộng mất mát của tất cả điểm rồi chia số điểm. Không thể suy ra nó chỉ từ một quan sát.",
+    "inputs": {
+      "w": 1.5,
+      "b": 2
+    },
+    "step": 3
+  },
+  "28": {
+    "title": "Đi qua đáy có phải phân kỳ?",
+    "question": "Lấy L = (w − 3)², bắt đầu w = 5, tốc độ học 0,75. Sau đúng hai lần hạ gradient, w bằng bao nhiêu?",
+    "choices": [
+      "3,5",
+      "2",
+      "3,125"
+    ],
+    "answer": 0,
+    "why": "Đạo hàm ban đầu là 2 nhân (5 − 3) bằng 4. Bước một cho 5 − 0,75 × 4 = 2. Ở 2, đạo hàm bằng −2. Bước hai cho 2 − 0,75 × (−2) = 3,5.",
+    "limit": "Dù đi qua đáy, khoảng cách đến 3 đã giảm từ 2 xuống 1 rồi 0,5. Với hàm bậc hai này, đổi tốc độ học lên 1,25 sẽ làm khoảng cách tăng.",
+    "inputs": {
+      "eta": 0.75,
+      "start": 5
+    },
+    "step": 6
+  },
+  "29": {
+    "title": "Thêm hai láng giềng",
+    "question": "Ba láng giềng gần nhất gồm một hình tròn và hai tam giác. Hai láng giềng tiếp theo đều là hình tròn. Với k = 5 và mỗi láng giềng một phiếu, dự đoán lớp nào?",
+    "choices": [
+      "Tam giác, 3 phiếu",
+      "Hình tròn, 3 phiếu",
+      "Hai lớp hòa"
+    ],
+    "answer": 1,
+    "why": "Nhóm tròn có 1 + 2 = 3 phiếu, nhóm tam giác có 2 phiếu. Khi k tăng từ 3 lên 5, kết quả đổi từ tam giác sang hình tròn.",
+    "limit": "Cách bỏ phiếu này cho mọi mẫu trọng số bằng nhau. Nếu dùng trọng số nghịch đảo khoảng cách, cần biết thêm khoảng cách của từng láng giềng.",
+    "inputs": {
+      "k": 5
+    },
+    "step": 3
+  },
+  "30": {
+    "title": "Chọn mô hình bằng tập nào?",
+    "question": "Thử sáu mức phức tạp. Lỗi xác thực lần lượt là 45%, 37%, 31%, 29%, 31% và 36%. Lỗi huấn luyện vẫn giảm đến mức 6. Nên giữ mức nào theo tiêu chí lỗi xác thực thấp nhất?",
+    "choices": [
+      "Mức 4",
+      "Mức 6",
+      "Mức 3"
+    ],
+    "answer": 0,
+    "why": "Giá trị nhỏ nhất của sáu lỗi là 29%, ở vị trí thứ 4. Lên mức 6, lỗi học chỉ còn 7% nhưng lỗi xác thực đã tăng thành 36%. Vì thế ta giữ mức 4.",
+    "limit": "Dùng tập kiểm thử riêng sau khi đã chốt mức. Chọn đi chọn lại theo điểm kiểm thử có thể làm điểm báo cáo lạc quan quá mức.",
+    "inputs": {
+      "m": 6,
+      "noise": 1
+    },
+    "step": 11
+  },
+  "85": {
+    "title": "Tập nào góp vào giá trị trung bình?",
+    "question": "Chia 12 mẫu thành 4 phần đều nhau. Tổng các nhãn là 159. Lượt đầu giữ riêng ba mẫu có nhãn 2, 11 và 16. Mô hình dự đoán trung bình nhãn huấn luyện sẽ trả về bao nhiêu?",
+    "choices": [
+      "13,25",
+      "9,67",
+      "Khoảng 14,44"
+    ],
+    "answer": 2,
+    "why": "Ba mẫu xác thực có tổng 2 + 11 + 16 = 29. Chín mẫu còn lại có tổng 159 − 29 = 130. Lấy 130 chia 9, ta được khoảng 14,44 cho mỗi dự đoán.",
+    "limit": "Mỗi lượt phải tính lại trung bình từ phần học tương ứng. Với chuỗi thời gian, còn cần chia theo thời gian để tránh dùng tương lai dự đoán quá khứ.",
+    "inputs": {
+      "folds": 1,
+      "reg": 1
+    },
+    "step": 2
+  },
+  "86": {
+    "title": "Phân biệt precision và recall",
+    "question": "Có 3 ca dương thật. Ở ngưỡng 50, hệ thống báo dương cả 3 ca và báo nhầm thêm 1 ca âm. Precision và recall lần lượt là bao nhiêu?",
+    "choices": [
+      "100% và 75%",
+      "75% và 100%",
+      "75% và 75%"
+    ],
+    "answer": 1,
+    "why": "Trong 4 ca được báo dương có 3 ca đúng, nên precision bằng 3 chia 4, tức 75%. Trong 3 ca dương thật, cả 3 đều được tìm thấy, nên recall bằng 100%.",
+    "limit": "Thử đổi ngưỡng và giữ nguyên điểm số để xem hai tỷ lệ thay đổi. AUC được tính từ nhiều ngưỡng, nên không chỉ dựa vào một cặp tỷ lệ này.",
+    "inputs": {
+      "cut": 50,
+      "negative": 65
+    },
+    "step": 10
+  },
+  "567": {
+    "title": "Tám mẫu có đủ cho khoảng hữu hạn?",
+    "question": "Mô hình dự báo 12. Có 8 sai số hiệu chuẩn, lớn nhất là 2. Với mức phủ 85%, quy tắc conformal trong bài cho khoảng nào?",
+    "choices": [
+      "Từ 10 đến 14",
+      "Từ 10,5 đến 13,5",
+      "Toàn bộ trục số"
+    ],
+    "answer": 0,
+    "why": "Chín nhân 0,85 bằng 7,65. Làm tròn lên được hạng 8, bán kính 2. Trừ và cộng 2 vào 12 ta được hai đầu 10 và 14.",
+    "limit": "Tăng mức phủ lên 90% đòi hạng 9 vì 9 × 0,9 = 8,1. Lấy sai số lớn nhất thay thế chỉ bảo đảm mức 8/9, xấp xỉ 88,9% trong trường hợp liên tục và hoán đổi được. Bảo đảm chung không suy ra mức phủ cho từng nhóm.",
+    "inputs": {
+      "alpha": 0.15,
+      "pred": 12
+    },
+    "step": 4
+  }
+}
