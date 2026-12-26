@@ -502,13 +502,13 @@
   },
   "212": {
     "title": "Đếm mẫu Gibbs sau khởi động",
-    "question": "Sáu lượt Gibbs kết thúc với RS là 11, 10, 10, 11, 10, 10. Loại lượt đầu để khởi động. Phân số nào dùng để ước lượng xác suất R = 1?",
-    "choices": ["5/5","6/6","4/5"],
+    "question": "Sáu lượt lấy mẫu Gibbs cho các cặp (R, S) viết gọn là 11, 10, 10, 11, 10, 10. Bỏ lượt đầu để khởi động. Trong các mẫu giữ lại, tỉ lệ có R = 1 bằng bao nhiêu?",
+    "choices": ["5/5","5/6","4/5"],
     "answer": 0,
     "solution": [
       [3,"Bỏ trạng thái 11 của lượt đầu, không đưa nó vào tử hay mẫu. Còn 6 − 1 = 5 lượt."],
-      [12,"Xét chữ số đầu của mỗi cặp. Cả 10 lẫn 11 đều biểu diễn R = 1, dù S khác nhau."],
-      [19,"Năm cặp được giữ đều có R = 1. Tỷ lệ cần ghi là 5/5 = 100%. Các lượt lặp trạng thái vẫn được tính."]
+      [12,"Đến lượt 4 đã giữ ba cặp 10, 10, 11. R là chữ số đầu nên cả ba đều có R = 1, kể cả khi S đổi từ 0 sang 1."],
+      [19,"Hai lượt cuối đều là 10. Tổng cộng 3 + 2 = 5 mẫu có R = 1 trong 5 mẫu giữ lại, tức 5/5 = 100%. Chia cho 6 sẽ tính cả lượt đã bỏ vào mẫu số."]
     ],
     "inputs": {"p":0.8},
     "step": 19

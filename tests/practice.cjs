@@ -1,5 +1,17 @@
+// Distinct spellings such as 5/5, 6/6 and 100% must not yield two valid options.
+// Keep units, identifiers, tuples and other non-scalar answers as text.
+function answerKey(s){
+ const value=s.replace('−','-').replace(',','.').replace(/ (?=\d{3}\b)/g,'')
+ const match=value.match(/^([+-]?\d+(?:\.\d+)?)(?:\/(\d+)|(%))?$/)
+ if(!match||Number(match[2])===0)return s
+ return +match[1]/(match[3]?100:+(match[2]||1))
+}
+
 // Answers and numerical checkpoints are independent of the displayed text.
 module.exports=({assert,lessons,order,guides})=>{
+ assert.equal(answerKey('5/5'),answerKey('6/6'))
+ assert.equal(answerKey('1/4'),answerKey('25%'))
+ assert.equal(answerKey('−0,5'),answerKey('-1/2'))
  const cases=new Map([
   // Computer architecture and assembly
   [428,[1,s=>s.t===4 && s.bytes===32]],
@@ -86,7 +98,7 @@ module.exports=({assert,lessons,order,guides})=>{
   assert.ok(!titles.has(r.title),'Repeated exercise title '+id)
   titles.add(r.title)
   assert.ok(Number.isInteger(r.answer)&&r.choices[r.answer]&&r.choices.length===3&&
-   new Set(r.choices.map(s=>s.trim()).filter(Boolean)).size===3,'Options '+id)
+   new Set(r.choices.map(s=>s.trim()).filter(Boolean).map(answerKey)).size===3,'Options '+id)
   assert.ok(r.solution?.length>=3,'Missing solution '+id)
   assert.ok(params.some(p=>Object.hasOwn(r.inputs,p.name)&&p.value!==r.inputs[p.name]),'Same as default '+id)
   for(const [key,v] of Object.entries(r.inputs)){

@@ -17,5 +17,5 @@ Khi ghi nhận lỗi, kèm thiết bị, trình duyệt, đường dẫn `#bai-I
 ## Phạm vi đã kiểm tra bằng phần mềm
 
 - Đủ 576 bài, 7 tuyến nhập môn, 28 chặng, 576 diễn giải công thức và 576 đề Thử sức. Cả 1.728 bước giải đều có liên kết tới một mốc trong mô phỏng. Các bài kiểm tra trong `tests/validate.js` chạy cùng quy trình GitHub Actions.
-- Đã thử điều khiển bằng bàn phím, khôi phục bước và chuyển tiến độ trên Chromium, Firefox và WebKit. Màn hình nhỏ trong kiểm thử là kích thước mô phỏng.
-- Đã chạy `tests/endurance.py` trên Chromium với CPU và với WebGL qua SwiftShader, hơn 15 phút mỗi chế độ, 728 lượt mở bài mỗi lượt thử. Không ghi nhận lỗi JavaScript hoặc mất ngữ cảnh WebGL. Thử nghiệm này chưa đo được pin, nhiệt độ và hiệu năng GPU di động thực tế.
+- Đã thử mở đề, sửa đáp án, chuyển mốc, trở về dữ liệu cũ, dùng bàn phím và chuyển tiến độ trên Chromium, Firefox và WebKit. Màn hình nhỏ trong kiểm thử là kích thước mô phỏng.
+- Trong lượt kiểm tra có **Thử sức**, `tests/endurance.py` đã mở và khôi phục bài 406 lần ở chế độ CPU và 56 lần với WebGL qua SwiftShader trên Chromium. Không ghi nhận lỗi JavaScript hoặc mất ngữ cảnh WebGL. Thử nghiệm này chưa đo được pin, nhiệt độ và hiệu năng GPU di động thực tế.

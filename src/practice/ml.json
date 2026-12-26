@@ -181,7 +181,7 @@
     "solution": [
       [8,"Hệ số co do phạt L2 bằng 1 − ηλ = 1 − 0,15 × 0,2 = 0,97. Áp dụng cho trọng số trước bước học."],
       [9,"Vì lề 1,465 > 1, mất mát hinge bằng 0 và không đóng góp gradient từ mẫu này."],
-      [10,"Chỉ còn co trọng số. w₁ mới ≈ 0,97 × 0,843 = 0,818. Hệ số chặn không bị phạt nên vẫn là −0,15."]
+      [10,"Chỉ còn co trọng số. Dùng w₁ đã làm tròn, ta có 0,97 × 0,843 = 0,81771 ≈ 0,818. Hệ số chặn không bị phạt nên vẫn là −0,15."]
     ],
     "inputs": {"x":4},
     "step": 10
@@ -806,7 +806,7 @@
     "answer": 1,
     "solution": [
       [1,"Trừ logit lớn nhất 2 khỏi cả ba giá trị để ổn định số. Lấy mũ được 1, exp(−2) ≈ 0,13534 và exp(−4) ≈ 0,01832."],
-      [3,"Tổng gần 1,15365 nên pB ≈ 0,13534/1,15365 = 0,11731. Phải lấy xác suất của lớp thật B."],
+      [3,"Giữ đủ chữ số khi cộng, ta có D = 1 + exp(−2) + exp(−4) ≈ 1,15365. Lớp thật là B nên lấy pB = exp(−2)/D ≈ 0,11731."],
       [5,"L = −ln(pB) ≈ 2,143. Giá trị 0,220 là mất mát sau bước chỉnh trọng số tiếp theo."]
     ],
     "inputs": {"x":2},
