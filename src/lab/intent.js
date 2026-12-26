@@ -11,9 +11,12 @@ for(const s of demos.values())for(const label of new Set([...s.aliases,s.id.repl
  const text=words(label)
  if(text)phrases.push({id:s.id,text,g:grams(text)})
 }
+const rankings=new Map()
 function rank(text){
- const q=words(text),padded=' '+q+' ',g=grams(q),scores=new Map()
+ const q=words(text)
  if(!q)return []
+ if(rankings.has(q))return rankings.get(q).map(x=>({...x}))
+ const padded=' '+q+' ',g=grams(q),scores=new Map()
  for(const {id,text:t,g:tgs} of phrases){
   const exact=padded.includes(' '+t+' ')
   let score=0
@@ -26,16 +29,20 @@ function rank(text){
   }
   if(score>=32&&(score>(scores.get(id)?.score??0)))scores.set(id,{id,score,exact,term:t})
  }
- return [...scores.values()].sort((a,b)=>b.score-a.score)
+ const out=[...scores.values()].sort((a,b)=>b.score-a.score)
+ if(rankings.size>=40)rankings.delete(rankings.keys().next().value)
+ rankings.set(q,out)
+ return out.map(x=>({...x}))
 }
+let bookIndex
 function bookMatches(q,max=6){
  if(typeof searchIndex==='undefined')return []
  const s=words(q).replace(/\b(mo phong|cho toi|cho minh|thuat toan|tung buoc|3d|tim hieu|giai thich)\b/g,' ').replace(/\s+/g,' ').trim()
  if(s.length<2)return []
  const matches=[]
- for(const [id,entry] of searchIndex){
-  const title=words(lessons[id].title)
-  const score=title===s?4:(' '+title+' ').includes(' '+s+' ')?3:(' '+words(entry)+' ').includes(' '+s+' ')?2:words(entry).includes(s)?1:0
+ bookIndex??=Array.from(searchIndex,([id,entry])=>[id,words(lessons[id].title),words(entry)])
+ for(const [id,title,entry] of bookIndex){
+  const score=title===s?4:(' '+title+' ').includes(' '+s+' ')?3:(' '+entry+' ').includes(' '+s+' ')?2:entry.includes(s)?1:0
   if(score)matches.push({id,score})
  }
  return matches.sort((a,b)=>b.score-a.score).slice(0,max)
@@ -51,16 +58,23 @@ function looksLikeCode(s){
 function intent(raw){
  const query=raw.trim()
  if(!query)fail('Nhập tên thuật toán, yêu cầu hoặc một đoạn mã.')
- if(looksLikeCode(query))return {id:programText(query).trimStart().startsWith('{')?'story':'python',source:programText(query)}
+ if(looksLikeCode(query))return draftRequest(query)
  if(query.length>600)fail('Rút gọn yêu cầu còn tối đa 600 ký tự hoặc chọn mục Mã Python.')
- let s=flat(query).replace(/\b3\s*d\b/g,' ').replace(/\bo\s*\([^)]*\)/g,' ')
- const loose=new Set('binary linear jump exponential ternary quick cycle product rain shell selection merge insertion interpolation life pascal majority rotate bubble gd'.split(' '))
+ const s=taskWords(query)
+ const loose=new Set('heap comb counting binary linear jump exponential ternary quick cycle product rain shell selection merge insertion interpolation life pascal majority rotate bubble gd'.split(' '))
  const clean=words(s).replace(/\b(?:mo phong|thuat toan|cho toi|cho minh|day|mang|voi|tung buoc|n|x|k|\d+)\b/g,' ').replace(/\s+/g,' ').trim()
  const found=rank(s).filter(a=>a.exact&&(!loose.has(a.term)||a.term===clean))
  if(!found.length)return null
  const comparing=/so sanh|\b(?:vs|compare|versus|khac|doi chieu)\b/.test(s)
  if(comparing)found.sort((a,b)=>words(s).indexOf(a.term)-words(s).indexOf(b.term))
- if(/luoi|me cung|grid/.test(s)||comparing&&found.some(x=>demos.get(x.id).kind==='grid')){
+ const directed=/\b(co huong|directed|bellman[ -]?ford)\b/.test(s)
+ const graph=directed||/\b(do thi|graph|vo huong|undirected)\b|\d+\s*(dinh|nut|nodes?|vertices)/.test(s)
+ if(graph){
+  for(const f of found){
+   if(['bfs-grid','dfs-grid','bfs-graph','dfs-graph'].includes(f.id))f.id=f.id.slice(0,3)+(directed?'-directed':'-graph')
+   if(directed&&f.id==='dijkstra')f.id='dijkstra-directed'
+  }
+ }else if(/luoi|me cung|grid/.test(s)||comparing&&found.some(x=>demos.get(x.id).kind==='grid')){
   for(const f of found)if(f.id==='dijkstra')f.id='dijkstra-grid'
  }
  const {id}=found[0],spec=demos.get(id)
@@ -69,9 +83,17 @@ function intent(raw){
  if(id==='kmeans'&&/\+\+|mini[ -]?batch|bisecting/.test(s))return null
  if(id==='gd'&&/stochastic|ngau nhien|momentum|mini[ -]?batch/.test(s))return null
  if(spec.kind==='grid'&&/do thi|graph|\d+\s*dinh/.test(s))return null
- if(spec.kind==='graph'&&/trong so am|co huong|directed|negative|[:=]\s*-\d/.test(s))return null
+ if(spec.kind==='graph'&&(!spec.negative&&/trong so am|canh am|negative|[:=]\s*-\d/.test(s)||
+   directed&&!spec.directed&&id!=='spfa'||spec.directed&&/\b(vo huong|undirected)\b/.test(s)))return null
  const compare=comparing&&found.find(x=>x.id!==id&&spec.compare&&demos.get(x.id).compare===spec.compare)?.id
  if(comparing&&!compare)return null
+ return inputRequest(query,spec,compare)
+}
+function taskWords(query){
+ return flat(query).replace(/\b3\s*d\b/g,' ').replace(/\bo\s*\([^)]*\)/g,' ')
+}
+function inputRequest(query,spec,compare){
+ const s=taskWords(query),id=spec.id
  const inputs={}
  const bracket=s.match(/\[([^\[\]]*)\]/)
  const sequence=bracket||s.match(/(-?\d+(?:(?:\s*[,;]\s*|\s+)-?\d+)+)/)
@@ -80,11 +102,14 @@ function intent(raw){
  const scalar=args(rest)
  if(spec.kind==='graph'){
   const n=s.match(/(\d+)\s*(?:dinh|nut|nodes?|vertices)/)?.[1]
-  if(n){inputs.n=parseField(spec.fields[0],+n);inputs.edges=graphSample(+n);inputs.end=vertex(+n-1)}
+  if(n){inputs.n=parseField(spec.fields[0],+n);inputs.end=vertex(+n-1)}
   const ends=s.match(/\b(?:tu|from)\s*([a-i1-9])\s*(?:den|toi|->|to)\s*([a-i1-9])\b/)
   if(ends){inputs.start=ends[1].toUpperCase();inputs.end=ends[2].toUpperCase()}
-  const edges=s.match(/\b[a-i]\s*(?:[-–]|\s)\s*[a-i]\s*(?:[:=]|\s)\s*\d+\b/g)
+  const rawEdges=ends?s.replace(ends[0],' '):s
+  const edges=rawEdges.match(spec.unweighted?/\b[a-i](?:\s*(?:->|[-–→])\s*|\s+)[a-i]\b(?:(?:\s*[:=]\s*|\s+)-?\d+\b)?/g:
+   /\b[a-i](?:\s*(?:->|[-–→])\s*|\s+)[a-i](?:\s*[:=]\s*|\s+)-?\d+\b/g)
   if(edges?.length)inputs.edges=edges.join(', ')
+  else if(n)inputs.edges=graphSample(+n,spec.unweighted)
  }else if(spec.kind==='optimizer'){
   const steps=s.match(/(\d+)\s*(?:vong|buoc|iterations?|steps?)/)
   if(steps)inputs.steps=+steps[1]

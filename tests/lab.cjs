@@ -10,9 +10,9 @@ const src=read('public/'+path)
 assert.ok(!html.includes(path)&&!main.includes('function storyTrace('),'lab should be lazy')
 assert.ok(read('Mo-phong.html').includes(src.replaceAll('</script','<\\/script')))
 assert.doesNotMatch(src,/\beval\s*\(|new Function\s*\(/)
-const api='demos,generate,modified,intent,execute,LabError,storySample,splitDraft,draftWarning,inspectRows,scenes,requestOf,programText,resultOf,graphSample,VM_LIMITS'
+const api='demos,generate,modified,intent,execute,LabError,storySample,splitDraft,draftWarning,inspectRows,scenes,requestOf,programText,resultOf,graphSample,readPlan,planFor,suggestedPlan,traceCache,VM_LIMITS'
 const mod=src.replace('return {enter,leave}', 'return {'+api+'}')
-const {demos,generate,modified,intent,execute,LabError,storySample,splitDraft,draftWarning,inspectRows,scenes,requestOf,programText,resultOf,graphSample,VM_LIMITS}=
+const {demos,generate,modified,intent,execute,LabError,storySample,splitDraft,draftWarning,inspectRows,scenes,requestOf,programText,resultOf,graphSample,readPlan,planFor,suggestedPlan,traceCache,VM_LIMITS}=
  vm.runInThisContext('(function(){let aiLab;function toast(){}\n'+mod+'\nreturn aiLab})()')
 let frames=0,meshes=0,checks=0
 function geometry(...args){
@@ -120,6 +120,7 @@ close(last('adam',{steps:1}).w[0],-3+.25)
 for(const [q,id,other] of [
  ['So sánh A* và Dijkstra trên lưới','astar','dijkstra-grid'],
  ['AdamW khác Adam như thế nào?','adamw','adam'],
+ ['gradient descent with momentum','momentum'],
  ['so sánh BST và AVL','bst','avl'],
  ['Pancake sort [6, 2, 8, 3, 5]','pancake'],
  ['Dijkstra 6 đỉnh từ B đến F','dijkstra'],
@@ -132,7 +133,7 @@ for(const [q,id,other] of [
  generate(req)
 }
 assert.equal(resultOf(generate(intent('LCS [1,3,4] và [3,2,4,5]'))),'2')
-for(const q of ['Jump Point Search','binary tree','k-means++','gradient descent with momentum','bubble sort giảm dần','tự đề xuất thuật toán mới'])assert.equal(intent(q),null)
+for(const q of ['Jump Point Search','binary tree','k-means++','stochastic gradient descent','bubble sort giảm dần','tự đề xuất thuật toán mới'])assert.equal(intent(q),null)
 assert.throws(()=>run('binary',{a:[2,1]}),LabError)
 assert.throws(()=>run('astar',{map:'..G\n..S\n..'}),LabError)
 assert.throws(()=>run('knn',{k:2}),LabError)
@@ -175,4 +176,89 @@ assert.deepEqual(tokens.frames[1].state.focus,[0,1])
 story('{"title":"Bảng","steps":[{"text":"A","values":[[1,2],[3,4]]},{"text":"B","values":[1,2]}]}')
 for(const s of ['[]','null',storySample.replace('[0,1]','[-1,1]'),storySample.replace('"focus":[0]','"focus":[7]')])assert.throws(()=>story(s),LabError)
 assert.equal(programText(['Explanation','\x60\x60\x60python','print(1)','\x60\x60\x60'].join('\n')),'print(1)')
+
+// Every shared template round-trips through data-only JSON.
+for(const [id] of demos){
+ const r=run(id),conf=planFor(r),fromPlan=generate(readPlan(conf))
+ assert.equal(fromPlan.id,id)
+ assert.deepEqual(fromPlan.frames,r.frames)
+ assert.equal(intent(conf).id,id)
+ assert.equal(traceCache.get({id}),traceCache.get(requestOf(r)))
+}
+const config=obj=>generate(readPlan(JSON.stringify(obj)))
+assert.equal(config({algorithm:'dijkstra',scene:'graph',interactive:true,nodes:4}).inputs.end,'D')
+assert.equal(config({algorithm:'Dijkstra',scene:'graph',directed:true,nodes:2,edges:[['B','A',4]]}).metrics.cost,Infinity)
+assert.equal(config({algorithm:'bfs',scene:'graph',nodes:3,edges:[[1,2],[2,3]]}).metrics.cost,2)
+assert.equal(config({algorithm:'binary search',array:[1,2,4,5],target:4}).inputs.x,4)
+assert.equal(config({algorithm:'astar',inputs:{map:['S..','.#.','..G']}}).metrics.cost,4)
+assert.equal(config({algorithm:'kmeans',points:[[1,2],[3,2]],k:2}).inputs.points,'1 2, 3 2')
+assert.equal(intent('{"algorithm":"heap","compare":"merge","values":[7,2,4]}').compare,'merge')
+const request='Tìm đường ngắn nhất trên đồ thị 5 đỉnh có trọng số không âm, đi từ B đến E'
+const suggestion=readPlan(suggestedPlan('{"algorithm":"dijkstra","edges":[["B","E",99]],"n":2}',request))
+assert.equal(suggestion.inputs.start,'B')
+assert.equal(suggestion.inputs.end,'E')
+assert.equal(suggestion.inputs.edges,graphSample(5))
+assert.equal(suggestedPlan('{"algorithm":"not-a-demo"}',request),'{}')
+for(const s of ['null','[]','{}','{','{"algorithm":"python","source":"print(123)"}','{"algorithm":"__proto__"}',
+ '{"algorithm":"heap","array":[1],"a":[2]}','{"algorithm":"heap","inputs":{"constructor":"x"}}',
+ '{"algorithm":"heap","__proto__":{}}','{"algorithm":"heap","values":[1,2,null]}','{"algorithm":"heap","scene":"graph"}',
+ '{"algorithm":"heap","compare":"bfs"}','{"algorithm":"dijkstra","nodes":100}','{"algorithm":"dijkstra","edges":[["A","B",-1]]}',
+ '{"algorithm":"bfs","scene":"graph","edges":[[1,2,4]]}','{"algorithm":"heap","a":["1"]}','{"algorithm":"heap","a":[1],"interactive":false}']){
+ assert.throws(()=>generate(readPlan(s)),LabError,s)
+}
+for(const [q,id] of [
+ ['BFS đồ thị 5 đỉnh từ A đến E','bfs-graph'],['DFS 9 đỉnh có hướng','dfs-directed'],['BFS trên lưới','bfs-grid'],
+ ['Dijkstra có hướng 5 đỉnh','dijkstra-directed'],['Dijkstra','dijkstra'],['Bellman-Ford 4 đỉnh từ A đến D A B 1, B C -2, C D 5','bellman-ford'],
+ ['sắp xếp tô pô','kahn'],['heap sort','heap'],['RMSprop 10 bước','rmsprop']]){
+ const req=intent(q)
+ assert.equal(req?.id,id,q);generate(req)
+}
+assert.equal(intent('So sánh BFS và DFS trên đồ thị 4 đỉnh').compare,'dfs-graph')
+assert.equal(intent('So sánh A* và Dijkstra trên lưới').compare,'dijkstra-grid')
+assert.equal(intent('Dijkstra').id,'dijkstra')
+assert.equal(generate(intent('Bellman-Ford 4 đỉnh từ A đến D A B 1, B C -2, C D 5')).metrics.cost,4)
+assert.equal(verify(run('bellman-ford',{edges:'A B 1, B C 2, C B -3, C F 4'})).metrics.cost,-Infinity)
+assert.equal(run('bellman-ford',{edges:'A B 1, B C 2, C B -3, A F 6'}).metrics.cost,6)
+assert.equal(run('bellman-ford',{edges:'B C 2, C B -3, C F 4'}).metrics.cost,Infinity)
+assert.equal(run('kahn',{edges:'A B,B C,C A'}).metrics.cycle,true)
+assert.equal(run('kahn',{edges:'A B,C D'}).metrics.cycle,false)
+for(const id of ['heap','comb','gnome','radix']){
+ const a=[99,-99,99,0,1,8,-97,5,34,21,-99,0]
+ assert.deepEqual(JSON.parse(printed(id,{a})),a.slice().sort((x,y)=>x-y))
+}
+assert.throws(()=>run('counting',{a:[-16,16]}),LabError)
+assert.deepEqual(JSON.parse(printed('counting',{a:[15,-16,0,15]})),[-16,0,15,15])
+close(last('momentum',{steps:1,penalty:0}).w[0],-2.875)
+close(last('adagrad',{steps:1,penalty:0}).w[1],2-.25*6/(6+1e-8))
+close(last('rmsprop',{steps:1,penalty:0}).w[0],-3+.25*5/(Math.sqrt(2.5)+1e-8))
+
+// Independent all-pairs oracle, including unreachable and negative cycles.
+for(let trial=0;trial<120;trial++){
+ const n=rand(7)+2,arcs=[]
+ for(let u=0;u<n;u++)for(let v=0;v<n;v++)if(u!==v&&rand(4)===0&&arcs.length<18)arcs.push([u,v,rand(15)-6])
+ if(!arcs.length)arcs.push([0,1,1])
+ const data={n,start:'1',end:String(n)}
+ const input=f=>({...data,edges:arcs.map(([u,v,w])=>[u+1,v+1,f(w)].join(' ').trim()).join(', ')})
+ const solve=(f,both=false)=>{
+  const cost=range(n).map(u=>range(n).map(v=>u===v?0:Infinity))
+  for(const [u,v,w] of arcs){cost[u][v]=f(w);if(both)cost[v][u]=f(w)}
+  for(let k=0;k<n;k++)for(let i=0;i<n;i++)for(let j=0;j<n;j++)
+   cost[i][j]=Math.min(cost[i][j],cost[i][k]+cost[k][j])
+  return cost.some((row,k)=>row[k]<0&&isFinite(cost[0][k])&&isFinite(row[n-1]))?-Infinity:cost[0][n-1]
+ }
+ assert.equal(run('bellman-ford',input(x=>x)).metrics.cost,solve(x=>x))
+ assert.equal(run('dijkstra-directed',input(Math.abs)).metrics.cost,solve(Math.abs))
+ const adj=input(()=>''),bfs=run('bfs-directed',adj).metrics.cost,dfs=run('dfs-directed',adj).metrics.cost
+ assert.equal(bfs,solve(()=>1))
+ assert.equal(isFinite(dfs),isFinite(bfs));assert.ok(dfs>=bfs)
+ const {order,cycle}=run('kahn',adj).metrics
+ const degree=range(n).map(()=>0)
+ for(const [u,v] of arcs)degree[v]++
+ for(const u of order){
+  assert.equal(degree[u],0)
+  for(const [a,b] of arcs)if(a===u)degree[b]--
+ }
+ assert.equal(order.length<n,cycle)
+ if(cycle)assert.ok(range(n).every(i=>order.includes(i)||degree[i]>0))
+}
 console.log('AI lab:',demos.size,'examples,',checks,'runs,',frames,'frames,',meshes,'drawing calls')

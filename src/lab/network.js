@@ -1,14 +1,14 @@
 const graphFamily='Đồ thị có trọng số'
 const vertex=i=>String.fromCharCode(65+i)
-const edgeName=e=>vertex(e.u)+'–'+vertex(e.v)
-function graphSample(n){
+const edgeName=e=>vertex(e.u)+(e.directed?' → ':'–')+vertex(e.v)
+function graphSample(n,unweighted=false){
  const pairs=[]
  for(let u=0;u<n-1;u++)pairs.push([u,u+1,(u*5+3)%7+1])
  for(let u=0;u<n-2;u++)pairs.push([u,u+2,(u*4+1)%8+1])
- return graphText(pairs.map(([u,v,w])=>({u,v,w})))
+ return graphText(pairs.map(([u,v,w])=>({u,v,w,unweighted})))
 }
-function graphText(edges){return edges.map(e=>vertex(e.u)+' '+vertex(e.v)+' '+e.w).join(', ')}
-function readGraph({n,edges,start,end}){
+function graphText(edges){return edges.map(e=>vertex(e.u)+' '+vertex(e.v)+(e.unweighted?'':' '+e.w)).join(', ')}
+function readGraph({n,edges,start,end},{directed=false,negative=false,unweighted=false}={}){
  const read=x=>{
   const k=/^\d+$/.test(x)?Number(x)-1:x.trim().toUpperCase().charCodeAt(0)-65
   if(!Number.isInteger(k)||k<0||k>=n)fail('Đỉnh cần nằm trong A–'+vertex(n-1)+' hoặc 1–'+n+'.')
@@ -16,30 +16,36 @@ function readGraph({n,edges,start,end}){
  }
  const links=[],seen=new Set()
  for(const s of edges.split(/[;,\n]+/).filter(s=>s.trim())){
-  const m=s.trim().match(/^([a-i1-9])(?:\s+|\s*[-–]\s*)([a-i1-9])(?:\s+|\s*[:=]\s*)(\d{1,2})$/i)
-  if(!m)fail('Mỗi cạnh cần có hai đỉnh và trọng số 0–99. Ví dụ A B 4, B C 2.')
-  const u=read(m[1]),v=read(m[2]),w=+m[3],key=[u,v].sort().join('-')
+  const m=s.trim().match(/^([a-i1-9])(?:\s+|\s*(?:->|[-–→])\s*)([a-i1-9])(?:(?:\s+|\s*[:=]\s*)(-?\d{1,2}))?$/i)
+  if(!m||!unweighted&&m[3]==null)fail(unweighted?'Nhập các cặp đỉnh như A B, B C.':'Mỗi cạnh cần hai đỉnh và trọng số nguyên. Ví dụ A B 4, B C 2.')
+  if(!directed&&/->|→/.test(s))fail('Mẫu này dùng cạnh vô hướng. Hãy chọn mẫu có hướng để dùng mũi tên.')
+  const u=read(m[1]),v=read(m[2]),w=Number(m[3]??1),key=directed?u+'>'+v:[u,v].sort().join('-')
+  if(w<0&&!negative)fail('Trọng số cần từ 0 đến 99. Dùng Bellman–Ford cho cạnh âm.')
+  if(unweighted&&w!==1)fail('Mẫu này chỉ đếm số cạnh. Hãy nhập cặp đỉnh không kèm trọng số.')
   if(u===v||seen.has(key))fail('Mỗi cạnh nối hai đỉnh khác nhau và chỉ nhập một lần.')
-  seen.add(key);links.push({u,v,w,k:links.length})
+  seen.add(key);links.push({u,v,w,k:links.length,directed,unweighted})
  }
  if(!links.length||links.length>18)fail('Dùng từ 1 đến 18 cạnh cho một mô hình.')
- return {links,src:read(start),dst:read(end),n}
+ return {links,src:read(start),dst:read(end),n,directed}
+}
+function graphFields(unweighted=false,example=graphSample(6,unweighted)){
+ return [field('n','Số đỉnh',6,2,9),textField('start','Xuất phát','A',1,1),textField('end','Đích','F',1,1),
+  textField('edges',unweighted?'Cạnh · mỗi cặp là hai đỉnh':'Cạnh · mỗi bộ là đỉnh, đỉnh, trọng số',example)]
 }
 function network(id,title,alias,intro,rule,cost,note,tree=false){
  register({id,title,category:graphFamily,kind:'graph',alias,intro,rule,cost,note:note+' Minh họa trên đồ thị vô hướng có trọng số không âm.',
   compare:tree?'mst':'shortest',
-  fields:[field('n','Số đỉnh',6,2,9),textField('start','Xuất phát','A',1,1),textField('end','Đích','F',1,1),
-   textField('edges','Cạnh · mỗi bộ là đỉnh, đỉnh, trọng số',graphSample(6))],
+  fields:graphFields(),
   trace:inputs=>graphTrace(id,readGraph(inputs),tree)})
 }
-function graphTrace(id,{links,n,src,dst},tree){
+function graphTrace(id,{links,n,src,dst,directed},tree){
  const frames=[],nodes=seq(n),used=new Set(),chosen=[],dist=Array(n).fill(Infinity),prev=[]
- const adj=nodes.map(v=>links.filter(e=>v===e.u||v===e.v))
+ const adj=nodes.map(v=>links.filter(e=>v===e.u||!directed&&v===e.v))
  let cost=0,front=[],result='',code
  const other=(e,u)=>e.u===u?e.v:e.u
  function add(line,msg,active=-1,edge=-1,why='',path=[]){
   frames.push({line,msg,why,stats:tree?['Cạnh '+chosen.length,'Tổng '+cost]:['Đỉnh đã xét '+used.size,'Tới '+vertex(dst)+' · '+fmt(dist[dst])],
-   state:{links,n,src,dst,tree,used:[...used],dist:dist.slice(),front:[...front],chosen:[...chosen],active,edge,why,path,cost}})
+   state:{links,n,src,dst,tree,directed,used:[...used],dist:dist.slice(),front:[...front],chosen:[...chosen],active,edge,why,path,cost}})
  }
  if(!tree){
   const queue=id==='spfa'

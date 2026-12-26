@@ -58,27 +58,47 @@ function graphPositions(n){
  return seq(n).map(i=>i===0?[-4.98,0]:i===n-1?[4.98,0]:
   [cols===1?0:-3+Math.floor((i-1)/2)*6/(cols-1),i%2?-1.96:1.96])
 }
+function graphLink(d,p,q,color,thickness,directed,dual){
+ const [x,z]=p,[x2,z2]=q,dx=x2-x,dz=z2-z,len=Math.hypot(dx,dz)||1
+ const u=dx/len,v=dz/len,side=dual?.25:0
+ const ox=-v*side,oz=u*side
+ d.line([x+ox,.34,z+oz],[x2+ox,.34,z2+oz],thickness,color)
+ if(directed&&len>1.26){
+  const ax=x2-.63*u+ox,az=z2-.63*v+oz
+  for(const width of [-.19,.19])d.line([ax,.37,az],[ax-u*.36-width*v,.37,az-v*.36+width*u],.075,color)
+ }
+ const t=dual?.39:.5
+ return [x+t*dx+ox,z+t*dz+oz]
+}
 function graphScene(d,r,k,a){
  const s=r.frames[k].state
- board(d,'Chạm số trên cạnh để sửa trọng số. Kéo đỉnh để sắp lại hình.',-5,46,.88,14.2)
+ board(d,r.unweighted?'Chạm đỉnh để nối cạnh. Chạm giữa cạnh để sửa. Kéo đỉnh để sắp lại hình.':
+  'Chạm trọng số để sửa, chạm đỉnh để nối cạnh. Kéo đỉnh để sắp lại hình.',-5,46,.88,14.2)
  const pts=graphPositions(s.n).map((p,i)=>a.positions[i]||p)
  for(const e of s.links){
-  const [x,z]=pts[e.u],[x2,z2]=pts[e.v],on=s.edge===e.k,chosen=s.chosen.includes(e.k)||s.path.includes(e.k)
-  const col=on?gold:chosen?green:'#adc7cc'
-  d.line([x,.34,z],[x2,.34,z2],on||chosen?.103:.059,col)
-  const g=d.group((x+x2)/2,.59,(z+z2)/2,{name:'Đổi trọng số '+edgeName(e),click:()=>a.edge(e.k)})
-  d.cyl(0,0,0,.29,.1,col,g)
-  label3(d,0,.09,0,e.w,on||chosen?col:paper,g,.41)
+  const on=s.edge===e.k,chosen=s.chosen.includes(e.k)||s.path.includes(e.k)
+  const faded=r.topo&&chosen&&!on
+  const col=on?gold:faded?'#66868e':chosen?green:e.w<0?rose:'#adc7cc'
+  const dual=e.directed&&s.links.some(t=>t.u===e.v&&t.v===e.u)
+  const [x,z]=graphLink(d,pts[e.u],pts[e.v],col,faded?.026:on||chosen?.103:.059,e.directed,dual)
+  const g=d.group(x,.59,z,{name:(r.unweighted?'Sửa cạnh ':'Đổi trọng số ')+edgeName(e),click:()=>a.edge(e.k)})
+  if(r.unweighted){
+   d.ball(0,-.19,0,on?.205:.153,col,g)
+  }else{
+   d.cyl(0,0,0,.29,.1,col,g)
+   label3(d,0,.09,0,e.w,on||chosen||e.w<0?col:paper,g,.41)
+  }
  }
  pts.forEach(([x,z],i)=>{
-  const col=s.active===i?gold:s.used.includes(i)?green:s.front.includes(i)?sky:i===s.src?green:i===s.dst&&!s.tree?rose:sky
+  const col=s.active===i?gold:s.dist[i]===-Infinity?rose:s.used.includes(i)?green:s.front.includes(i)?sky:
+   r.topo?lilac:i===s.src?green:i===s.dst&&!s.tree?rose:sky
   const g=d.group(x,0,z,{id:'vertex'+i,name:'Đỉnh '+vertex(i)+' · kéo để đổi vị trí',click:()=>a.node(i),
    drop:(x,y,z)=>a.move(i,[bounded(x,-5.16,5.16),bounded(z,-2.35,2.35)])})
   d.cyl(0,.17,0,.61,.3,ink,g)
   d.cyl(0,.4,0,.525,.32,col,g)
   d.cyl(0,.63,0,.47,.2,col,g)
   label3(d,0,.89,.08,vertex(i),col,g,.49)
-  if(!s.tree)label3(d,0,1.6,0,'d='+fmt(s.dist[i]),ink,g,.39)
+  if(!s.tree)label3(d,0,1.6,0,r.topo&&s.used.includes(i)?'✓ '+(s.used.indexOf(i)+1):(s.label||'d')+'='+fmt(s.dist[i]),ink,g,.39)
  })
 }
 

@@ -124,7 +124,7 @@ function renderFrame(){
 }
 function adaptScreen(){
  put('Heading',mobile()?short(current.title,32):'Mô phỏng 3D')
- el('Query').placeholder=mobile()?'Tên thuật toán hoặc yêu cầu…':'Nhập tên thuật toán, yêu cầu hoặc dán mã Python…'
+ el('Query').placeholder=mobile()?'Tên thuật toán hoặc yêu cầu…':'Nhập yêu cầu, mã Python hoặc cấu hình JSON…'
 }
 function display(r,k=0,keepCamera=false){
  cancelSeek();stopRun()
@@ -151,7 +151,7 @@ function display(r,k=0,keepCamera=false){
  }catch{}
 }
 function launch(req,k=0,options={}){
- const r=generate(req)
+ const r=traceCache.get(req)
  if(el('Dialog').open)closeDialog()
  display(r,k,!!options.keepCamera)
  if(req.compare)compareDialog(req.compare)
@@ -210,8 +210,8 @@ function renderData(){
   return '<div class="'+(multi||f.type==='list'||f.type==='literal'&&isList(v)?'full':'')+'"><label for="'+key+'">'+esc(f.label)+'</label>'+control+'</div>'
  }).join('')+'</div><p class="alError" role="alert"></p><div class="alActions">'+
  (r.fields.length?'<button type="submit" class="alPrimary">Chạy với dữ liệu mới</button>':'')+
- (r.id==='python'?'<button type="button" class="alOutline" id="alEditData">Sửa mã Python</button>':'<button type="button" class="alOutline" id="alSample">Mẫu gốc</button>')+
- '</div><p class="alDetail">'+esc(r.kind==='graph'?'Đổi số đỉnh sẽ tạo lại các cạnh mẫu. Chạm trọng số trên hình để sửa từng cạnh.':
+ (r.id==='python'?'<button type="button" class="alOutline" id="alEditData">Sửa mã Python</button>':'<button type="button" class="alOutline" id="alSample">Mẫu gốc</button><button type="button" class="alLink" id="alConfig">Cấu hình JSON</button>')+
+ '</div><p class="alDetail">'+esc(r.kind==='graph'?'Đổi số đỉnh sẽ tạo lại các cạnh mẫu. Chạm đỉnh để thêm cạnh. '+(r.directed?'Mỗi cạnh đi từ đỉnh thứ nhất đến đỉnh thứ hai.':'Có thể đi theo hai chiều trên mỗi cạnh.'):
  r.kind==='grid'?'Ô số từ 1 đến 9 là chi phí đi vào ô. Mọi hàng cần có cùng độ dài.':
  r.kind==='points'?'Mỗi điểm có x từ 0–10 và y từ 0–6. Kéo điểm trên hình để thử nhanh.':
  r.id==='python'?'Mục này cho phép đổi những giá trị gán trực tiếp trong mã. Có thể sửa cả chương trình trong trình soạn thảo.':
@@ -219,16 +219,17 @@ function renderData(){
  const form=el('InputForm')
  if(el('EditData'))click('EditData',()=>editDialog(current.source))
  if(el('Sample'))click('Sample',()=>launch({id:current.id}))
+ if(el('Config'))click('Config',()=>editDialog(planFor(r),{mode:'plan'}))
  if(r.kind==='graph'){
   const f=form.elements
-  if(r.compare==='mst'){
+  if(r.compare==='mst'||r.topo){
    f.namedItem('end').parentElement.hidden=true
    if(r.id!=='prim')f.namedItem('start').parentElement.hidden=true
   }
   f.namedItem('n').onchange=e=>{
    const n=Number(e.target.value)
    if(n>=2&&n<=9&&Number.isInteger(n)){
-    f.namedItem('edges').value=graphSample(n);f.namedItem('end').value=vertex(n-1)
+    f.namedItem('edges').value=graphSample(n,r.unweighted);f.namedItem('end').value=vertex(n-1)
     f.namedItem('start').value='A'
    }
   }
@@ -265,7 +266,7 @@ function submitQuery(){
  const q=el('Query').value.trim()
  try{
   const req=intent(q)
-  if(!req)return unknown(q)
+  if(!req)return unknown(q,'auto',true)
   if(req.source)return editDialog(req.source)
   launch(req,0,{scroll:true})
  }catch(err){
@@ -337,9 +338,10 @@ function enter(id,q,studio,bookId){
  root.hidden=false
  el('Book').href='#bai-'+bookId
  viewer.mount(host)
+ if(!q&&resumeThreads())return
  updateModelLabel()
  if(!id&&current&&!q)display(current,position,true)
- else display(generate({id:demos.has(id)?id:'astar'}))
+ else display(traceCache.get({id:demos.has(id)?id:'astar'}))
  window.scrollTo(0,0)
  if(q){el('Query').value=q;submitQuery()}
 }

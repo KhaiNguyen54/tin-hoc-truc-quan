@@ -7,7 +7,7 @@ function itemButton(r,detail='',attr=''){
 function gallery(filter=''){
  modal('Thư viện thí nghiệm','<p>'+demos.size+' mẫu tính trực tiếp trên máy. Bạn có thể đổi đầu vào, sửa mã Python của các mẫu dùng mã số hoặc tạo thuật toán khác.</p>'+
   '<input id="alFilter" maxlength="140" class="alFull" type="search" aria-label="Tìm mẫu" placeholder="Tìm theo tên tiếng Việt hoặc tiếng Anh…"><div id="alMatches"></div>'+
-  '<div class="alActions"><button class="alOutline" id="alCustom">Dán mã Python</button><button class="alOutline" id="alStorySample">Kịch bản 3D</button><button class="alPrimary" id="alNewAI">Yêu cầu thuật toán khác</button></div>',true)
+  '<div class="alActions"><button class="alOutline" id="alCustom">Dán mã Python</button><button class="alOutline" id="alPlanSample">Cấu hình JSON</button><button class="alOutline" id="alStorySample">Kịch bản 3D</button><button class="alPrimary" id="alNewAI">Yêu cầu thuật toán khác</button></div>',true)
  const input=el('Filter')
  const render=()=>{
   const q=words(input.value)
@@ -23,6 +23,7 @@ function gallery(filter=''){
  }
  input.value=filter;input.oninput=render;render()
  click('Custom',()=>editDialog(''))
+ click('PlanSample',()=>editDialog(planSample))
  click('StorySample',()=>editDialog(storySample))
  click('NewAI',()=>unknown(input.value.trim()||el('Query').value.trim()))
 }
@@ -35,24 +36,45 @@ function valueDialog(name,i){
  }
  el('ValueInput').select()
 }
+function weightField(value){
+ const min=current.negative?-99:0
+ return '<label for="alWeight">Trọng số cạnh từ '+min+' đến 99</label><input id="alWeight" type="number" min="'+min+'" max="99" step="1" required value="'+value+'">'
+}
 function edgeDialog(k){
  const links=clone(frameNow().state.links),edge=links[k]
- modal('Cạnh '+edgeName(edge),'<form id="alWeightForm"><label for="alWeight">Trọng số cạnh từ 0 đến 99</label><input id="alWeight" type="number" min="0" max="99" step="1" required value="'+edge.w+'"><div class="alActions"><button class="alPrimary">Tính lại</button><button type="button" class="alOutline" id="alRemoveEdge">Bỏ cạnh</button></div></form>')
- el('WeightForm').onsubmit=e=>{e.preventDefault();edge.w=+el('Weight').value;changeInputs({edges:graphText(links)})}
+ const reverse=edge.directed&&!links.some(e=>e.u===edge.v&&e.v===edge.u)
+ modal('Cạnh '+edgeName(edge),(edge.unweighted?'<p>Đây là một cạnh không trọng số.</p>':'<form id="alWeightForm">'+weightField(edge.w))+
+  '<div class="alActions">'+(edge.unweighted?'':'<button class="alPrimary">Tính lại</button>')+
+  (reverse?'<button type="button" class="alOutline" id="alFlipEdge">Đảo chiều</button>':'')+
+  '<button type="button" class="alOutline" id="alRemoveEdge">Bỏ cạnh</button></div>'+(edge.unweighted?'':'</form>'))
+ if(!edge.unweighted){
+  el('WeightForm').onsubmit=e=>{e.preventDefault();edge.w=+el('Weight').value;changeInputs({edges:graphText(links)})}
+  el('Weight').select()
+ }
+ if(reverse)click('FlipEdge',()=>{[edge.u,edge.v]=[edge.v,edge.u];changeInputs({edges:graphText(links)})})
  click('RemoveEdge',()=>{
   if(links.length<=1)return note('Giữ ít nhất một cạnh trên đồ thị.')
   changeInputs({edges:graphText(links.filter((_,i)=>i!==k))})
  })
- el('Weight').select()
 }
 function nodeDialog(i){
  const s=frameNow().state
- modal('Đỉnh '+vertex(i),'<p>'+esc(s.links.filter(e=>e.u===i||e.v===i).map(e=>edgeName(e)+' ('+e.w+')').join(' · ')||'Không có cạnh kề.')+'</p>'+
- '<div class="alActions">'+(!s.tree||current.id==='prim'?'<button id="alFrom" class="alPrimary">Đặt làm nguồn</button>':'')+
- (!s.tree?'<button id="alTo" class="alOutline">Đặt làm đích</button>':'')+
- '<button id="alGraphData" class="alOutline">Sửa đồ thị</button></div>')
+ const available=seq(s.n).filter(j=>i!==j&&!s.links.some(e=>e.u===i&&e.v===j||!s.directed&&e.u===j&&e.v===i))
+ const canLink=available.length&&s.links.length<18
+ modal('Đỉnh '+vertex(i),'<p>'+esc(s.links.filter(e=>e.u===i||e.v===i).map(e=>edgeName(e)+(e.unweighted?'':' ('+e.w+')')).join(' · ')||'Không có cạnh kề.')+'</p>'+
+ '<div class="alActions">'+(!current.topo&&(!s.tree||current.id==='prim')?'<button id="alFrom" class="alPrimary">Đặt làm nguồn</button>':'')+
+ (!current.topo&&!s.tree?'<button id="alTo" class="alOutline">Đặt làm đích</button>':'')+
+ '<button id="alGraphData" class="alOutline">Sửa đồ thị</button></div>'+
+ (canLink?'<form id="alAddEdge"><label for="alNeighbor">Nối từ '+vertex(i)+' đến đỉnh</label><select id="alNeighbor">'+
+ available.map(j=>'<option value="'+j+'">'+vertex(j)+'</option>').join('')+'</select>'+
+ (current.unweighted?'':weightField(1))+'<div class="alActions"><button class="alOutline">Thêm cạnh và tính lại</button></div></form>':''))
  if(el('From'))click('From',()=>changeInputs({start:vertex(i)}))
  if(el('To'))click('To',()=>changeInputs({end:vertex(i)}))
+ if(canLink)el('AddEdge').onsubmit=e=>{
+  e.preventDefault()
+  const edge={u:i,v:+el('Neighbor').value,w:current.unweighted?1:+el('Weight').value,unweighted:current.unweighted}
+  changeInputs({edges:graphText([...s.links,edge])})
+ }
  click('GraphData',()=>{closeDialog();toWide(false);selectTab('data',true)})
 }
 function traceDialog(){
@@ -152,13 +174,12 @@ function askText(){
  if(/ket qua cuoi|dap an|dau ra/.test(q))return put('Answer',resultOf(current))
  const v=frameNow().state.vars
  if(v)for(const key of Object.keys(v))if([words(key),'bien '+words(key),'gia tri '+words(key),'gia tri cua '+words(key),words(key)+' bang bao nhieu'].includes(q))return put('Answer',key+' = '+repr(v[key]))
- if(!localModel.current())return modelDialog({question})
  answerAI(question)
 }
 function measurement(r){
  const x=r.frames.at(-1).state
  if(r.compare==='tree')return 'Cao '+x.h+' · xoay '+x.rotations+' lần'
- if(r.compare==='maze'||r.compare==='shortest')return 'Đã xét '+r.metrics.visited+' đỉnh hoặc ô'
+ if(r.metrics?.visited!=null)return 'Đã xét '+r.metrics.visited+' đỉnh hoặc ô'
  if(r.compare==='optimizer')return x.it+' lần cập nhật'
  if(r.compare==='cluster')return x.it+' vòng'
  if(r.compare==='mst')return r.metrics.edges+' cạnh'
@@ -229,7 +250,7 @@ function compareDialog(otherId){
   cancelAnimationFrame(draw);pause()
   put('ModalError','');pair=[];el('CompareBody').hidden=true
   try{
-   const second=generate({id:field.value,inputs:clone(current.inputs)})
+   const second=traceCache.get({id:field.value,inputs:clone(current.inputs)})
    pair=[current,second];last=Math.max(...pair.map(r=>r.frames.length))-1
    el('CompareBody').hidden=false
    scrub.max=last
@@ -278,12 +299,12 @@ function inspectRows(r,k){
    show('Sinh',values(s.born.map(cell)));show('Chết',values(s.dead.map(cell)));break
   case 'graph':
    if(!s.tree){
-    show('Nhãn chi phí',values(s.dist.map((d,i)=>vertex(i)+' = '+fmt(d))))
-    show('Đang chờ',values(s.front.map(vertex)))
+    show(r.topo?'Bậc vào còn lại':r.unweighted?'Độ sâu':'Nhãn chi phí',values(s.dist.map((d,i)=>vertex(i)+' = '+fmt(d))))
+    show(r.id.startsWith('dfs-')?'Ngăn xếp từ đáy':'Đang chờ',values(s.front.map(vertex)))
    }
-   show('Đã xét',values(s.used.map(vertex)))
-   show('Cạnh đã chọn',(s.tree?s.chosen:s.path.slice().reverse()).map(i=>edgeName(s.links[i])).join(' → '))
-   show('Trọng số',values(s.links.map(e=>edgeName(e)+' = '+e.w)));break
+   show(r.topo?'Thứ tự đã xếp':'Đã xét',values(s.used.map(vertex)))
+   show(r.topo?'Cung đã bỏ':'Cạnh đã chọn',(s.tree||r.topo?s.chosen:s.path.slice().reverse()).map(i=>edgeName(s.links[i])).join(', '))
+   show(r.unweighted?'Cạnh đầu vào':'Trọng số',values(s.links.map(e=>edgeName(e)+(r.unweighted?'':' = '+e.w))));break
   case 'tree':
    show('Thứ tự chèn',values(r.inputs.a))
    for(const n of s.nodes)show('Khóa '+n.key,(n.parent==null?'Gốc':'Cha '+n.parent)+' · cao '+n.h+' · cân bằng '+n.b)
@@ -297,7 +318,8 @@ function inspectRows(r,k){
    break
   case 'optimizer':
    show('w',repr(s.w));show('Mục tiêu',repr(s.target));show('L(w)',showNum(loss(s.w,s.target)))
-   if(r.id!=='gd'){show('m',repr(s.m));show('v',repr(s.v))}
+   if(['momentum','adam','adamw'].includes(r.id))show('m',repr(s.m))
+   if(['rmsprop','adagrad','adam','adamw'].includes(r.id))show('v',repr(s.v))
    break
   case 'story':
    show('Giá trị',s.nodes?values(s.nodes.map((x,i)=>x+' = '+s.values[i])):repr(s.values))

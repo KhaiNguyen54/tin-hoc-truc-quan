@@ -63,7 +63,7 @@ engine = read("engine")
 shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse studyGuide course")
 app = read("app")
 # Restrict the lab bundle to our own local sources. Neither build loads any AI weights.
-lab_files = "python domain arrays math trees grid network scatter optimizer intent scene story model study assistant ui".split()
+lab_files = "python domain arrays math trees grid network paths scatter optimizer intent plan scene story downloads model cache threads study assistant ui".split()
 lab_source = read(" ".join("lab/"+name for name in lab_files))
 lab_code = ("'use strict';aiLab=(()=>{\n"
             + "const labMarkup="+json.dumps((src/"lab/layout.html").read_text(),ensure_ascii=False)+";\n"
@@ -97,6 +97,14 @@ web = template.split("<script>/*three*/")[0].replace("/*fonts*/","")
 web = web.replace("/*css*/",style(lambda f:publish(f.name,f.read_bytes())))
 web = web.replace("</head>", f'<script defer src="{library}"></script><script defer src="{core}"></script></head>')
 Path("public/index.html").write_text(web+'</body></html>\n<!-- '+licenses.replace("--","—")+' -->')
+
+# GitHub Pages has no custom response headers. Only the opt-in CPU page
+# receives cross-origin isolation from its narrowly scoped service worker.
+cpu = Path("public/cpu")
+cpu.mkdir(exist_ok=True)
+cpu_html = Path("public/index.html").read_text().replace('<html lang="vi">','<html lang="vi" data-cpu>')
+(cpu/"index.html").write_text(cpu_html.replace("assets/", "../assets/"))
+(cpu/"worker.js").write_bytes((src/"lab/cpu-worker.js").read_bytes())
 
 # Preserve links shared before the move to GitHub Actions.
 Path('public/public').mkdir(exist_ok=True)

@@ -178,3 +178,86 @@ while size <= n:
     size *= 2`,{fields:[series('a','Dãy ban đầu',[7,3,8,4,1,5,6,2],2,16)],validate:({a})=>{
   if(![2,4,8,16].includes(a.length))fail('Bitonic cần đúng 2, 4, 8 hoặc 16 phần tử.')
  }})
+
+sorter('heap','Heap Sort','heapsort|sap xep vun dong|sap xep heap|sap xep bang dong',
+ 'Xây đống cực đại ngay trong dãy. Đổi phần tử ở gốc với phần tử cuối vùng chưa sắp xếp, rồi vun lại gốc.',
+ 'Hai con của i có chỉ số 2i + 1 và 2i + 2. Đổi với con lớn hơn nếu nó vượt cha.',
+ 'Xây đống O(n). Lấy cực đại n − 1 lần, tổng O(n log n) thời gian và O(1) bộ nhớ phụ.',
+ 'Đoạn bên phải end đã cố định. Việc đổi gốc với cuối dãy có thể làm đảo thứ tự các khóa bằng nhau.',
+ `def sift(i, n):
+    while 2*i + 1 < n:
+        j = 2*i + 1
+        if j+1 < n and a[j+1] > a[j]:
+            j += 1
+        if a[i] >= a[j]:
+            break
+        a[i], a[j] = a[j], a[i]
+        i = j
+for i in range(len(a)//2-1, -1, -1):
+    sift(i, len(a))
+for end in range(len(a)-1, 0, -1):
+    a[0], a[end] = a[end], a[0]
+    sift(0, end)`)
+sorter('comb','Comb Sort','comb sort|sap xep rang luoc|sap xep luoc',
+ 'So sánh các phần tử cách nhau một khoảng lớn để đưa nhanh số nhỏ về đầu. Thu hẹp khoảng cách tới 1.',
+ 'gap ← max(1, ⌊10 × gap / 13⌋). Đổi nếu a[i] > a[i + gap].',
+ 'O(n²) thời gian trong trường hợp xấu, O(1) bộ nhớ phụ.',
+ 'Khi khoảng cách bằng 1, cần thêm một lượt không đổi chỗ để chứng nhận dãy đã tăng.',
+ `gap = len(a)
+swapped = True
+while gap > 1 or swapped:
+    gap = max(1, 10*gap//13)
+    swapped = False
+    for i in range(len(a)-gap):
+        j = i + gap
+        if a[i] > a[j]:
+            a[i], a[j] = a[j], a[i]
+            swapped = True`)
+sorter('gnome','Gnome Sort','gnome sort|sap xep chu lun',
+ 'Đi sang phải khi hai phần tử đã đúng thứ tự. Nếu gặp cặp ngược thì đổi chỗ và quay lại một bước để kiểm tra.',
+ 'Nếu i = 0 hoặc a[i − 1] ≤ a[i] thì i ← i + 1. Sau mỗi lần đổi, i ← i − 1.',
+ 'Θ(n + I) thời gian với I là số nghịch thế, tối đa O(n²). Bộ nhớ phụ O(1).',
+ 'Đổi hai phần tử kề nhau sai thứ tự loại đúng một nghịch thế. Các khóa bằng nhau không đổi chỗ.',
+ `i = 1
+while i < len(a):
+    if i == 0 or a[i-1] <= a[i]:
+        i += 1
+    else:
+        a[i-1], a[i] = a[i], a[i-1]
+        i -= 1`)
+sorter('counting','Counting Sort','counting sort|sap xep dem|sap xep bang cach dem',
+ 'Dành một ô đếm cho mỗi giá trị từ nhỏ nhất đến lớn nhất. Đọc các ô từ trái sang phải để ghi lại từng số đúng số lần xuất hiện.',
+ 'count[x − min] ← count[x − min] + 1. Số ô R = max − min + 1.',
+ 'Θ(n + R) thời gian, Θ(R) bộ nhớ phụ. Mô hình giới hạn R ≤ 32.',
+ 'Chọn mảng count để xem bảng tần số. Bản này chỉ ghi lại khóa. Nếu mỗi khóa kèm một bản ghi, cần dùng tổng tiền tố và mảng kết quả để giữ tính ổn định.',
+ `lo = min(a)
+count = [0] * (max(a)-lo+1)
+for x in a:
+    count[x-lo] += 1
+i = 0
+for j in range(len(count)):
+    for t in range(count[j]):
+        a[i] = lo + j
+        i += 1`,{validate:({a})=>{if(Math.max(...a)-Math.min(...a)>=32)fail('Counting Sort cần giá trị lớn nhất và nhỏ nhất cách nhau tối đa 31.') }})
+sorter('radix','Radix Sort · LSD','radix sort|lsd radix|sap xep co so|sap xep theo chu so',
+ 'Xử lý hàng đơn vị, hàng chục rồi hàng trăm. Mỗi lượt dùng đếm ổn định để bảo toàn thứ tự của các hàng đã xét.',
+ 'Chữ số ở hàng p là ⌊(x − min) / p⌋ mod 10, với p lần lượt là 1, 10, 100, …',
+ 'O(d(n + 10)) thời gian cho d chữ số, O(n + 10) bộ nhớ phụ.',
+ 'Trừ cùng một số giúp xử lý cả đầu vào âm. Duyệt ngược khi ghi ra out để các giá trị cùng chữ số giữ thứ tự ban đầu.',
+ `lo = min(a)
+hi = max(a) - lo
+p = 1
+while p <= hi:
+    count = [0] * 10
+    for x in a:
+        d = (x-lo)//p % 10
+        count[d] += 1
+    for j in range(1,10):
+        count[j] += count[j-1]
+    out = [0] * len(a)
+    for i in range(len(a)-1,-1,-1):
+        d = (a[i]-lo)//p % 10
+        count[d] -= 1
+        out[count[d]] = a[i]
+    a = out
+    p *= 10`)

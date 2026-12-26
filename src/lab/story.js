@@ -119,15 +119,10 @@ function storyScene(d,r,k,a){
  board(d,'Kéo để bố trí đỉnh. Chạm đỉnh để xem bước được đánh dấu tiếp theo.',-5,44,.8)
  const pts=graphPositions(nodes.length).map((p,i)=>a.positions[i]||p)
  for(const [u,v,w] of edges){
-  const [x,z]=pts[u],[x2,z2]=pts[v],dx=x2-x,dz=z2-z
-  const len=Math.hypot(dx,dz)||1,U=dx/len,V=dz/len
   const c=focus.includes(u)?gold:'#bed3d7'
-  d.line([x,.31,z],[x2,.31,z2],.06,c)
-  if(directed&&len>1.3){
-   const ax=x2-.64*U,az=z2-.64*V
-   for(const side of [-.18,.18])d.line([ax,.33,az],[ax-U*.32-side*V,.33,az-V*.32+side*U],.068,c)
-  }
-  if(w!==null)label3(d,(x+x2)/2,.57,(z+z2)/2,w,paper,undefined,Math.min(.4,2.6/(String(w).length+1)))
+  const dual=directed&&edges.some(([a,b])=>a===v&&b===u)
+  const [x,z]=graphLink(d,pts[u],pts[v],c,.06,directed,dual)
+  if(w!==null)label3(d,x,.57,z,w,paper,undefined,Math.min(.4,2.6/(String(w).length+1)))
  }
  nodes.forEach((name,i)=>{
   const [x,z]=pts[i],c=focus.includes(i)?gold:values[i]==='✓'?green:sky

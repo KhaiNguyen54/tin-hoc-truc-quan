@@ -279,7 +279,7 @@ function loadLesson(n){
  if(sim)return
  if(!fetching.has(pack)){
   const script=document.createElement('script')
-  script.src=pack
+  script.src=(document.documentElement.hasAttribute('data-cpu')?'../':'')+pack
   const pending=new Promise((resolve,reject)=>{
    script.onerror=reject
    script.onload=()=>{
@@ -358,7 +358,7 @@ function loadLab(){
  if(aiLab)return Promise.resolve()
  if(!labLoading){
   const script=document.createElement('script')
-  script.src=labURL
+  script.src=(document.documentElement.hasAttribute('data-cpu')?'../':'')+labURL
   labLoading=new Promise((resolve,reject)=>{
    script.onerror=reject
    script.onload=()=>aiLab?resolve():reject()

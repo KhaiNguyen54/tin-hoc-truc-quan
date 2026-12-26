@@ -2,7 +2,7 @@
 const demos=new Map(),seq=n=>Array.from({length:n},(_,i)=>i)
 const bounded=(x,lo,hi)=>Math.min(hi,Math.max(lo,x))
 const clone=x=>JSON.parse(JSON.stringify(x))
-const fmt=x=>Number.isFinite(x)?String(+x.toFixed(3)).replace('.',','):'∞'
+const fmt=x=>Number.isFinite(x)?String(+x.toFixed(3)).replace('.',','):x===-Infinity?'−∞':'∞'
 const flat=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replaceAll('đ','d')
 const field=(key,label,value,min,max)=>({key,label,value,min,max,type:'number'})
 const series=(key,label,value,min=1,max=15,lo=-99,hi=99)=>({key,label,value,min,max,lo,hi,type:'list'})
@@ -118,8 +118,9 @@ function draftWarning(query,r){
  const numeric=a=>isList(a)&&a.every(Number.isFinite)
  const matches=a=>numeric(a)&&a.length===input.length&&a.every((n,i)=>n===input[i])
  const story=r.kind==='story'
+ if(r.origin==='built'&&r.fields[0]?.type!=='list')return ''
  if(story&&r.frames[0].state.nodes)return ''
- const hasInput=story?matches(r.frames[0].state.values):
+ const hasInput=r.origin==='built'?matches(r.inputs.a):story?matches(r.frames[0].state.values):
   r.code.some(line=>[...line.split('#')[0].matchAll(/\[[+\d.\s,;-]+\]/g)].some(([part])=>{
    try{return matches(numbers(part))}catch{return false}
   }))
