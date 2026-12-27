@@ -185,7 +185,7 @@ teach(718,'Lọc hàng rồi lọc nhóm',
  'Kiểm tra điểm trước khi đếm. Sau đó giữ những nhóm môn có số đăng ký còn lại đạt tối thiểu k.',
  'Trong thứ tự xử lý logic, WHERE đứng trước GROUP BY, còn HAVING xét từng nhóm sau khi tính các hàm tổng hợp. Mỗi cặp người và môn chỉ có một dòng trong ví dụ.|Một môn không còn dòng sau WHERE sẽ không tự sinh nhóm có số đếm 0. Muốn báo cáo cả môn trống có thể bắt đầu từ danh mục môn và nối trái.',
  ['Điều kiện COUNT(*) ≥ 2 của từng môn thuộc mệnh đề nào?','HAVING|WHERE|FROM','Phải hình thành nhóm rồi mới có số đếm cho nhóm.'],
- ['Điểm sàn tách hai nhóm',{x:8,y:2},'Môn A có hai điểm 8, 9. B có 6, 7. WHERE điểm ≥ 8 rồi HAVING COUNT(*) ≥ 2. Còn mấy nhóm?','1|2|0'],
+ ['Điểm sàn tách hai nhóm',{x:8,y:2},'Môn A có hai điểm 8, 9. B có 6, 7. Áp dụng WHERE điểm ≥ 8, GROUP BY môn rồi HAVING COUNT(*) ≥ 2. Còn mấy nhóm?','1|2|0'],
  ({x,y})=>{
   const rows=reg.filter(r=>r[2]>=x),groups=['A','B'].map(m=>[m,rows.filter(r=>r[1]===m).length]).filter(r=>r[1])
   const out=groups.filter(([,n])=>n>=y),view=a=>table([['Môn','COUNT(*)'],...a])

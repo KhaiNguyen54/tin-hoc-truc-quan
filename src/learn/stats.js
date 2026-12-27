@@ -86,7 +86,7 @@ teach(615,'Mật độ khác xác suất',
  'Mật độ là một chia độ dài miền. Xác suất của đoạn nằm trong miền bằng diện tích hình chữ nhật trên đoạn đó.',
  'Biến liên tục gán xác suất cho khoảng. Tại một điểm đơn lẻ, diện tích bằng không dù đường mật độ đi qua điểm cao.|Mật độ có đơn vị nghịch đảo của giây. Xác suất không có đơn vị. Nếu b nhỏ hơn một giây, mật độ lớn hơn một là bình thường.',
  ['Xác suất chờ đúng một thời điểm trong phân phối đều liên tục là bao nhiêu?','0|1/b|1','Một điểm không có bề rộng để tạo diện tích.'],
- ['Hình chữ nhật cao hơn một',{x:.5,y:40},'T đều trên [0, 0,5]. Tính P(T ≤ 0,2).','40%|20%|200%'],
+ ['Hình chữ nhật cao hơn một',{x:.5,y:40},'T phân phối đều trên [0; 0,5]. Tính P(T ≤ 0,2).','40%|20%|200%'],
  ({x,y})=>{
   const h=1/x,c=x*y/100,g=b=>plot([[[0,h],[x,h]]],[],{rectangles:[[0,b,h]]})
   return [
@@ -128,7 +128,7 @@ teach(617,'Luật số lớn qua tung đồng xu',
  'Tần suất là tổng các chỉ báo ngửa chia số phép thử. Khi số phép thử độc lập tăng, tần suất hội tụ về xác suất ngửa.',
  'Mô hình dùng dãy giả ngẫu nhiên tái lập được, đánh dấu ngửa khi số sinh ra dưới một nửa. Thay cỡ mẫu sẽ giữ nguyên các lượt trước.|Luật số lớn là mệnh đề về giới hạn, không đảm bảo sai số giảm ở từng lượt. Đổi chuỗi mẫu để xem các dao động khác nhau.',
  ['Sau một lần sấp, lần tung độc lập tiếp theo có xác suất ngửa bao nhiêu?','50%|100%|Dưới 50%','Đồng xu cân đối và lần trước không tác động lần sau.'],
- ['Một tiền tố dài hai mươi',20,'Với chuỗi mẫu 1, có bao nhiêu mặt ngửa trong 20 lượt đầu? Dùng đồ thị để đối chiếu số đếm.','9|11|10'],
+ ['Một tiền tố dài hai mươi',20,'Chuỗi mẫu 1 bắt đầu bằng 11001 10010 11001 00100. Quy ước 1 là ngửa, 0 là sấp. Có bao nhiêu lượt ngửa trong 20 lượt này?','9|11|10'],
  ({x:n,y})=>{
   const flips=stream(n,y).map(t=>+(t<.5))
   let h=0
@@ -185,7 +185,7 @@ teach(620,'Kiểm định và giá trị p',
  'Với đối thuyết xác suất ngửa lớn hơn một nửa, cộng xác suất kết quả quan sát được và mọi kết quả lớn hơn dưới giả thuyết gốc.',
  'Đây là kiểm định nhị thức một phía. Chọn hướng kiểm định trước khi xem dữ liệu. Quy tắc ở đây bác bỏ khi giá trị p không vượt quá mức ý nghĩa.|Giá trị p không phải xác suất giả thuyết gốc đúng. Chưa bác bỏ cũng không chứng minh đồng xu cân đối.',
  ['Với k = 9 phải cộng các trường hợp nào?','9 và 10|Chỉ 9|Từ 0 tới 9','Đuôi phải gồm cả dữ liệu quan sát và các kết quả lớn hơn.'],
- ['Đuôi phải của mười lần tung',9,'Quan sát 9 ngửa trong 10 lượt độc lập. Kiểm định một phía nhiều ngửa với α = 5%. Quyết định nào theo quy tắc?','Bác bỏ H₀|Chưa bác bỏ|Chấp nhận chắc chắn'],
+ ['Đuôi phải của mười lần tung',9,'Theo H₀, xác suất ngửa là 0,5. Thấy 9 ngửa trong 10 lượt độc lập. Kiểm định một phía xem xác suất ngửa có lớn hơn 0,5 với α = 5%. Quyết định nào phù hợp?','Bác bỏ H₀|Chưa bác bỏ|Chấp nhận chắc chắn'],
  ({x:k,y})=>{
   const a=steps(11,j=>mass(.5,10,j)),p=sum(a.slice(k)),r=p<=y/100?'Bác bỏ H₀':'Chưa bác bỏ'
   return [

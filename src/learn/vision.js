@@ -6,7 +6,7 @@ teach(636,'Sobel và hướng của biên',
  'Nhân các chênh lệch theo hàng với một, hai, một rồi cộng lại. Đổi vai hàng và cột để tính thành phần dọc.',
  'Sobel kết hợp làm trơn theo một trục và sai phân theo trục kia. Ở đây lấy chiều dương sang phải và xuống dưới, không chia chuẩn hóa.|Gradient vuông góc với cạnh và hướng về phía sáng. Đảo sáng tối làm đổi dấu đạo hàm nhưng giữ nguyên độ lớn. Giá trị này có thể vượt 255.',
  ['Cạnh đứng với bên phải sáng hơn cho dấu nào?','Gₓ dương|Gₓ âm|Gᵧ âm','Cả ba sai phân phải trừ trái đều dương.'],
- ['Một cạnh nằm ngang',{x:10,y:1},'Hàng trên mức 50, dưới mức 10. Sobel dùng trọng số 1, 2, 1. Độ lớn gradient ở tâm bằng bao nhiêu?','160|−160|40'],
+ ['Một cạnh nằm ngang',{x:10,y:1},'Trong cửa sổ 3 × 3, ba hàng lần lượt có mức xám đồng nhất 50, 30, 10. Sobel dùng trọng số 1, 2, 1, không chia chuẩn hóa. Độ lớn gradient ở tâm bằng bao nhiêu?','160|−160|40'],
  ({x,y})=>{
   const a=steps(3,i=>steps(3,j=>[50,(50+x)/2,x][y?i:j])),g=4*(x-50)
   const gx=y?0:g,gy=y?g:0,m=Math.hypot(gx,gy)
@@ -45,7 +45,7 @@ teach(638,'Tách nền bằng ngưỡng Otsu',
  'Mỗi trọng số là tỷ lệ điểm trong một lớp, mỗi μ là mức xám trung bình của lớp đó. Nhân hai trọng số với bình phương độ lệch.',
  'Otsu chọn ngưỡng toàn ảnh nhằm tách hai nhóm có trung bình xa nhau và có đủ điểm. Nhóm thấp gồm các điểm nhỏ hơn hoặc bằng t. Nếu hòa, ta lấy ngưỡng nhỏ nhất.|Mục tiêu này tương đương giảm tổng phương sai có trọng số bên trong hai lớp. Nếu nền sáng không đều hoặc chỉ có một mức xám thì ngưỡng toàn cục có thể không phù hợp.',
  ['Tại sao không xét ngưỡng 100 trong ví dụ?','Nhóm cao sẽ rỗng|100 là số chẵn|Không đếm được điểm đen','Phải tính được trung bình của cả hai lớp.'],
- ['Ghép mức xám trung gian',{x:1,y:4},'Có 1 ô mức 0, 1 ô mức 50 và 4 ô mức 100. Ngưỡng nào tối đa hóa điểm Otsu nếu nhóm thấp gồm ô ≤ t?','50|0|100'],
+ ['Ghép mức xám trung gian',{x:1,y:4},'Có 1 ô mức 0, 1 ô mức 50 và 4 ô mức 100. Nhóm thấp gồm các ô có mức ≤ t. Giá trị t nhỏ nhất tối đa hóa điểm Otsu là bao nhiêu?','50|0|100'],
  ({x,y})=>{
   const a=[...Array(x).fill(0),50,...Array(y).fill(100)]
   const s=[0,50].map(t=>{
@@ -298,7 +298,7 @@ teach(650,'Đo độ khớp của hai mặt nạ',
  'A là vùng chuẩn, B là vùng dự đoán. Một ô trùng đóng góp hai đơn vị ở tử vì được đếm ở cả hai vùng dưới mẫu.',
  'Dice nằm trong khoảng từ 0 đến 1 khi có ít nhất một vùng khác rỗng. Điểm đúng nền không đi vào công thức. Khi cả hai vùng rỗng, phải nêu quy ước riêng trước khi tổng hợp.|Ở bài này mỗi mặt nạ chiếm một hàng, đánh số cột từ 0. Với ảnh nhiều lớp có thể tính riêng cho từng lớp rồi công bố cách lấy trung bình.',
  ['Thêm 100 ô đúng nền vào cả hai mặt nạ làm Dice đổi thế nào?','Không đổi|Tăng 100 lần|Về 0','Số ô tiền cảnh và phần giao đều giữ nguyên.'],
- ['Hai dải lệch một ô',{x:1,y:4},'Vùng chuẩn chiếm cột 2 đến 5, dự đoán cột 1 đến 4. Tính Dice của hai vùng.','0,75|0,6|0,375'],
+ ['Hai dải lệch một ô',{x:1,y:4},'Trên cùng một hàng, vùng chuẩn chiếm cột 2 đến 5, vùng dự đoán chiếm cột 1 đến 4, tính cả hai đầu. Hệ số Dice bằng bao nhiêu?','0,75|0,6|0,375'],
  ({x,y})=>{
   const a=steps(8,i=>+(i>=2&&i<6)),b=steps(8,i=>+(i>=x&&i<x+y)),both=a.map((v,i)=>v*b[i]),n=sum(both),d=2*n/(4+y)
   return [
@@ -316,7 +316,7 @@ teach(651,'Giải thích dự đoán bằng che vùng',
  'Lấy điểm gốc trừ điểm của cùng một lớp sau khi che. Chênh lệch dương nghĩa là điểm giảm khi thiếu vùng ấy.',
  'Bản đồ che vùng là một cách giải thích cục bộ. Ta dùng bảng điểm giả định của bốn lần chạy riêng, cho phép sửa một kết quả. Ba vùng kia giữ điểm mẫu.|Điểm giảm nhiều cho thấy độ nhạy với thao tác che cụ thể. Cách tô vùng, tương tác giữa vùng và ảnh ngoài phân phối có thể đổi kết luận. Thử nghiệm này không chứng minh nhân quả.',
  ['Nếu che xong điểm tăng, Δ mang dấu gì?','Âm|Dương|Luôn bằng 0','Ta lấy điểm trước trừ điểm sau.'],
- ['Khi nền gây nhiễu',{x:3,y:95},'Điểm lớp từ 0,90 lên 0,95 sau khi che vùng dưới phải. Giá trị Δ của vùng đó bằng bao nhiêu?','−0,05|0,05|0,95'],
+ ['Khi nền gây nhiễu',{x:3,y:95},'Điểm lớp tăng từ 0,90 lên 0,95 khi che vùng dưới phải. Lấy điểm trước khi che trừ điểm sau khi che, Δ bằng bao nhiêu?','−0,05|0,05|0,95'],
  ({x,y})=>{
   const scores=[55,80,40,85];scores[x]=y
   const diffs=scores.map(v=>(90-v)/100),names=['T1','T2','D1','D2'],a=[180,80,240,160]

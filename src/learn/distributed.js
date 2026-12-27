@@ -53,7 +53,7 @@ teach(680,'Đọc bản mới và sửa bản cũ',
  'Chỉ lấy cực đại khi có ít nhất một phản hồi. Máy nằm ngoài nhóm giữ nguyên phiên bản trên đĩa.',
  'Sửa bản sao khi đọc có thể giúp dữ liệu hội tụ. Giả sử một nguồn tuần tự cấp số phiên bản tăng dần và các bản cùng số luôn có cùng nội dung.|Nếu máy duy nhất có phiên bản mới nhất không tham gia thì có thể trả dữ liệu cũ. Với nhiều bên ghi độc lập phải có quy tắc phát hiện và giải quyết xung đột.',
  ['Nếu ngắt cả ba máy, phiên bản trả về là gì?','Không có kết quả|v0|Luôn là v3','Không nhận được bản ghi nào để so sánh.'],
- ['Sửa bản sao trong vùng liên lạc',{x:2,y:5},'A có v2, B có v5 nhưng bị ngắt, C có v1. Đọc rồi sửa trong nhóm A và C. Sau đó C có phiên bản số mấy?','2|5|1'],
+ ['Sửa bản sao trong vùng liên lạc',{x:2,y:5},'A có v2, B có v5 nhưng bị ngắt, C có v1. Đọc A và C rồi sửa bản cũ theo phiên bản cao nhất nhận được. Sau đó C có phiên bản số mấy?','2|5|1'],
  ({x,y})=>{
   const a=[2,y,1],sync=request({...empty(),versions:a,latest:Math.max(...a)},{mask:x,action:'sync'})
   const b=sync.state.versions,count=sync.online.length
@@ -150,7 +150,7 @@ teach(685,'Hết thời gian chờ sau khi ghi',
  'Trạng thái tại máy chủ và điều máy khách biết là hai thông tin khác nhau. Hết thời gian chờ chưa đủ kết luận thao tác thất bại.',
  'Cụm ba máy đang thông, bộ điều phối ghi lên W bản rồi mới trả lời. Hai vị trí có thể mất tin là trước khi tới máy chủ và trên đường trả về. Chỉ xét một lần tăng.|Khi kết quả chưa rõ, cần tra cứu theo mã thao tác hoặc thử lại theo hợp đồng chống thực hiện trùng. Tự gửi thêm một lần tăng mới có thể làm thay đổi dữ liệu lần thứ hai.',
  ['Hai lần đều thấy timeout có thể tương ứng với hai trạng thái đĩa khác nhau không?','Có|Không|Chỉ khi W bằng 0','Tin đi hoặc tin về đều có thể mất nên cùng biểu hiện ở máy khách.'],
- ['Phản hồi mất sau xác nhận',1,'Cả ba máy liên lạc được. Hai máy đã xác nhận tăng bộ đếm rồi phản hồi bị mất. Giá trị mới nhất đã lưu là mấy?','1|0|2'],
+ ['Phản hồi mất sau xác nhận',1,'Bộ đếm bắt đầu từ 0. Hai máy đã xác nhận cùng một yêu cầu tăng 1 rồi phản hồi tới máy khách bị mất. Giá trị mới nhất đã lưu là mấy?','1|0|2'],
  ({x,y})=>{
   const v=request(empty(),{w:y,fault:faults[x]}),s=v.state
   return [
@@ -206,7 +206,7 @@ teach(688,'Phân phối khóa trên vòng nhất quán',
  'Vị trí khóa trùng máy thì giao ngay máy đó. Nếu đi hết vị trí 11, tiếp tục từ 0.',
  'Vòng băm nhất quán ánh xạ máy và khóa lên cùng một dải xoay vòng. Bài đã cho sẵn vị trí, mỗi mốc có đúng một khóa. Hình trải thẳng vòng thành hai hàng 0…5 và 6…11.|Thêm D chỉ chuyển phần cung từ ngay sau B đến hết D. Hệ thống thực có thể gán nhiều điểm ảo cho mỗi máy để phân phối đều hơn.',
  ['Với ba máy ban đầu, vị trí 11 do máy nào giữ?','A tại 0|B tại 4|C tại 8','Không còn máy ở phía sau 11, nên vòng lại máy A.'],
- ['Thêm máy sát trước C',7,'A, B, C ở 0, 4, 8. Chèn D tại 7, mỗi vị trí 0…11 có một khóa. D nhận mấy khóa?','3|4|7'],
+ ['Thêm máy sát trước C',7,'Trên vòng 0…11, mỗi vị trí có một khóa thuộc máy đầu tiên từ đó theo chiều tăng, kể cả chính vị trí đó. A, B, C ở 0, 4, 8. Chèn D tại 7, D nhận mấy khóa?','3|4|7'],
  ({x,y})=>{
   const owner=(v,added)=>v===0||v>8?'A':v<=4?'B':added&&v<=x?'D':'C'
   const moved=range(12).filter(i=>owner(i,false)!==owner(i,true))
@@ -244,7 +244,7 @@ teach(690,'Cân bằng tải theo số kết nối',
  'Lấy số kết nối đang hoạt động chia trọng số năng lực của từng máy. Chọn tỷ lệ nhỏ nhất, hòa thì ưu tiên theo thứ tự A, B, C.',
  'Weighted least connections hợp lý khi số kết nối là một chỉ báo tốt về tải và trọng số phản ánh năng lực tương đối. Ở đây mọi máy đều sẵn sàng và chọn theo trạng thái trước khi giao.|Một kết nối có thể phục vụ nhiều yêu cầu. Nếu lượng công việc chênh lệch lớn, cần quan sát thêm hàng đợi, độ trễ và mức sử dụng tài nguyên.',
  ['Cùng bốn kết nối, máy trọng số 2 có điểm nào?','2|4|8','Theo quy ước chia tải, điểm bằng 4/2.'],
- ['Máy nhiều kết nối nhưng khỏe hơn',{x:6,y:3},'A, B, C lần lượt có 3, 6, 4 kết nối và trọng số 1, 3, 1. Máy nào nhận kết nối kế tiếp?','B|A|C'],
+ ['Máy nhiều kết nối nhưng khỏe hơn',{x:6,y:3},'A, B, C lần lượt có 3, 6, 4 kết nối và trọng số 1, 3, 1. Chọn máy có số kết nối chia trọng số nhỏ nhất. Máy nào nhận kết nối kế tiếp?','B|A|C'],
  ({x,y})=>{
   const c=[3,x,4],scores=[3,x/y,4],i=scores.indexOf(Math.min(...scores)),next=c.map((v,j)=>v+ +(i===j))
   return [

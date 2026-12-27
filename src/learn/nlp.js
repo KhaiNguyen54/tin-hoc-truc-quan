@@ -66,7 +66,7 @@ teach(656,'Chọn cách tách từ theo toàn câu',
  'Với mỗi ranh giới j, thử mọi từ hợp lệ kết thúc tại đó. Cộng điểm từ với điểm tốt nhất của phần trước.',
  'Đặt một đỉnh ở mỗi ranh giới tiếng. Cạnh i đến j đại diện một mục từ phủ đúng đoạn đó. Mỗi tiếng đơn có điểm 0. Có thể dùng quy hoạch động vì điểm đang cộng độc lập theo từ.|Trong ví dụ, điểm là giả định và hai cụm đều có điểm dương. Nếu hòa, ưu tiên “máy_tính”. Mô hình thật có thể học điểm dựa trên cả ngữ cảnh.',
  ['Có được dùng cả “học_máy” và “máy_tính” trên cùng đường đi không?','Không, vì chồng tiếng|Có, vì khác từ|Có nếu hòa','Tiếng “máy” chỉ được dùng một lần trên đường đi.'],
- ['Một điểm cuối quyết định',{x:6,y:9},'Điểm hai cụm “học_máy” và “máy_tính” lần lượt 6 và 9. Tiếng đơn 0 điểm. Tìm tổng lớn nhất hợp lệ.','9|15|6'],
+ ['Một điểm cuối quyết định',{x:6,y:9},'Tách “học máy tính” sao cho mỗi tiếng thuộc đúng một từ. Hai cụm “học_máy” và “máy_tính” được 6 và 9 điểm, tiếng đơn được 0. Tổng lớn nhất là bao nhiêu?','9|15|6'],
  ({x,y})=>{
   const rows=[['Đoạn','Điểm'],['học_máy',x],['máy_tính',y],['tiếng đơn',0]],win=x>y
   return [

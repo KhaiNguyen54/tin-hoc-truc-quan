@@ -19,7 +19,12 @@ module.exports=({assert,lessons,order,courses,courseRoutes,guides,notebook,track
   const l=lessons[id]
   for(const ref of l.needs||[])assert.ok(lessons[ref]&&ref!==id,'Prerequisite '+id+' -> '+ref)
   if(id<=576)continue
-  const sample=l.sim(Object.fromEntries(l.params.map(p=>[p.name,p.value])))
+  const defaults=Object.fromEntries(l.params.map(p=>[p.name,p.value]))
+  const sample=l.sim(defaults),[name,value]=l.trial
+  assert.ok(Object.hasOwn(defaults,name),'Missing trial parameter '+id)
+  assert.notEqual(defaults[name],value,'Trial starts at the default '+id)
+  assert.notDeepEqual(l.sim({...defaults,[name]:value}),sample,'Trial changes no step '+id)
+  assert.deepEqual(l.sim(defaults),sample,'Example not reproducible '+id)
   const steps=notebook(id).steps
   assert.equal(steps[0],sample[0].msg,'Incorrect worked example '+id)
   assert.equal(steps.at(-1),sample.at(-1).msg,'Incorrect worked result '+id)
@@ -43,6 +48,7 @@ module.exports=({assert,lessons,order,courses,courseRoutes,guides,notebook,track
  close(state(616,{x:1}).probability,.682689492137)
  close(state(616,{x:2}).probability,.954499736104)
  assert.deepEqual(state(617,{x:400}).flips.slice(0,20),state(617,{x:20}).flips)
+ assert.equal(state(617,{x:20,y:1}).flips.join(''),'11001100101100100100')
  close(state(618,{x:25}).se,.1)
  close(state(620,{x:9}).probability,11/1024)
  close(state(621,{x:10}).beta,1-.8**10)
@@ -179,6 +185,9 @@ module.exports=({assert,lessons,order,courses,courseRoutes,guides,notebook,track
  assert.equal(totalNewLessons(),192)
  function totalNewLessons(){
   const added=order.filter(id=>id>576)
+  for(const key of ['title','intro','formula','reading','detail'])
+   assert.equal(new Set(added.map(id=>lessons[id][key])).size,added.length,'Repeated '+key)
+  assert.deepEqual([...added].filter(id=>!lessons[id].flat).sort((a,b)=>a-b),[597,607,648,679,691,729])
   for(const id of added){
    assert.ok(trackOf(id)?.ids.includes(id),'Not in a track '+id)
    const sources=readingsFor(id)

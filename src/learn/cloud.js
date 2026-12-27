@@ -171,7 +171,7 @@ teach(704,'CI/CD và điều kiện phát hành',
  'Cộng thời gian dựng với nhánh kiểm thử chậm hơn. Chỉ cộng thời gian triển khai nếu kiểm thử đạt và đã được duyệt.',
  'CI tích hợp và kiểm tra thay đổi thường xuyên. Continuous delivery giữ bản đạt yêu cầu ở trạng thái có thể phát hành. Continuous deployment tự triển khai khi các điều kiện cho phép đã thỏa.|Mô hình có hai máy kiểm thử và chờ cả hai kết thúc. Gói đã kiểm thử được chuyển nguyên vẹn sang bước triển khai. Thời gian đợi con người duyệt chưa biết nên báo mốc dừng riêng.',
  ['Hai nhánh song song dài 4 và 7 phút, mất bao lâu từ lúc bắt đầu tới khi cả hai xong?','7 phút|11 phút|4 phút','Hai nhánh cùng bắt đầu, phải chờ nhánh dài nhất.'],
- ['Kiểm thử chặn phát hành',{x:8,y:1},'Dựng 3 phút, hai nhóm thử đồng thời 4 và 8 phút. Nhóm tích hợp lỗi. Sau mấy phút quy trình dừng, không triển khai?','11|13|15'],
+ ['Kiểm thử chặn phát hành',{x:8,y:1},'Dựng 3 phút, sau đó kiểm thử đơn vị 4 phút song song với kiểm thử tích hợp 8 phút. Nhóm tích hợp báo lỗi khi kết thúc. Quy trình dừng ở phút thứ mấy?','11|13|15'],
  ({x,y})=>{
   const t=3+Math.max(4,x),end=t+(y?0:2)
   return [

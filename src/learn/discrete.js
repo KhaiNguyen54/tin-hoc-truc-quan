@@ -76,7 +76,7 @@ teach(581,'Ánh xạ và ảnh của một tập',
  'Đơn ánh nghĩa là hai đầu vào khác nhau luôn có hai ảnh khác nhau. Toàn ánh nghĩa là mọi đích đều có nguồn.',
  'Một hàm gán đúng một đầu ra cho mỗi đầu vào. Hai đầu vào cùng ảnh vẫn tạo thành một hàm hợp lệ.|Với hai tập hữu hạn cùng kích thước, nếu không có va chạm thì mọi đích được dùng đúng một lần. Hàm khi đó là song ánh và có hàm ngược.',
  ['Hai máy cùng một đích có còn là hàm?','Có|Không|Chỉ khi có 4 kho','Mỗi máy vẫn có đúng một kho nhận. Điều mất đi là tính đơn ánh.'],
- ['Hai nguồn cùng kho',1,'A tới 1, B tới 2, C tới 2. Tập ảnh chứa mấy kho?','2|3|1'],
+ ['Hai nguồn cùng kho',1,'Máy A gửi vào kho 1, B gửi vào kho 2, C cũng gửi vào kho 2. Tập ảnh của ba máy chứa mấy kho?','2|3|1'],
  ({x})=>{
   const a=[1,2,3-x],n=new Set(a).size
   const g=i=>({kind:'map',left:['A','B','C'],right:['1','2','3'],links:a.map(j=>j-1),active:i})

@@ -141,7 +141,7 @@ teach(607,'Đi xuống mặt mất mát',
  'Lấy tọa độ cũ trừ học suất nhân với đạo hàm riêng tương ứng. Phải dùng cùng điểm cũ để tính cả hai thành phần.',
  'Độ cong theo y gấp đôi theo x. Cùng một học suất, y có thể đã vượt qua đáy trong khi x vẫn đang tiến tới.|Khi η bằng một phần hai, hệ số của y là âm một, nên y khác không sẽ đổi dấu mãi. Giảm học suất để các hệ số co có độ lớn dưới một.',
  ['Với η = 0,25, y sau một bước bằng gì?','0|y/2|−y','Một trừ bốn lần 0,25 bằng không.'],
- ['Hai bước trên mặt bát',{x:3,y:1,rate:.25},'Từ (3; 1) với η = 0,25, giá trị L sau hai lần cập nhật bằng bao nhiêu?','0,5625|0,75|2,25'],
+ ['Hai bước trên mặt bát',{x:3,y:1,rate:.25},'Với L = x² + 2y², từ (3; 1) đi ngược gradient với η = 0,25. Sau hai lần cập nhật đồng thời x và y, L bằng bao nhiêu?','0,5625|0,75|2,25'],
  ({x,y,rate})=>{
   const next=([a,b])=>[a*(1-2*rate),b*(1-4*rate)],one=next([x,y]),path=[[x,y],one,next(one)]
   return path.map(([a,b],i)=>{

@@ -62,7 +62,7 @@ teach(670,'Căn chỉnh từ trong dịch máy',
  'Khi tập liên kết có thể và tập liên kết chắc chắn trùng nhau, lấy một trừ hai lần số cặp đúng chia tổng số cặp.',
  'Căn chỉnh từ nối đơn vị nguồn với đơn vị đích tương ứng. Trong ví dụ S chỉ gồm áo → shirt và đỏ → red. Ký hiệu A là tập dự đoán. Có thể có nhiều hoặc không có liên kết cho một từ.|Trường hợp tổng quát AER dùng cả liên kết chắc chắn và liên kết có thể. Bản dịch tự nhiên còn cần ngữ pháp và ngữ nghĩa, không thể chấm chỉ bằng thứ tự.',
  ['Đảo đúng hai cặp chuẩn cho AER nào?','0|1|0,5','Hai cặp dự đoán đều đúng, độ khớp bằng 1 nên lỗi bằng 0.'],
- ['Bỏ quên một tính từ',2,'Hai liên kết chuẩn chắc chắn, chỉ dự đoán đúng “áo → shirt”. AER = 1 − 2 × số đúng / tổng hai tập bằng bao nhiêu?','0,3333|0,5|0,6667'],
+ ['Bỏ quên một tính từ',2,'Có hai liên kết chuẩn chắc chắn. Hệ thống dự đoán duy nhất “áo → shirt” và dự đoán này đúng. AER = 1 − 2 × số đúng / tổng kích thước hai tập bằng bao nhiêu?','0,3333|0,5|0,6667'],
  ({x})=>{
   const a=[[[1,0],[0,1]],[[0,1],[1,0]],[[0,1],[0,0]],[[1,1],[1,1]]][x]
   const n=sum(a.flat()),hit=a[0][1]+a[1][0],r=1-2*hit/(n+2)
@@ -82,7 +82,7 @@ teach(671,'Dịch nhãn khi huấn luyện decoder',
  'Đầu vào vị trí t là từ đúng ngay trước đó. Chỉ cộng và chia theo những nhãn có mặt nạ bằng một.',
  'Trong teacher forcing, decoder nhận tiền tố chuẩn khi huấn luyện, kể cả khi dự đoán trước sai. Dùng mặt nạ nhân quả để mỗi vị trí chỉ đọc từ hiện tại trở về trước trong dãy đầu vào.|BĐ và KT biểu thị bắt đầu và kết thúc. Bài dùng KT làm nhãn cần học. Các vị trí sau đó dùng đệm ở cả hai hàng, không góp vào trung bình. Khi sinh tự do, tiền tố gồm các từ máy đã chọn.',
  ['Nhãn đầu tiên khi đầu vào là BĐ thuộc loại nào?','Từ đầu câu|BĐ|Đệm','Dãy nhãn đi trước một đơn vị so với dãy đầu vào.'],
- ['Dừng đúng sau tiếng cuối',{x:4,y:1},'Câu đích “hôm nay nắng”, thêm BĐ trước đầu vào. Nhãn ở vị trí 4 tính từ 1 là gì?','KT|nắng|Đệm'],
+ ['Dừng đúng sau tiếng cuối',{x:4,y:1},'Câu đích “hôm nay nắng” có ba từ. Đầu vào bắt đầu bằng BĐ, nhãn kết thúc bằng KT. Khi dự đoán từ tiếp theo, nhãn tại vị trí thứ 4 là gì?','KT|nắng|Đệm'],
  ({x,y})=>{
   const a=tokenize(y?'hôm nay nắng':'trời mưa'),n=a.length+1
   const seq=['BĐ',...a],out=[...a,'KT'],at=x-1

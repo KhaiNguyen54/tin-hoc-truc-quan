@@ -26,7 +26,7 @@ teach(746,'Ước lượng tổn thất và chi phí phòng ngừa',
  'Nhân độ giảm xác suất sự cố với thiệt hại mỗi lần. Trừ chi phí cùng kỳ và cùng đơn vị tiền.',
  'Giả sử mỗi năm có tối đa một sự cố, mỗi lần thiệt hại 20 triệu đồng. Một biện pháp giả định làm xác suất giảm một nửa. Số liệu chỉ để thực hành cách đặt giả định.|Kỳ vọng dài hạn không phải mức thiệt hại tối đa. Khi ra quyết định còn phải xét quyền riêng tư, quy định bắt buộc, độ tin cậy của ước lượng và rủi ro không chấp nhận được.',
  ['Kỳ vọng 2 triệu một năm có nghĩa năm nào cũng mất đúng 2 triệu không?','Không|Có|Chỉ năm nhuận','Kỳ vọng là trung bình theo xác suất của các kết quả khác nhau.'],
- ['Mức tiết kiệm trong một năm',{x:30,y:2},'Một sự cố tốn 20 triệu. Xác suất giảm từ 30% xuống 15%, biện pháp tốn 2 triệu mỗi năm. Lợi ích ròng kỳ vọng theo triệu đồng là bao nhiêu?','1|3|4'],
+ ['Mức tiết kiệm trong một năm',{x:30,y:2},'Một sự cố gây thiệt hại 20 triệu đồng. Xác suất xảy ra trong năm giảm từ 30% xuống 15% nhờ biện pháp giá 2 triệu mỗi năm. Lợi ích ròng kỳ vọng trong năm là bao nhiêu triệu đồng?','1|3|4'],
  ({x,y})=>{
   const a=x/5,b=a/2,gain=a-b-y
   return [
