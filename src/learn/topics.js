@@ -70,13 +70,21 @@ function extendChapters(){
   }
   courseRoutes[at].stages.at(-1).splice(0,3,groups.length,title,goal)
  }
- add(4,aiGroups,aiProjects,'Robot, tri thức và thị giác','Xếp hạng bằng chứng, xử lý tín hiệu ảnh và đo kết quả của mô hình.',[
+ add(4,aiGroups,aiProjects,'Robot, thị giác và ngôn ngữ','Xử lý ảnh, phân tích tiếng Việt, xếp hạng tài liệu và kiểm tra bằng chứng.',[
   ['Điểm ảnh và màu sắc',lessonIds(625,629),'Một sọc bị mất','Tạo dải 12 cột sáng tối xen kẽ. Thử ba bước lấy mẫu và dự đoán ảnh khi đổi pha.','Bước 1 và 3 còn xen kẽ, bước 2 cho một màu. Thử lấy trung bình từng cặp trước khi bỏ bớt mẫu.'],
   ['Phân bố sáng và khử nhiễu',lessonIds(630,635),'Khôi phục ảnh thiếu sáng','Thử kéo giãn tương phản trước và sau lọc trung vị trên một ảnh có đốm trắng. So sánh biểu đồ đếm.','Ghi cực trị dùng khi kéo giãn. Một đốm sáng có thể làm phần ảnh còn lại chỉ chiếm một khoảng nhỏ.'],
   ['Biên và hình thái học',lessonIds(636,642),'Đếm nét chữ','Thử tách hai nét chạm góc. Đổi quy tắc liên thông và kiểm tra ảnh trước, sau phép giãn.','Ghi mặt nạ và số nhãn. Hai nét chạm góc nối nhau theo tám hướng, có thể bị gộp theo bốn hướng sau giãn.'],
   ['Tần số và nén ảnh',lessonIds(643,645),'Sai số sau nén','Lập bảng mức xám khôi phục của khối phẳng 145 khi q lần lượt là 8, 16, 32 và 64.','Với cách làm tròn về phía dương ở điểm giữa, được 145, 146, 144, 144. Mức sai phụ thuộc khoảng cách đến bội của q.'],
   ['Đặc trưng và hình học camera',[646,647,652,648],'Đo khoảng cách bằng thị sai','Đặt B = 12 cm và f = 200 px. Tính Z cho d bằng 5, 10, 15 rồi xem sai lệch khi d tăng thêm 1 px.','Độ sâu lần lượt là 480, 240, 160 cm. Cùng sai số pixel làm kết quả thay đổi mạnh nhất ở vật xa.'],
-  ['Định vị, phân đoạn và giải thích',lessonIds(649,651),'Một dự đoán tốt đến đâu?','Thử một hộp bao vừa khít nhưng có nhiều ô rỗng. Đo Dice nếu coi toàn bộ hộp là vật, rồi nêu cách giải thích mô hình.','Với 5 ô thật nằm trong hộp 12 ô, Dice bằng 10/17. Che vùng đo độ nhạy, chưa xác nhận mô hình hiểu đúng vật.']
+  ['Định vị, phân đoạn và giải thích',lessonIds(649,651),'Một dự đoán tốt đến đâu?','Thử một hộp bao vừa khít nhưng có nhiều ô rỗng. Đo Dice nếu coi toàn bộ hộp là vật, rồi nêu cách giải thích mô hình.','Với 5 ô thật nằm trong hộp 12 ô, Dice bằng 10/17. Che vùng đo độ nhạy, chưa xác nhận mô hình hiểu đúng vật.'],
+  ['Biểu diễn văn bản tiếng Việt',lessonIds(653,656),'Phân đoạn một truy vấn','Tách “học máy tính” bằng hai từ điển. So sánh kết quả với cách chọn phân đoạn có tổng điểm cao nhất.','Đánh dấu ranh giới khác nhau, nêu vai trò của chuẩn hóa và một ví dụ cần ngữ cảnh rộng hơn.'],
+  ['Thống kê ngôn ngữ và truy hồi',lessonIds(657,662),'Tìm tài liệu theo cụm','Đặt truy vấn “học máy”, thêm hoặc bỏ cụm khỏi từ điển. Đối chiếu trọng số và thứ hạng.','Chép hai dãy token rồi tính lại df. Kiểm tra có từ nào của truy vấn hoàn toàn ngoài từ vựng không.'],
+  ['Từ loại, cú pháp và thực thể',lessonIds(663,666),'Gắn nhãn một câu ngắn','Cho “An đến Hà Nội”, lập một cây phụ thuộc và gán nhãn BIO theo tiếng.','Kiểm tra đúng một gốc, mọi đường cha đều đến gốc. Địa danh có một nhãn B-LOC và một I-LOC.']
+ ])
+ add(6,dlGroups,dlProjects,'Mô hình sinh và đánh giá đầu ra','So sánh biểu diễn từ, chi phí giải mã, chất lượng đầu ra và sai số theo nhóm.',[
+  ['Biểu diễn từ và chuỗi nhãn',lessonIds(667,669),'Tên riêng chưa gặp','Phân biệt hai việc biểu diễn chuỗi ký tự của một tên mới và xác định ranh giới tên trong câu.','Liệt kê các mảnh ký tự có dấu biên. So sánh hai đường nhãn khi đổi một trọng số chuyển tiếp.'],
+  ['Dịch máy và cửa sổ ngữ cảnh',lessonIds(670,673),'Lên ngân sách dịch một đoạn','Với 512 token toàn cửa sổ, 96 token cố định và 128 token dự trữ, xếp các đoạn dài 80 token. Lập dãy nhãn cho một câu dịch ngắn.','Còn 288 ô nên xếp 3 đoạn và dư 48 ô. Nhãn cuối của câu đích là ký hiệu kết thúc.'],
+  ['Đánh giá văn bản sinh và chép lời',lessonIds(674,678),'Lập bảng lỗi đầu ra','Thử đầu ra đúng, đảo hai tiếng, bỏ một tiếng và thêm một tiếng. So sánh BLEU-2, ROUGE-L và WER.','Giữ chuẩn cố định, công bố đơn vị. Nêu trường hợp thứ tự hoặc độ dài gây chênh lệch, đối chiếu với bảng căn hàng.']
  ])
 }
 Object.assign(aiTerms,{
@@ -92,4 +100,21 @@ Object.assign(aiTerms,{
  'DCT':'Biến đổi côsin rời rạc, biểu diễn một khối bằng các hệ số dao động côsin.',
  'gradient':'Véc-tơ các đạo hàm riêng. Trên ảnh có thể ước lượng bằng chênh lệch giữa các pixel.'
 })
+
+
+const languageTerms={
+ 'token':'Đơn vị mà bộ tách trả về, có thể là từ, mảnh từ, ký tự hoặc dấu câu.',
+ 'từ vựng':'Tập các đơn vị được hệ thống biểu diễn trực tiếp.',
+ 'ngữ cảnh':'Những đơn vị xung quanh hoặc phần đã đọc được dùng để diễn giải một đơn vị.',
+ 'n-gram':'Dãy n đơn vị liên tiếp trong văn bản.',
+ 'từ điển':'Danh sách mục từ mà bộ tách tra khi nhận diện các đơn vị nhiều tiếng.',
+ 'nhãn':'Thông tin gán cho một phần dữ liệu, chẳng hạn từ loại của một từ.',
+ 'thực thể':'Đối tượng được nhắc đến trong câu, chẳng hạn người, tổ chức, địa danh.',
+ 'TF':'Số lần một đơn vị xuất hiện trong một tài liệu theo quy ước đếm ở đây.',
+ 'IDF':'Trọng số phản ánh độ hiếm của một đơn vị trên tập tài liệu.',
+ 'LCS':'Dãy con chung dài nhất giữ trật tự trong cả hai dãy, có thể bỏ qua phần tử.',
+ 'WER':'Tổng số thao tác chèn, xóa và thay tối thiểu chia độ dài bản chuẩn.',
+ 'BLEU':'Thước đo dựa vào n-gram khớp với bản chuẩn, có chặn số lần lặp và phạt đầu ra quá ngắn.'
+}
+for(const terms of [aiTerms,dlTerms])for(const [name,entry] of Object.entries(languageTerms))terms[name]??=entry
 
