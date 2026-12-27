@@ -1,5 +1,6 @@
 """Regression for shared progress, detours, reload and cross-chapter paths."""
 import os
+import re
 from playwright.sync_api import sync_playwright
 
 url = os.getenv('BOOK_URL', 'http://127.0.0.1:3000/')
@@ -11,7 +12,7 @@ def check(browser, width, height):
     page = browser.new_page(viewport=dict(width=width, height=height), reduced_motion='reduce',
                             has_touch=width < 600)
     if url.startswith('file:'):
-        page.context.set_offline(True)
+        page.context.route(re.compile(r'^https?://'), lambda route: route.abort())
     page.on('pageerror', lambda exc: errors.append(str(exc)))
     page.on('request', lambda req: files.append(req.url))
     page.set_default_timeout(9000)

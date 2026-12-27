@@ -1,0 +1,132 @@
+/* Labs retain the book's paper, typography and accessible text sizes.
+   The title and close action stay reachable on very short screens. */
+#workroom{width:1060px;max-height:94dvh;max-width:min(96vw,calc(100vw - 16px));padding:0;overflow:auto;scroll-padding-top:95px;overflow-wrap:anywhere}
+.roomHead{position:sticky;top:0;z-index:3;display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--rule);padding:14px 24px;background:var(--speck),var(--paper)}
+#roomSymbol,#exitRoom{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:12px}
+#roomSymbol{background:var(--tone);color:white;font-size:21px}
+#exitRoom{margin-left:auto;border:1px solid #c6b38d;border-radius:50%;background:#fffaef}
+#roomTitle{font:700 27px/1.16 var(--serif);margin:1px 0 0;color:#183f44}
+#roomTrack{color:var(--tone);font-weight:600;text-underline-offset:3px;font-size:.86em}
+#roomBody{padding:20px 24px 24px;line-height:1.55}
+#roomBody :where(h3,p,figure,pre){margin:0}
+#roomBody h3{color:#173f41;font:700 1.26em/1.35 var(--serif)}
+#roomBody h4{margin:.6em 0 .3em}
+#roomBody a{color:#114f55;text-underline-offset:3px}
+#workroom :focus-visible{outline:3px solid #117799;outline-offset:2px}
+#workroom [hidden]{display:none!important}
+#roomBody :where(button,select,input,textarea){max-width:100%;min-width:0;font:inherit;color:inherit;accent-color:var(--tone)}
+#roomBody :where(button,select,textarea,input:not([type=range],[type=checkbox],[type=radio])){background:#fffdf7;border:1px solid #b7a581;border-radius:8px;min-height:44px;padding:7px 11px}
+#roomBody button,#roomBody .roomLesson{font-weight:600;white-space:normal;line-height:1.35}
+#roomBody button{color:#164946;background:#fff8e7}
+#roomBody button:not(:disabled):not([aria-pressed=true],.action):hover{color:#16413d;background:#e0f1e5;border-color:#408070}
+#roomBody button:is(.action,[aria-pressed=true]){background:var(--tone);border-color:var(--tone);color:#fff}
+#roomBody :where(textarea,select,input:not([type=radio],[type=checkbox])){width:100%;display:block;font-size:max(16px,1em)}
+#roomBody :where(input[type=checkbox],input[type=radio]){width:1.25em;height:1.25em;margin:0 .45em 0 0}
+#roomBody :where(input[type=range]){margin:0;cursor:pointer;height:34px}
+#roomBody :where(textarea){resize:vertical}
+#roomBody label{display:block;font-weight:600}
+#roomBody label :where(input,select,textarea){font-weight:400}
+#roomBody label :where(input:not([type=range]),select,textarea){margin-top:4px}
+#roomBody :where(small,.roomHint){color:#455951;font-size:.91em}
+#roomBody summary{line-height:1.45;padding:8px 0;min-height:42px;color:#154e4d;font-weight:600;cursor:pointer}
+#roomBody details{border-block-start:1px solid #d8c8a9;padding-block:3px}
+#roomBody canvas{display:block;max-width:100%;border-radius:9px}
+#roomBody code,#roomBody pre{font-family:ui-monospace,monospace;font-size:.96em;white-space:pre-wrap}
+#roomBody output{color:var(--tone);font-weight:700;font-variant-numeric:tabular-nums}
+.roomGrid{display:grid;grid-template-columns:minmax(245px,2fr) minmax(0,3fr);gap:20px;align-items:start}
+.roomGrid>*{min-width:0}
+.roomStack{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
+.roomPaper{background:#fffcf3c9;border-radius:13px;padding:16px;border:1px solid #cfbf9d}
+.roomRow,.roomButtons{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.roomButtons>*{flex:1 1 auto}
+.roomRow>*{min-width:0}
+.roomRow.between{justify-content:space-between}
+.roomNote,.roomError{padding:12px 15px;border-radius:8px;color:#164643;background:#deede2;border-left:4px solid #277972}
+.roomError{color:#752d18;background:#ffead5;border-color:#aa4a25}
+#roomBody .roomLesson{display:flex;gap:9px;align-items:center;text-decoration:none;min-height:44px;border-top:1px solid #d8c8a9;padding-top:9px}
+.roomLesson>span{flex:1}
+#roomBody .roomLesson:hover span{text-decoration:underline}
+.roomTable{border:1px solid #c6bfa3;border-radius:10px;overflow:auto;max-height:44vh;background:#fffdf6;max-width:100%;font-size:.94em}
+.roomTable table{width:100%;border-spacing:0;text-align:left;table-layout:auto;font-variant-numeric:tabular-nums}
+.roomTable caption{padding:7px;font-weight:600;text-align:left}
+.roomTable :is(th,td){padding:7px 9px;vertical-align:top}
+.roomTable thead{position:sticky;top:0;background:#205852;color:#fff}
+.roomTable tbody tr:nth-child(even){background:#f6efd9}
+.roomStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr));gap:9px}
+.roomStats>div{background:#f6eedc;padding:10px 12px;border-radius:9px}
+.roomStats strong{display:block;font-size:1.3em;color:var(--tone);font-variant-numeric:tabular-nums}
+body.large #workroom{font-size:18px}
+@media(max-width:750px){
+ #workroom{font-size:15px;border-radius:13px;max-height:96dvh}
+ .roomHead{gap:10px;padding:10px 12px}
+ #roomTitle{font-size:22px}
+ #roomSymbol{width:36px;height:36px;border-radius:9px;font-size:17px}
+ #exitRoom{width:44px;height:44px}
+ #roomBody{padding:14px 12px 16px}
+ .roomGrid{grid-template-columns:minmax(0,1fr);gap:14px}
+ .roomStack{gap:12px}
+ .roomPaper{padding:12px}
+ .roomTable :is(th,td){padding:6px}
+ #roomBody .roomButtons{gap:7px}
+}
+@media(max-height:460px){
+ .roomHead{padding-block:5px}
+ #roomTitle{font-size:19px}
+ #roomTrack{font-size:13px}
+ #roomBody{padding-top:10px}
+ #workroom{scroll-padding-top:67px}
+ #roomSymbol{display:none}
+}
+
+#mathFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+#mathFields>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;font-size:.94em}
+#mathFields :is(select,input){grid-column:1/-1}
+#mathFields select{margin-top:4px}
+#mathFields span{color:var(--tone);font-weight:700}
+#mathFields>div:has(select):last-child{grid-column:1/-1}
+#mathAnswer{margin-bottom:6px}
+#mathChart{width:100%;height:clamp(210px,37vh,330px)}
+@media(max-width:750px){
+ .mathRoom{gap:10px}
+ .mathRoom .mathTools{display:contents}
+ .mathRoom .mathOutput{display:contents}
+ .mathRoom .mathTools>label{order:-3}
+ .mathRoom .mathOutput>.roomPaper{order:-2;padding:6px 9px;gap:6px}
+ #mathChart{height:clamp(156px,24vh,220px)}
+ #mathFields{padding:10px;gap:5px 12px}
+ #mathAnswer{font-size:1.15em}
+}
+
+.wordTiles{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.wordTiles span{border-radius:6px;padding:3px 7px;background:#f1e8d4;max-width:100%;font-size:.93em}
+.wordTiles .match{background:#70518e;color:white}
+.wordBar{height:5px;border-radius:3px;background:#e6ded3;margin:5px 0 8px}
+.wordBar i{display:block;height:100%;border-radius:3px;background:#70518e}
+.languageRoom .roomStats strong{font-size:1.16em}
+.languageRoom .roomTable td{min-width:2.5em}
+.languageRoom .roomTable th{white-space:nowrap}
+.languageRoom .roomTable td:first-child{min-width:min(7em,25vw)}
+
+.nodeGrid,.clusterPolicy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.clusterPolicy{grid-template-columns:repeat(2,minmax(0,1fr))}
+#roomBody .clusterNode{display:grid;grid-template-columns:auto 1fr auto;justify-items:start;padding:12px 15px;gap:3px 12px;border-radius:12px}
+.clusterNode .ico{font-size:26px;grid-row:1/3}
+.clusterNode .nodeValue{grid-column:3;grid-row:1/3;font:700 1.65em var(--serif)}
+.clusterNode .nodeState{font-size:.88em;font-weight:400}
+#roomBody .clusterNode[aria-pressed=false]{border:2px dashed #964422;background:#ffeedc;color:#843815}
+#roomBody .clusterNode.used{box-shadow:inset 0 0 0 3px #f4c468}
+#clientReply p+b{display:block;margin-top:.7em}
+#nodeLog ol{margin:0;padding-left:1.65em;font-size:.94em}
+#nodeLog:empty{display:none}
+@media(max-width:750px){
+ .nodeGrid,.clusterPolicy{gap:7px}
+ #roomBody .clusterNode{display:flex;flex-direction:column;padding:9px 3px;align-items:center}
+ .clusterNode .ico{font-size:18px}
+ .clusterNode .nodeValue{font-size:1.35em}
+ .clusterNode .nodeState{font-size:.83em}
+ #roomBody #loss{font-size:16px}
+}
+
+.signatureRoom code{word-break:break-all;padding:11px;border-radius:8px;color:#163e42;background:#eff3ea}
+.signatureRoom #trusted{vertical-align:middle}
+.signatureRoom #verification{white-space:pre-wrap}

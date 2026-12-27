@@ -14,7 +14,7 @@ template = (src/"book.html").read_text()
 leaves = template.split('<div class="spread">')[1].split('</section></div>')[0]
 leaf_ids = re.findall(r'id="(\w+)"', leaves)
 css = re.sub(r'#('+'|'.join(leaf_ids)+r')\b', r':is(#\1,[data-copy="\1"])',
-             (src/"book.css").read_text()+"\n"+(src/"pathways.css").read_text()+"\n"+(src/"learn/learn.css").read_text())
+             (src/"book.css").read_text()+"\n"+(src/"pathways.css").read_text()+"\n"+(src/"learn/learn.css").read_text()+"\n"+(src/"rooms/rooms.css").read_text())
 licenses = "\n".join(f.read_text() for f in sorted(src.glob("*LICENSE*")))
 
 def read(names):
@@ -91,7 +91,7 @@ packs = {
     "math-discrete": "learn/discrete",
     "math-linear": "learn/linear",
     "math-calculus": "learn/calculus",
-    "math-stats": "learn/stats",
+    "math-stats": "learn/normal learn/stats",
     "cv-color": "learn/color",
     "cv-vision": "learn/vision",
     "nlp-words": "learn/text learn/nlp",
@@ -115,7 +115,7 @@ kit = ("const workshopKit=(()=>{\n"+read("arch/kit workshop/scene")
 scene_core, studio_body = read("engine").split("function makeStudio()", 1)
 engine = "\n;\n".join([scene_core, read("algoArray"), kit, read("learn/kit")])
 shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse arch/course arch/terms learningGuides syllabus pathways learn/topics studyGuide course learn/tracks learn/sources")
-app = read("reader resume progress questions review learn/diagrams learn/studio learn/routes app")
+app = read("reader resume progress questions review learn/diagrams learn/studio learn/routes rooms/hub app")
 # Restrict the lab bundle to our own local sources. Neither build loads any AI weights.
 lab_files = "python domain arrays math trees grid network paths scatter optimizer intent plan scene story downloads model cache threads study assistant ui".split()
 lab_source = read(" ".join("lab/"+name for name in lab_files))
@@ -126,6 +126,23 @@ lab_code = ("'use strict';aiLab=(()=>{\n"
 lab_url = publish("ai-lab.js",lab_code)
 web_app = app.replace("/*lab-url*/null",json.dumps(lab_url))
 offline_app = app.replace("/*lab-embedded*/",lab_code.replace("</script",r"<\/script"))
+
+# Keep the six labs independent from lesson packs and from each other.
+# Hosted readers download only the requested room. Offline readers run
+# exactly the same factories out of one self-contained HTML file.
+rooms = {
+    "toan": "learn/normal rooms/math",
+    "nlp": "learn/text rooms/language",
+    "cloud": "learn/replicas rooms/cluster",
+    "an-toan": "rooms/signature",
+}
+room_sources = {
+    slug: ("roomFactories["+json.dumps(slug)+"]=(root,api)=>{\n" + read(files) + "\n};")
+    for slug, files in rooms.items()
+}
+room_urls = {slug:publish("room-"+slug+".js","'use strict';\n"+code) for slug,code in room_sources.items()}
+web_app = web_app.replace("/*room-urls*/null",json.dumps(room_urls))
+offline_app = offline_app.replace("/*room-embedded*/","\n".join(room_sources.values()).replace("</script",r"<\/script"))
 
 three = read("three.min")+"\n;function makeStudio()"+studio_body
 library = publish("three.js",three)

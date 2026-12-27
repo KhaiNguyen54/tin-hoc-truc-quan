@@ -4,14 +4,6 @@ const mass=(p,n,k)=>{
  for(let i=1;i<=k;i++)c*= (n-i+1)/i
  return c*p**k*(1-p)**(n-k)
 }
-const density=t=>Math.exp(-t*t/2)/Math.sqrt(2*Math.PI)
-// Simpson's rule on short, bounded intervals of the standard normal.
-const area=(a,b)=>{
- const h=(b-a)/160
- let v=density(a)+density(b)
- for(let i=1;i<160;i++)v+=(i%2?4:2)*density(a+i*h)
- return v*h/3
-}
 const bell=(a,b)=>plot([steps(121,i=>{const x=(i-60)/15;return [x,density(x)]})],[],{shade:[a,b]})
 
 teach(611,'Xác suất có điều kiện',

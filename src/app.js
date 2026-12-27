@@ -625,7 +625,9 @@ function loadLab(){
  if(!labLoading)labLoading=loadAsset(labURL,()=>!!aiLab).finally(()=>{labLoading=null})
  return labLoading
 }
+document.addEventListener('click',followRoomLink)
 async function openRoute(){
+ leaveRoom()
  if(panel.open)panel.close()
  if(big.open)big.close()
  restoreLab()
@@ -656,6 +658,11 @@ async function openRoute(){
   if(L){useStudio(L.flat);draw()}
  }
  const hash=location.hash,at=courseRoutes.findIndex((_,i)=>courseHash(i)===hash)
+ const room=tracks.find(t=>roomHash(t)===hash)
+ if(room){
+  const from=history.state?.fromRoom
+  return enterRoom(room,typeof from==='string'&&(isStudyLink(from)||L&&from===lessonHash(index,activeTrack))?from:null)
+ }
  const tagged=parseTrack(hash)
  if(tagged?.id)return go(tagged.id,false,tagged.track,readBack())
  if(hash==='#chuyen-de'||tagged){
@@ -677,7 +684,7 @@ async function openRoute(){
 }
 window.onhashchange=openRoute
 document.addEventListener('keydown',e=>{
- if(labOpened||!L||panel.open||e.defaultPrevented||e.target.closest('input,select,[data-set]')||e.ctrlKey||e.metaKey||e.altKey)return
+ if(visit||labOpened||!L||panel.open||e.defaultPrevented||e.target.closest('input,select,[data-set]')||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('play').click()}
  if(big.open)return
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turnLesson(e.key==='ArrowLeft'?-1:1)}
