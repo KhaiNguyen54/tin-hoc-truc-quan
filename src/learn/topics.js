@@ -158,3 +158,61 @@ Object.assign(mlTerms,{
  'trôi phân phối':'Sự thay đổi theo thời gian của phân phối dữ liệu so với một mốc.',
  'canary':'Cách thử phiên bản mới trên một phần lưu lượng trước khi cân nhắc mở rộng.'
 })
+const dbGroups=[
+ ['Quan hệ và ràng buộc',lessonIds(709,710)],
+ ['Đại số quan hệ',lessonIds(711,716)],
+ ['Truy vấn và tổng hợp SQL',lessonIds(717,721)],
+ ['Phụ thuộc hàm và chuẩn hóa',lessonIds(722,727)],
+ ['Chỉ mục và cây B+',lessonIds(728,731)],
+ ['Kế hoạch nối bảng',[732]],
+ ['Giao dịch và phục hồi',lessonIds(733,735)],
+ ['Cô lập và phiên bản',lessonIds(736,740)],
+ ['Đồng thời và xung đột',lessonIds(741,744)]
+]
+const dbProjects=[
+ ['Thiết kế sổ đăng ký','Vẽ quan hệ sinh viên, môn, đăng ký. Chỉ rõ khóa và điều gì thay đổi khi cho học lại.','Nếu mỗi kỳ chỉ có một lần đăng ký, khóa mới có thể là bộ ba sinh viên, môn, học kỳ. Kiểm tra cả hai khóa ngoại.'],
+ ['Báo cáo học phần còn thiếu','Từ bốn sinh viên và hai môn bắt buộc A, B, lập danh sách mọi cặp còn thiếu.','Tích có 8 cặp. Trừ bốn đăng ký còn Bình thiếu B, Chi thiếu A và Dũng thiếu cả hai.'],
+ ['Bảng điểm đầy đủ','Dùng nối trái để đếm người đăng ký theo môn, giữ cả môn C chưa có người. So kết quả COUNT(*) với đếm mã đăng ký.','Đếm cột mã không NULL ở bảng con cho A = 2, B = 2, C = 0. COUNT(*) đếm cả dòng bù của C.'],
+ ['Tách bảng đăng ký','Tách bảng có SV, tên SV, môn, tên môn và điểm. Chỉ ra phụ thuộc hàm và phép nối khôi phục.','Tạo hai bảng danh mục và bảng đăng ký mang điểm. Nối theo hai khóa ngoại với khóa chính duy nhất của danh mục.'],
+ ['Quét nửa phải của cây','Tìm các khóa 17…28, sau đó mở cận dưới về 14. Dự đoán số lá tăng thêm.','Đoạn đầu có 17, 18, 20, 24, 28 trên hai lá. Thêm 14 phải bắt đầu sớm hơn một lá.'],
+ ['Đọc EXPLAIN QUERY PLAN','Trong phòng SQL, ghi kế hoạch trước và sau khi có chỉ mục (môn, điểm). Tìm tên bảng và điều kiện tra.','Phân biệt SCAN với SEARCH. Nêu cột đầu được lọc và vì sao bảng nhỏ có thể vẫn được quét. Không suy thời gian chạy từ mỗi tên toán tử.'],
+ ['Điều tra một lần dừng máy','Lập bảng bốn trường hợp khi COMMIT có hoặc không và trang bền ở giá trị cũ hoặc mới.','Tách giá trị cần có khỏi giá trị đang có. Xét thay đổi ròng cần thiết và điều kiện nhật ký phải bền trước khi đẩy trang.'],
+ ['Một ảnh chụp qua ba phiên bản','Lập bảng mốc đọc 1, 2, 5, 8, 9, 10 với mốc xóa 10. Đối chiếu việc giữ và đổi ảnh chụp.','Kết quả theo từng mốc là không có, v1, v2, v3, v3, không có. Giữ ảnh mốc 5 thì vẫn đọc v2 trong ví dụ.'],
+ ['Hai phiên cùng sửa kho','Vẽ lịch xung đột và thử hai phương án lấy khóa cùng thứ tự hoặc kiểm tra phiên bản rồi thử lại.','Kiểm tra số lượng cuối bằng số đầu cộng cả hai lần tăng. Nếu thử lại, phải đọc lại bản mới trước khi tính.']
+]
+const dbGuide={hash:'#co-so-du-lieu-nhap-mon',intro:'Đi từ bảng đăng ký môn học tới câu truy vấn đầu tiên và một giao dịch an toàn.',path:[
+ [709,'Cặp cột nào làm mỗi đăng ký trở nên duy nhất?'],[710,'Xóa hồ sơ có thể ảnh hưởng đến bảng nào?'],
+ [711,'Dòng nào đạt đủ điều kiện?'],[712,'Vì sao kết quả chỉ lấy mã môn có thể ngắn hơn?'],[714,'Ghép sinh viên và đăng ký bằng cột nào?'],
+ [718,'Khi nào lọc từng hàng, khi nào lọc cả nhóm?'],[733,'Nếu mới chuyển được một nửa thì cần làm gì?']
+],terms:{
+ 'quan hệ':'Tập các bộ tuân theo cùng một lược đồ, thường biểu diễn dạng bảng.',
+ 'thuộc tính':'Thành phần có tên của một lược đồ, tương ứng một cột.',
+ 'lược đồ':'Mô tả tên, cấu trúc, kiểu và các ràng buộc của dữ liệu.',
+ 'khóa chính':'Khóa được chọn để định danh từng hàng, có thể gồm nhiều cột.',
+ 'khóa ngoại':'Ràng buộc yêu cầu giá trị tham chiếu có đối tượng tương ứng ở bảng được trỏ tới, theo quy tắc đối với NULL.',
+ 'phép chọn':'Lọc những hàng thỏa điều kiện.',
+ 'phép chiếu':'Chỉ giữ các thuộc tính đã chọn. Trong đại số quan hệ cổ điển, kết quả là tập hợp.',
+ 'phép nối':'Ghép các hàng từ hai quan hệ theo điều kiện.',
+ 'SQL':'Ngôn ngữ khai báo để định nghĩa, truy vấn và thay đổi dữ liệu quan hệ.',
+ 'NULL':'Dấu hiệu giá trị thiếu hoặc không áp dụng, khác với số 0 và chuỗi rỗng.',
+ 'phụ thuộc hàm':'Điều kiện các hàng trùng giá trị vế trái phải trùng cả giá trị vế phải.',
+ 'siêu khóa':'Tập thuộc tính xác định duy nhất một bộ trong mọi trạng thái hợp lệ.',
+ 'khóa ứng viên':'Siêu khóa tối thiểu, bỏ một thuộc tính bất kỳ sẽ không còn là siêu khóa.',
+ 'chỉ mục':'Cấu trúc dữ liệu phụ hỗ trợ tìm theo giá trị khóa, cần thêm dung lượng và công cập nhật.',
+ 'trang dữ liệu':'Đơn vị lưu trữ gồm một khối byte do hệ quản trị đọc hoặc ghi.',
+ 'giao dịch':'Một nhóm thao tác được xử lý như một đơn vị cam kết hoặc hủy.',
+ 'cam kết':'Kết thúc giao dịch thành công để các thay đổi có hiệu lực theo quy tắc cô lập.',
+ 'ảnh chụp':'Mốc và tập thông tin quyết định phiên bản nào được nhìn thấy khi đọc.',
+ 'MVCC':'Cơ chế điều khiển đồng thời bằng cách duy trì nhiều phiên bản của dữ liệu.',
+ 'bế tắc':'Một nhóm giao dịch phải chờ lẫn nhau nên không thể tự hoàn thành.'
+}}
+courseRoutes.push({slug:'co-so-du-lieu',focus:'Từ bảng và truy vấn tới giao dịch đồng thời',needs:[579,578],stages:[
+ [2,'Biểu diễn và biến đổi bảng','Xác định khóa, lọc, chiếu và ghép các quan hệ.','Mỗi sinh viên đăng ký nhiều môn. Vì sao không lấy tên sinh viên làm khóa của đăng ký?','Nhiều người có thể trùng tên và một người có nhiều đăng ký. Cần định danh cả người lẫn môn theo quy định số lần học.'],
+ [4,'Truy vấn và tổ chức dữ liệu','Xử lý NULL, nhóm, phân tích phụ thuộc hàm và tách bảng.','Mỗi mã khoa có một tên. Vì sao không lưu tên khoa lặp lại trong từng bản ghi sinh viên?','Thay tên phải sửa nhiều nơi và có thể mất thông tin khi xóa người cuối. Dùng bảng khoa riêng với mã khoa làm khóa.'],
+ [6,'Tìm kiếm và đọc kế hoạch','Lần theo đường xuống lá, quét khoảng và so chi phí nối bảng.','Cây B+ dùng khóa phân cách nhỏ nhất bên phải. Tìm đúng khóa phân cách phải đi nhánh nào?','Đi nhánh phải rồi tiếp tục tới lá. Mục ở nút trong chỉ làm nhiệm vụ định tuyến.'],
+ [9,'Giữ dữ liệu nhất quán','Phân tích sự cố, phiên bản nhìn thấy, lịch đợi khóa và cập nhật đồng thời.','T1 và T2 cùng đọc v5. T1 cập nhật thành v6. T2 dùng điều kiện phiên bản bằng 5. Sửa được mấy hàng?','Không hàng nào nếu chỉ xét dòng vừa đổi. T2 phải xử lý xung đột và tính lại từ phiên bản mới nếu thử tiếp.']
+]})
+syllabi.push(['CMU 15-445 · Database Systems','https://15445.courses.cs.cmu.edu/fall2024/schedule/',
+ 'Đối chiếu đại số quan hệ, chỉ mục cây, truy vấn, cô lập và phục hồi. Phòng SQL chạy SQLite trong trình duyệt.',[711,718,729,732,738,742]])
+extraChapters.push({name:'Cơ sở dữ liệu',symbol:'data',color:'#4d6990',groups:dbGroups,projects:dbProjects,guide:dbGuide,
+ curriculum:['Cơ sở dữ liệu quan hệ','Ôn tập hợp, điều kiện logic và cách đọc bảng theo hàng, cột.','CMU Database Systems, tài liệu ngôn ngữ SQLite và PostgreSQL về điều khiển đồng thời.']})

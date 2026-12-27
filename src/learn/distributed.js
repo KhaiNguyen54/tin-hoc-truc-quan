@@ -318,7 +318,7 @@ teach(693,'Cam kết hai pha và trạng thái chờ',
    ['Pha 2 · lưu quyết định',`Với ${2-x}/2 phiếu YES, bộ điều phối ghi ${v} bền vững trước khi phát thông báo.`,flow(['Chuẩn bị',v,'Thông báo'],1),v],
    ['A xử lý khi đã biết kết quả',`A ${y?'chưa nhận quyết định và còn giữ tài nguyên':'đã nhận '+v+' nên có thể nhả tài nguyên'}. Trạng thái tại A là “${res}”.`,table([['Điều phối','A'],[v,res]],1,1),res]
   ]
- },{needs:[685],alias:'two phase commit distributed transactions blocking coordinator'})
+ },{needs:[685,733],alias:'two phase commit distributed transactions blocking coordinator'})
 
 teach(694,'Saga và hành động bù',
  'Đơn hàng đi qua ba dịch vụ độc lập. Nếu giao hàng thất bại sau khi đã giữ kho và thu tiền, phải bù theo thứ tự nào?',

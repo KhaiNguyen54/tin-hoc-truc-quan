@@ -136,4 +136,30 @@ module.exports=({assert,lessons,order,courses,courseRoutes,guides,notebook})=>{
  assert.equal(answer(700,{x:10,y:90}),'2')
  assert.equal(answer(701,{x:3,y:3}),'0')
  assert.equal(answer(708,{x:3}),'Quan sát')
+ assert.equal(answer(710,{x:1,y:0}),'4')
+ assert.equal(answer(715,{x:0,y:2}),'4')
+ assert.equal(answer(715,{x:1,y:2}),'0')
+ assert.equal(answer(717,{x:0,y:4}),'0')
+ assert.equal(answer(720,{x:1,y:9}),'3')
+ assert.equal(answer(727,{x:0,y:0}),'0')
+ assert.equal(answer(727,{x:1,y:1}),'0')
+ for(let x=2;x<=28;x++)for(let y=0;y<=14;y++){
+  const scan=state(729,{x,y}),matches=[2,4,6,9,12,14,17,18,20,24,28,32].filter(k=>k>=x&&k<=x+y)
+  assert.deepEqual(scan.keys,matches)
+  assert.equal(+scan.result,matches.length)
+  assert.ok(scan.start<=scan.end)
+ }
+ for(let y=9;y<=12;y++)for(let x=0;x<=12;x++){
+  const v=state(738,{x,y})
+  const present=x>=2&&x<y
+  assert.equal(v.visible,+present,'Exactly one committed MVCC version at '+x+' deleted '+y)
+  assert.equal(v.result,present?(x<5?'v1':x<8?'v2':'v3'):'Không có hàng')
+ }
+ for(const x of [0,1])for(const y of [0,1]){
+  assert.equal(answer(735,{x,y}),x===y?'Không cần đổi':x?'UNDO':'REDO')
+  assert.equal(answer(743,{x,y}),y?'0':x?'1':'2')
+ }
+ assert.equal(answer(740,{x:0}),'0')
+ assert.equal(answer(744,{x:0,y:4}),'14')
+ assert.equal(answer(744,{x:1,y:4}),'13')
 }
