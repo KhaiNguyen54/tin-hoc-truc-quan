@@ -18,7 +18,7 @@ with sync_playwright() as p:
    r=ev("""async i=>{await go(i);let a=[]
    if(document.body.scrollWidth>innerWidth)a.push("wide")
    if(innerWidth>940&&document.body.scrollHeight>innerHeight+6)a.push("tall "+document.body.scrollHeight)
-   if(!$('graphic').querySelector('canvas')||!studio.objects.some(o=>o.userData.drop))a.push('no model')
+   if(!$('graphic').querySelector('canvas')||!(L.flat?studio.objects.some(o=>o.draggable):studio.objects.some(o=>o.userData.drop)))a.push('no model')
    if(innerWidth>940){
    $('more').click()
    all('.readingbar button').at(-2).click();if(all('.trace').length!==frames.length)a.push('trace');all('.trace').at(-1).click()

@@ -8,6 +8,7 @@ const guides={
  5:{path:mlPath,terms:mlTerms,hash:'#may-hoc-nhap-mon',intro:'Một dự đoán được học từ đâu và làm thế nào đánh giá trên dữ liệu mới?'},
  6:{path:dlPath,terms:dlTerms,hash:'#hoc-sau-nhap-mon',intro:'Tín hiệu đi qua mạng thế nào và sai số giúp sửa từng trọng số ra sao?'}
 }
+extraChapters.forEach((c,i)=>guides[7+i]=c.guide)
 let quickCourse=-1
 for(const g of Object.values(guides)){
  // Recognize sentence-initial nouns without conflating case-sensitive acronyms.

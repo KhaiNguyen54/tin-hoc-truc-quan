@@ -1,0 +1,32 @@
+/* Ten chapter tabs share the original book edge. */
+@media(min-width:941px){
+ #tabs{gap:.55cqw;top:5.5%}
+ #tabs button{height:4.45cqw}
+ .toc #content .subjects{overflow-y:auto;overscroll-behavior:contain}
+ .toc #content .subjects button{padding-block:6px}
+}
+@media(max-width:940px){
+ #tabs{gap:.8cqw}
+ #tabs button{width:9.2cqw;font-size:3.85cqw;padding-inline:0}
+ #content .subjects{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #content .subjects .search{grid-column:1/-1}
+}
+#lab.flat #cam>button:not(#readScene){display:none}
+#lab.flat #graphic{background:#fffdf694;border-radius:10px;border:1px solid #c7b891;width:100%;overflow:hidden}
+#lab.flat #graphic canvas{cursor:default;touch-action:pan-y;filter:none}
+#lab.flat #params select{max-width:100%;text-overflow:ellipsis}
+#lab.flat .heading .eyebrow{white-space:nowrap}
+#lab.flat #stats span{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:941px){
+ #lab.flat #graphic{width:94%;margin-right:6%}
+ #lab.flat #cam{top:1%;right:-1.25cqw}
+ #big #lab.flat #cam{right:0}
+}
+@media(max-width:940px){
+ #lab.flat #cam{justify-content:center}
+}
+@media(max-width:480px){
+ #lab.flat #params label{flex-wrap:wrap}
+ #lab.flat #params select{max-width:55vw}
+}
+

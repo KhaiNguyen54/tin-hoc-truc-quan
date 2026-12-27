@@ -667,5 +667,15 @@ function makeStudio(){
   const surface=fallback||canvas
   return {lightMode,losses,webgl:!!renderer&&!fallback,width:surface.width,height:surface.height,mag}
  }
- return {build,mount,reset,nudge,quality,status,copyFrame,viewState,restoreView,zoom:v=>zoom(mag*v),objects,canvas,camera,paint,resize,renderer,scene,tools,describe}
+ function release(){
+  settle()
+  last=-1
+  prev.clear();objects.length=0;root.clear();tags.length=0;targets.clear();tracked.clear()
+  track=[];usedSprites.clear();trimSprites(true)
+  canvas.remove();fallback?.remove()
+  if(renderer&&!contextLost)renderer.setSize(1,1,false)
+  else canvas.width=canvas.height=1
+  if(fallback)fallback.width=fallback.height=1
+ }
+ return {build,mount,release,reset,nudge,quality,status,copyFrame,viewState,restoreView,zoom:v=>zoom(mag*v),objects,canvas,camera,paint,resize,renderer,scene,tools,describe}
 }

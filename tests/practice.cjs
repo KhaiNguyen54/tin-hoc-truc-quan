@@ -70,6 +70,7 @@ module.exports=({assert,lessons,order,guides})=>{
   [44,[0,s=>s.t===1 && Math.abs(s.next-4.5)<1e-6]],
   [35,[1,s=>s.S===3 && s.F.slice(0,3).every(v=>v===1)]],
  ])
+ const extended=require('./fixtures/answers-extended.json')
  const references=require('./practice-answers.json')
  const prompts=new Set(),explanations=new Set(),titles=new Set()
  const aco=lessons[192].sim({len:9,rho:.5})
@@ -89,7 +90,7 @@ module.exports=({assert,lessons,order,guides})=>{
   [360,s=>s.stage==='bounds' && s.limit===64 && s.pa===null]
  ])
  const starter=Object.values(guides).flatMap(g=>g.path.map(([id])=>id))
- for(const id of starter)assert.ok(cases.has(id),'Missing starter problem '+id)
+ for(const id of starter)assert.ok(cases.has(id)||extended[id],'Missing starter problem '+id)
  for(const id of order){
   const {review:r,params,sim,quiz}=lessons[id]
   assert.ok(r?.title?.trim()&&r.question?.trim()&&r.inputs,'Incomplete exercise '+id)
@@ -127,7 +128,12 @@ module.exports=({assert,lessons,order,guides})=>{
   count+=links
   if(intermediate.has(id))assert.ok(intermediate.get(id)(trace[r.solution[1][0]].state),'Intermediate state '+id)
   const frame=trace[r.step]
-  if(references[id]){
+  if(extended[id]){
+   assert.equal(r.choices[r.answer],extended[id],'Unexpected answer '+id)
+   assert.equal(frame.state.result,extended[id],'Simulation evidence for '+id)
+   assert.ok(frame.stats.includes(extended[id]))
+   for(const [n,why] of r.solution)assert.equal(trace[n].msg,why,'Outdated explanation '+id+' / '+n)
+  }else if(references[id]){
    const [expected,visible]=references[id]
    assert.equal(r.choices[r.answer],expected,'Unexpected answer '+id)
    assert.ok(visible&&[frame.msg,...frame.stats].join(' ').includes(visible),'Expected simulation evidence for '+id+' / '+visible)
@@ -137,6 +143,6 @@ module.exports=({assert,lessons,order,guides})=>{
   assert.equal(answer,r.answer,'Wrong choice '+id)
   assert.ok(check(frame.state||frame,frame),'Inconsistent exercise simulation '+id)
  }
- for(const id in references)assert.ok(lessons[id]?.review,'Unknown answer fixture '+id)
+ for(const id of [...Object.keys(references),...Object.keys(extended)])assert.ok(lessons[id]?.review,'Unknown answer fixture '+id)
  console.log('practice',prompts.size,'lessons,',explanations.size,'explanations,',count,'linked steps')
 }

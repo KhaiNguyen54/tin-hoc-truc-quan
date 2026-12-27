@@ -14,7 +14,7 @@ template = (src/"book.html").read_text()
 leaves = template.split('<div class="spread">')[1].split('</section></div>')[0]
 leaf_ids = re.findall(r'id="(\w+)"', leaves)
 css = re.sub(r'#('+'|'.join(leaf_ids)+r')\b', r':is(#\1,[data-copy="\1"])',
-             (src/"book.css").read_text()+"\n"+(src/"pathways.css").read_text())
+             (src/"book.css").read_text()+"\n"+(src/"pathways.css").read_text()+"\n"+(src/"learn/learn.css").read_text())
 licenses = "\n".join(f.read_text() for f in sorted(src.glob("*LICENSE*")))
 
 def read(names):
@@ -88,6 +88,10 @@ packs = {
     "internet": "netInternet",
     "transport": "netTransport",
     "services": "netApplication",
+    "math-discrete": "learn/discrete",
+    "math-linear": "learn/linear",
+    "math-calculus": "learn/calculus",
+    "math-stats": "learn/stats",
 }
 # Both the original boards and the new lab packs share one set of primitives.
 # Private closures keep subject-specific simulation names out of global scope.
@@ -97,9 +101,10 @@ primitives = ("range,fmt,bits,hex,sign,num,opt,frame,quiz,lines,lab,"
               "stepPick,maxId,totalOfValues,meanOf,labelPct")
 kit = ("const workshopKit=(()=>{\n"+read("arch/kit workshop/scene")
        +"\nreturn {"+primitives+"}\n})();")
-engine = read("engine algoArray")+"\n"+kit
-shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse arch/course arch/terms learningGuides syllabus pathways studyGuide course")
-app = read("reader resume progress questions review app")
+scene_core, studio_body = read("engine").split("function makeStudio()", 1)
+engine = "\n;\n".join([scene_core, read("algoArray"), kit, read("learn/kit")])
+shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse arch/course arch/terms learningGuides syllabus pathways learn/topics studyGuide course")
+app = read("reader resume progress questions review learn/diagrams learn/studio app")
 # Restrict the lab bundle to our own local sources. Neither build loads any AI weights.
 lab_files = "python domain arrays math trees grid network paths scatter optimizer intent plan scene story downloads model cache threads study assistant ui".split()
 lab_source = read(" ".join("lab/"+name for name in lab_files))
@@ -111,8 +116,14 @@ lab_url = publish("ai-lab.js",lab_code)
 web_app = app.replace("/*lab-url*/null",json.dumps(lab_url))
 offline_app = app.replace("/*lab-embedded*/",lab_code.replace("</script",r"<\/script"))
 
-three = read("three.min")
+three = read("three.min")+"\n;function makeStudio()"+studio_body
+library = publish("three.js",three)
+web_app = web_app.replace("/*three-url*/null",json.dumps(library))
 def lesson_pack(name, files):
+    if files.startswith("learn/"):
+        functions = ("teach,num,opt,range,fmt,between,table,bars,flow,plot,pixels,steps,"
+                     "number,second,choose,sum,mean,value,pair")
+        return ";(({"+functions+"})=>{\n"+read(files)+"\n})(lessonKit)"
     if name.startswith("arch-") or files.startswith("workshop/"):
         return ";(({"+primitives+"})=>{\n"+read(files)+"\n})(workshopKit)"
     return read(files)
@@ -122,7 +133,7 @@ blocks = {name:lesson_pack(name,files) for name,files in packs.items()}
 # The plain-language notes then travel with that module, outside the catalog.
 collect = ["'use strict';const lessons=[],catalog=[];", engine]
 for name,source in blocks.items():
-    collect.extend([source, "lessons.forEach(({title,alias},i)=>{catalog[i]??={title,alias,pack:'"+name+"'}})"])
+    collect.extend([source, "lessons.forEach(({title,alias,flat,reading,review},i)=>{catalog[i]??={title,alias,flat,inline:!!(reading&&review),pack:'"+name+"'}})"])
 collect.append("process.stdout.write(JSON.stringify(catalog))")
 catalog = json.loads(subprocess.run(["node","-"], input="\n;\n".join(collect), text=True,
                                     check=True, stdout=subprocess.PIPE).stdout)
@@ -136,7 +147,7 @@ def unique_keys(pairs):
 
 def add_supplements(sources, field, kind, *, required=True):
     by_pack = {name: {} for name in blocks}
-    missing = {str(i) for i, entry in enumerate(catalog) if entry}
+    missing = {str(i) for i, entry in enumerate(catalog) if entry and not entry["inline"]}
     for source, entries in sources:
         for key, note in entries.items():
             if not key.isdecimal() or str(int(key)) != key or int(key) >= len(catalog) or not catalog[int(key)]:
@@ -173,13 +184,13 @@ Path("public/Mo-phong.html").write_bytes(Path("Mo-phong.html").read_bytes())
 urls = {name:publish(name+".js","'use strict';\n"+source) for name,source in blocks.items()}
 for entry in catalog:
     if entry:
+        del entry["inline"]
         entry["pack"] = urls[entry["pack"]]
 catalog = json.dumps(catalog,ensure_ascii=False,separators=(",",":"))
 core = publish("book.js","'use strict';const lessons="+catalog+";\n"+engine+"\n;\n"+shared+"\n;\n"+web_app)
-library = publish("three.js",three)
 web = template.split("<script>/*three*/")[0].replace("/*fonts*/","")
 web = web.replace("/*css*/",style(lambda f:publish(f.name,f.read_bytes())))
-web = web.replace("</head>", f'<script defer src="{library}"></script><script defer src="{core}"></script></head>')
+web = web.replace("</head>", f'<script defer src="{core}"></script></head>')
 # A failed main script cannot render the normal retry dialog. Keep this
 # last-resort button independent of the book and the 3D engine.
 web += """<noscript><p id="noScripts">Cần bật JavaScript để mở sách và mô phỏng.</p></noscript>

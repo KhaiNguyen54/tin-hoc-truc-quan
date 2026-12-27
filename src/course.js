@@ -21,7 +21,8 @@ const mlGroups=[
  ['Học tăng cường',[121,122,123,89,90,124]]
 ]
 const groupsByChapter={0:archGroups,1:osGroups,2:netGroups,3:algoGroups,4:aiGroups,5:mlGroups,6:dlGroups}
-for(const [family,ids] of [...archGroups,...osGroups,...netGroups,...algoGroups,...aiGroups,...mlGroups,...dlGroups])for(let i of ids)if(lessons[i])lessons[i].family=family
+extraChapters.forEach((c,i)=>{groupsByChapter[7+i]=c.groups;curriculum.push(c.curriculum)})
+for(const [family,ids] of Object.values(groupsByChapter).flat())for(let i of ids)if(lessons[i])lessons[i].family=family
 // Compare exactly what a reader sees, including a rewritten assembly listing.
 function firstTraceChange(lesson,baseline,actual){
  const listing=seq=>seq[0].program?.lines||seq[0].listing||lesson.code
@@ -35,7 +36,7 @@ function firstTraceChange(lesson,baseline,actual){
 }
 function study(initial=0){
  const [title,need,reading,task,solution]=curriculum[chapter]
- const projects=[archProjects,osProjects,netProjects,algoProjects,aiProjects,mlProjects,dlProjects][chapter]
+ const projects=[archProjects,osProjects,netProjects,algoProjects,aiProjects,mlProjects,dlProjects,...extraChapters.map(c=>c.projects)][chapter]
  const projectGroup=projects?groupsByChapter[chapter].findIndex(([,ids])=>ids.includes(index)):-1
  const [topic,project,guide]=projectGroup<0?[title,task,solution]:projects[projectGroup]
  const guided=!!groupsByChapter[chapter]

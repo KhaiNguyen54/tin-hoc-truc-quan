@@ -145,7 +145,7 @@ function showRoadmap(at=-1,link=true){
    '<section><p>'+goal+'</p>'+part.map(([name,list])=>unit(name,list)).join('')+
    '<div class="milestone"><strong>Tự kiểm tra cuối chặng</strong><p>'+question+'</p><details><summary>Đối chiếu lời giải</summary><p>'+answer+'</p></details></div></section></details>'
  }
- dialog(subjects[at],'<div class="roadTools"><button class="allPaths">'+icon('left')+' Cả 7 môn</button><button class="quickPath">Nhập môn 7 bài '+icon('right')+'</button></div>'+
+ dialog(subjects[at],'<div class="roadTools"><button class="allPaths">'+icon('left')+' Cả '+subjects.length+' chương</button><button class="quickPath">Nhập môn 7 bài '+icon('right')+'</button></div>'+
   '<div class="roadHero"><strong>'+focus+'</strong><div>'+meter(ids)+'<small>Đã trả lời đúng '+done(ids)+' / '+ids.length+'</small></div>'+
    '<button data-go="'+target+'">'+icon('play')+'<span>'+(next===undefined?'Ôn lại':done(ids)||last?'Học tiếp':'Bắt đầu')+' · '+esc(lessons[target].title)+'</span></button></div>'+
   (needs.length?'<details class="roadPrep"><summary>Có thể ôn trước</summary>'+needs.map(id=>lessonBtn(id)).join('')+'</details>':'')+

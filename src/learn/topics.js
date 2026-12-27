@@ -1,0 +1,62 @@
+// Chapter indexes 0…6 stay in place because prefs.recent is keyed by index.
+// Group boundaries and lesson IDs are independent of the printed page numbers.
+const lessonIds=(first,last)=>Array.from({length:last-first+1},(_,i)=>first+i)
+const mathGroups=[
+ ['Mệnh đề, tập hợp và ánh xạ',lessonIds(577,582)],
+ ['Đếm và chứng minh',lessonIds(583,588)],
+ ['Véc-tơ và phép chiếu',lessonIds(589,592)],
+ ['Ma trận, cơ sở và hệ phương trình',lessonIds(593,600)],
+ ['Từ giới hạn đến gradient',lessonIds(601,605)],
+ ['Độ cong, tối ưu và xấp xỉ',lessonIds(606,610)],
+ ['Biến ngẫu nhiên và phân phối',lessonIds(611,616)],
+ ['Lấy mẫu và suy luận thống kê',lessonIds(617,621)],
+ ['Lượng tin và bất định',lessonIds(622,624)]
+]
+const mathProjects=[
+ ['Lập bảng kiểm nội quy','Viết hai quy tắc mượn sách dạng kéo theo. Dùng bảng chân trị để tìm mọi trường hợp vi phạm.','Nêu trường hợp tiền đề sai. Phân biệt quy tắc gốc và đảo của nó.'],
+ ['Lịch phân công','Chọn 3 bạn trong 6 bạn, sau đó phân 3 vai riêng. Kiểm tra bằng hai cách đếm.','C(6,3) × 3! = 120. Chọn có thứ tự cũng được 6 × 5 × 4 = 120.'],
+ ['Robot trên lưới','Vẽ đường đi (2; 1) rồi (−1; 2). Chiếu độ dời tổng lên hướng đầu.','Đích (1; 3). Hệ số chiếu 5/5 = 1, phần dư vuông góc với hướng đầu.'],
+ ['Khôi phục tọa độ','So sánh hai phép biến đổi xoay và ép mất một trục. Thử đưa điểm đích về tọa độ ban đầu.','Xoay ngược khôi phục được điểm. Với phép ép, tìm hai điểm khác nhau có cùng ảnh.'],
+ ['Đo dốc trên bản đồ','Với f = x² + y² tại (2; 1), so sánh dự đoán theo gradient với mức tăng thật khi tăng x thêm 0,1.','Gradient dự báo tăng 0,4. Thực tế tăng 0,41 do hạng bậc hai.'],
+ ['Chọn học suất','So sánh ba học suất 0,1, 0,25 và 0,5 trên cùng mặt mất mát.','Ghi riêng từng tọa độ. Ở 0,5, y đổi dấu và độ lớn không giảm.'],
+ ['Lập ngân sách độ trễ','Yêu cầu tốn 2 ms với xác suất 0,9 và 12 ms nếu trượt. Tính kỳ vọng và xác suất có ít nhất một lần trượt trong 4 lượt độc lập.','Kỳ vọng 3 ms. Lấy phần bù của bốn lần trúng được 1 − 0,9⁴ = 0,3439.'],
+ ['Phân biệt hai kiểu sai','Chọn ngưỡng báo cho 10 lần tung sao cho sai loại I không vượt quá 5%.','Thử 8 và 9 ngửa, so xác suất dưới giả thuyết gốc. Ghi cả nguy cơ bỏ sót khi p = 0,8.'],
+ ['Kênh có nhiễu','Vẽ thông tin tương hỗ ở xác suất đảo 0%, 25%, 50%, 75%, 100%.','Hai đầu cùng cho một bit. Ở giữa, hai xác suất bổ sung cho cùng entropy.']
+]
+const mathGuide={hash:'#toan-hoc-nhap-mon',intro:'Đi từ điều kiện đúng sai tới véc-tơ, độ dốc và số đo bất định.',path:[
+ [577,'Trường hợp nào bác bỏ một lời hứa?'],[579,'Khi nào hai tập có phần chung?'],[584,'Đổi thứ tự người trong nhóm có làm nhóm mới không?'],
+ [589,'Cộng hai độ dời như thế nào?'],[593,'Hai cột của ma trận cho biết điều gì?'],[602,'Điều gì xảy ra khi hai điểm tiến sát nhau?'],[612,'Thời gian mong đợi của một yêu cầu là bao nhiêu?']
+],terms:{
+ 'mệnh đề':'Phát biểu có thể gán giá trị đúng hoặc sai trong ngữ cảnh đang xét.',
+ 'lượng từ':'Ký hiệu diễn tả phạm vi đúng của điều kiện, chẳng hạn mọi phần tử hoặc ít nhất một phần tử.',
+ 'tập hợp':'Nhóm các phần tử phân biệt, không xét thứ tự.',
+ 'tổ hợp':'Cách chọn một nhóm không xét thứ tự và không lặp phần tử.',
+ 'quy nạp':'Chứng minh trường hợp đầu, rồi suy từ mỗi trường hợp sang trường hợp kế tiếp.',
+ 'véc-tơ':'Đối tượng có thể cộng với nhau và nhân với một số. Trong hình học, một mũi tên biểu diễn độ dời.',
+ 'ma trận':'Bảng số theo hàng và cột. Phép nhân với véc-tơ có thể mô tả biến đổi tuyến tính.',
+ 'cơ sở':'Hệ véc-tơ độc lập tuyến tính sinh ra mọi véc-tơ trong không gian đang xét.',
+ 'định thức':'Một số gắn với ma trận vuông. Độ lớn cho hệ số co giãn diện tích hoặc thể tích.',
+ 'tích vô hướng':'Tổng các tích thành phần tương ứng trong cơ sở trực chuẩn.',
+ 'giới hạn':'Giá trị mà hàm hoặc dãy tiến sát tùy ý khi tiến gần mốc quy định.',
+ 'đạo hàm':'Tốc độ thay đổi tức thời của đầu ra theo đầu vào.',
+ 'gradient':'Véc-tơ các đạo hàm riêng, chỉ hướng tăng nhanh nhất theo chuẩn Euclid khi khác không.',
+ 'Hessian':'Ma trận các đạo hàm riêng bậc hai, mô tả độ cong cục bộ.',
+ 'xác suất':'Số từ 0 đến 1 lượng hóa khả năng của một biến cố.',
+ 'kỳ vọng':'Trung bình theo phân phối xác suất của biến ngẫu nhiên.',
+ 'phương sai':'Kỳ vọng bình phương độ lệch khỏi kỳ vọng, khi hữu hạn.',
+ 'độ lệch chuẩn':'Căn bậc hai của phương sai.',
+ 'mật độ':'Hàm có tích phân trên mỗi khoảng bằng xác suất biến liên tục rơi vào khoảng đó.',
+ 'entropy':'Mức bất định trung bình của một nguồn tin, tính theo bit nếu dùng lô ga cơ số hai.'
+}}
+courseRoutes.push({slug:'toan-hoc',focus:'Từ logic và đếm tới tối ưu và suy luận',needs:[],stages:[
+ [2,'Lập luận trên tập hữu hạn','Biểu diễn điều kiện, đếm không lặp và kiểm chứng bằng quy nạp.','Chọn hai bạn từ năm bạn rồi phân hai vai riêng. Có bao nhiêu cách?','Có 10 cặp, mỗi cặp có hai cách phân vai, nên có 20 cách.'],
+ [4,'Biểu diễn trong không gian','Tính độ dài, xét hướng và kiểm tra một phép biến đổi có làm mất thông tin.','Hai cột (1; 2) và (2; 4) có tạo cơ sở trên mặt phẳng không?','Không. Cột sau gấp đôi cột trước, nên chỉ sinh một đường thẳng.'],
+ [6,'Đo biến thiên và tìm cực trị','Đọc độ dốc, chọn bước cập nhật và đo sai số xấp xỉ.','Từ x = 2 với f = x², học suất 0,1, sau một bước giảm gradient tới đâu?','Đạo hàm bằng 4, nên x mới bằng 2 − 0,1 × 4 = 1,6.'],
+ [9,'Định lượng bất định','Phân biệt mật độ và xác suất, so sánh ước lượng và lý giải lượng thông tin.','Tăng cỡ mẫu độc lập cùng phân phối từ 25 lên 100 làm sai số chuẩn của trung bình đổi ra sao?','Độ lệch chuẩn tổng thể giữ nguyên. Căn cỡ mẫu tăng từ 5 lên 10, sai số chuẩn giảm một nửa.']
+]})
+syllabi.push(['MIT 6.042J · Mathematics for Computer Science',
+ 'https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/',
+ 'Đối chiếu phần logic, quan hệ, đếm và xác suất rời rạc. Các nhóm đại số tuyến tính và giải tích có tài liệu riêng trong từng bài.',[577,582,584,588,611]])
+const extraChapters=[{name:'Toán học',symbol:'math',color:'#477d76',groups:mathGroups,projects:mathProjects,guide:mathGuide,
+ curriculum:['Toán học cho khoa học máy tính và AI','Bắt đầu với bốn phép tính, số âm, tọa độ và phân số.','MIT Mathematics for Computer Science, Strang – Introduction to Linear Algebra, OpenStax Calculus và Introductory Statistics.']}]
+
