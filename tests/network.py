@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     page.wait_for_selector('.routeItem')
     page.locator('.routeItem').first.click()
     assert page.url.endswith('#bai-11')
-    assert ev('index===11 && courses[2].length===77 && netGroups.length===17')
+    assert ev('index===11 && courses[2].length===93 && netGroups.length===21')
     assert ev('!!lessons[11].sim && !lessons[342].sim && !lessons[56].sim')
     page.click('#lesson .term:text-is("TCP")')
     assert page.locator('.lexicon dt').first.inner_text()=='TCP'
@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     page.click('.routeOpen')
     assert '1 / 7' in page.locator('.routeCount').inner_text()
     page.click('.fullCourse')
-    assert page.locator('.lessons h4').count()==17
+    assert page.locator('.lessons h4').count()==21
     page.fill('.search','go-back-n')
     page.locator('.lessons button').first.click()
     assert ev('index===341')
@@ -69,7 +69,7 @@ with sync_playwright() as pw:
     # Recover after a failed first request for a different subject.
     page.route('**/assets/ml-*.js', lambda route:route.abort(), times=1)
     ev('()=>go(56)')
-    assert ev('panel.open && index===354')
+    assert ev('panel.open && index===courses[2].at(-1)')
     page.click('#content .primary')
     page.wait_for_function('index===56 && !panel.open')
     assert not errors,errors

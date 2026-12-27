@@ -96,6 +96,8 @@ packs = {
     "cv-vision": "learn/vision",
     "nlp-words": "learn/text learn/nlp",
     "nlp-models": "learn/text learn/llm",
+    "distributed": "learn/replicas learn/distributed",
+    "cloud": "learn/cloud",
 }
 # Both the original boards and the new lab packs share one set of primitives.
 # Private closures keep subject-specific simulation names out of global scope.

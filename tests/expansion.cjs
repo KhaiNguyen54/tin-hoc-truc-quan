@@ -93,4 +93,47 @@ module.exports=({assert,lessons,order,courses,courseRoutes,guides,notebook})=>{
  close(bleu(a,b).score,.5)
  close(bleu(a,c).bp,Math.exp(-1/3))
  assert.equal(bleu(['a','b'],['a','a','a']).parts[0].hit,1)
+ const cluster=vm.runInNewContext(fs.readFileSync('src/learn/replicas.js','utf8')+';replicas')
+ for(let mask=0;mask<8;mask++){
+  const up=3-[1,2,4].filter(bit=>bit&mask).length
+  for(const w of [1,2,3])for(const r of [1,2,3]){
+   const initial=cluster.empty(),write=cluster.request(initial,{mask,w})
+   assert.equal(write.status,!up?'refused':up<w?'wait':'written')
+   assert.equal(write.state.versions.filter(Boolean).length,up>=w?w:0)
+   assert.equal(initial.latest,0)
+   const read=cluster.request(write.state,{mask,r,action:'read'})
+   assert.equal(read.status,!up?'refused':up<r?'wait':'read')
+   if(up>=w&&up>=r)assert.equal(read.reply,1)
+   const reconnected=cluster.request(write.state,{r,action:'read',first:2})
+   if(w+r>3&&up>=w)assert.equal(reconnected.reply,1)
+   assert.equal(answer(681,{x:w,y:r}),String(Math.max(0,w+r-3)))
+   assert.equal(state(680,{x:mask}).versions.length,3)
+  }
+ }
+ for(const x of [0,1,2]){
+  const s=state(685,{x})
+  assert.equal(s.reply,x===2?1:null)
+  assert.equal(s.result,x===0?'0':'1')
+ }
+ for(const y of [0,1])for(const x of [0,1])assert.equal(answer(686,{x,y}),!y&&x?'2':'1')
+ for(let x=0;x<4;x++)for(let y=0;y<4;y++){
+  const snapshots=lessons[691].sim({x,y}).map(f=>f.state)
+  for(const [k,s] of snapshots.entries()){
+   const b=+(!(x&1)&&!(y&1)&&k>=2),c=+(!(x&2)&&!(y&2)&&k>=3)
+   assert.equal(s.votes,1+b+c)
+   assert.equal(s.leader,b||c?0:-1,'Raft majority only after receiving votes')
+   for(const [start,end] of s.arrows){
+    assert.ok(k>=1&&k<=3)
+    assert.equal(k===1?start:end,0)
+    assert.ok(!(s.mask&(1<<start|1<<end)))
+   }
+  }
+ }
+ assert.equal(answer(692,{x:1,y:3}),'5')
+ assert.equal(answer(692,{x:0,y:2}),'6')
+ assert.equal(answer(697,{x:0,y:192}),'0')
+ assert.equal(answer(699,{x:3}),'0')
+ assert.equal(answer(700,{x:10,y:90}),'2')
+ assert.equal(answer(701,{x:3,y:3}),'0')
+ assert.equal(answer(708,{x:3}),'Quan sát')
 }

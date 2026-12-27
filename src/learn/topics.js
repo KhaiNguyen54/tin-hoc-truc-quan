@@ -86,6 +86,20 @@ function extendChapters(){
   ['Dịch máy và cửa sổ ngữ cảnh',lessonIds(670,673),'Lên ngân sách dịch một đoạn','Với 512 token toàn cửa sổ, 96 token cố định và 128 token dự trữ, xếp các đoạn dài 80 token. Lập dãy nhãn cho một câu dịch ngắn.','Còn 288 ô nên xếp 3 đoạn và dư 48 ô. Nhãn cuối của câu đích là ký hiệu kết thúc.'],
   ['Đánh giá văn bản sinh và chép lời',lessonIds(674,678),'Lập bảng lỗi đầu ra','Thử đầu ra đúng, đảo hai tiếng, bỏ một tiếng và thêm một tiếng. So sánh BLEU-2, ROUGE-L và WER.','Giữ chuẩn cố định, công bố đơn vị. Nêu trường hợp thứ tự hoặc độ dài gây chênh lệch, đối chiếu với bảng căn hàng.']
  ])
+ add(2,netGroups,netProjects,'Dịch vụ và hệ phân tán','Theo dõi độ trễ, bản sao, giao thức đồng thuận và kết quả khi mất liên lạc.',[
+  ['Bản sao và nhất quán dữ liệu',lessonIds(679,682),'Đọc ngay sau khi ghi','Trên cụm ba máy, giữ nguyên hai xác nhận ghi. Thử đọc một rồi hai bản, có và không có đường tới nhóm ghi.','Dựng một lượt đọc cũ khi R = 1. Khi R = 2, hai nhóm luôn giao nhưng có thể phải chờ đủ phản hồi.'],
+  ['Thứ tự sự kiện và thử lại',lessonIds(683,686),'Truy vết một thao tác tăng','So mất yêu cầu và mất phản hồi, sau đó thử lại bằng mã cũ rồi mã mới.','Ghi riêng số lần gửi và số lần tăng. Với biên nhận nguyên tử và còn hiệu lực, gửi lại cùng mã không tăng lần hai.'],
+  ['Phân bố khóa và lưu lượng',lessonIds(687,690),'Thêm máy vào cụm','So số khóa cần chuyển trong 12 khóa với hàm phần dư và vòng có bốn điểm 0, 4, 6, 8.','Đổi từ ba sang bốn máy với hàm phần dư chuyển 9 khóa. Chèn mốc 6 vào vòng chuyển khóa 5 và 6.'],
+  ['Đồng thuận và giao dịch phân tán',lessonIds(691,694),'Phân biệt phiếu bầu và phiếu chuẩn bị','Cho một máy vắng mặt. So ngưỡng bầu trưởng trong Raft ba máy với quyết định cam kết có hai bên tham gia 2PC.','Hai phiếu cùng nhiệm kỳ có thể bầu trưởng. Một phiếu sẵn sàng chưa đủ cho giao dịch có hai bên.']
+ ])
+ add(1,osGroups,osProjects,'Lưu trữ, cách ly và triển khai','Theo dõi tệp và tài nguyên qua biên container, xếp Pod và kiểm tra một lần phát hành.',[
+  ['Ảnh container và giới hạn bộ nhớ',lessonIds(695,697),'Thay container có trạng thái','Dự đoán lớp nào cần dựng lại khi đổi mã và chọn nơi lưu báo cáo qua nhiều lần tạo mới.','Để phụ thuộc ổn định ở các lớp trước. Gắn lại volume có tên, phân biệt lớp ghi của từng container.'],
+  ['Điều phối Kubernetes',lessonIds(698,702),'Giữ dịch vụ trong lúc cập nhật','Cụm có 4 Pod, CPU 75% với mục tiêu 50%. Tính đề xuất HPA rồi đặt maxSurge = 2 và maxUnavailable = 1 theo mục tiêu mới.','HPA đề xuất 6. Cập nhật có thể lên 8 Pod chưa kết thúc, cần ít nhất 5 bản khả dụng theo mô hình.'],
+  ['Khởi động và phát hành',lessonIds(703,704),'Từ bản dựng tới yêu cầu đầu','Ghi mốc hoàn thành pipeline hai nhánh. Tính thời gian lời gọi đầu bị lạnh và trung bình cho 10% lượt lạnh.','Không cộng thời gian hai nhánh song song. Phân biệt thời gian triển khai với thời gian khởi tạo môi trường chạy.']
+ ])
+ add(5,mlGroups,mlProjects,'Chuỗi, phản hồi và vận hành mô hình','Suy luận trạng thái ẩn, học từ phản hồi rồi theo dõi dữ liệu và lỗi sau triển khai.',[
+  ['MLOps và giám sát sau phát hành',lessonIds(705,708),'Đánh giá bản thử','Ghi cấu hình, so cùng đặc trưng qua hai đường xử lý, rồi quyết định có dừng bản thử lỗi 10% nhận 5% lưu lượng không.','Nếu ngưỡng dừng riêng là 3%, cần dừng dù mức gộp chỉ 2,4% khi bản cũ lỗi 2%. Ghi lại phiên bản có thể quay về.']
+ ])
 }
 Object.assign(aiTerms,{
  'điểm ảnh':'Một mẫu trên lưới ảnh, có thể gồm độ sáng hoặc nhiều kênh màu.',
@@ -118,3 +132,29 @@ const languageTerms={
 }
 for(const terms of [aiTerms,dlTerms])for(const [name,entry] of Object.entries(languageTerms))terms[name]??=entry
 
+Object.assign(netTerms,{
+ 'bản sao':'Một bản dữ liệu được lưu tại thành viên khác của cùng nhóm.',
+ 'quorum':'Số thành viên tối thiểu cần tham gia để thực hiện một thao tác theo giao thức đang dùng.',
+ 'phân vùng mạng':'Mất khả năng liên lạc giữa một số nhóm máy dù các máy trong mỗi nhóm vẫn hoạt động.',
+ 'đồng thuận':'Quá trình các thành viên phân tán đi tới cùng một quyết định phù hợp với quy tắc của giao thức.',
+ 'Raft':'Giao thức đồng thuận dựa vào trưởng nhóm, nhiệm kỳ và nhân bản nhật ký.',
+ 'nhiệm kỳ':'Số thứ tự logic của một lượt bầu trong Raft, có thể có hoặc không có trưởng được bầu.',
+ 'nhật ký':'Dãy mục có thứ tự, dùng để ghi và phát lại thay đổi trạng thái.',
+ '2PC':'Giao thức giao dịch hai pha, gồm chuẩn bị và thông báo quyết định cuối.',
+ 'chia mảnh':'Chia một tập dữ liệu thành các phần dựa trên khóa để phân bố lên nhiều nơi.'
+})
+Object.assign(osTerms,{
+ 'container':'Môi trường chạy tiến trình được cách ly, thường dùng chung nhân hệ điều hành của máy chủ.',
+ 'Docker':'Bộ công cụ đóng gói ảnh và chạy ứng dụng dạng container.',
+ 'volume':'Vùng lưu trữ tách khỏi lớp ghi riêng và vòng đời của container.',
+ 'Pod':'Đơn vị lập lịch nhỏ nhất của Kubernetes, gồm một hay nhiều container cùng chia sẻ môi trường mạng.',
+ 'Kubernetes':'Hệ thống điều phối các ứng dụng dạng container trên cụm máy.',
+ 'HPA':'Bộ điều khiển số bản sao dựa vào các chỉ số đo được và mục tiêu khai báo.',
+ 'CI':'Tích hợp thay đổi thường xuyên và dùng kiểm tra tự động để phát hiện lỗi sớm.'
+})
+Object.assign(mlTerms,{
+ 'MLOps':'Các thực hành để phát triển, triển khai, theo dõi và duy trì mô hình máy học.',
+ 'hạt giống':'Giá trị khởi tạo cho bộ sinh giả ngẫu nhiên nhằm hỗ trợ lặp lại thí nghiệm.',
+ 'trôi phân phối':'Sự thay đổi theo thời gian của phân phối dữ liệu so với một mốc.',
+ 'canary':'Cách thử phiên bản mới trên một phần lưu lượng trước khi cân nhắc mở rộng.'
+})
