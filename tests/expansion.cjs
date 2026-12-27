@@ -162,4 +162,18 @@ module.exports=({assert,lessons,order,courses,courseRoutes,guides,notebook})=>{
  assert.equal(answer(740,{x:0}),'0')
  assert.equal(answer(744,{x:0,y:4}),'14')
  assert.equal(answer(744,{x:1,y:4}),'13')
+ for(const x of [0,1])for(const y of [0,1]){
+  assert.equal(answer(753,{x,y}),x?'Không khớp':y?'Khớp với khóa':'Đủ hai kiểm tra')
+  assert.equal(answer(757,{x,y}),x?'Cần xác thực':y?'Cho phép':'Từ chối quyền')
+ }
+ assert.equal(answer(750,{x:0,y:1}),'28')
+ assert.equal(answer(754,{x:5,y:0}),'2')
+ assert.equal(answer(754,{x:20,y:0}),'2')
+ assert.equal(answer(754,{x:21,y:0}),'1')
+ assert.equal(answer(756,{x:1,y:1}),'Trùng byte')
+ assert.equal(answer(756,{x:2,y:1}),'Khác byte')
+ assert.equal(answer(767,{x:15,y:60}),'2')
+ assert.equal(answer(768,{x:2,y:1}),'45')
+ assert.deepEqual(courses.map(a=>a.length),[107,97,93,77,107,100,79,48,36,24])
+ assert.deepEqual([...order].sort((a,b)=>a-b),Array.from({length:768},(_,i)=>i+1))
 }

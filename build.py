@@ -101,6 +101,8 @@ packs = {
     "db-relations": "learn/relations",
     "db-design": "learn/design",
     "db-transactions": "learn/transactions",
+    "security-trust": "learn/trust",
+    "security-policy": "learn/policy",
 }
 # Both the original boards and the new lab packs share one set of primitives.
 # Private closures keep subject-specific simulation names out of global scope.

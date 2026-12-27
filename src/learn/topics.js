@@ -216,3 +216,58 @@ syllabi.push(['CMU 15-445 · Database Systems','https://15445.courses.cs.cmu.edu
  'Đối chiếu đại số quan hệ, chỉ mục cây, truy vấn, cô lập và phục hồi. Phòng SQL chạy SQLite trong trình duyệt.',[711,718,729,732,738,742]])
 extraChapters.push({name:'Cơ sở dữ liệu',symbol:'data',color:'#4d6990',groups:dbGroups,projects:dbProjects,guide:dbGuide,
  curriculum:['Cơ sở dữ liệu quan hệ','Ôn tập hợp, điều kiện logic và cách đọc bảng theo hàng, cột.','CMU Database Systems, tài liệu ngôn ngữ SQLite và PostgreSQL về điều khiển đồng thời.']})
+
+const securityGroups=[
+ ['Mục tiêu bảo vệ và rủi ro',lessonIds(745,746)],
+ ['Phạm vi và thời hạn dữ liệu',lessonIds(747,748)],
+ ['Toàn vẹn, mã hóa và quản lý khóa',lessonIds(749,752)],
+ ['Chữ ký, chứng thư và TLS',lessonIds(753,756)],
+ ['Danh tính và yếu tố xác thực',lessonIds(757,758)],
+ ['Cấp quyền và tách nhiệm vụ',lessonIds(759,762)],
+ ['Bảo vệ dữ liệu trong ứng dụng',lessonIds(763,766)],
+ ['Duy trì và khôi phục dịch vụ',lessonIds(767,768)]
+]
+const securityProjects=[
+ ['Bản đồ rủi ro lớp học','Với một sổ điểm giả, cho ba ví dụ ảnh hưởng lần lượt tới bí mật, toàn vẹn và sẵn sàng. Ước lượng một tổn thất kỳ vọng.','Ghi riêng xác suất, thiệt hại, chi phí và giả định. Giải thích vì sao một rủi ro khó định giá vẫn cần được xử lý.'],
+ ['Báo cáo tối thiểu','Thiết kế báo cáo số người học khác nhau theo môn với dữ liệu giả. Chọn trường được giữ lúc tính, lúc công bố và sau hạn.','Chỉ mã môn và mã người giả tham gia đếm. Bản công bố không cần mã người. Xét chính sách nhóm nhỏ và ngoại lệ lưu giữ.'],
+ ['Kiểm kê gói mã hóa','Tính dung lượng ba gói AES-GCM, mỗi gói có 32 byte dữ liệu, IV 12 byte và thẻ 16 byte. Lập kế hoạch kiểm kê khi đổi phiên bản khóa.','Tổng 180 byte, chưa tính tiêu đề. IV phải duy nhất cho mỗi lần mã hóa dưới cùng khóa. Không dùng tên K1, K2 của bài làm khóa.'],
+ ['Phê duyệt một bản phát hành','Tách ba câu hỏi về nội dung, kết quả xác minh chữ ký và nguồn của khóa. Thử đổi thông điệp trong phòng thực hành.','Hãy ghi cả trường hợp chữ ký đúng nhưng chưa rõ ai sở hữu khóa. Không dùng khóa tạm của phòng để xác nhận danh tính thật.'],
+ ['Sơ đồ đăng nhập và thao tác','Vẽ đường xử lý yêu cầu đổi điểm từ bước xác thực tới kiểm tra quyền của lớp.','Nêu ít nhất hai trường hợp dừng. Hai bí mật cùng phải ghi nhớ chỉ tạo một loại yếu tố.'],
+ ['Rà soát bảng quyền','Đặt ba vai trò cho lớp học mẫu. Xác định quyền cần, quyền dư và quy tắc không tự phê duyệt.','So từng định danh với hành động và phạm vi lớp. Kiểm tra trường hợp một người có hai vai trò.'],
+ ['Đặc tả biểu mẫu đăng ký','Mô tả kiểu và miền số chỗ, câu lệnh có tham số, cách hiển thị tên lớp và nội dung nhật ký tối thiểu.','Kiểm tra giá trị biên 0, 1, 5, 6, thiếu chỗ và tên chứa dấu &. Không lưu thông tin đăng nhập vào log.'],
+ ['Buổi diễn tập phục hồi','Chọn bản khớp bản kê và đã phục hồi thử. So tuổi bản với RPO, thời gian phục hồi với RTO.','Báo cáo hai mục tiêu độc lập. Nếu bản đủ bằng chứng gần nhất quá cũ, nêu khoảng thiếu và cách cải thiện lịch thử.']
+]
+const securityGuide={hash:'#an-toan-thong-tin-nhap-mon',intro:'Từ điều cần bảo vệ tới kiểm tra đúng người, đúng quyền và khả năng khôi phục.',path:[
+ [745,'Bí mật, toàn vẹn và sẵn sàng khác nhau thế nào?'],[747,'Có thể bỏ trường nào khỏi báo cáo?'],[749,'Ai xác nhận nguồn của bản kê?'],
+ [750,'Thẻ xác thực và IV chiếm bao nhiêu byte?'],[753,'Chữ ký khớp đã xác nhận được ai?'],[757,'Đăng nhập rồi có tự được sửa điểm không?'],[767,'Bản lưu mới có đồng nghĩa với phục hồi nhanh?']
+],terms:{
+ 'bí mật':'Mục tiêu chỉ cho đối tượng được phép tiếp cận thông tin.',
+ 'toàn vẹn':'Mục tiêu bảo vệ tính đúng đắn và phát hiện thay đổi ngoài ý muốn.',
+ 'sẵn sàng':'Khả năng truy cập dịch vụ hoặc thông tin đúng lúc cần theo cam kết.',
+ 'rủi ro':'Kết hợp khả năng xảy ra sự kiện và mức ảnh hưởng của nó tới mục tiêu.',
+ 'dấu băm':'Giá trị có độ dài cố định do hàm băm tạo từ dữ liệu, có thể đối chiếu với mốc tin cậy.',
+ 'mã hóa':'Biến đổi dữ liệu bằng cơ chế mật mã để giới hạn khả năng đọc cho bên có khóa phù hợp.',
+ 'bản mã':'Dữ liệu đã qua mã hóa, khác với bản rõ ban đầu.',
+ 'IV':'Giá trị khởi tạo. Khi dùng AES-GCM không lặp IV dưới cùng một khóa.',
+ 'thẻ xác thực':'Phần dữ liệu cho phép cơ chế mã hóa có xác thực kiểm tra tính toàn vẹn theo khóa.',
+ 'khóa công khai':'Phần có thể công bố của một cặp khóa bất đối xứng, chẳng hạn để xác minh chữ ký.',
+ 'khóa riêng':'Phần cần bảo vệ của cặp khóa bất đối xứng, chẳng hạn để ký thông điệp.',
+ 'chữ ký số':'Dữ liệu do cơ chế ký tạo ra, kiểm tra được với thông điệp và khóa công khai tương ứng.',
+ 'chứng thư':'Văn bản điện tử có chữ ký gắn khóa công khai với thông tin nhận dạng và điều kiện sử dụng.',
+ 'TLS':'Giao thức bảo vệ dữ liệu khi truyền và hỗ trợ xác thực đầu cuối.',
+ 'xác thực':'Quá trình xác nhận một khai báo, ví dụ danh tính bên yêu cầu.',
+ 'phân quyền':'Xác định thao tác nào được phép trên từng tài nguyên.',
+ 'vai trò':'Tập trách nhiệm gắn với những quyền phục vụ công việc.',
+ 'RPO':'Mục tiêu về khoảng thời gian dữ liệu có thể mất tính lùi từ sự cố.',
+ 'RTO':'Mục tiêu thời gian để phục hồi dịch vụ sau gián đoạn.'
+}}
+courseRoutes.push({slug:'an-toan-thong-tin',focus:'Từ dữ liệu cần bảo vệ tới dịch vụ có thể khôi phục',needs:[],stages:[
+ [2,'Xác định phạm vi','Đặt mục tiêu bảo vệ, đánh giá rủi ro và giảm dữ liệu cần dùng.','Đếm lượt đăng ký theo môn có cần công bố mã từng người không?','Không. Có thể nhóm theo môn và chỉ xuất số đếm theo quy tắc công bố phù hợp.'],
+ [4,'Kiểm chứng nguồn và nội dung','Phân biệt mã hóa, kiểm tra toàn vẹn, xác minh chữ ký và danh tính.','Nếu chỉ biết chữ ký khớp với khóa nhận cùng tệp thì đã xác nhận được nhà phát hành chưa?','Chưa. Cần căn cứ tin cậy gắn khóa với nhà phát hành đúng mục đích và thời điểm.'],
+ [6,'Kiểm soát truy cập','Xác thực danh tính, kiểm tra quyền và phân tách công việc.','Một người có vai trò duyệt, nhưng cũng lập hồ sơ. Có nên để tự duyệt khi yêu cầu hai người?','Không. Phải kiểm tra hai chủ thể độc lập trên chính hồ sơ, ngoài kiểm tra vai trò.'],
+ [8,'Bảo vệ và phục hồi ứng dụng','Kiểm tra đầu vào và nhật ký, thực hành chọn bản phục hồi có bằng chứng.','RPO 15 phút, RTO 60 phút. Phục hồi trong 50 phút từ bản lưu cách sự cố 25 phút. Mục tiêu nào chưa đạt?','RTO đạt vì 50 ≤ 60. RPO chưa đạt, khoảng có thể mất dữ liệu vượt mục tiêu 10 phút.']
+]})
+syllabi.push(['NIST · Cybersecurity Framework 2.0','https://www.nist.gov/cyberframework',
+ 'Đối chiếu quản trị rủi ro, bảo vệ và khôi phục. Các ví dụ chỉ dùng dữ liệu giả, phép tính quy mô nhỏ và API chuẩn của trình duyệt.',[745,746,757,761,766,767,768]])
+extraChapters.push({name:'An toàn thông tin',symbol:'shield',color:'#8c503e',groups:securityGroups,projects:securityProjects,guide:securityGuide,
+ curriculum:['An toàn dữ liệu và dịch vụ','Bắt đầu từ điều kiện logic, vai trò người dùng và cách trình duyệt mở một trang web.','NIST Cybersecurity Framework và Digital Identity Guidelines, Web Cryptography API, RFC 5280, RFC 8446 và RFC 9525.']})
