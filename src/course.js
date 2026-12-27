@@ -46,6 +46,12 @@ function study(initial=0){
  dialog(L.title,'<div class="readingbar">'+tabs.map(s=>'<button>'+s+'</button>').join('')+'</div><article></article>','reading')
  const article=content.lastChild,buttons=all('.readingbar button')
  const paragraph=s=>'<p>'+esc(s)+'</p>'
+ const sources=readingsFor(index)
+ const readingList=sources.length?'<ul class="further">'+sources.map(([, ,name,url])=>
+  '<li><a rel="noopener noreferrer" target="_blank" href="'+esc(url)+'">'+esc(name)+' ↗</a></li>').join('')+'</ul>':paragraph(reading)
+ const foundation=L.needs?.length?'<div class="referenceButtons">'+L.needs.map(id=>
+  '<button data-related="'+id+'">'+esc(lessons[id].title)+icon('right')+'</button>').join('')+'</div>':paragraph(need)
+ const workshop=activeTrack||trackOf(index)
  const wording=L.reading?'<details class="formulaWords"'+(prefs.words?' open':'')+'><summary>Đọc công thức bằng lời</summary><p>'+guidedText(true)(L.reading)+'</p></details>':''
  const formula=guided?wording+'<div class="mathBlock">'+esc(notes.formula)+'</div>':''
  function theory(){
@@ -53,7 +59,10 @@ function study(initial=0){
  article.innerHTML='<h3>'+esc(L.family||topic)+'</h3>'+paragraph(paragraphs[0])+
  (guided?'<h4>Công thức và quy tắc tính</h4>'+formula+'<div class="studyLinks"><button class="readNext">Xem ví dụ tính tay '+icon('right')+'</button>'+(L.complexity?'<button class="costLink">'+(sortIds.includes(index)?'So sánh các cách sắp xếp':'Phân tích độ phức tạp')+' '+icon('right')+'</button>':'')+'</div>':'')+
  paragraphs.slice(1).map(paragraph).join('')+
- '<h4>Kiến thức nền</h4>'+paragraph(need)+'<h4>Đọc thêm</h4>'+paragraph(reading)
+ '<h4>Kiến thức nền</h4>'+foundation+
+ (workshop?'<a class="roomLink" href="'+roomHash(workshop)+'">'+icon('flask')+' '+workshop.room+icon('right')+'</a>':'')+
+ '<h4>Đọc thêm</h4>'+readingList
+ all('[data-related]',article).forEach(b=>b.onclick=()=>openRelated(+b.dataset.related))
  if(guided)article.querySelector('.readNext').onclick=()=>show(1)
  if(guides[chapter]){
   const links=article.querySelector('.studyLinks')
@@ -107,7 +116,7 @@ function study(initial=0){
  if(tab===0)theory()
  else if(guided&&tab===1)example()
  else if(L.complexity&&tab===2)showCosts(article)
- else if(tab===tabs.length-1)article.innerHTML='<h3>'+esc(topic)+'</h3>'+paragraph(project)+'<details><summary>Gợi ý và tiêu chí kiểm tra</summary>'+paragraph(guide)+'</details><h4>Đọc thêm</h4>'+paragraph(reading)
+ else if(tab===tabs.length-1)article.innerHTML='<h3>'+esc(topic)+'</h3>'+paragraph(project)+'<details><summary>Gợi ý và tiêu chí kiểm tra</summary>'+paragraph(guide)+'</details><h4>Đọc thêm</h4>'+readingList
  else trace()
  if(tab===0||tab===1)linkFormulaTerms(article)
  panel.scrollTop=0

@@ -206,4 +206,3 @@ teach(610,'Xấp xỉ Taylor quanh một điểm',
    ['|exp(h) − T₂|',`So với exp(${value(x)}) ≈ ${value(a)}, xấp xỉ ${value(f(x))} có sai số tuyệt đối khoảng ${value(Math.abs(a-f(x)))}.`,bars(['Bậc 1','Bậc 2'],[Math.abs(lin(x)-a),Math.abs(f(x)-a)],1),f(x)]
   ]
  },{needs:[602,606],alias:'Taylor approximation exponential'})
-

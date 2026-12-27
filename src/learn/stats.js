@@ -275,4 +275,3 @@ teach(624,'Thông tin tương hỗ',
    ['I = 1 − H₂(e)',`Trừ phần chưa biết, kênh đảo ${x}% cung cấp 1 − ${value(h)} ≈ ${value(1-h)} bit.`,bars(['Ban đầu','Còn lại','Đã biết'],[1,h,1-h],2),1-h]
   ]
  },{needs:[611,622],alias:'mutual information binary symmetric channel'})
-

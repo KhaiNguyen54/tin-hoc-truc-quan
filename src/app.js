@@ -1,5 +1,8 @@
 const $=id=>document.getElementById(id), all=(selector,root=document)=>[...root.querySelectorAll(selector)]
 const icons={
+ topics:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17.5 14v7M14 17.5h7',
+ text:'M4 4h16v12H9l-5 4V4zM8 8h8M8 12h5',
+ photo:'M3 4h18v16H3zM3 17l5-5 4 4 3-4 6 6M16 8a1.4 1.4 0 1 1-2.8 0A1.4 1.4 0 1 1 16 8',
  math:'M3 5h7M6.5 1.5v7M15 5h7M4 14l6 6M10 14l-6 6M15 15h7M15 19h7',
  data:'M4 5a8 3 0 1 0 16 0a8 3 0 1 0-16 0v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0',
  shield:'M12 2l8 3v6q0 6-8 11-8-5-8-11V5ZM8 11l3 3 5-5',
@@ -117,6 +120,9 @@ function toc(at=chapter){
   start.textContent='Lộ trình từ cơ bản đến nâng cao'
   start.onclick=()=>showRoadmap(at);buttons.append(start)
  }
+ const moreTracks=document.createElement('button')
+ moreTracks.textContent='Chuyên đề & thực hành';moreTracks.className='topicShortcut'
+ moreTracks.onclick=()=>showTracks();buttons.append(moreTracks)
  if(groupsByChapter[at]){
  const sel=document.createElement('select');sel.className='groupSelect';sel.setAttribute('aria-label','Chuyển nhóm bài học')
  sel.innerHTML='<option value="">Đến nhóm bài học…</option>'+groupsByChapter[at].map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')
@@ -140,14 +146,15 @@ function toc(at=chapter){
  }
  all('button',body).forEach((b,n)=>b.onclick=()=>{panel.close();go(ids[n])})
 }
-$('menu').onclick=$('progress').onclick=()=>toc()
+$('menu').onclick=()=>toc()
+$('topics').onclick=()=>showTracks()
 $('paths').onclick=()=>showRoadmap()
 function rememberLesson(){
  if(!L||prefs.last===index&&prefs.recent[chapter]===index)return
  prefs.recent[chapter]=prefs.last=index;save()
 }
 function isStudyLink(hash){
- return hash==='#lo-trinh'||courseRoutes.some((_,i)=>courseHash(i)===hash||guides[i].hash===hash)
+ return hash==='#lo-trinh'||hash==='#chuyen-de'||tracks.some(t=>trackHash(t)===hash)||courseRoutes.some((_,i)=>courseHash(i)===hash||guides[i].hash===hash)
 }
 function studyLink(hash){
  if(location.hash===hash)return
@@ -155,14 +162,14 @@ function studyLink(hash){
 }
 function leaveMap(){
  if(L&&isStudyLink(location.hash)){
-  try{history.replaceState(null,'','#bai-'+index)}catch{}
+  try{history.replaceState(routeState(),'',lessonHash(index,activeTrack))}catch{}
  }
 }
 panel.addEventListener('close',()=>{
  if(panel.open)return
  leaveMap()
  if(location.hash==='#thu-suc-'+index){
-  try{history.replaceState(null,'','#bai-'+index)}catch{}
+  try{history.replaceState(routeState(),'',lessonHash(index,activeTrack))}catch{}
  }
  // Object handlers can retain the old frame and its meshes after navigation.
  if(panel.classList.contains('sceneDialog'))content.replaceChildren()
@@ -236,6 +243,7 @@ function renderLesson(){
  $('intro').innerHTML=text(L.intro);$('steps').innerHTML=L.steps.map(s=>'<li>'+text(s)+'</li>').join('')
  all('#lesson .term').forEach(b=>b.onclick=()=>termDialog(b.textContent))
  $('editRV').hidden=!L.edit
+ $('lab').classList.toggle('spatialLesson',index>576&&!L.flat)
  const [q,choices,correct,why]=L.quiz
  update('question',q)
  $('choices').className=choices.some(z=>z.length>28)?'stacked':''
@@ -251,18 +259,18 @@ function renderLesson(){
  observe.textContent='Kiểm tra trên mô hình'
  observe.onclick=()=>{panel.close();$('jump').click()}
  $('try').after(observe)
- if(ok&&guides[chapter])afterQuiz()
+ if(ok&&activeTrack)trackQuiz()
+ else if(ok&&guides[chapter])afterQuiz()
  addQuestion(content)
  })
  update('num1',pad(number(index)*2-1));update('num2',pad(number(index)*2))
  update('smallChapter','Bài '+pad(number(index))+'  ·  '+L.title)
  update('figure','Hình '+(chapter+1)+'.'+(courses[chapter].indexOf(index)+1)+'  ·  '+L.title)
- $('progress').innerHTML='<b>Bài '+pad(number(index))+' / '+total+'</b><i><u style="width:'+number(index)/total*100+'%"></u></i>'+icon('book')
- label($('progress'),'Bài '+pad(number(index))+' / '+total+' · Mở mục lục')
- $('prev').disabled=index===order[0];$('forward').disabled=index===order.at(-1)
+ updateJourney()
  const snapshot=resumeData;resumeData=null
  const resumed=restoreResume(snapshot)
- if(!resumed)defaults()
+ const stored=studyStates.get(lessonHash(index,activeTrack))
+ if(!resumed&&!restoreResume(stored,true))defaults()
  return resumed
 }
 function defaults(){values=Object.fromEntries(L.params.map(p=>[p.name,p.value]));inputs();calc()}
@@ -467,6 +475,7 @@ const legacyNumbers=[
 ]
 function route(){
  const slug=location.hash.slice(1),n=Number(slug.match(/^lesson-(\d+)$/)?.[1])
+ if(slug.startsWith('chuyen-de-'))return parseTrack(location.hash)?.id||NaN
  return n?legacyNumbers[n-1]:Number(slug.match(/^(?:bai|thu-suc)-(\d+)$/)?.[1])
 }
 // Share in-flight requests and ignore stale completions after navigation.
@@ -481,6 +490,7 @@ function loadSpace(){
 const assetsByLesson=lessons.map(l=>({pack:l?.pack,family:l?.family}))
 const resumeKey=storeKey+'.resume'
 let resumeData=takeResume()
+takeStudyState()
 window.addEventListener('pagehide',saveResume)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveResume()})
 const packMembers=new Map()
@@ -525,8 +535,8 @@ function loadLesson(n){
  })
 }
 let mobileTurn,request=0
-async function go(n,hash=true){
- if(!lessons[n])return
+async function go(n,hash=true,track=null,back=[]){
+ if(!lessons[n]||track&&!track.ids.includes(n))return
  const ticket=++request
  if(!L){
   document.querySelector('.shell').inert=true
@@ -542,12 +552,12 @@ async function go(n,hash=true){
     content.querySelector('.primary').onclick=()=>{
      if(!L&&!lessons[n].flat&&!globalThis.THREE){location.reload();return}
      panel.close()
-     if(hash)go(n);else openRoute()
+     if(hash)go(n,true,track,back);else openRoute()
     }
     content.querySelector('.reloadPage').onclick=()=>{
      // The cached catalog can point to a retired module after a Pages deploy.
      // Reload the requested lesson, preserving a course route on first load.
-     if(hash)try{history.replaceState(null,'','#bai-'+n)}catch{}
+     if(hash)try{history.replaceState({bookBack:back},'',lessonHash(n,track))}catch{}
      location.reload()
     }
     if(!L){
@@ -563,15 +573,25 @@ async function go(n,hash=true){
   if($('tip').textContent.startsWith('Đang tải'))update('tip','')
  }
  if(!L){document.querySelector('.shell').inert=false;update('tip','')}
+ const previousTrack=activeTrack
+ if(L&&index!==n&&(activeTrack||studyBack.length||back.length))keepStudyState()
+ activeTrack=track;studyBack=back
+ if(activeTrack)quickCourse=-1
  if(L&&index===n){
-  if(hash){leaveMap();rememberLesson()}
+  updateJourney()
+  if(hash){
+   const link=lessonHash(index,activeTrack)
+   if(location.hash!==link)try{history.replaceState(routeState(),'',link)}catch{}
+   rememberLesson()
+  }
   return
  }
  stopPlayback();document.querySelector('.turn')?.remove();mobileTurn?.cancel()
  if(big.open)big.close()
  restoreLab()
  const animate=!!L&&!reduced(),flip=animate&&!small.matches
- const rev=number(n)<number(index)
+ const rev=activeTrack&&previousTrack===activeTrack?
+  activeTrack.ids.indexOf(n)<activeTrack.ids.indexOf(index):number(n)<number(index)
  const clone=el=>{
  const copy=el.cloneNode(true);copy.inert=true
  for(const el of [copy,...all('[id]',copy)]){el.dataset.copy=el.id;el.removeAttribute('id')}
@@ -584,7 +604,7 @@ async function go(n,hash=true){
  const resumed=renderLesson()
  if(chapter!==quickCourse||!guides[chapter].path.some(([id])=>id===index))quickCourse=-1
  if(hash||route()===index)rememberLesson()
- if(hash){try{history.pushState(null,'','#bai-'+index)}catch{}}
+ if(hash){try{history.pushState(routeState(),'',lessonHash(index,activeTrack))}catch{}}
  if(flip){
  let turn=document.createElement('div');turn.className='turn';turn.setAttribute('aria-hidden','true')
  const sheet=document.createElement('div');sheet.className='sheet'+(rev?' reverse':'')
@@ -595,7 +615,7 @@ async function go(n,hash=true){
  if(!resumed)window.scrollTo(0,0)
  ping(328)
 }
-$('prev').onclick=()=>go(order[number(index)-2]);$('forward').onclick=()=>go(order[number(index)])
+$('prev').onclick=()=>turnLesson(-1);$('forward').onclick=()=>turnLesson(1)
 // The lab is downloaded only when requested. The standalone book embeds it here.
 let aiLab,labLoading,labQuery='',labOpened=false
 const labURL=/*lab-url*/null
@@ -636,14 +656,22 @@ async function openRoute(){
   if(L){useStudio(L.flat);draw()}
  }
  const hash=location.hash,at=courseRoutes.findIndex((_,i)=>courseHash(i)===hash)
+ const tagged=parseTrack(hash)
+ if(tagged?.id)return go(tagged.id,false,tagged.track,readBack())
+ if(hash==='#chuyen-de'||tagged){
+  const dest=L?index:tagged?.track.ids[0]||577
+  await go(dest,false,activeTrack,studyBack)
+  if(L&&location.hash===hash)tagged?showTrack(tagged.track,false):showTracks(false)
+  return
+ }
  if(hash==='#lo-trinh'||at>=0){
   const dest=L?index:at<0?17:prefs.recent[at]||courses[at][0]
-  await go(dest,false)
+  await go(dest,false,activeTrack,studyBack)
   if(L&&hash===location.hash)showRoadmap(at,false)
   return
  }
  const guide=Object.values(guides).find(g=>g.hash===hash),n=route()
- await go(guide?guide.path[0][0]:lessons[n]?n:17,false)
+ await go(guide?guide.path[0][0]:lessons[n]?n:17,false,null,readBack())
  if(guide&&index===guide.path[0][0]&&L&&location.hash===guide.hash)studyPath()
  if(L&&index===n&&hash==='#thu-suc-'+n&&location.hash===hash)openReview()
 }
@@ -652,11 +680,11 @@ document.addEventListener('keydown',e=>{
  if(labOpened||!L||panel.open||e.defaultPrevented||e.target.closest('input,select,[data-set]')||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('play').click()}
  if(big.open)return
- if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(order[number(index)+(e.key==='ArrowLeft'?-2:0)])}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turnLesson(e.key==='ArrowLeft'?-1:1)}
 })
 let start
 document.querySelector('main').addEventListener('touchstart',e=>{start=e.touches.length===1&&!e.target.closest('input,select,button,#graphic')?e.touches[0]:null},{passive:true})
 document.querySelector('main').addEventListener('touchcancel',()=>{start=null},{passive:true})
-document.querySelector('main').addEventListener('touchend',e=>{if(start){let last=e.changedTouches[0],dx=last.clientX-start.clientX;if(Math.abs(dx)>90&&Math.abs(last.clientY-start.clientY)<48)go(order[number(index)+(dx<0?0:-2)]);start=null}},{passive:true})
+document.querySelector('main').addEventListener('touchend',e=>{if(start){let last=e.changedTouches[0],dx=last.clientX-start.clientX;if(Math.abs(dx)>90&&Math.abs(last.clientY-start.clientY)<48)turnLesson(dx<0?1:-1);start=null}},{passive:true})
 setPrefs()
 openRoute()

@@ -40,10 +40,8 @@ function validModelValue(p,v){
   default:return false
  }
 }
-function saveResume(){
- try{
-  sessionStorage.removeItem(resumeKey)
-  if(labOpened||!L||!frames||!prefs.resume||location.hash&&route()!==index)return
+function lessonSnapshot(hash){
+  if(labOpened||!L||!frames||!prefs.resume)return
   const view=studio?.viewState()
   if(!view&&!pos&&L.params.every(p=>values[p.name]===p.value))return
   const data={}
@@ -59,14 +57,21 @@ function saveResume(){
    }else if(validModelValue(p,v))data[p.name]=v
    else return
   }
-  const snap={id:index,path:location.pathname+location.hash,pack:assetsByLesson[index].pack,
-              step:pos,count:frames.length,data,view}
-  sessionStorage.setItem(resumeKey,JSON.stringify(snap))
+  return {id:index,path:location.pathname+hash,pack:assetsByLesson[index].pack,
+          step:pos,count:frames.length,data,view}
+}
+function saveResume(){
+ saveStudyState()
+ try{
+  sessionStorage.removeItem(resumeKey)
+  if(location.hash&&route()!==index)return
+  const snap=lessonSnapshot(location.hash)
+  if(snap)sessionStorage.setItem(resumeKey,JSON.stringify(snap))
  }catch{}
 }
-function restoreResume(snapshot){
+function restoreResume(snapshot,fromStudy=false){
  if(!prefs.resume||!snapshot||snapshot.id!==index||
-    snapshot.path!==location.pathname+location.hash||snapshot.pack!==assetsByLesson[index].pack||
+    snapshot.path!==location.pathname+(fromStudy?lessonHash(index,activeTrack):location.hash)||snapshot.pack!==assetsByLesson[index].pack||
     !Number.isSafeInteger(snapshot.step)||snapshot.step<0||snapshot.step>=snapshot.count||
     !snapshot.data||typeof snapshot.data!=='object'||Array.isArray(snapshot.data))return false
  const next=Object.fromEntries(L.params.map(p=>[p.name,p.value]))
@@ -90,6 +95,6 @@ function restoreResume(snapshot){
  values=next
  inputs();calc(snapshot.step,restored)
  studio.restoreView(snapshot.view)
- toast('Đã tiếp tục ở bước '+pos+' · Chọn Dữ liệu mẫu để bắt đầu lại.')
+ if(!fromStudy)toast('Đã tiếp tục ở bước '+pos+' · Chọn Dữ liệu mẫu để bắt đầu lại.')
  return true
 }

@@ -211,4 +211,3 @@ teach(588,'Quy nạp và tổng các số lẻ',
    [`${x*x} + ${2*x+1} = ${x+1}²`,`Hình cạnh ${x+1} có ${(x+1)**2} ô. Cách thêm viền này áp dụng cho mọi cạnh nguyên dương.`,grid(2),(x+1)**2]
   ]
  },{needs:[583],alias:'induction quy nạp toán học'})
-

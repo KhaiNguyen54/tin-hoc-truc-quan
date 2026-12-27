@@ -222,4 +222,3 @@ teach(600,'Bình phương tối thiểu và phần dư',
    ['L(t + 1) = L(t) + 2',`Ở t = ${value(t)}, lỗi là ${value(loss(t))}. Dịch sang trái hay phải một đơn vị đều cho ${value(loss(t+1))}.`,bars(['t − 1','t','t + 1'],[loss(t-1),loss(t),loss(t+1)],1),t]
   ]
  },{needs:[592,27],alias:'OLS least squares projection'})
-

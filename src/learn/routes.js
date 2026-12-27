@@ -1,0 +1,145 @@
+// Course order stays untouched. Only explicit topic URLs and steps along
+// that route use its own previous/next buttons, keyboard shortcuts and swipes.
+let activeTrack=null,studyBack=[]
+const studyStates=new Map()
+function routeState(){
+ return studyBack.length?{bookBack:studyBack}:null
+}
+function readBack(){
+ const refs=history.state?.bookBack
+ if(!Array.isArray(refs)||refs.length>8)return []
+ return refs.filter(r=>order.includes(r?.id)&&(r.track===null||trackBySlug(r.track)?.ids.includes(r.id)))
+}
+function keepStudyState(){
+ if(!prefs.resume){studyStates.clear();return}
+ if(!L)return
+ const key=lessonHash(index,activeTrack),snap=lessonSnapshot(key)
+ studyStates.delete(key)
+ if(snap)studyStates.set(key,snap)
+ if(studyStates.size>64)studyStates.delete(studyStates.keys().next().value)
+}
+function saveStudyState(){
+ // Only the originating tab can resume the short detours. Values go through
+ // the same numeric allowlist as the normal reload action, never raw text.
+ try{
+  const key=storeKey+'.study'
+  sessionStorage.removeItem(key)
+  if(!prefs.resume){studyStates.clear();return}
+  if(activeTrack||studyBack.length)keepStudyState()
+  if(studyStates.size)sessionStorage.setItem(key,JSON.stringify([...studyStates]))
+ }catch{}
+}
+function takeStudyState(){
+ try{
+  const key=storeKey+'.study',raw=sessionStorage.getItem(key)
+  sessionStorage.removeItem(key)
+  if(!raw||raw.length>131072||!prefs.resume||(!document.wasDiscarded&&performance.getEntriesByType('navigation')[0]?.type!=='reload'))return
+  const list=JSON.parse(raw)
+  if(!Array.isArray(list))return
+  for(const entry of list.slice(-64)){
+   if(!Array.isArray(entry))continue
+   const [path,s]=entry
+   if(typeof path!=='string'||!order.includes(s?.id)||path.length>72)continue
+   if(path==='#bai-'+s.id||parseTrack(path)?.id===s.id)studyStates.set(path,s)
+  }
+ }catch{}
+}
+function studyNext(dir){
+ const sequence=activeTrack?.ids||order
+ return sequence[sequence.indexOf(index)+dir]
+}
+function turnLesson(dir){
+ const id=studyNext(dir)
+ if(!id)return
+ const last=studyBack.at(-1)
+ if(id===last?.id&&last.track===(activeTrack?.slug??null))return returnToStudy()
+ go(id,true,activeTrack,studyBack)
+}
+function openRelated(id){
+ const prev={id:index,track:activeTrack?.slug??null}
+ const pos=studyBack.findLastIndex(ref=>ref.id===id)
+ if(pos>=0){
+  panel.close()
+  return go(id,true,trackBySlug(studyBack[pos].track)||null,studyBack.slice(0,pos))
+ }
+ const stack=[...studyBack,prev].slice(-8)
+ const t=activeTrack?.ids.includes(id)?activeTrack:null
+ panel.close();go(id,true,t,stack)
+}
+function returnToStudy(){
+ if(!studyBack.length)return
+ const ref=studyBack.at(-1)
+ go(ref.id,true,trackBySlug(ref.track)||null,studyBack.slice(0,-1))
+}
+function trackQuiz(){
+ const next=studyNext(1)
+ content.insertAdjacentHTML('beforeend','<button class="continueNet">'+(next?esc(activeTrack.short+' · '+lessons[next].title):'Xem lại chuyên đề')+icon('right')+'</button>')
+ content.lastChild.onclick=()=>{if(!next)return showTrack(activeTrack);panel.close();turnLesson(1)}
+}
+function updateJourney(){
+ const t=activeTrack,sequence=t?.ids||order,i=sequence.indexOf(index)
+ const caption=t?t.short+' · '+(i+1)+' / '+sequence.length:'Bài '+pad(i+1)+' / '+total
+ const action=t?'Mở chuyên đề '+t.name:'Mở mục lục'
+ $('progress').innerHTML='<b>'+esc(caption)+'</b><i><u style="width:'+(i+1)/sequence.length*100+'%"></u></i>'+icon(t?'topics':'book')
+ label($('progress'),caption+' · '+action)
+ $('progress').onclick=()=>t?showTrack(t):toc()
+ for(const [id,dir] of [['prev',-1],['forward',1]]){
+  const btn=$(id),next=studyNext(dir)
+  btn.disabled=!next
+  label(btn,(dir<0?'Bài trước':'Bài sau')+(t&&next?' · '+lessons[next].title:''))
+ }
+ const quick=$('chapter').querySelector('.routeOpen')
+ if(quick){
+  quick.innerHTML=esc(t?'Chuyên đề '+t.short:'Nhập môn 7 bài')+icon('right')
+  quick.onclick=()=>t?showTrack(t):studyPath()
+ }
+ const back=$('backToStudy'),target=studyBack.at(-1)
+ back.hidden=!target
+ back.innerHTML=target?icon('left')+' Trở lại · '+esc(lessons[target.id].title):''
+ back.onclick=returnToStudy
+}
+function showTracks(link=true){
+ if(link)studyLink('#chuyen-de')
+ const card=t=>{
+  const n=t.ids.filter(id=>prefs.passed.includes(id)).length
+  return `<section class="topicCard" style="--tone:${t.color}">
+   <button class="topicOpen" data-topic="${t.slug}">
+    <i>${icon(t.symbol)}</i><span><strong>${t.name}</strong><small>${n} / ${t.ids.length} bài đã trả lời đúng</small></span>${icon('right')}
+   </button>
+   <p>${t.task}</p>
+   <a href="${roomHash(t)}" class="roomLink">${icon('flask')} ${t.room} ${icon('right')}</a>
+  </section>`
+ }
+ dialog('Chuyên đề & thực hành',
+  '<div class="roadTools"><button class="allPaths">'+icon('left')+' Lộ trình 10 chương</button></div>'+
+  '<p class="roadIntro">Học theo chủ đề xuyên chương hoặc vào thẳng phòng thực hành. Bài đã học giữ nguyên dấu trang và tiến độ.</p>'+
+  '<div class="topicGrid">'+tracks.map(card).join('')+'</div>','roadmap topicHub')
+ content.querySelector('.allPaths').onclick=()=>showRoadmap()
+ all('.topicOpen',content).forEach(b=>b.onclick=()=>showTrack(trackBySlug(b.dataset.topic)))
+}
+function showTrack(t,link=true){
+ if(link)studyLink(trackHash(t))
+ const done=ids=>ids.filter(id=>prefs.passed.includes(id)).length
+ const next=t.ids.includes(index)?index:t.ids.find(id=>!prefs.passed.includes(id))||t.ids[0]
+ const slot=id=>t.ids.indexOf(id)+1
+ const lines=([name,list])=>`<details class="topicGroup"${list.includes(next)?' open':''}>
+  <summary><span>${name}</span><small>${done(list)} / ${list.length}</small></summary>
+  ${list.map(id=>`<button class="roadLesson" data-lesson="${id}" aria-current="${id===index}"><b>${pad(slot(id))}</b><span>${esc(lessons[id].title)}</span>
+  ${prefs.passed.includes(id)?'<i aria-label="Đã trả lời đúng">'+icon('check')+'</i>':icon('right')}</button>`).join('')}
+ </details>`
+ dialog(t.name,`<div class="roadTools"><button class="allTopics">${icon('left')} Sáu chuyên đề</button>
+  ${activeTrack?'<button class="leaveTrack">Về thứ tự sách '+icon('book')+'</button>':''}</div>
+  <div class="roadHero">
+   <strong>${t.intro}</strong>
+   <div><progress value="${done(t.ids)}" max="${t.ids.length}" aria-label="Số bài đã trả lời đúng"></progress>
+    <small>${done(t.ids)} / ${t.ids.length} bài</small></div>
+   <button data-lesson="${next}">${icon('play')}<span>${index===next?'Trở lại':'Học'} · ${esc(lessons[next].title)}</span></button>
+  </div>
+  <div class="roomActions"><a class="roomLink" href="${roomHash(t)}">${icon('flask')} ${t.room} ${icon('right')}</a>
+  ${t.slug==='cloud'?'<button data-lesson="691" class="roomLink">'+icon('cube')+' Bầu trưởng Raft 3D '+icon('right')+'</button>':''}</div>
+  ${t.units.map(lines).join('')}`,'roadmap topicMap')
+ content.querySelector('.allTopics').onclick=()=>showTracks()
+ const leave=content.querySelector('.leaveTrack')
+ if(leave)leave.onclick=()=>{panel.close();go(index)}
+ all('[data-lesson]',content).forEach(b=>b.onclick=()=>{panel.close();go(+b.dataset.lesson,true,t)})
+}

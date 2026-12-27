@@ -1,10 +1,10 @@
 const fs=require('node:fs'),vm=require('node:vm')
 const baseline=require('./fixtures/catalog-576.json')
-module.exports=({assert,lessons,order,courses,courseRoutes,guides,notebook})=>{
+module.exports=({assert,lessons,order,courses,courseRoutes,guides,notebook,tracks,trackOf,parseTrack,lessonHash,trackHash,roomHash,readingsFor})=>{
  const script=fs.readFileSync('src/app.js','utf8')
  const legacy=script.slice(script.indexOf('const legacyNumbers='),script.indexOf('// Share in-flight requests'))
  const location={}
- const route=vm.runInNewContext(legacy+'\nroute',{order,location})
+ const route=vm.runInNewContext(legacy+'\nroute',{order,location,parseTrack})
  for(const [i,id] of baseline.aliases.entries()){
   location.hash='#lesson-'+(i+1)
   assert.equal(route(),id,'Legacy link '+location.hash)
@@ -176,4 +176,31 @@ module.exports=({assert,lessons,order,courses,courseRoutes,guides,notebook})=>{
  assert.equal(answer(768,{x:2,y:1}),'45')
  assert.deepEqual(courses.map(a=>a.length),[107,97,93,77,107,100,79,48,36,24])
  assert.deepEqual([...order].sort((a,b)=>a-b),Array.from({length:768},(_,i)=>i+1))
+ assert.equal(totalNewLessons(),192)
+ function totalNewLessons(){
+  const added=order.filter(id=>id>576)
+  for(const id of added){
+   assert.ok(trackOf(id)?.ids.includes(id),'Not in a track '+id)
+   const sources=readingsFor(id)
+   assert.ok(sources.length&&sources.every(([, ,text,url])=>text&&new URL(url).protocol==='https:'))
+  }
+  return added.length
+ }
+ assert.equal(tracks.length,6)
+ assert.equal(new Set(tracks.map(roomHash)).size,tracks.length)
+ for(const t of tracks){
+  assert.equal(t.ids.length,new Set(t.ids).size,t.slug)
+  assert.equal(parseTrack(trackHash(t)).track,t)
+  for(const id of t.ids){
+   assert.ok(lessons[id],t.slug+' · '+id)
+   location.hash=lessonHash(id,t)
+   assert.equal(route(),id)
+   assert.equal(parseTrack(location.hash).track,t)
+  }
+ }
+ const nlpTrack=tracks.find(t=>t.slug==='nlp').ids
+ assert.equal(nlpTrack[nlpTrack.indexOf(151)+1],674)
+ assert.equal(parseTrack('#chuyen-de-nlp/bai-729'),undefined)
+ assert.equal(parseTrack('#chuyen-de-sql/bai-0'),undefined)
+ assert.equal(parseTrack('#chuyen-de-xyz'),undefined)
 }

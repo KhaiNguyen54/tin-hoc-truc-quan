@@ -43,7 +43,7 @@ assert.equal(spokenMath('k = ⌈7,65⌉ = 8'),'k bằng làm tròn lên của 7 
 assert.equal(spokenMath('1011₂'),'1 0 1 1 hệ hai')
 assert.equal(spokenMath('2⁻¹⁴⁹'),'2 mũ âm 149')
 assert.equal(spokenMath('1 − α = 0,85'),'1 trừ an pha bằng 0 phẩy 8 5')
-require('./expansion.cjs')({assert,lessons,order,courses,courseRoutes,guides,notebook})
+require('./expansion.cjs')({assert,lessons,order,courses,courseRoutes,guides,notebook,tracks,trackOf,parseTrack,lessonHash,trackHash,roomHash,readingsFor})
 const ml=courses[5]
 assert.equal(new Set(order).size,total,'Repeated lesson')
 assert.deepEqual(ml,mlGroups.flatMap(group=>group[1]),'Missing lesson in build')
