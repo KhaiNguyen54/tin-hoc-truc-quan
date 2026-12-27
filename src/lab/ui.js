@@ -123,6 +123,7 @@ function renderFrame(){
  if(pageTab==='ask')renderQuestion()
 }
 function adaptScreen(){
+ scrollRegion(el('Details'),wide&&mobile())
  put('Heading',mobile()?short(current.title,32):'Mô phỏng 3D')
  el('Query').placeholder=mobile()?'Tên thuật toán hoặc yêu cầu…':'Nhập yêu cầu, mã Python hoặc cấu hình JSON…'
 }
@@ -181,10 +182,15 @@ function toWide(on){
  if(wide===on)return
  wide=on
  el('Right').classList.toggle('alWide',on)
+ scrollRegion(el('Details'),on&&mobile())
  for(const node of els('.alLeft,.alPrompt,.alTop,.alBottom'))node.inert=on
  document.body.classList.toggle('labWide',on)
  el('Expand').innerHTML=glyph(on?'close':'zoom')
  label(el('Expand'),on?'Thu nhỏ':'Phóng to mô phỏng')
+ if(on){
+  el('Right').scrollTop=el('Details').scrollTop=0
+  el('Expand').focus({preventScroll:true})
+ }
  viewer.resize()
 }
 function labKey(e){
@@ -308,8 +314,10 @@ function setup(){
  click('Model',()=>modelDialog())
  click('Theory',theoryDialog);click('Quiz',quizDialog)
  click('Restore',()=>launch({id:current.id}))
- click('Plus',()=>viewer.zoom(1.2));click('Minus',()=>viewer.zoom(1/1.2))
- click('Home',()=>{positions=[];viewer.build();viewer.reset()})
+ click('Plus',()=>{viewer.zoom(1.2);reportView()})
+ click('Minus',()=>{viewer.zoom(1/1.2);reportView()})
+ click('ReadScene',()=>{el('ReadScene').focus({preventScroll:true});inspectDialog()})
+ click('Home',()=>{positions=[];viewer.build();viewer.reset();reportView()})
  click('Expand',()=>toWide(!wide))
  click('Run',play);click('Next',()=>jumpTo(position+1));click('Back',()=>jumpTo(position-1))
  click('Start',()=>jumpTo(0));click('End',()=>jumpTo(current.frames.length-1))
@@ -325,7 +333,7 @@ function setup(){
   seekFrame=requestAnimationFrame(()=>jumpTo(+el('Seek').value))
  }
  click('Why',()=>{toWide(false);selectTab('ask',true);explainAsk('why')})
- click('Help',()=>modal('Điều khiển mô hình','<p><b>'+esc(host.hintText)+'</b></p><p>Kéo nền để xoay, cuộn hoặc chụm hai ngón để thu phóng. Giữ Shift khi kéo để dịch. Nhấn đúp để đặt lại góc nhìn.</p><p>Khi mô hình có tiêu điểm, phím mũi tên xoay mô hình, + và − đổi mức phóng, 0 đặt lại. Ngoài vùng đó, ← và → lùi hoặc tiến một bước.</p><p>Chọn bộ đếm bước để xem nhật ký. Bấm bóng đèn để hỏi về bước hiện tại.</p>'))
+ click('Help',()=>modal('Điều khiển mô hình','<p><b>'+esc(host.hintText)+'</b></p><p>Chọn nút bốn mũi tên để xoay hoặc dịch bằng từng lần chạm. Nút hình khối đưa bạn về góc ban đầu.</p><p>'+(prefs.scrollScene?'Vuốt trên mô hình để cuộn trang. Bạn có thể chạm vào vật thể hoặc chọn Đọc mô hình.':'Kéo nền để xoay, cuộn hoặc chụm hai ngón để thu phóng. Giữ Shift khi kéo để dịch.')+'</p><p>Khi mô hình có tiêu điểm, phím mũi tên xoay mô hình, Shift cùng mũi tên dịch, + và − đổi mức phóng, 0 đặt lại, Enter mở phần đọc.</p><p>Chọn bộ đếm bước để xem nhật ký. Bấm bóng đèn để hỏi về bước hiện tại.</p>'))
  document.addEventListener('keydown',labKey)
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)stopRun()})
  matchMedia('(max-width:980px)').addEventListener('change',()=>{if(active)adaptScreen()})
@@ -338,6 +346,7 @@ function enter(id,q,studio,bookId){
  document.body.classList.add('usingLab')
  root.hidden=false
  el('Book').href='#bai-'+bookId
+ dockAngles(el('ReadScene'))
  viewer.mount(host)
  if(!q&&resumeThreads())return
  updateModelLabel()
@@ -349,7 +358,7 @@ function enter(id,q,studio,bookId){
 function leave(){
  if(!active)return
  stopRun();cancelSeek();closeDialog();toWide(false)
- active=false;viewer.mount(null)
+ active=false;viewer.mount(null);dockAngles($('readScene'))
  document.body.classList.remove('usingLab')
  root.hidden=true
  localModel.release()

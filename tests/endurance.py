@@ -9,6 +9,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--minutes", type=float, default=15)
 parser.add_argument("--interval", type=float, default=1.25, help="Minimum seconds on each lesson")
 parser.add_argument("--cpu", action="store_true")
+parser.add_argument("--light", action="store_true", help="Request lightweight graphics")
 args = parser.parse_args()
 url = os.environ.get("BOOK_URL", "http://127.0.0.1:3000/")
 # One heavier board and one recent workshop per subject.
@@ -23,6 +24,8 @@ with sync_playwright() as pw:
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.set_default_timeout(20000)
+    if args.light:
+        page.add_init_script("""localStorage.setItem('tinhoc3d.v1',JSON.stringify({quality:'light'}))""")
     page.goto(url + "#bai-571")
     page.wait_for_function("!!studio && !!L")
     ev = page.evaluate
@@ -35,6 +38,8 @@ with sync_playwright() as pw:
     start = time.monotonic()
     cycles = visits = 0
     while True:
+        w, h = (844, 390) if cycles % 2 else (390, 844)
+        page.set_viewport_size(dict(width=w, height=h))
         for lesson in lessons:
             began = time.monotonic()
             ok = ev("""async id=>{
@@ -44,6 +49,12 @@ with sync_playwright() as pw:
                 studio.tools.jump(Math.floor(frames.length/2))
                 studio.zoom(1.35)
                 await new Promise(requestAnimationFrame)
+                const visible=el=>{
+                    const r=el.getBoundingClientRect()
+                    return r.top>=-1&&r.bottom<=innerHeight+1&&r.width>0&&r.left>=-1&&r.right<=innerWidth+1
+                }
+                if(![studio.canvas,$('playback'),$('readScene'),$('zoom')].every(visible))
+                    throw Error('viewport '+id+' '+innerWidth)
                 studio.reset()
                 $('zoom').click()
                 $('readScene').click()
@@ -51,6 +62,8 @@ with sync_playwright() as pw:
                 $('readerNext').click()
                 if(+$('readerSeek').value!==pos)throw Error("step mismatch "+id)
                 panel.close()
+                studio.nudge('ArrowLeft')
+                const view=JSON.stringify(studio.viewState())
                 const saved=JSON.stringify(values),step=pos
                 $('challenge').click()
                 all('.reviewAnswers button',content)[L.review.answer].click()
@@ -58,7 +71,9 @@ with sync_playwright() as pw:
                 if(pos!==L.review.step||$('reviewWalk').hidden)throw Error('exercise '+id)
                 $('reviewWalk').querySelector('.reviewPart').click()
                 await new Promise(requestAnimationFrame)
+                studio.zoom(1.5)
                 $('reviewWalk').querySelector('.walkRestore').click()
+                if(JSON.stringify(studio.viewState())!==view)throw Error('camera '+id)
                 if(!$('reviewWalk').hidden||pos!==step||JSON.stringify(values)!==saved)
                     throw Error('return from exercise '+id)
                 studio.tools.jump(frames.length-1)
@@ -80,6 +95,7 @@ with sync_playwright() as pw:
             "heapMiB": round(heap["usedSize"]/1048576, 2),
             "backingMiB": round(heap.get("backingStorageSize", 0)/1048576, 2),
             "nodes": dom["nodes"], "listeners": dom["jsEventListeners"],
+            "width": w, "light": ev("studio.status().lightMode"),
             "lost": ev("dropped"), "errors": errors, "gl": ev("studio.renderer?.info.memory")
         }), flush=True)
         if time.monotonic()-start >= 60*args.minutes:

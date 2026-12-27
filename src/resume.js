@@ -43,8 +43,9 @@ function validModelValue(p,v){
 function saveResume(){
  try{
   sessionStorage.removeItem(resumeKey)
-  if(labOpened||!L||!frames||!prefs.resume||
-     location.hash&&route()!==index||!pos&&L.params.every(p=>values[p.name]===p.value))return
+  if(labOpened||!L||!frames||!prefs.resume||location.hash&&route()!==index)return
+  const view=studio?.viewState()
+  if(!view&&!pos&&L.params.every(p=>values[p.name]===p.value))return
   const data={}
   for(const p of L.params){
    const v=values[p.name]
@@ -59,7 +60,7 @@ function saveResume(){
    else return
   }
   const snap={id:index,path:location.pathname+location.hash,pack:assetsByLesson[index].pack,
-              step:pos,count:frames.length,data}
+              step:pos,count:frames.length,data,view}
   sessionStorage.setItem(resumeKey,JSON.stringify(snap))
  }catch{}
 }
@@ -88,6 +89,7 @@ function restoreResume(snapshot){
  if(restored.length!==snapshot.count)return false
  values=next
  inputs();calc(snapshot.step,restored)
+ studio.restoreView(snapshot.view)
  toast('Đã tiếp tục ở bước '+pos+' · Chọn Dữ liệu mẫu để bắt đầu lại.')
  return true
 }

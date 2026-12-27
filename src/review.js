@@ -7,6 +7,7 @@ const reviewMatches=task=>L.params.every(p=>values[p.name]===(task.inputs[p.name
 function openReview(){
  dialog('Thử sức · '+L.title,'<article></article>','reading challengeDialog')
  reviewCase(content.firstChild,L.review,true)
+ addQuestion(content.firstChild)
 }
 
 // The URL contains only the stable lesson ID, never answers or custom input.
@@ -31,8 +32,8 @@ function addReviewShare(tools){
  copy.setAttribute('aria-live','polite')
 }
 
-function showReviewModel(data,step){
- panel.close()
+function showReviewModel(data,step,read=false){
+ if(!read)panel.close()
  if(L.params.every(p=>values[p.name]===data[p.name])){
   stopPlayback()
   pos=step
@@ -43,14 +44,23 @@ function showReviewModel(data,step){
   calc(step)
  }
  ping()
+ if(read){
+  openSceneReader()
+  $('readerReview')?.querySelector('[aria-current=step]')?.focus()
+  return
+ }
  $('counter').focus({preventScroll:true})
+ if(big.open)$('labDetails').scrollTop=0
  if(small.matches&&!big.open)$('lab').scrollIntoView()
 }
 
 function restoreReview(){
- const {data,step}=reviewReturn
+ if(!reviewReturn)return
+ const {data,step,view}=reviewReturn
  reviewReturn=null
  showReviewModel(data,step)
+ if(view)studio.restoreView(view)
+ else studio.reset()
 }
 
 function reviewButton(parent,cls,caption,action){
@@ -64,46 +74,50 @@ function reviewButton(parent,cls,caption,action){
 
 // The explanation follows the same trace as play/rewind, dragging and the
 // keyboard reader.
-function syncReviewWalk(){
- const walk=$('reviewWalk')
+function updateReviewSteps(walk,jump,reading=false){
  const active=reviewReturn&&reviewPicks.has(index)&&reviewMatches(L.review)
  if(!active){
   if(!walk.hidden){
    walk.hidden=true
    delete walk.dataset.current
-   walk.parentNode.classList.remove('solving')
+   if(!reading)walk.parentNode.classList.remove('solving')
    walk.replaceChildren()
   }
-  return
+  return ''
  }
  const {solution}=L.review
  if(walk.hidden){
   walk.hidden=false
-  walk.parentNode.classList.add('solving')
+  if(!reading)walk.parentNode.classList.add('solving')
   walk.innerHTML='<div class="reviewParts" role="group" aria-label="Các bước giải"><strong>Lời giải</strong></div>'+
-   '<div class="reviewNote" role="status" aria-atomic="true"></div>'
+   '<div class="reviewNote"></div>'
   const parts=walk.firstChild
   solution.forEach(([step],i)=>{
-   const button=reviewButton(parts,'reviewPart',i+1,()=>studio.tools.jump(step))
+   const button=reviewButton(parts,'reviewPart',i+1,()=>jump(step))
    button.setAttribute('aria-label','Phần '+(i+1)+' · Mô hình ở bước '+step)
   })
   const restore=reviewButton(parts,'walkRestore','Trở về',restoreReview)
   label(restore,'Trở về dữ liệu trước khi thử')
  }
  const current=solution.findIndex(([step])=>step===pos)
- if(+walk.dataset.current===current)return
- walk.dataset.current=current
- all('.reviewPart',walk).forEach((b,i)=>b.setAttribute('aria-current',i===current?'step':'false'))
- walk.lastChild.textContent=current<0?'Chọn một phần lời giải để xem lại mốc tương ứng.':solution[current][1]
+ if(+walk.dataset.current!==current){
+  walk.dataset.current=current
+  all('.reviewPart',walk).forEach((b,i)=>b.setAttribute('aria-current',i===current?'step':'false'))
+  walk.lastChild.textContent=current<0?'Chọn một phần lời giải để xem lại mốc tương ứng.':solution[current][1]
+ }
+ return current<0?'':('Phần '+(current+1)+'. '+solution[current][1])
+}
+function syncReviewWalk(){
+ return updateReviewSteps($('reviewWalk'),step=>studio.tools.jump(step))
 }
 
 function reviewCase(article,task,standalone=false){
  const box=document.createElement(standalone?'section':'details')
  box.className='reviewCase'
  const heading=standalone?'<h3>'+esc(task.title)+'</h3>':'<summary>Thử sức · '+esc(task.title)+'</summary>'
- box.innerHTML=heading+'<p>'+esc(task.question)+'</p>'+
-  '<div class="reviewAnswers">'+task.choices.map((s,i)=>
-   '<button type="button" aria-pressed="false"><b>'+String.fromCharCode(65+i)+'</b>'+esc(s)+'</button>').join('')+'</div>'+
+ box.innerHTML=heading+'<p>'+readableMath(task.question)+'</p>'+
+  '<div class="reviewAnswers" role="group" aria-label="Chọn đáp án">'+task.choices.map((s,i)=>
+   '<button type="button" aria-pressed="false"><b>'+String.fromCharCode(65+i)+'</b>'+readableMath(s)+'</button>').join('')+'</div>'+
   '<div class="reviewResult"><b role="status" aria-atomic="true"></b></div>'+
   '<div class="reviewTools"></div>'
  if(standalone)article.append(box)
@@ -112,14 +126,15 @@ function reviewCase(article,task,standalone=false){
  const result=box.querySelector('.reviewResult'),status=result.firstChild
  const tools=box.querySelector('.reviewTools')
 
+ function inspect(step,read=false){
+  const data=Object.fromEntries(L.params.map(p=>[p.name,task.inputs[p.name]??p.value]))
+  if(!reviewReturn)reviewReturn={data:{...values},step:pos,view:studio.viewState()}
+  showReviewModel(data,step,read)
+ }
  function checkpoint(parent,step){
   const end=step===task.step
   const link=reviewButton(parent,end?'reviewLaunch':'reviewStep',
-   (end?'Nạp dữ liệu và xem bước ':'Xem mô hình ở bước ')+step,()=>{
-    const data=Object.fromEntries(L.params.map(p=>[p.name,task.inputs[p.name]??p.value]))
-    if(!reviewReturn)reviewReturn={data:{...values},step:pos}
-    showReviewModel(data,step)
-   })
+   (end?'Nạp dữ liệu và xem bước ':'Xem mô hình ở bước ')+step,()=>inspect(step))
   link.dataset.step=step
   link.insertAdjacentHTML('afterbegin',icon('cube'))
  }
@@ -133,19 +148,20 @@ function reviewCase(article,task,standalone=false){
    const correct=i===task.answer
    reviewPicks.set(index,i)
    status.className=correct?'rightAnswer':'wrongAnswer'
-   status.textContent=(correct?'Chính xác. ':'Đáp án đúng là ')+
-    String.fromCharCode(65+task.answer)+'. '+task.choices[task.answer]
+   status.innerHTML=(correct?'Chính xác. ':'Đáp án đúng là ')+
+    String.fromCharCode(65+task.answer)+'. '+readableMath(task.choices[task.answer])
    // Changing an answer should not replace the live region or step controls.
    if(status.nextSibling)return
    const steps=result.appendChild(document.createElement('ol'))
    steps.className='worked reviewSteps'
    for(const [step,why] of task.solution){
     const item=steps.appendChild(document.createElement('li'))
-    item.textContent=why
+    item.innerHTML=readableMath(why)
     checkpoint(item,step)
    }
    if(task.limit)result.appendChild(document.createElement('p')).textContent=task.limit
    tools.replaceChildren()
+   reviewButton(tools,'reviewRead','Đọc lời giải theo từng mốc',()=>inspect(task.solution[0][0],true))
    reviewButton(tools,'reviewAgain','Làm lại',()=>{
     reviewPicks.delete(index)
     render()

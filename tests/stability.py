@@ -102,6 +102,57 @@ with sync_playwright() as pw:
         page.emulate_media(reduced_motion="reduce")
         ev("go(205)")
         assert ev("!document.querySelector('.turn')&&studio.canvas.isConnected")
+        if gpu:
+            # Auto mode reduces draw cost after a GPU reset. A second reset
+            # must reuse the original controls and must not stack overlays.
+            page.wait_for_function("studio.status().losses===1 && studio.status().lightMode")
+            ev("studio.nudge('ArrowRight');studio.zoom(1.2)")
+            start = ev("[index,pos,values,studio.viewState()]")
+            ev("window.ext=studio.renderer.getContext().getExtension('WEBGL_lose_context');ext.loseContext()")
+            page.wait_for_function("studio.status().losses===2 && all('#graphic canvas').length===2")
+            ev("ext.restoreContext()")
+            page.wait_for_function("studio.status().webgl && all('#graphic canvas').length===1")
+            assert ev("[index,pos,values,studio.viewState()]") == start
+            assert ev("studio.renderer.info.memory.geometries<230")
+        else:
+            # A tab at the browser's canvas allocation limit can still use the
+            # same text reader, variables and object actions as any other tab.
+            low = browser.new_page(viewport={"width":320,"height":568}, has_touch=True, is_mobile=True)
+            low.set_default_timeout(15000)
+            low.on("pageerror", lambda err: errors.append(str(err)))
+            low.add_init_script("HTMLCanvasElement.prototype.getContext=()=>null")
+            low.goto(url+"#bai-571")
+            low.wait_for_function("!!studio && index===571 && !!$('graphic').querySelector('.noDrawing')")
+            low.click("#readScene")
+            low.click("#readerNext")
+            assert low.evaluate("pos===1 && $('readerSeek').value==='1'")
+            low.click(".objectChoices button")
+            assert low.evaluate("values.tokens!==5 && !!content.querySelector('.sceneStatus').textContent")
+            low.close()
+            # A successful context lookup can still be followed by a failed
+            # buffer allocation. Simulate the failure and recovery separately.
+            ev("""()=>{
+              const proto=CanvasRenderingContext2D.prototype
+              window.allocate=proto.createImageData
+              proto.createImageData=()=>{throw new RangeError('out of memory')}
+              studio.canvas.dispatchEvent(new Event('contextlost'))
+              studio.tools.jump(1)
+              studio.paint()
+            }""")
+            assert ev("pos===1 && all('#graphic .noDrawing').length===1")
+            page.click("#readScene")
+            page.click("#readerNext")
+            assert ev("pos===2 && $('readerSeek').value==='2'")
+            page.click("#close")
+            ev("""()=>{
+              CanvasRenderingContext2D.prototype.createImageData=allocate
+              studio.canvas.dispatchEvent(new Event('contextrestored'))
+            }""")
+            assert ev("pos===2 && !all('#graphic .noDrawing').length")
+            assert ev("""()=>{
+              const c=studio.canvas
+              return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(n=>n)
+            }""")
         assert not errors, errors
         print("WebGL recovery passed" if gpu else "Software rendering passed",flush=True)
         browser.close()

@@ -98,8 +98,8 @@ primitives = ("range,fmt,bits,hex,sign,num,opt,frame,quiz,lines,lab,"
 kit = ("const workshopKit=(()=>{\n"+read("arch/kit workshop/scene")
        +"\nreturn {"+primitives+"}\n})();")
 engine = read("engine algoArray")+"\n"+kit
-shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse arch/course arch/terms learningGuides pathways studyGuide course")
-app = read("reader resume progress review app")
+shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse arch/course arch/terms learningGuides syllabus pathways studyGuide course")
+app = read("reader resume progress questions review app")
 # Restrict the lab bundle to our own local sources. Neither build loads any AI weights.
 lab_files = "python domain arrays math trees grid network paths scatter optimizer intent plan scene story downloads model cache threads study assistant ui".split()
 lab_source = read(" ".join("lab/"+name for name in lab_files))

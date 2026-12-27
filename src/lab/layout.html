@@ -65,17 +65,20 @@
   </div>
   <div class="alStage">
    <div id="alSurface"></div>
-   <div class="alCamera">
+   <div class="alCamera" role="group" aria-label="Điều khiển góc nhìn">
     <button id="alPlus" aria-label="Phóng gần" title="Phóng gần">+</button>
     <button id="alMinus" aria-label="Thu xa" title="Thu xa">−</button>
     <button id="alHome" aria-label="Góc nhìn gốc" title="Góc nhìn gốc" data-lab-icon="cube"></button>
+    <button id="alReadScene" aria-label="Đọc mô hình và chọn vật thể" title="Đọc mô hình và chọn vật thể" data-lab-icon="book" aria-haspopup="dialog"><span>Đọc mô hình</span></button>
    </div>
   </div>
+  <div id="alDetails">
   <div class="alHint"><button id="alHelp" data-lab-icon="info" aria-label="Hướng dẫn điều khiển"></button><span id="alHint"></span></div>
   <div id="alStats"></div>
   <div id="alExplain" aria-live="polite">
    <button id="alWhy" aria-label="Giải thích bước này" title="Giải thích bước này" data-lab-icon="bulb"></button>
    <span id="alMessage"></span>
+  </div>
   </div>
   <input id="alSeek" type="range" aria-label="Tua đến bước" value="0" min="0" max="1">
   <div class="alPlayback">

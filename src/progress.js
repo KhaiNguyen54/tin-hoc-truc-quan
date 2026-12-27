@@ -1,12 +1,13 @@
 // Keep the existing browser key so bookmarked lessons survive upgrades.
 function bookPreferences(raw){
- const result={marks:[],passed:[],recent:[],last:null,voice:false,reduced:false,large:false,words:false,resume:true}
+ const result={marks:[],passed:[],recent:[],last:null,voice:false,reduced:false,large:false,words:false,resume:true,quality:'auto',scrollScene:false}
  try{
   const saved=JSON.parse(raw||'{}')
   for(const key of ['marks','passed'])if(Array.isArray(saved?.[key]))
    result[key]=[...new Set(saved[key].filter(id=>order.includes(id)))]
-  for(const key of ['voice','reduced','large','words'])result[key]=saved?.[key]===true
+  for(const key of ['voice','reduced','large','words','scrollScene'])result[key]=saved?.[key]===true
   result.resume=saved?.resume!==false
+  if(['light','detail'].includes(saved?.quality))result.quality=saved.quality
   if(order.includes(saved?.last))result.last=saved.last
   if(Array.isArray(saved?.recent))result.recent=courses.map((ids,i)=>ids.includes(saved.recent[i])?saved.recent[i]:null)
  }catch{}
@@ -29,7 +30,7 @@ function syncPreferences(){
  }
  for(let i=0;i<courses.length;i++)if((previous.recent[i]??null)===(prefs.recent[i]??null))
   prefs.recent[i]=incoming.recent[i]??null
- for(const k of ['last','voice','reduced','large','words','resume'])
+ for(const k of ['last','voice','reduced','large','words','resume','quality','scrollScene'])
   if(previous[k]===prefs[k])prefs[k]=incoming[k]
  savedText=raw
  updateMark();setPrefs()
@@ -53,6 +54,7 @@ function progressFile(){
  return {format:'tin-hoc-truc-quan',version:1,marks:prefs.marks,passed:prefs.passed,last:prefs.last}
 }
 function progressFromFile(raw){
+ if(typeof raw!=='string'||raw.length>32768)throw Error()
  const data=JSON.parse(raw)
  if(data?.format!=='tin-hoc-truc-quan'||data.version!==1||
     data.last!==null&&!order.includes(data.last))throw Error()
@@ -71,7 +73,16 @@ function addProgressTools(){
  <div><button id="downloadProgress" class="primary">Tải tiến độ</button>
  <button id="chooseProgress">Chọn tệp để nhập</button></div>
  <input type="file" hidden id="progressFile" aria-label="Tệp tiến độ" accept=".json,application/json">
+ <details class="transferText">
+  <summary>Chuyển bằng văn bản</summary>
+  <p>Trên máy cũ, sao chép tiến độ. Trên máy mới, dán vào ô dưới rồi chọn Xem trước. Chỉ dán dữ liệu do sách tạo.</p>
+  <button id="copyProgress">Sao chép tiến độ</button>
+  <label for="progressText">Văn bản tiến độ</label>
+  <textarea id="progressText" rows="3" maxlength="32768" autocomplete="off" spellcheck="false" autocapitalize="off"></textarea>
+  <button id="previewProgress">Xem trước</button>
+ </details>
  <p role="status" aria-atomic="true" id="progressNotice"></p>
+ <div id="progressPreview" hidden></div>
  <button class="primary" id="combineProgress" hidden>Gộp tiến độ</button>
  <button id="openLastLesson" hidden></button>`
  content.querySelector('hr').before(box)
@@ -90,42 +101,86 @@ function addProgressTools(){
   setTimeout(()=>URL.revokeObjectURL(url),15000)
  }
  $('chooseProgress').onclick=()=>file.click()
+ const preview=$('progressPreview'),field=$('progressText')
  let ticket=0
+ function clearPreview(){
+  preview.hidden=merge.hidden=last.hidden=true
+  preview.replaceChildren()
+  notice.textContent=''
+  merge.onclick=last.onclick=null
+  return ++ticket
+ }
+ function showPreview(incoming){
+  syncPreferences()
+  const added=key=>incoming[key].filter(id=>!prefs[key].includes(id))
+  const passed=added('passed'),marks=added('marks')
+  if(incoming.last!==null){
+   last.textContent='Mở bài trong tệp · '+lessons[incoming.last].title
+   last.onclick=()=>{panel.close();go(incoming.last)}
+  }
+  if(!passed.length&&!marks.length){
+   notice.textContent='Các kết quả và dấu trang trong tệp đều đã có trên máy này.'
+   last.hidden=incoming.last===null
+   return
+  }
+  notice.textContent='Có thể thêm '+passed.length+' câu đúng và '+marks.length+' dấu trang. Giữ nguyên dữ liệu hiện có.'
+  const list=ids=>ids.slice(0,3).map(id=>lessons[id].title).join(' · ')+
+     (ids.length>3?' và '+(ids.length-3)+' bài khác.':'')
+  for(const [title,desc] of [['Dấu trang mới',list(marks)],['Câu đúng mới',list(passed)],
+    ['Bài gần nhất trên máy cũ',lessons[incoming.last]?.title]]){
+   if(!desc)continue
+   const row=preview.appendChild(document.createElement('p'))
+   row.appendChild(document.createElement('strong')).textContent=title
+   row.append(document.createTextNode(desc))
+  }
+  preview.hidden=merge.hidden=false
+  merge.onclick=()=>{
+   syncPreferences()
+   for(const key of ['passed','marks'])prefs[key]=[...new Set([...prefs[key],...incoming[key]])]
+   const stored=save()
+   updateMark();showCounts()
+   preview.hidden=merge.hidden=true
+   last.hidden=incoming.last===null
+   field.value=''
+   notice.textContent='Đã gộp tiến độ.'+(stored?'':' '+warning)
+   ;(last.hidden?$('chooseProgress'):last).focus()
+  }
+ }
+ function badData(){
+  notice.textContent='Không đọc được tệp tiến độ. Chọn tệp JSON hoặc dán lại toàn bộ văn bản do sách xuất ra. Dữ liệu hiện tại vẫn được giữ nguyên.'
+ }
  file.onchange=async()=>{
   const source=file.files[0]
   if(!source)return
-  const current=++ticket
-  file.value=''
-  merge.hidden=last.hidden=true
+  const current=clearPreview()
+  field.value=file.value=''
   notice.textContent='Đang đọc tệp…'
   try{
    if(source.size>32768)throw Error()
    const incoming=progressFromFile(await source.text())
    if(ticket!==current||!panel.open||!box.isConnected)return
-   const count=key=>incoming[key].filter(id=>!prefs[key].includes(id)).length
-   const passed=count('passed'),marks=count('marks')
-   if(incoming.last!==null){
-    last.textContent='Mở bài trong tệp · '+lessons[incoming.last].title
-    last.onclick=()=>{panel.close();go(incoming.last)}
-   }
-   if(!passed&&!marks){
-    notice.textContent='Các kết quả và dấu trang trong tệp đều đã có trên máy này.'
-    last.hidden=incoming.last===null
-    return
-   }
-   notice.textContent='Có thể thêm '+passed+' câu đúng và '+marks+' dấu trang. Giữ nguyên dữ liệu hiện có.'
-   merge.hidden=false
-   merge.onclick=()=>{
-    for(const key of ['passed','marks'])prefs[key]=[...new Set([...prefs[key],...incoming[key]])]
-    const stored=save()
-    updateMark();showCounts()
-    merge.hidden=true
-    last.hidden=incoming.last===null
-    notice.textContent='Đã gộp tiến độ.'+(stored?'':' '+warning)
-    ;(last.hidden?$('chooseProgress'):last).focus()
-   }
+   showPreview(incoming)
   }catch{
-   if(ticket===current)notice.textContent='Không đọc được tệp tiến độ. Chọn tệp JSON do sách xuất ra. Dữ liệu hiện tại vẫn được giữ nguyên.'
+   if(ticket===current)badData()
+  }
+ }
+ field.oninput=clearPreview
+ $('previewProgress').onclick=()=>{
+  clearPreview()
+  try{showPreview(progressFromFile(field.value.trim()))}catch{badData()}
+ }
+ $('copyProgress').onclick=async()=>{
+  const current=clearPreview()
+  syncPreferences()
+  const text=JSON.stringify(progressFile())
+  try{
+   await navigator.clipboard.writeText(text)
+   if(current===ticket)notice.textContent='Đã sao chép tiến độ. Dán văn bản này vào sách trên máy mới.'
+  }catch{
+   if(current!==ticket||!panel.open||!field.isConnected)return
+   field.value=text
+   field.focus();field.select()
+   notice.textContent='Đã chọn văn bản tiến độ. Hãy dùng lệnh Sao chép trên thiết bị.'
   }
  }
 }

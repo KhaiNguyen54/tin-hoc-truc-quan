@@ -150,7 +150,7 @@ function showRoadmap(at=-1,link=true){
    '<button data-go="'+target+'">'+icon('play')+'<span>'+(next===undefined?'Ôn lại':done(ids)||last?'Học tiếp':'Bắt đầu')+' · '+esc(lessons[target].title)+'</span></button></div>'+
   (needs.length?'<details class="roadPrep"><summary>Có thể ôn trước</summary>'+needs.map(id=>lessonBtn(id)).join('')+'</details>':'')+
   '<div class="stageTabs" role="group" aria-label="Chuyển chặng">'+stageLabels.map((text,i)=>'<button aria-pressed="'+(i===active)+'">'+text+'</button>').join('')+'</div>'+
-  '<div class="stages">'+stages.map(stageHTML).join('')+'</div>','roadmap')
+  '<div class="stages">'+stages.map(stageHTML).join('')+'</div>'+syllabusLinks(at,lessonBtn),'roadmap')
  content.querySelector('.allPaths').onclick=()=>showRoadmap()
  content.querySelector('.quickPath').onclick=()=>studyPath(at)
  all('[data-go]',content).forEach(b=>b.onclick=()=>{

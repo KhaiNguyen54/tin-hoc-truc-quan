@@ -33,19 +33,36 @@
 <div id="test">
 <div class="eyebrow" data-i="bulb">Dự đoán trước khi xem</div>
 <div id="question"></div>
-<div id="choices"></div></div>
+<div id="choices" role="group" aria-labelledby="question"></div></div>
 <div class="foot"><b id="num1"></b><i></i><span id="smallChapter"></span></div>
 </section>
 <section class="leaf right" id="lab">
 <div class="heading"><div class="eyebrow" data-i="cube">Mô phỏng 3D</div><button id="challenge" aria-haspopup="dialog">Thử sức</button><button id="counter" title="Xem phép tính từng bước"></button><button id="zoom" data-i="zoom" title="Phóng to mô phỏng"></button></div>
-<h2 id="labTitle"></h2><div class="code" id="labCode"></div><div id="stage3">
+<h2 id="labTitle"></h2>
+<div id="stage3">
 <div id="graphic"></div>
-<div id="cam"><button id="plus" title="Phóng gần">+</button><button id="minus" title="Thu xa">−</button><button id="homeView" data-i="cube" title="Góc nhìn ban đầu"></button><button id="readScene" data-i="book" title="Đọc mô hình và chọn vật thể" aria-haspopup="dialog"><span>Đọc mô hình</span></button></div>
+<div id="cam" role="group" aria-label="Điều khiển góc nhìn">
+<button id="plus" title="Phóng gần">+</button><button id="minus" title="Thu xa">−</button>
+<button id="homeView" data-i="cube" title="Góc nhìn ban đầu"></button>
+<button id="arrows" data-i="move" title="Xoay hoặc dịch bằng nút" aria-expanded="false" aria-controls="viewPad"></button>
+<div id="viewPad" hidden>
+<button id="panView" aria-pressed="false" aria-label="Dịch góc nhìn">Dịch</button>
+<button data-view="Left" aria-label="Xoay sang trái">←</button>
+<button data-view="Up" aria-label="Xoay lên trên">↑</button>
+<button data-view="Down" aria-label="Xoay xuống dưới">↓</button>
+<button data-view="Right" aria-label="Xoay sang phải">→</button>
 </div>
+<button id="readScene" data-i="book" title="Đọc mô hình và chọn vật thể" aria-haspopup="dialog"><span>Đọc mô hình</span></button>
+</div>
+<span class="srOnly" id="viewStatus" role="status"></span>
+</div>
+<div id="labDetails">
 <div class="gestures"><button id="help3" data-i="info" title="Cách xoay và điều khiển mô hình">Cách xoay</button><span id="modelHint"></span><div id="reviewWalk" hidden></div></div>
 <div id="stats"></div>
-<div id="caption" aria-live="polite"></div>
+<div id="caption" aria-live="polite" aria-atomic="true"></div>
 <form id="params"></form>
+<div class="code" id="labCode"></div>
+</div>
 <div id="playback">
 <button id="reset" title="Làm lại" data-i="reset"></button>
 <button id="back" title="Lùi một bước" data-i="back"></button>

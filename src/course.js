@@ -63,6 +63,8 @@ function study(initial=0){
   links.after(article.querySelector('.netTrial'))
  if(chapter===0||chapter===1)addLessonComparison(article,article.querySelector('.netTrial'))
  }
+ addQuestion(article)
+ if(L.scope)showScope(article)
  if(L.complexity)article.querySelector('.costLink').onclick=()=>show(2)
  if(practice[index]){
  const [problem,solution]=practice[index]

@@ -11,6 +11,20 @@ module.exports=({lessons,assert,last,near})=>{
    else assert.deepEqual(state[key],value,id+' · '+key)
   }
  }
+ // Two boundaries and a normal case per applicability explanation.
+ for(const [id,examples] of [
+  [554,[[{easy:20,share:50},'− 72 = -14'],[{easy:80,share:20},'82 − 72 = 10'],[{easy:90,share:90},'− 72 = 14']]],
+  [567,[[{alpha:.25},'7/9'],[{alpha:.10},'ít nhất 9 mẫu'],[{alpha:.05},'ít nhất 19 mẫu']]],
+  [572,[[{factor:2,mask:0},'24/6'],[{factor:4,mask:1},'20/6'],[{factor:1,mask:0},'14/4']]]
+ ]){
+  const {scope,params}=lessons[id]
+  assert.ok(scope.assume && scope.caution && scope.sources.every(([name,url])=>name && url.startsWith('https://')))
+  for(const [inputs,needle] of examples){
+   const p={...Object.fromEntries(params.map(x=>[x.name,x.value])),...inputs}
+   const explanation=scope.compare(p,last(id,p))
+   assert.ok(explanation.includes(needle) && !/undefined|NaN|Infinity/.test(explanation),explanation)
+  }
+ }
  // Check the exact frame opened from each optional pencil-and-paper case.
  const reviews=[
   [527,1,{rate:80,t:2}],

@@ -28,10 +28,13 @@ function studyPath(at=chapter){
  const completed=path.filter(([id])=>prefs.passed.includes(id)).length
  dialog('Lộ trình '+path.length+' bài nhập môn','<p>'+intro+' Chọn một bài, thử trả lời rồi bấm <b>Từng bước</b>. Chạm vào từ gạch chân để xem nghĩa.</p>'+
  '<div class="routeCount">Đã trả lời đúng '+completed+' / '+path.length+' câu dự đoán</div>'+
+ (completed===path.length?'<button class="finishIntro">Thử sức với sắp xếp nổi bọt '+icon('right')+'</button>':'')+
  path.map(([id,q],i)=>'<button class="routeItem" aria-current="'+(id===index)+'"><b>'+(prefs.passed.includes(id)?'✓':i+1)+'</b><span>'+esc(lessons[id].title)+'<small>'+esc(q)+'</small></span>'+icon('right')+'</button>').join('')+
  '<button class="openCourseMap">Lộ trình từ cơ bản đến nâng cao '+icon('right')+'</button>'+
  '<button class="fullCourse">Xem cả '+courses[at].length+' bài '+subjects[at]+' '+icon('book')+'</button>','path')
  all('.routeItem',content).forEach((b,i)=>b.onclick=()=>{quickCourse=at;panel.close();go(path[i][0])})
+ const finish=content.querySelector('.finishIntro')
+ if(finish)finish.onclick=()=>{panel.close();location.hash='thu-suc-17'}
  content.querySelector('.openCourseMap').onclick=()=>showRoadmap(at)
  content.querySelector('.fullCourse').onclick=()=>toc(at)
 }

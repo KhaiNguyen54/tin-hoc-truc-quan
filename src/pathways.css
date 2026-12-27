@@ -103,3 +103,23 @@
  .stageTabs{scroll-margin-top:92px}
  .roadResume{padding:10px 14px}
 }
+.sourceGuide,.scopeGuide{border:1px solid #abc5b6;padding:12px 16px;background:#f1f5e7;border-radius:12px;margin-top:1em;overflow-wrap:anywhere}
+.sourceGuide summary,.scopeGuide summary{padding:10px 0;min-height:44px;font-weight:700;color:#174d49;cursor:pointer}
+.sourceGuide a,.scopeGuide a{display:block;color:#11544f;font-weight:600;line-height:1.55;text-underline-offset:3px;padding:9px 0}
+.sourceGuide small,.scopeGuide small{display:block;color:#635434;font-size:.91em}
+.sourceLesson{display:flex;width:100%;justify-content:space-between;white-space:normal;text-align:left;gap:8px;border-top:1px solid #cad8bf;padding-block:7px;color:#15534d}
+.sourceLesson i{display:grid;place-items:center}
+.scopeGuide .primary{white-space:normal;text-align:left}
+#content .scopeGuide h4{margin-top:.2em}
+#content .sourceGuide p,#content .scopeGuide p{margin:.6em 0}
+.studyQuestion,.noteLibrary{margin-top:1em;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+.studyQuestion summary,.noteLibrary summary{display:list-item;color:var(--teal);font-weight:700;cursor:pointer;padding:.8em 0;min-height:44px}
+#content .studyQuestion label{display:grid;gap:4px;font-weight:600;grid-template-columns:minmax(0,1fr);padding:5px 0}
+.studyQuestion :is(input,textarea){display:block;min-width:0;width:100%;border:1px solid #8e825d;background:#fffef4;color:var(--ink);padding:.55em;border-radius:8px;font:400 16px/1.45 var(--sans);min-height:44px}
+.studyQuestion textarea{resize:vertical}
+.studyQuestion input[type=number]{max-width:8em}
+.studyQuestion button,.noteLibrary button,.finishIntro,.observeStep{min-height:44px;color:var(--teal);white-space:normal;text-align:left;padding:.45em .75em;margin:.45em .5em 0 0;border:1px solid #93aea1;border-radius:9px}
+.studyQuestion .saveNote,.finishIntro{background:var(--teal);color:white}
+.noteLibrary p{white-space:pre-line;margin-top:10px}
+.noteLibrary section{border-bottom:1px dashed var(--rule);padding:.5em 0 1em}
+#content .studyQuestion .noteFeedback{font-size:.94em;font-weight:600;color:#14514a;margin:.6em 0}

@@ -331,7 +331,7 @@ function inspectRows(r,k){
 function inspectDialog(){
  const r=current,f=frameNow()
  const rows=inspectRows(r,position)
- modal('Trạng thái ở bước '+position,'<p><b>'+esc(f.msg)+'</b></p><p class="alNote">'+esc(explainStep(r,position))+'</p>'+
+ modal('Trạng thái ở bước '+position,'<p id="alStateSummary"><b>'+readableMath(f.msg)+'</b></p><p class="alNote">'+readableMath(explainStep(r,position))+'</p>'+
   '<code>'+esc(r.code[f.line])+'</code>'+
   '<dl class="alValues">'+rows.map(([key,v])=>'<dt>'+esc(key)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'+
   '<div class="alActions"><button id="alPrevState" class="alOutline">Lùi một bước</button><button id="alNextState" class="alPrimary">Bước tiếp</button>'+
@@ -351,7 +351,13 @@ function inspectDialog(){
  })
  el('PrevState').disabled=position===0
  el('NextState').disabled=position===r.frames.length-1
- const step=(delta,id)=>{jumpTo(position+delta);inspectDialog();el(id).focus({preventScroll:true})}
+ const step=(delta,id)=>{
+  jumpTo(position+delta)
+  inspectDialog()
+  const target=el(id).disabled?el(delta>0?'PrevState':'NextState'):el(id)
+  target.setAttribute('aria-describedby','alDialogTitle alStateSummary')
+  target.focus()
+ }
  click('PrevState',()=>step(-1,'PrevState'))
  click('NextState',()=>step(1,'NextState'))
  click('StateTrace',traceDialog)

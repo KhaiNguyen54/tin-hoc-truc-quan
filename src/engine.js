@@ -11,10 +11,11 @@ function cycleParameter(d,p,key,keep=true){
 }
 function makeStudio(){
  // One renderer and one set of GPU caches serve the book and the optional AI lab.
- let host=null
+ let host=null,bookView
  const halt=()=>host?host.stop():stopPlayback()
  function mount(next){
   if(host===next)return
+  if(!host&&next&&home)bookView={id:last,view:viewState()}
   halt();settle();last=-1;host=next
  }
  const T=THREE,V=T.Vector3,vec=(...a)=>new V(...a),scene=new T.Scene(),camera=new T.OrthographicCamera(-7,7,4,-4,.1,180)
@@ -23,13 +24,19 @@ function makeStudio(){
  scene.matrixWorldAutoUpdate=false
  let canvas=document.createElement('canvas'),renderer,root=new T.Group(),last=-1,home,az,el,target,mag,contextLost=false,active,raf=0,paintFrame=0,track=[],prev=new Map()
  const mobile=matchMedia('(max-width: 940px), (pointer: coarse)').matches||navigator.deviceMemory<=4
- let fallback
+ let fallback,losses=0,lightMode=false
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),rad=Math.PI/180
- try{if(!canvas.getContext("webgl2",{alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:"low-power"})&&!canvas.getContext("webgl",{alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:"low-power"}))throw Error("Canvas");renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'})
+ // Only a desktop page turn needs to copy a previous frame. A phone can
+ // release its drawing buffer to the compositor between interactions.
+ const contextOptions={alpha:true,antialias:true,preserveDrawingBuffer:!mobile,powerPreference:'low-power'}
+ try{
+ const context=canvas.getContext('webgl2',contextOptions)||canvas.getContext('webgl',contextOptions)
+ if(!context)throw Error('Canvas')
+ renderer=new T.WebGLRenderer({canvas,context,...contextOptions})
  renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFSoftShadowMap
- }catch{canvas=document.createElement('canvas')}
+ }catch{renderer=undefined;canvas=document.createElement('canvas')}
  canvas.tabIndex=0
- canvas.setAttribute('aria-label','Cảnh 3D. Nhấn Enter để đọc và chọn vật thể, phím mũi tên để xoay, cộng và trừ để thu phóng, 0 để đặt lại góc nhìn.')
+ canvas.setAttribute('aria-label','Cảnh 3D. Enter để đọc và chọn vật thể. Phím mũi tên để xoay, giữ Shift để dịch, cộng và trừ để thu phóng, 0 để đặt lại góc nhìn.')
  canvas.setAttribute('aria-keyshortcuts','Enter')
  const light=(x,y,z,c,p)=>{let l=new T.DirectionalLight(c,p);l.position.set(x,y,z);scene.add(l);return l}
  const sun=light(-5,11,6,0xfff1d9,2.05)
@@ -41,16 +48,33 @@ function makeStudio(){
  const objects=[],targets=new Set(),tracked=new Set(),tags=[],materials=new Map(),geoms=new Map(),sprites=new Map()
  // A long row of results can cost more than dozens of digits. Limit the
  // cache by pixel count as well as item count, keeping the current frame.
- const spriteBudget=mobile?1048576:2621440
+ const chooseLight=()=>prefs.quality==='light'||(prefs.quality!=='detail'&&
+  (losses>0||navigator.deviceMemory<=2||navigator.connection?.saveData||mobile&&!renderer))
+ function quality(){
+  const next=!!chooseLight()
+  if(lightMode===next)return
+  lightMode=next
+  sun.castShadow=!lightMode
+  if(renderer)renderer.shadowMap.enabled=!lightMode
+  if(home){
+   trimSprites(true)
+   geoms.forEach(g=>g.dispose());geoms.clear()
+   prev.clear();build()
+  }
+ }
+ quality()
  const usedSprites=new Set()
  let spritePixels=0
  function trimSprites(clear=false){
+  const spriteBudget=lightMode?524288:mobile?1048576:2621440
   for(const [key,m] of sprites){
    if(!clear&&sprites.size<=220&&spritePixels<=spriteBudget)break
    if(!clear&&usedSprites.has(m))continue
    const {width,height}=m.map.image
    spritePixels-=width*height
    m.map.dispose();m.dispose();sprites.delete(key)
+   // Release native canvas backing stores now, even before WebKit runs GC.
+   m.map.image.width=m.map.image.height=1
   }
  }
  function attach(obj,x,y,z,parent){obj.position.set(x,y,z);(parent||root).add(obj);return obj}
@@ -66,11 +90,52 @@ function makeStudio(){
  let o=new T.Mesh(shape,materials.get(c));o.castShadow=!!renderer;o.receiveShadow=true
  return attach(o,x,y,z,parent)
  }
+ // Draw repeated solids together. Keep the original hierarchy for picking,
+ // dragging, the text reader and software rendering during WebGL recovery.
+ const canBatch=renderer&&(renderer.capabilities.isWebGL2||renderer.extensions.has('ANGLE_instanced_arrays'))
+ const batches=new Map(),solid=canBatch&&new T.MeshPhongMaterial({color:0xffffff,shininess:41,specular:0x292929})
+ let dirty=false
+ function batchSolids(){
+  if(!canBatch)return
+  const byShape=new Map()
+  root.traverseVisible(o=>{
+   if(!o.isMesh||o.material.transparent)return
+   if(!byShape.has(o.geometry))byShape.set(o.geometry,[])
+   byShape.get(o.geometry).push(o)
+  })
+  for(const [shape,{mesh,capacity}] of batches){
+   const n=byShape.get(shape)?.length||0
+   if(n>=4&&n<=capacity)continue
+   scene.remove(mesh);mesh.dispose();batches.delete(shape)
+  }
+  for(const [shape,items] of byShape){
+   if(items.length<4)continue
+   if(!batches.has(shape)){
+    const capacity=2**Math.ceil(Math.log2(items.length))
+    const mesh=new T.InstancedMesh(shape,solid,capacity)
+    mesh.castShadow=mesh.receiveShadow=true
+    mesh.frustumCulled=false
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    batches.set(shape,{mesh,capacity});scene.add(mesh)
+   }
+   const batch=batches.get(shape),mesh=batch.mesh
+   batch.items=items;mesh.count=items.length
+   items.forEach((o,i)=>{o.layers.set(1);mesh.setColorAt(i,o.material.color)})
+   mesh.instanceColor.needsUpdate=true
+  }
+ }
+ function syncSolids(){
+  for(const {mesh,items} of batches.values()){
+   for(let i=0;i<items.length;i++)mesh.setMatrixAt(i,items[i].matrixWorld)
+   mesh.instanceMatrix.needsUpdate=true
+  }
+  dirty=false
+ }
  function cached(key,maker){if(!geoms.has(key))geoms.set(key,maker());return geoms.get(key)}
  function box(x,y,z,w,h,dep,c,parent){
  let geo=cached([w,h,dep].join(','),()=>{
  let b=Math.min(.115,w*.2,h*.2,dep*.2)
- if(!renderer||b<.013)return new T.BoxGeometry(w,h,dep)
+ if(!renderer||b<(lightMode?.055:.013))return new T.BoxGeometry(w,h,dep)
  let g=new T.BoxGeometry(w,h,dep,3,3,3),p=g.attributes.position,n=g.attributes.normal
  for(let i=0;i<p.count;i++){
  let a=vec().fromBufferAttribute(p,i)
@@ -83,32 +148,60 @@ function makeStudio(){
  return mesh(geo,c,x,y,z,parent)
  }
  function ball(x,y,z,r,c,parent){
- const o=mesh(cached('sphere',()=>new T.SphereGeometry(1,renderer?(mobile?18:28):10,renderer?(mobile?12:18):7)),c,x,y,z,parent);o.scale.setScalar(r);return o
+ const fine=renderer&&!lightMode
+ const o=mesh(cached('sphere',()=>new T.SphereGeometry(1,fine?(mobile?18:28):10,fine?(mobile?12:18):7)),c,x,y,z,parent);o.scale.setScalar(r);return o
  }
  function cyl(x,y,z,r,h,c,parent){
- const o=mesh(cached('cyl',()=>new T.CylinderGeometry(1,1,1,renderer?(mobile?20:32):12)),c,x,y,z,parent);o.scale.set(r,h,r);return o
+ const o=mesh(cached('cyl',()=>new T.CylinderGeometry(1,1,1,renderer&&!lightMode?(mobile?20:32):12)),c,x,y,z,parent);o.scale.set(r,h,r);return o
  }
  function line(a,b,r,c,parent){
  const start=vec(...a),delta=vec(...b).sub(start),len=delta.length(),mid=start.addScaledVector(delta,.5)
  const o=cyl(mid.x,mid.y,mid.z,r,Math.max(.001,len),c,parent);o.quaternion.setFromUnitVectors(vec(0,1,0),delta.normalize());return o
  }
+ function drawingContext(surface){
+  try{return surface.getContext('2d')}catch{return null}
+ }
+ const measure=document.createElement('canvas')
+ measure.width=measure.height=1
+ const metrics=drawingContext(measure),font='bold 66px Arial,sans-serif'
+ if(metrics)metrics.font=font
+ let memoryWarning=false
+ function warnMemory(){
+  if(memoryWarning)return
+  memoryWarning=true
+  const message='Không đủ bộ nhớ để vẽ. Chọn Đọc mô hình để tiếp tục bằng chữ.'
+  if(host)host.hint(message)
+  else update('modelHint',message)
+  toast(message)
+ }
  function tag(x,y,z,text,h=.4,fg='#fffbee',bg='#173f49',parent){
  const key=[text,fg,bg].join('|')
  if(!sprites.has(key)){
- let cv=document.createElement('canvas'),ctx=cv.getContext('2d'),font='bold 66px Arial,sans-serif';ctx.font=font
- cv.width=Math.ceil(ctx.measureText(String(text)).width)+44;cv.height=96;ctx.font=font
- if(bg){ctx.fillStyle=bg;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(0,0,cv.width,96,23);else ctx.rect(0,0,cv.width,96);ctx.fill()}
- ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(text),cv.width/2,50)
+ const cv=document.createElement('canvas')
+ const width=Math.ceil(metrics?.measureText(String(text)).width??String(text).length*44)+44
+ const height=lightMode?48:mobile?72:96
+ cv.width=Math.min(2048,Math.ceil(width*height/96));cv.height=height
+ const ctx=drawingContext(cv)
+ if(ctx){
+  ctx.scale(cv.width/width,height/96);ctx.font=font
+  if(bg){ctx.fillStyle=bg;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(0,0,width,96,23);else ctx.rect(0,0,width,96);ctx.fill()}
+  ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(text),width/2,50)
+ }else{
+  // A missing texture need not block the steps or the accessible object list.
+  cv.width=cv.height=1;warnMemory()
+ }
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace
  spritePixels+=cv.width*cv.height
  sprites.set(key,new T.SpriteMaterial({map:tex,depthTest:false,depthWrite:false,transparent:true}))
  }
- const m=sprites.get(key),s=new T.Sprite(m);s.scale.set(h*m.map.image.width/96,h,1);s.renderOrder=8
+ const m=sprites.get(key),s=new T.Sprite(m);s.scale.set(h*m.map.image.width/m.map.image.height,h,1);s.renderOrder=8
  usedSprites.add(m)
  tags.push({text:String(text),sprite:s,anchor:vec(x,y,z),point:vec(),w:s.scale.x/2,h:h/2})
  return attach(s,x,y,z,parent)
  }
+ let tray=false
  function base(){
+ tray=true
  const g=group(0,0,0)
  box(0,-.32,0,11.76,.42,5.98,'#173942',g);box(0,-.17,0,11.81,.09,6.02,'#d8a45f',g)
  box(0,-.08,0,11.76,.16,5.99,'#266071',g)
@@ -135,26 +228,44 @@ function makeStudio(){
  const tools={box,ball,cyl,line,tag,group,base,view,set,jump,hint,
   get lastStep(){return frames.length-1},get params(){return L.params}}
  // Bound the drawing buffer even on high-DPI displays and large projectors.
+ let prevWidth,prevHeight,moving=false
  function resize(redraw=true){
  const {clientWidth:cw,clientHeight:ch}=canvas
  if(!canvas.isConnected||!cw||!ch||!home)return
  const surface=fallback||canvas
- const budget=renderer&&!fallback?(mobile?1250000:2500000):(mobile?420000:760000)
- const scale=Math.min(mobile?2:2.25,Math.max(devicePixelRatio,1.7),Math.sqrt(budget/(cw*ch)))
+ if(active&&(cw!==prevWidth||ch!==prevHeight)){settle();redraw=true}
+ prevWidth=cw;prevHeight=ch
+ const gpu=renderer&&!fallback
+ const budget=gpu?(lightMode?540000:mobile?1250000:2500000):(lightMode?270000:mobile?420000:760000)
+ const limit=moving?(lightMode?1:1.35):lightMode?1.5:mobile?2:2.25
+ const scale=Math.min(limit,Math.max(devicePixelRatio,1.7),Math.sqrt(budget/(cw*ch)))
  const w=Math.max(1,Math.floor(cw*scale)),h=Math.max(1,Math.floor(ch*scale))
  if(surface.width!==w||surface.height!==h){
  if(renderer&&!fallback)renderer.setSize(w,h,false);else{surface.width=w;surface.height=h}
  redraw=true
  }
- if(redraw)paint()
+ if(redraw&&!document.hidden)paint()
  }
  if(window.ResizeObserver)new ResizeObserver(()=>resize(false)).observe(canvas)
  else window.addEventListener('resize',()=>resize(false))
+ function watchSoftware(surface){
+  surface.addEventListener('contextlost',()=>{
+   if(surface!==(fallback||canvas))return
+   halt();settle();unavailable(surface)
+  })
+  surface.addEventListener('contextrestored',()=>{
+   if(surface===(fallback||canvas)&&canvas.isConnected)resize()
+  })
+ }
+ if(!renderer)watchSoftware(canvas)
  if(renderer){
  canvas.addEventListener('webglcontextlost',event=>{
- event.preventDefault();contextLost=true;halt();settle()
+ event.preventDefault()
+ if(contextLost)return
+ contextLost=true;losses++;halt();settle()
  // Preserve controls on the original canvas while WebGL is unavailable.
  fallback=document.createElement('canvas')
+ watchSoftware(fallback)
  fallback.setAttribute('aria-hidden','true')
  fallback.style.cssText='position:absolute;inset:0;pointer-events:none;width:100%;height:100%'
  canvas.after(fallback)
@@ -163,17 +274,43 @@ function makeStudio(){
  })
  // Three.js reinitializes the GL state before our listener. Rebuild the current step.
  canvas.addEventListener('webglcontextrestored',()=>{
- fallback?.remove();fallback=null;canvas.style.opacity=''
+ if(fallback){fallback.remove();fallback.width=fallback.height=1}
+ fallback=null;canvas.style.opacity='';canvas.parentElement?.querySelector('.noDrawing')?.remove()
  contextLost=false;prev.clear();pixels=rgba=depth=null
- requestAnimationFrame(()=>{if(host||L)build()})
+ requestAnimationFrame(()=>{if(host||L){if(!!chooseLight()!==lightMode)quality();else build()}})
  })
  }
  // A camera-only movement does not invalidate the directional-light shadow map.
- function invalidateShadows(){if(renderer)renderer.shadowMap.needsUpdate=true}
+ function invalidateShadows(){dirty=true;if(renderer&&!lightMode)renderer.shadowMap.needsUpdate=true}
  function requestPaint(){
  if(!paintFrame)paintFrame=requestAnimationFrame(paint)
  }
  function reset(){az=home.yaw;el=home.elevation;mag=1;target=vec(0,home.y,0);paint()}
+ function viewState(){
+  if(!home||!target||az===home.yaw&&el===home.elevation&&mag===1&&
+    target.x===0&&target.y===home.y&&target.z===0)return
+  return [az%360,el,mag,...target.toArray()].map(n=>+n.toFixed(6))
+ }
+ function restoreView(data,redraw=true){
+  if(host||!Array.isArray(data)||data.length!==6||!data.every(Number.isFinite))return
+  const [yaw,pitch,scale,x,y,z]=data
+  if(Math.abs(yaw)>360||pitch< -84||pitch>88||scale<.5||scale>3.8||
+     Math.max(Math.abs(x),Math.abs(y),Math.abs(z))>2*home.width)return
+  az=yaw;el=pitch;mag=scale;target.set(x,y,z)
+  if(redraw)paint()
+ }
+ function translate(start,x,y){
+  target.copy(start).add(vec(x,y,0).applyQuaternion(camera.quaternion))
+  target.clampScalar(-2*home.width,2*home.width)
+ }
+ function nudge(key,pan=false){
+  const dx=key==='ArrowLeft'?-1:key==='ArrowRight'?1:0,dy=key==='ArrowUp'?1:key==='ArrowDown'?-1:0
+  if(pan){
+   const step=(camera.right-camera.left)*.11
+   translate(target,dx*step,dy*step)
+  }else{az+=dx*12;el=clamp(el+dy*9,-84,88)}
+  paint()
+ }
  // Work in orthographic camera units. Always start at the authored anchor,
  // never at a previous adjustment. Both renderers use the same placement.
  const inverseParent=new T.Matrix4()
@@ -213,15 +350,27 @@ function makeStudio(){
    sprite.updateMatrixWorld()
   }
  }
+ // A rotated tray projects a longer diagonal onto a short phone screen.
+ // Fit the projected half-extents before applying the user's zoom and pan.
+ function viewWidth(yaw,pitch,aspect){
+  if(!tray||!mobile)return home.width
+  const sin=Math.abs(Math.sin(yaw)),cos=Math.abs(Math.cos(yaw))
+  const x=5.91*cos+3.01*sin
+  const y=(5.91*sin+3.01*cos)*Math.abs(Math.sin(pitch))+
+   (Math.abs(home.y)+.71)*Math.abs(Math.cos(pitch))
+  return Math.max(home.width,2*x+.24,(2*y+.24)*aspect)
+ }
  function paint(){
  cancelAnimationFrame(paintFrame);paintFrame=0
  const surface=fallback||canvas
- if(!target||!surface.width||!surface.height)return
- let a=az*rad,b=el*rad,w=home.width/mag,h=w*surface.height/surface.width
+ if(!target||!surface.width||!surface.height||document.hidden)return
+ const a=az*rad,b=el*rad,aspect=surface.width/surface.height
+ const w=viewWidth(a,b,aspect)/mag,h=w/aspect
  Object.assign(camera,{left:-w/2,right:w/2,top:h/2,bottom:-h/2});camera.updateProjectionMatrix()
  camera.position.set(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(46).add(target)
  camera.lookAt(target);camera.updateMatrixWorld()
  scene.updateMatrixWorld()
+ if(dirty&&renderer&&!fallback)syncSolids()
  placeLabels(w,h)
  if(renderer&&!fallback)renderer.render(scene,camera);else software(surface)
  }
@@ -230,14 +379,36 @@ function makeStudio(){
  // Rasterize one triangle at a time. Reuse projected vertices across meshes and
  // frames instead of retaining a second copy of every triangle until draw time.
  const vertices=[],normal=vec(),edge=vec(),tint=new T.Color(),meshMatrix=new T.Matrix4()
+ function unavailable(surface){
+  pixels=rgba=depth=null
+  const node=surface.parentElement
+  if(node&&!node.querySelector('.noDrawing')){
+   const note=node.appendChild(document.createElement('p'))
+   note.className='noDrawing'
+   note.textContent='Máy không vẽ được cảnh 3D. Chọn Đọc mô hình để tiếp tục.'
+  }
+  warnMemory()
+ }
  function software(surface){
- const ctx=surface.getContext('2d'),w=surface.width,h=surface.height
- const proj=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+ const ctx=drawingContext(surface),w=surface.width,h=surface.height
+ if(!ctx||ctx.isContextLost?.())return unavailable(surface)
+ // Some phones still return a context when there is no space left for
+ // its color/depth buffers. Keep text and object actions usable in that case.
  if(pixels?.width!==w||pixels.height!==h){
- pixels=ctx.createImageData(w,h)
- rgba=new Uint32Array(pixels.data.buffer)
- depth=new Float32Array(w*h)
+  try{
+   pixels=ctx.createImageData(w,h)
+   rgba=new Uint32Array(pixels.data.buffer)
+   depth=new Float32Array(w*h)
+  }catch(err){
+   if(err instanceof RangeError||err instanceof DOMException)return unavailable(surface)
+   throw err
+  }
  }else rgba.fill(0)
+ if(memoryWarning){
+  surface.parentElement?.querySelector('.noDrawing')?.remove()
+  memoryWarning=false
+ }
+ const proj=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
  depth.fill(Infinity)
  root.traverseVisible(o=>{
  if(!o.isMesh)return
@@ -288,24 +459,33 @@ function makeStudio(){
  if(last!==id)prev.clear()
  if(materials.size>160||last!==id){materials.forEach(m=>m.dispose());materials.clear()}
  if(canvas.parentElement!==surface){surface.replaceChildren(canvas);if(fallback)canvas.after(fallback)}
- view();hint('Kéo nền để xoay, cuộn để thu phóng.');track=[]
+ tray=false;view();hint('Kéo nền để xoay, cuộn để thu phóng.');track=[]
  if(host)host.render(tools)
  else models[index](tools,{...values},pos,frames[pos])
- trimSprites()
+ trimSprites();batchSolids()
  invalidateShadows()
- if(last!==id){az=home.yaw;el=home.elevation;mag=1;target=vec(0,home.y,0)}last=id
- resize()
+ if(last!==id){
+  az=home.yaw;el=home.elevation;mag=1;target=vec(0,home.y,0)
+  if(!host&&bookView){
+   if(bookView.id===id)restoreView(bookView.view,false)
+   bookView=null
+  }
+ }
+ last=id
  const moves=track.filter(({key,goal})=>prev.has(key)&&goal.distanceTo(prev.get(key))>.01).map(a=>({...a,start:prev.get(a.key)}))
  prev=new Map(track.map(a=>[a.key,a.goal]))
- if(!contextLost&&!reduced()&&moves.length&&!document.hidden){
+ if(!contextLost&&!lightMode&&!reduced()&&moves.length&&!document.hidden){
+ for(const {g,start} of moves)g.position.copy(start)
+ resize()
  let t0=performance.now()
  function slide(t){let q=clamp((t-t0)/415,0,1),f=q*q*(3-2*q)
  for(let {g,goal,start} of moves){g.position.lerpVectors(start,goal,f);if(keyIsRod(g)&&goal.x!==start.x)g.position.z+=Math.sin(Math.PI*f)*(goal.x>start.x?1:-1)}
  invalidateShadows();paint();raf=q<1?requestAnimationFrame(slide):0}
  raf=requestAnimationFrame(slide)
- }
+ }else resize()
  }
  const rc=new T.Raycaster(),touches=new Map()
+ rc.layers.enable(1)
  function ray(e){const b=canvas.getBoundingClientRect();rc.setFromCamera(new T.Vector2((e.clientX-b.left)*2/b.width-1,1-(e.clientY-b.top)*2/b.height),camera);return rc.ray}
  function hit(e){
  ray(e)
@@ -334,7 +514,9 @@ function makeStudio(){
   canvas.style.cursor='grab'
  }
  function cancelGesture(){
-  if(active?.o)active.o.position.copy(active.origin)
+  canvas.style.cursor='grab'
+  if(active?.o){active.o.position.copy(active.origin);invalidateShadows()}
+  moving=false
   active=null
   for(const id of touches.keys()){
    if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id)
@@ -354,9 +536,11 @@ function makeStudio(){
  const resume=()=>{if(!document.hidden&&canvas.isConnected)resize()}
  document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume())
  window.addEventListener('pagehide',suspend)
+ document.addEventListener('freeze',suspend)
+ document.addEventListener('resume',resume)
  window.addEventListener('pageshow',e=>{if(e.persisted)resume()})
  window.addEventListener('blur',()=>{
-  if(active){settle();if(!document.hidden)requestPaint()}
+  if(active){settle();resize()}
  })
  function hover(){
   hoverFrame=0
@@ -375,18 +559,22 @@ function makeStudio(){
  canvas.oncontextmenu=e=>e.preventDefault()
  canvas.onwheel=e=>{e.preventDefault();zoom(mag*Math.exp(-e.deltaY*.0018))};canvas.ondblclick=reset
  canvas.onpointerdown=e=>{
- e.preventDefault();cancelHover();canvas.focus({preventScroll:true});halt();cancelAnimationFrame(raf)
+ const scroll=prefs.scrollScene&&e.pointerType==='touch'
+ if(!scroll)e.preventDefault()
+ else if(active){cancelGesture();return}
+ cancelHover();if(!scroll)canvas.focus({preventScroll:true});halt();cancelAnimationFrame(raf)
  track.forEach(({g,goal})=>g.position.copy(goal));invalidateShadows();scene.updateMatrixWorld();requestPaint()
  if(touches.size>=2)return
  try{canvas.setPointerCapture(e.pointerId)}catch{return}
  touches.set(e.pointerId,e)
  if(touches.size===2){
   if(active?.o)active.o.position.copy(active.origin)
-  active={...pinch(),mag,target:target.clone()}
+  const rect=canvas.getBoundingClientRect()
+  active={...pinch(),mag,target:target.clone(),cx:rect.left+rect.width/2,cy:rect.top+rect.height/2}
   return
  }
  const pan=e.shiftKey||e.button===2,o=pan?null:hit(e)
- active={x:e.clientX,y:e.clientY,pan,o,az,el,target:target.clone()}
+ active={x:e.clientX,y:e.clientY,pan,o,az,el,scroll,target:target.clone()}
  if(o){
  let p=o.getWorldPosition(vec()),n=o.userData.plane==='xy'?vec(0,0,1):vec(0,1,0)
  if(Math.abs(n.dot(rc.ray.direction))<.16)n=camera.getWorldDirection(vec())
@@ -394,6 +582,11 @@ function makeStudio(){
  active.plane=plane;active.offset=p.clone().sub(ray(e).intersectPlane(plane,vec())||p);active.origin=o.position.clone()
  }
  canvas.style.cursor='grabbing'
+ }
+ function paintGesture(e){
+  if(!moving&&e.pointerType==='touch'&&(mobile||lightMode)){
+   moving=true;resize()
+  }else requestPaint()
  }
  canvas.onpointermove=e=>{
  if(!active){
@@ -406,42 +599,50 @@ function makeStudio(){
  touches.set(e.pointerId,e)
  if(active.dist){
   const p=pinch()
-  zoom(active.mag*p.dist/active.dist)
-  const u=home.width/(mag*Math.max(1,canvas.clientWidth))
-  const dx=(p.x-active.x)*u,dy=(p.y-active.y)*u
-  target.copy(active.target).add(vec(-dx,dy,0).applyQuaternion(camera.quaternion))
+  mag=clamp(active.mag*p.dist/active.dist,.5,3.8)
+  // Hold the point under the original midpoint, even for an off-centre pinch.
+  const u=viewWidth(az*rad,el*rad,prevWidth/prevHeight)/Math.max(1,prevWidth)
+  const dx=((active.x-active.cx)/active.mag-(p.x-active.cx)/mag)*u
+  const dy=((active.cy-active.y)/active.mag-(active.cy-p.y)/mag)*u
+  translate(active.target,dx,dy);paintGesture(e)
   return
  }
  let dx=e.clientX-active.x,dy=e.clientY-active.y
  if(Math.hypot(dx,dy)<(e.pointerType==='touch'?7:3)&&!active.moved)return
+ if(active.scroll){cancelGesture();return}
  active.moved=true
  let o=active.o
  if(o?.userData.drop){
  const p=ray(e).intersectPlane(active.plane,vec())
  if(p){o.position.copy(o.parent.worldToLocal(p.add(active.offset)));invalidateShadows()}
  }else if(active.pan){
- const u=(camera.right-camera.left)/canvas.clientWidth
- target.copy(active.target).add(vec(-dx*u,dy*u,0).applyQuaternion(camera.quaternion))
+ const u=(camera.right-camera.left)/prevWidth
+ translate(active.target,-dx*u,dy*u)
  }else{az=active.az-dx*.44;el=clamp(active.el+dy*.38,-84,88)}
- requestPaint()
+ paintGesture(e)
  }
  canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{
  if(!touches.delete(e.pointerId))return
  canvas.style.cursor='grab'
  if(!active)return
+ if(e.type!=='pointerup'){
+  cancelGesture();resize();return
+ }
  if(active.dist){
   const [remaining]=touches.values()
   active=remaining?{x:remaining.clientX,y:remaining.clientY,az,el}:null
+  if(!active&&moving){moving=false;resize()}
   return
  }
  const {o,moved,origin}=active;active=null
+ const restore=moving;moving=false
  if(o){
  invalidateShadows()
- if(e.type!=='pointerup'){o.position.copy(origin);paint();return}
  if(!moved&&o.userData.click)o.userData.click()
  else if(moved&&o.userData.drop){let v=o.position.toArray();o.position.copy(origin);o.userData.drop(...v);if(o.parent)requestPaint()}
  else if(!moved&&o.userData.name)toast(o.userData.name)
  }
+ if(restore)resize(false)
  }
  canvas.onkeydown=e=>{
  if(e.key==='Enter'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
@@ -454,7 +655,17 @@ function makeStudio(){
  e.preventDefault();e.stopPropagation()
  if(e.key==='0')reset()
  else if(e.key.length===1)zoom(mag*(e.key==='-'?.8:1.25))
- else{az+=e.key==='ArrowLeft'?-12:e.key==='ArrowRight'?12:0;el=clamp(el+(e.key==='ArrowUp'?9:e.key==='ArrowDown'?-9:0),-84,88);paint()}
+ else nudge(e.key,e.shiftKey)
  }
- return {build,mount,reset,zoom:v=>zoom(mag*v),objects,canvas,camera,paint,resize,renderer,scene,tools,describe}
+ function copyFrame(copy){
+  if(!contextOptions.preserveDrawingBuffer&&renderer&&!fallback)paint()
+  const surface=fallback||canvas
+  copy.width=surface.width;copy.height=surface.height
+  drawingContext(copy)?.drawImage(surface,0,0)
+ }
+ function status(){
+  const surface=fallback||canvas
+  return {lightMode,losses,webgl:!!renderer&&!fallback,width:surface.width,height:surface.height,mag}
+ }
+ return {build,mount,reset,nudge,quality,status,copyFrame,viewState,restoreView,zoom:v=>zoom(mag*v),objects,canvas,camera,paint,resize,renderer,scene,tools,describe}
 }

@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id), all=(selector,root=document)=>[...root.querySelectorAll(selector)]
 const icons={
+ move:'M12 2v20M8.5 5.5 12 2l3.5 3.5M8.5 18.5 12 22l3.5-3.5M2 12h20M5.5 8.5 2 12l3.5 3.5M18.5 8.5 22 12l-3.5 3.5',
  route:'M6 8a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z M18 21a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z M9 5.5h8a3.25 3.25 0 1 1 0 6.5H7a3.25 3.25 0 1 0 0 6.5h8',
  flask:'M9 3h6M10 3v6l-6 9a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-9V3M7 14h10M10 17h.1M14 18h.1',
  book:'M12 6C8 3 5 3 2 4v15c3-1 6-1 10 2 4-3 7-3 10-2V4c-3-1-6-1-10 2v15',
@@ -48,6 +49,10 @@ function label(el,t){el.title=t;el.setAttribute('aria-label',t)}
 all('[data-i]').forEach(b=>{b.insertAdjacentHTML('afterbegin',icon(b.dataset.i));if(b.title)label(b,b.title)})
 function setPrefs(){
  document.body.classList.toggle('large',prefs.large)
+ document.body.classList.toggle('reduced',prefs.reduced)
+ document.body.classList.toggle('scrollScene',prefs.scrollScene)
+ studio?.quality()
+ if($('quality'))updateQuality()
  $('sound').innerHTML=icon(prefs.voice?'audio':'muted')
  label($('sound'),prefs.voice?'Tắt âm thanh':'Bật âm thanh')
 }
@@ -55,6 +60,10 @@ $('sound').onclick=()=>{prefs.voice=!prefs.voice;save();setPrefs();ping()}
 $('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Trình duyệt chặn toàn màn hình. Hãy mở tệp HTML trong thẻ riêng.')}}
 document.onfullscreenchange=()=>label($('expand'),document.fullscreenElement?'Thoát toàn màn hình':'Toàn màn hình')
 const panel=$('panel'),content=$('content'),big=$('big')
+if(window.ResizeObserver)new ResizeObserver(([entry])=>{
+ const h=entry.target.offsetHeight
+ if(h)panel.style.setProperty('--headerHeight',h+'px')
+}).observe(panel.querySelector('.dialogHeader'))
 function dialog(title,html,kind=''){
  stopPlayback();panel.className=kind;update('panelTitle',title);content.innerHTML=html
  if(!panel.open)panel.showModal()
@@ -63,16 +72,25 @@ function dialog(title,html,kind=''){
 }
 $('close').onclick=()=>panel.close()
 for(const d of [panel,big])d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})
+function updateQuality(){
+ $('quality').value=prefs.quality
+ const s=studio?.status()
+ update('qualityHint',s?('Đang dùng '+(s.lightMode?'chế độ nhẹ':'chế độ chi tiết')+' · '+(s.webgl?'WebGL':'CPU')+'. '+
+  (s.losses?'Đã mất kết nối đồ họa '+s.losses+' lần. ':'')+
+  (s.lightMode?'Giảm độ phân giải, bỏ bóng đổ và chuyển động giữa các bước.':'Chọn Nhẹ nếu thao tác bị giật hoặc máy nóng.')):'Chọn Nhẹ nếu thao tác bị giật hoặc máy nóng.')
+}
 $('prefs').onclick=()=>{
  dialog('Tùy chỉnh sách','<label>Chữ lớn hơn<input type="checkbox" id="bigger"></label><label>Giảm chuyển động<input type="checkbox" id="reduce"></label><label>Âm thanh khi thao tác<input type="checkbox" id="listen"></label><hr><p>Nhấn ← hoặc → để lật trang, phím cách để chạy hoặc dừng. Nhấn dải ruy băng để lưu bài vào mục lục.</p><p>Dấu trang và kết quả dự đoán được lưu trên trình duyệt khi thiết bị cho phép.</p>')
- content.querySelector('hr').insertAdjacentHTML('beforebegin','<label>Luôn mở phần đọc công thức bằng lời<input type="checkbox" id="readWords"></label><label>Tiếp tục đúng bước khi tải lại tab<input type="checkbox" id="resumeStep"></label>')
- for(let [id,key] of [['bigger','large'],['reduce','reduced'],['listen','voice'],['readWords','words'],['resumeStep','resume']]){
+ content.querySelector('hr').insertAdjacentHTML('beforebegin','<label>Luôn mở phần đọc công thức bằng lời<input type="checkbox" id="readWords"></label><label>Nhớ bước và góc nhìn khi tải lại tab<input type="checkbox" id="resumeStep"></label><label>Cuộn trang khi vuốt trên mô hình<input type="checkbox" id="scrollScene" aria-describedby="scrollHint"></label><p class="settingHint" id="scrollHint">Khi bật, hãy dùng nút bốn mũi tên để xoay và dịch. Bạn vẫn có thể chạm vào vật thể.</p><label>Đồ họa 3D<select id="quality" aria-describedby="qualityHint"><option value="auto">Tự động</option><option value="light">Nhẹ</option><option value="detail">Chi tiết</option></select></label><p class="settingHint" id="qualityHint" role="status"></p>')
+ $('quality').onchange=e=>{prefs.quality=e.target.value;save();setPrefs()}
+ updateQuality()
+ for(let [id,key] of [['bigger','large'],['reduce','reduced'],['listen','voice'],['readWords','words'],['resumeStep','resume'],['scrollScene','scrollScene']]){
  $(id).dataset.pref=key;$(id).checked=prefs[key];$(id).onchange=e=>{prefs[key]=e.target.checked;save();setPrefs();if(key==='resume')saveResume();if(key==='large'||key==='reduced')draw();ping()}
  }
- addProgressTools()
+ addProgressTools();noteLibrary()
 }
 $('more').onclick=()=>study()
-$('challenge').onclick=openReview
+$('challenge').onclick=()=>{$('challenge').focus({preventScroll:true});openReview()}
 $('counter').onclick=()=>study(L.complexity?3:groupsByChapter[chapter]?2:1)
 const normalizeTitle=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').trim()
 const searchIndex=new Map(courses.flatMap((ids,chapter)=>ids.map(i=>{
@@ -140,7 +158,7 @@ function leaveMap(){
 panel.addEventListener('close',()=>{
  if(panel.open)return
  leaveMap()
- if(panel.classList.contains('challengeDialog')&&location.hash==='#thu-suc-'+index){
+ if(location.hash==='#thu-suc-'+index){
   try{history.replaceState(null,'','#bai-'+index)}catch{}
  }
  // Object handlers can retain the old frame and its meshes after navigation.
@@ -199,6 +217,8 @@ function revealLine(block){
 }
 function renderLesson(){
  reviewReturn=null
+ if(!$('viewPad').hidden)viewPad(false)
+ update('viewStatus','')
  L=lessons[index];chapter=courses.findIndex(c=>c.includes(index))
  $('more').firstChild.textContent=groupsByChapter[chapter]?'Lý thuyết & tính tay ':'Đọc sâu hơn '
  updateMark()
@@ -223,7 +243,13 @@ function renderLesson(){
  if(ok&&!prefs.passed.includes(index)){prefs.passed.push(index);save()}
  dialog(ok?'Chính xác!':'Cùng xem lại','<p>'+esc(q)+'</p><p><b>'+String.fromCharCode(65+correct)+'. '+esc(choices[correct])+'</b></p><p>'+esc(why)+'</p><button class="primary" id="try">Trở về bài học</button>')
  $('try').onclick=()=>panel.close()
+ const observe=document.createElement('button')
+ observe.className='observeStep'
+ observe.textContent='Kiểm tra trên mô hình'
+ observe.onclick=()=>{panel.close();$('jump').click()}
+ $('try').after(observe)
  if(ok&&guides[chapter])afterQuiz()
+ addQuestion(content)
  })
  update('num1',pad(number(index)*2-1));update('num2',pad(number(index)*2))
  update('smallChapter','Bài '+pad(number(index))+'  ·  '+L.title)
@@ -252,12 +278,14 @@ function inputs(){
  cancelAnimationFrame(pendingInput)
  const form=$('params')
  form.innerHTML=parameterFields()+(L.params.some(p=>p.pattern)?'<button type="submit">Nạp</button><button type="button" aria-label="Dãy ngẫu nhiên" title="Dãy ngẫu nhiên" id="random">'+icon('shuffle')+'</button>':'')
+ for(const input of all('input[type=range]',form))input.setAttribute('aria-valuetext',spokenMath(input.value))
  if($('random'))$('random').onclick=()=>{values.a=Array.from({length:5},()=>1+Math.floor(Math.random()*(index===238?99:9))).join(', ');inputs();calc()}
  form.onchange=e=>{if(e.target.type!=='text')commit()}
  form.oninput=e=>{
  stopPlayback();e.target.setCustomValidity('')
  if(e.target.type==='range'){
  e.target.nextElementSibling.value=e.target.value.replace('.',',')
+ e.target.setAttribute('aria-valuetext',spokenMath(e.target.value))
  cancelAnimationFrame(pendingInput)
  pendingInput=requestAnimationFrame(()=>commit())
  }
@@ -290,24 +318,72 @@ function calc(where=0,prepared){stopPlayback();frames=prepared||L.sim({...values
 function draw(){
  const frame=frames[pos]
  if(!studio)studio=makeStudio()
- if(reviewReturn||!$('reviewWalk').hidden)syncReviewWalk()
+ const explanation=reviewReturn||!$('reviewWalk').hidden?syncReviewWalk():''
  studio.build()
  $('stats').innerHTML=frame.stats.map(str=>'<span>'+esc(str).replace(/([0-9]+([,.][0-9]+)?(\/[0-9]+)?)$/,'<b>$1</b>')+'</span>').join('')
  $('caption').classList.toggle('long',frame.msg.length>92);update('counter','Bước '+pos+' / '+(frames.length-1))
- $('caption').innerHTML=icon('info')+'<span>'+esc(frame.msg)+'</span>'
+ label($('counter'),$('counter').textContent+' · Xem phép tính từng bước')
+ $('caption').innerHTML=icon('info')+'<span><span class="srOnly">Bước '+pos+'. '+esc(spokenMath(explanation))+' </span>'+readableMath(frame.msg)+'</span>'
  $('back').disabled=!pos;$('next').disabled=pos===frames.length-1
  highlightCode($('code'),frame.line)
- if(big.open)highlightCode($('labCode'),frame.line)
+ if(big.open){
+  highlightCode($('labCode'),frame.line)
+  if(run||!$('labDetails').contains(document.activeElement))$('labDetails').scrollTop=0
+ }
  if(pos===frames.length-1)stopPlayback();$('play').disabled=frames.length<2;playLabel()
 }
-$('plus').onclick=()=>studio.zoom(1.2)
-$('minus').onclick=()=>studio.zoom(1/1.2)
-$('homeView').onclick=()=>studio.reset()
-$('readScene').onclick=openSceneReader
+function reportView(action=''){
+ const v=studio.viewState()
+ update('viewStatus',action+(v?'Góc ngang '+Math.round(v[0])+' độ, góc cao '+Math.round(v[1])+' độ, phóng '+Math.round(100*v[2])+'%.':'Góc nhìn ban đầu, 100%.'))
+}
+$('plus').onclick=()=>{studio.zoom(1.2);reportView()}
+$('minus').onclick=()=>{studio.zoom(1/1.2);reportView()}
+$('homeView').onclick=()=>{studio.reset();reportView()}
+function viewPad(open){
+ $('arrows').parentElement.classList.toggle('steering',open)
+ $('viewPad').hidden=!open
+ $('arrows').setAttribute('aria-expanded',open)
+ $('arrows').innerHTML=icon(open?'close':'move')
+ label($('arrows'),open?'Trở về các nút thu phóng':'Xoay hoặc dịch bằng nút')
+ if(open)update('viewStatus',$('panView').getAttribute('aria-pressed')==='true'?'Dùng các mũi tên để dịch.':'Dùng các mũi tên để xoay.')
+}
+$('arrows').onclick=()=>viewPad($('viewPad').hidden)
+const directions={Left:'sang trái',Right:'sang phải',Up:'lên trên',Down:'xuống dưới'}
+$('panView').onclick=()=>{
+ const pan=$('panView').getAttribute('aria-pressed')!=='true'
+ $('panView').setAttribute('aria-pressed',pan)
+ for(const b of all('#viewPad [data-view]'))label(b,(pan?'Dịch ':'Xoay ')+directions[b.dataset.view])
+ update('viewStatus',pan?'Đã chuyển sang dịch góc nhìn.':'Đã chuyển sang xoay mô hình.')
+}
+function steerView(direction,shift=false){
+ const pan=shift||$('panView').getAttribute('aria-pressed')==='true'
+ studio.nudge('Arrow'+direction,pan)
+ reportView(pan?'Đã dịch '+directions[direction]+'. ':'')
+}
+for(const b of all('#viewPad [data-view]'))b.onclick=()=>steerView(b.dataset.view)
+// The optional lab reuses the same one-hand controls as the textbook.
+function dockAngles(before){
+ viewPad(false)
+ update('viewStatus','')
+ before.before($('arrows'),$('viewPad'))
+ before.parentElement.after($('viewStatus'))
+ before.parentElement.onkeydown=steerKeys
+}
+function steerKeys(e){
+ if($('viewPad').hidden||e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.key==='Escape'){
+  e.preventDefault();viewPad(false);$('arrows').focus()
+ }else if(['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].includes(e.key)){
+  e.preventDefault()
+  steerView(e.key.slice(5),e.shiftKey)
+ }
+}
+$('cam').onkeydown=steerKeys
+$('readScene').onclick=()=>{$('readScene').focus({preventScroll:true});openSceneReader()}
 $('help3').onclick=()=>{
  stopPlayback()
  const h=$('modelHint').textContent
- dialog('Điều khiển mô hình','<p><b>'+esc(h)+'</b></p><p>Kéo vùng trống để xoay. Dùng con lăn, hai ngón tay hoặc nút + và − để thay đổi khoảng cách. Giữ Shift khi kéo để di chuyển khung nhìn.</p><p>Nhấn hình khối bên dưới nút − để về góc ban đầu. Chọn mô hình bằng phím Tab rồi dùng các phím mũi tên, +, − và 0 để điều khiển máy ảnh.</p><p>Chạm hoặc kéo vật thể để thử dữ liệu khác. Câu hỏi bên trái dùng ví dụ gốc. Nhấn Dữ liệu mẫu để khôi phục.</p>')
+ dialog('Điều khiển mô hình','<p><b>'+esc(h)+'</b></p><p>Chọn nút bốn mũi tên để xoay bằng từng lần chạm. Bật <b>Dịch</b> để di chuyển khung nhìn. Đóng dãy mũi tên để dùng lại nút +, − và hình khối đặt lại góc nhìn.</p><p>'+(prefs.scrollScene?'Bạn đang dùng thao tác vuốt để cuộn trang. Tắt tùy chọn này trong Tùy chỉnh để kéo vật thể.':'Kéo vùng trống để xoay. Chụm hoặc tách hai ngón tại vị trí muốn thu phóng. Chạm hoặc kéo vật thể để thử dữ liệu khác.')+'</p><p>Dùng Tab chọn mô hình. Các phím mũi tên xoay, Shift cùng mũi tên dịch, + và − thu phóng, 0 đặt lại, Enter mở phần đọc.</p><p>Câu hỏi dự đoán dùng ví dụ gốc. Nhấn Dữ liệu mẫu để khôi phục.</p>')
  content.insertAdjacentHTML('beforeend','<button class="primary">Đọc mô hình và chọn vật thể</button>')
  content.lastChild.onclick=openSceneReader
 }
@@ -324,21 +400,35 @@ $('speed').onclick=()=>{spd=spd===1?1.5:spd===1.5?2:spd===2?.5:1;update('speed',
 $('next').onclick=()=>{stopPlayback();if(!commit())return;pos=Math.min(pos+1,frames.length-1);draw();ping()}
 $('back').onclick=()=>{stopPlayback();pos=Math.max(pos-1,0);draw();ping(350)}
 $('reset').onclick=()=>{stopPlayback();pos=0;inputs();draw();ping(295)}
-$('jump').onclick=()=>$('lab').scrollIntoView({behavior:reduced()?'instant':'smooth',block:'start'})
+$('jump').onclick=()=>{studio.canvas.focus({preventScroll:true});$('lab').scrollIntoView({behavior:reduced()?'instant':'smooth',block:'start'})}
 $('preset').onclick=()=>{defaults();ping()}
 function syncBig(){
  $('labTitle').textContent=L.title
  $('labCode').innerHTML=$('code').innerHTML
  if(L.edit)revealLine($('labCode'))
 }
+const compactScene=matchMedia('(max-width:940px) and (min-height:400px) and (orientation:portrait),(max-width:479px) and (min-height:400px),(orientation:landscape) and (min-width:480px) and (max-height:550px)')
+function scrollRegion(details,enabled){
+ if(enabled){
+  details.tabIndex=0
+  details.setAttribute('role','region')
+  details.setAttribute('aria-label','Diễn giải và dữ liệu mô phỏng. Cuộn để đọc tiếp.')
+ }else for(const key of ['tabindex','role','aria-label'])details.removeAttribute(key)
+}
+function sceneRegion(){scrollRegion($('labDetails'),big.open&&compactScene.matches)}
+compactScene.addEventListener('change',sceneRegion)
 $('zoom').onclick=()=>{
  if(big.open){big.close();restoreLab();return}
  document.querySelector('.turn')?.remove()
- big.append($('lab'));$('zoom').innerHTML=icon('close');label($('zoom'),'Thu nhỏ');big.showModal();syncBig();studio.resize()
+ big.append($('lab'));$('zoom').innerHTML=icon('close');label($('zoom'),'Thu nhỏ');syncBig();big.showModal()
+ sceneRegion();big.scrollTop=$('labDetails').scrollTop=0;$('zoom').focus({preventScroll:true});studio.resize()
 }
 function restoreLab(){
  if(big.open||$('lab').parentNode!==big)return
- document.querySelector('.spread').append($('lab'));$('zoom').innerHTML=icon('zoom');label($('zoom'),'Phóng to mô phỏng');studio.resize()}
+ sceneRegion()
+ document.querySelector('.spread').append($('lab'));$('zoom').innerHTML=icon('zoom');label($('zoom'),'Phóng to mô phỏng');studio.resize()
+ if(!panel.open&&!labOpened)$('zoom').focus({preventScroll:true})
+}
 big.onclose=restoreLab
 // Preserve historical #lesson-N bookmarks from all eight earlier editions.
 // The current book uses stable #bai-ID anchors, independent of course order.
@@ -468,7 +558,7 @@ async function go(n,hash=true){
  const copy=el.cloneNode(true);copy.inert=true
  for(const el of [copy,...all('[id]',copy)]){el.dataset.copy=el.id;el.removeAttribute('id')}
  const canvas=copy.querySelector('canvas')
- if(canvas&&studio&&studio.canvas.width)canvas.getContext('2d')?.drawImage(studio.canvas,0,0)
+ if(canvas&&studio&&studio.canvas.width)studio.copyFrame(canvas)
  return copy
  }
  const old=flip&&clone($(rev?'lesson':'lab')),fixed=flip&&clone($(rev?'lab':'lesson'))
@@ -557,6 +647,7 @@ document.addEventListener('keydown',e=>{
 })
 let start
 document.querySelector('main').addEventListener('touchstart',e=>{start=e.touches.length===1&&!e.target.closest('input,select,button,#graphic')?e.touches[0]:null},{passive:true})
+document.querySelector('main').addEventListener('touchcancel',()=>{start=null},{passive:true})
 document.querySelector('main').addEventListener('touchend',e=>{if(start){let last=e.changedTouches[0],dx=last.clientX-start.clientX;if(Math.abs(dx)>90&&Math.abs(last.clientY-start.clientY)<48)go(order[number(index)+(dx<0?0:-2)]);start=null}},{passive:true})
 setPrefs()
 openRoute()

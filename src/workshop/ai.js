@@ -168,3 +168,13 @@ lab(558,'RAG và kiểm tra bằng chứng','retrieval augmented generation grou
   const answers=['8 giờ','Tầng 2','Miễn phí'].map((a,i)=>[a,k<3?'?':supported[i]?['A','C'][i]:safe?'Bỏ':'Thiếu',k<3?steel:supported[i]?mint:safe?cream:orange,b.flip('safe')])
   meters(b,[...answers,['Căn cứ',k===4?labelPct(faith):'?',gold,b.go(4)]])
  })
+
+// Fixed within-stratum rates make the contrast in the example identifiable
+// only under the assumptions below. A reversal by itself is not evidence of causation.
+lessons[554].scope={
+ assume:'Độ khó phải được biết trước khi chọn A hay B. Trong mỗi nhóm khó và dễ, hai phương án phải cùng khả thi và có thể so sánh sau khi đã chặn các đường gây nhiễu. Cần định nghĩa A, B và tiêu chí thành công nhất quán. Phép tính dùng tỉ trọng của quần thể muốn ra quyết định.',
+ caution:'Nếu chỉ A từng xử lý đơn khó, sẽ thiếu tỉ lệ thành công của B ở nhóm này. Thay số thiếu bằng 0 làm sai phép so sánh. Cũng đừng tự động điều chỉnh một biến do chính phương án tạo ra. Đổi dấu sau khi gộp nhóm chưa chứng minh tác động nhân quả.',
+ compare:({easy,share},{a,b,adjA,adjB,effect})=>
+  'A nhận '+easy+'% đơn dễ, B nhận 80%. Chênh lệch quan sát là '+fmt(a)+' − '+fmt(b)+' = '+fmt(a-b)+' điểm phần trăm. Khi cùng có '+share+'% đơn dễ, A đạt '+fmt(adjA)+'% và B đạt '+fmt(adjB)+'%. Hiệu bằng '+fmt(effect)+' điểm phần trăm ở mọi cơ cấu vì trong từng nhóm A đều hơn B đúng 10 điểm phần trăm.',
+ sources:[['Judea Pearl (2009), Causal inference in statistics, mục 3.3.1 về tiêu chuẩn cửa sau','https://ftp.cs.ucla.edu/pub/stat_ser/r350.pdf']]
+}

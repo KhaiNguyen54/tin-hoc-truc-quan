@@ -206,3 +206,15 @@ lab(567,'Khoảng dự báo conformal','split conformal prediction distribution 
   posts(b,r.map((v,i)=>['#'+(i+1),v,k&&rank===i+1?gold:blue,b.go(3)]),2)
   meters(b,[['Dự báo',p.pred,blue,b.flip('pred')],['Bán kính',k<3?'?':q??'∞',gold,b.go(3)],['Khoảng',k<4?'?':q===null?'Toàn trục':fmt(low)+' → '+fmt(high),mint,b.go(4)]])
  })
+
+lessons[567].scope={
+ assume:'Chọn cách tính điểm và mức sai số trước khi xem tập hiệu chuẩn. Sau khi huấn luyện, giữ mô hình cố định. Điểm hiệu chuẩn và điểm mới phải hoán đổi được, tức là đổi thứ tự các điểm không thay đổi phân phối chung của chúng.',
+ caution:'Độ phủ biên lấy trung bình trên nhiều lần lấy tập hiệu chuẩn và điểm mới. Một nhóm nhỏ vẫn có thể bị dự báo kém. Nếu dùng điểm hiệu chuẩn để chọn mô hình hoặc dự báo sau khi phân phối thay đổi, cần kiểm tra lại giả định.',
+ compare:({alpha,pred},{rank,q,low,high})=>{
+  const why='Với 8 mẫu và độ phủ '+labelPct(1-alpha)+', k = ⌈9 × '+fmt(1-alpha)+'⌉ = '+rank+'. '
+  return why+(q===null?
+   'Chỉ có 8 phần dư. Lấy phần dư lớn nhất thay cho hạng 9 chỉ cho độ phủ 8/9 nếu không có hòa hạng. Quy tắc này chọn bán kính vô hạn. Muốn có hạng hữu hạn ở mức này cần ít nhất '+Math.ceil(1/alpha-1-1e-10)+' mẫu hiệu chuẩn.':
+   'Phần dư ở hạng '+rank+' là '+fmt(q)+'. Dự báo '+fmt(pred)+' cộng trừ '+fmt(q)+' cho khoảng từ '+fmt(low)+' đến '+fmt(high)+'. Nếu không có hòa hạng, độ phủ biên là '+rank+'/9, xấp xỉ '+labelPct(rank/9)+'.')
+ },
+ sources:[['Angelopoulos và Bates, A Gentle Introduction to Conformal Prediction, phần 1 và 2 về hiệu chuẩn và độ phủ','https://arxiv.org/abs/2107.07511']]
+}

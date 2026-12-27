@@ -210,7 +210,7 @@ dialog{font-size:15px}#content,.dialogHeader{padding:14px}
 #content .lessons button{font-size:14px;gap:6px}
 #big .leaf{padding:4cqw}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 #preset{font:600 .96cqw var(--sans);color:#46716a;text-decoration:underline;text-underline-offset:2px}
 #jump{display:none}
 #params input[type=range],#big #params input[type=range]{border:0;background:none;box-shadow:none;margin:0;padding:0;width:8.75cqw;cursor:pointer}
@@ -267,8 +267,6 @@ body{background:#c78343 var(--speck) repeat;
 .lessons{max-height:62svh;overflow:auto;position:relative;padding:0 7px 4px}
 .lessons button{flex-shrink:0}
 @media(max-width:940px){
- #cam{right:-3cqw;top:0;gap:4px}
- #cam button,#big #cam button{font-size:16px;width:28px;height:28px}
  .gestures{font-size:clamp(12px,3.12cqw,17px)}
  .search{grid-column:1/-1}
  .lessons{max-height:45svh}
@@ -286,6 +284,16 @@ body{background:#c78343 var(--speck) repeat;
 @media(min-width:941px){h1.long{font-size:2.67cqw}.toc #content{grid-template-columns:39% 1fr}#panel.toc{width:960px}}
 @media(max-width:480px){.readingbar button{font-size:13px;padding:0 5px}.reading article{font-size:15px}}
 #labCode,#labTitle{display:none}
+#labDetails,#viewPad:not([hidden]){display:contents}
+#cam.steering>button:not(#arrows){display:none}
+#cam #panView{font-size:clamp(10px,.86cqw,14px)}
+#cam #panView[aria-pressed=true]{color:white;background:var(--teal)}
+.scrollScene #graphic canvas{touch-action:pan-y pinch-zoom}
+.reduced *{animation-duration:0s!important;transition:none!important;scroll-behavior:auto!important}
+#quality{background:#fffdf5;border:1px solid #90764b;border-radius:8px;min-height:44px;padding:0 8px}
+#content .settingHint{font-size:.9em;margin:0 0 .75em;color:#57472e}
+html:has(dialog[open]){overflow:hidden}
+dialog{overscroll-behavior:contain}
 #big{width:min(95vw,1490px);max-height:95svh}
 @media(min-width:941px){
  #big #lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(345px,33%);grid-template-rows:auto auto auto auto auto auto;gap:16px 28px;align-items:center;padding:2.5cqw}
@@ -306,9 +314,7 @@ body{background:#c78343 var(--speck) repeat;
  #big #playback button{padding:0 15px}
 }
 @media(max-width:940px){
- #big #graphic{width:100%}
  #big #stage3{width:100%}
- #big #cam{right:-2cqw}
  #big #labTitle{display:block;font-size:5.5cqw}
  #big #labCode{display:block;order:8}
 }
@@ -459,10 +465,7 @@ body{background:#c78343 var(--speck) repeat;
 
 /* Leave the entire model available for touch, even near its right edge. */
 @media(max-width:560px){
- #stage3,#big #stage3{flex-direction:column;align-items:center}
  #stage3 #graphic,#big #stage3 #graphic{width:108%;flex:none}
- #cam,#big #cam{position:static;display:flex;gap:8px;align-self:center}
- #cam button,#big #cam button{width:44px;height:40px;border-radius:9px;font-size:19px}
  #help3,#jump,#more,#counter{min-height:36px}
  #help3,#jump,#more{font-size:clamp(11px,3.45vw,15px)}
  #zoom{min-width:36px;min-height:36px}
@@ -484,7 +487,7 @@ body{background:#c78343 var(--speck) repeat;
 /* A text view of the same simulation, available from the camera or by Enter. */
 #readScene span{display:none}
 #cam #readScene{background:var(--teal);border-color:#1b5655;color:white}
-.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;user-select:none}
 #panel.sceneDialog{width:690px;overflow-wrap:anywhere}
 .sceneReader{line-height:1.58}
 .large .sceneReader,.large .reading article{font-size:18px}
@@ -514,14 +517,10 @@ body{background:#c78343 var(--speck) repeat;
 .objectChoices button:is(:hover,:focus-visible){background:#dbeee0}
 #readerTrace,.readObjects{color:var(--teal);text-align:left;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:560px){
- #cam #readScene span{display:inline;font-size:clamp(12px,3.4vw,16px)}
- #cam #readScene,#big #cam #readScene{gap:.36em;width:auto;padding-inline:.53em}
- #cam #readScene .ico{width:.93em}
  .sceneReader .stepControl{gap:.62em}
  .stepControl button{padding:.46em .85em}
  #readerInputs button{max-width:100%}
 }
-@media(max-width:345px){#cam #readScene .ico{display:none}}
 .reading .formulaWords summary{color:var(--teal);min-height:44px;text-decoration:underline dotted;text-underline-offset:.25em}
 .reading .formulaWords p{padding:.6em 1em;background:#fffdf6;border:1px solid var(--rule);border-radius:.6em;overflow-wrap:anywhere}
 .reading .mathBlock{overflow-wrap:anywhere}
@@ -598,3 +597,171 @@ body{background:#c78343 var(--speck) repeat;
  #lab #reviewWalk{padding:.5em}
  #lab .reviewParts{gap:4px;font-size:13px}
 }
+
+/* Keep fingers and camera controls outside the scene on narrow screens. */
+@media(max-width:940px),(pointer:coarse) and (max-height:550px){
+ #stage3,#big #stage3{flex-direction:column;align-items:center}
+ #graphic canvas{filter:none}
+ #cam,#big #cam{display:flex;align-self:center;position:static;gap:clamp(3px,1.65vw,8px);justify-content:center}
+ #cam button,#big #cam button{height:44px;width:44px;font-size:20px;border-radius:9px}
+ #cam #panView,#big #cam #panView{font-size:13px}
+ #cam #readScene span{display:inline;font-size:clamp(12px,3.4vw,15px)}
+ #cam #readScene,#big #cam #readScene{gap:.32em;width:auto;padding-inline:8px}
+ #cam #readScene .ico{width:1em}
+ #lab :is(#counter,#challenge,#help3,#zoom),#big #lab :is(#challenge,#zoom),#close{min-height:44px}
+ #zoom,#close{min-width:44px}
+ #lab #params :is(input,select),#big #lab #params :is(input,select),#readerInputs :is(input,select),#quality{font-size:16px}
+ #big{width:100vw;max-width:100vw;max-height:100svh;max-height:100dvh;border-radius:0;border:0;scroll-padding-block:64px}
+ #big #lab{padding:0 max(4cqw,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom))}
+ #big #labTitle{font-size:clamp(19px,5cqw,26px);color:#154f4d}
+ #big #lab .heading,#big #playback{position:sticky;z-index:2;background:var(--speck),var(--paper)}
+ #big #lab .heading{top:0;border-bottom:1px solid var(--rule);padding:5px 0;flex:none}
+ #big #playback{bottom:0;margin:0;padding:8px 0;border-top:1px solid var(--rule)}
+ #big #labCode{max-height:none;margin-block:5px 10px}
+ #big #stage3 #graphic{width:106%}
+ #big #lab #params label{max-width:100%;min-width:0}
+ .dialogHeader{position:sticky;top:0;z-index:3;background:var(--speck),var(--paper)}
+ #panel{scroll-padding-top:88px}
+}
+@media(max-width:369px){
+ #cam,#big #cam{gap:3px}
+ #cam button,#big #cam button{width:42px}
+ #cam #readScene .ico{display:none}
+ #cam #readScene,#big #cam #readScene{padding-inline:5px}
+ #lab .heading .eyebrow{white-space:normal;line-height:1.3}
+}
+
+/* Landscape phones. The explanation scrolls independently of the model and
+   both control strips. A size container keeps the board's authored ratio. */
+@media(orientation:landscape) and (min-width:480px) and (max-height:550px){
+ #big{width:100vw;height:100svh;height:100dvh;max-width:100vw;max-height:none;border:0;border-radius:0;overflow:hidden}
+ #big #lab{height:100%;padding:0 max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,1fr) clamp(255px,40%,425px);grid-template-rows:auto minmax(0,1fr) 48px;align-items:stretch;gap:5px 12px}
+ #big #lab .heading{position:static;grid-area:1/1/2/3;min-width:0;gap:10px;padding:2px 0;border-bottom:1px solid var(--rule);justify-content:end}
+ #big #lab .heading .eyebrow{display:none}
+ #big #lab .heading :is(#challenge,#counter,#zoom){font-size:14px;min-height:44px}
+ #big #lab #zoom{width:44px}
+ #big #labTitle{display:block;align-self:center;grid-area:1/1/2/2;min-width:0;font:700 clamp(16px,2.5vw,23px)/1.18 var(--serif);color:#184d4b;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;z-index:3}
+ #big #stage3{grid-area:2/1/4/2;align-self:stretch;width:100%;display:grid;grid-template-rows:minmax(0,1fr) 48px;grid-template-columns:minmax(0,1fr);container-type:size}
+ #big #stage3 #graphic{width:min(100%,calc(167svh - 200px));margin:auto;aspect-ratio:14/8.35}
+ @supports (height:100cqh){
+  #big #stage3 #graphic{width:min(100%,calc((100cqh - 48px) * 1.6766))}
+ }
+ #big #cam{display:flex;justify-content:center;position:static;gap:5px}
+ #big #cam button{width:44px;height:44px;border-radius:9px;font-size:20px}
+ #big #cam #readScene{width:auto;padding-inline:8px}
+ #big #cam #readScene span{display:inline;font-size:14px}
+ #big #labDetails{grid-area:2/2/3/3;display:flex;flex-direction:column;gap:9px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-width:0;border-left:1px solid var(--rule);padding:4px 6px 10px 12px;scroll-padding:6px}
+ #big #labDetails>*{flex:none;min-width:0;max-width:100%}
+ #big #lab #caption{order:-1;min-height:0;line-height:1.48;padding:9px 11px;margin:0;font-size:15px}
+ #big #labDetails:has(.solving) #caption{order:0}
+ #big #lab .gestures{gap:8px;align-items:start;font-size:14px;margin:0;line-height:1.5}
+ #big #lab .gestures:not(.solving){order:2;display:block}
+ #big #lab #help3{font-size:14px;min-height:44px;margin-inline-end:8px}
+ #big #lab #stats{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:14px;margin:0}
+ #big #lab #stats span+span{padding-left:8px}
+ #big #lab #params{gap:7px;font-size:14px;align-items:center;justify-content:start}
+ #big #lab #params label{gap:6px;max-width:100%;overflow-wrap:anywhere}
+ #big #lab #params :is(input,select,button){min-width:0;max-width:60%;padding:0 5px}
+ #big #lab #params :is(select,input){font-size:16px}
+ #big #lab #params input[type=range]{width:112px;max-width:46%}
+ #big #labCode{order:3;display:block;max-height:none;width:100%;margin:0}
+ #big #labCode div{font-size:13px;line-height:1.48}
+ #big #playback{grid-area:3/2/4/3;position:static;display:grid;grid-template-columns:1fr 1fr 1.65fr 1fr 1fr;align-items:center;gap:4px;margin:0;padding:0;border:none;font-size:14px}
+ #big #lab #playback button{width:100%;min-width:0!important;max-width:none;height:44px;padding:0;gap:.3em;border-radius:9px}
+ #big #lab #playback #next{font-size:0}
+ #big #lab #playback #next .ico{width:21px;height:21px}
+ #big #lab #playback #play .ico{display:none}
+ #big #lab .reviewParts{flex-wrap:wrap;gap:5px;font-size:14px}
+ #big #lab .reviewPart,#big #lab .walkRestore{min-height:44px;min-width:44px}
+}
+@media(orientation:landscape) and (min-width:480px) and (max-width:700px) and (max-height:550px){
+ #big #cam{gap:3px}
+ #big #cam button{width:38px}
+ #big #cam #readScene span{display:none}
+ #big #cam #readScene{width:44px}
+ #big #lab .heading{gap:5px}
+}
+@media(orientation:landscape) and (min-width:480px) and (max-width:539px){
+ #big #lab{padding-inline:8px;column-gap:8px;grid-template-columns:minmax(0,1fr) clamp(226px,46%,248px)}
+ #big #cam{gap:2px}
+ #big #cam.steering button{width:36px}
+ #big #labDetails{padding-inline:8px 2px}
+ #big #lab .heading{gap:4px}
+}
+@media(max-width:940px) and (min-height:400px) and (orientation:portrait),(max-width:479px) and (min-height:400px){
+ #big{height:100svh;height:100dvh;overflow:hidden}
+ #big #lab{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:7px;padding-bottom:env(safe-area-inset-bottom)}
+ #big #stage3 #graphic{width:min(106%,58svh)}
+ #big #labTitle{line-height:1.24;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ #big #playback,#big #lab .heading{position:static}
+ #big #labDetails{min-width:0;min-height:0;display:flex;flex-direction:column;gap:9px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:5px 3px;scroll-padding:5px}
+ #big #labDetails>*{flex:none;max-width:100%;min-width:0}
+ #big #lab #caption{order:-1;margin:0;min-height:0;padding:11px 12px;font-size:15px;line-height:1.52}
+ #big #labDetails:has(.solving) #caption{order:0}
+ #big .gestures:not(.solving){order:3;margin:0}
+ #big #stats{margin:0}
+ #big #lab .reviewPart,#big #lab .walkRestore{min-height:44px;min-width:44px}
+}
+/* Keep the canvas clear of sticky controls when the address bar or a split
+   view leaves little vertical space. Below 400px allow normal scrolling. */
+@media(max-width:529px) and (max-height:529px) and (orientation:portrait),(max-width:479px) and (max-height:529px){
+ #big #lab{gap:4px}
+ #big #labTitle{font-size:18px;-webkit-line-clamp:1}
+ #big #playback{padding:4px 0}
+ #big #stage3 #graphic{width:min(106%,52svh)}
+}
+@media(max-width:479px) and (max-height:399px){
+ #big #labTitle{display:none}
+ #big #stage3 #graphic{width:min(100%,max(135px,calc(167svh - 284px)))}
+}
+#big #labDetails[tabindex]{
+ background:linear-gradient(var(--paper),transparent) top center/100% 25px local,
+            linear-gradient(transparent,var(--paper)) bottom center/100% 25px local,
+            linear-gradient(#77501226,transparent) top center/100% 8px scroll,
+            linear-gradient(transparent,#77501226) bottom center/100% 8px scroll;
+ background-repeat:no-repeat
+}
+#big #lab #caption .ico{width:1.35em;height:1.35em}
+#big #cam #panView{font-size:13px}
+#big #labDetails:focus-visible{outline-offset:-3px}
+#big #labDetails:has(.solving) .gestures{margin:0}
+#readerReview:not([hidden]){border:1px solid #a8c6af;border-radius:12px;padding:.7em;margin:0 0 .75em;background:#f0f5e3}
+#readerReview .reviewParts{flex-wrap:wrap}
+#readerReview .reviewPart{width:44px;height:44px;flex:none}
+#readerChallenge{color:var(--teal);border:1px solid #97b1a6;background:#fffdf6;padding:.4em .8em;border-radius:.6em;display:flex;margin:10px 0}
+@media(max-width:940px){
+ #panel.reading .readingbar{top:var(--headerHeight,73px)}
+ #panel.reading:not(.challengeDialog){scroll-padding-top:calc(var(--headerHeight,73px) + 74px)}
+ #panel{scroll-padding-top:calc(var(--headerHeight,73px) + 8px)}
+ #panel .dialogHeader h2{min-width:0;overflow-wrap:anywhere}
+ #content input[type=checkbox]{flex:none}
+ #content input[type=search]{font-size:16px}
+}
+@media(max-height:440px){
+ #panel .dialogHeader{padding-block:6px}
+ #panel .dialogHeader h2{font-size:18px}
+ #panel.reading .readingbar{position:static}
+ #panel.reading:not(.challengeDialog){scroll-padding-top:calc(var(--headerHeight,58px) + 6px)}
+}
+.transferText{margin:.5em 0}
+.transferText textarea{border:1px solid #8e825d;border-radius:9px;font:16px/1.5 monospace;padding:.55em;background:#fffef4;color:var(--ink);resize:vertical;width:100%}
+#progressPreview[hidden]{display:none}
+#content #progressPreview{margin:.5em auto 1em}
+#content #progressPreview p{margin:0;flex-basis:100%;font-size:.94em}
+#progressPreview strong{display:block;color:var(--teal)}
+/* Hidden speech alternatives must belong to the scrolling caption, even
+   when a very long explanation moves it below the visible part of the panel. */
+#caption,.sceneStatus{position:relative;overflow-wrap:anywhere}
+#caption>span,#stats span{min-width:0;overflow-wrap:anywhere}
+:is(#caption,.sceneStatus) .srOnly{inset:0 auto auto 0}
+@media(max-width:940px){
+ body.large .leaf{font-size:clamp(16px,4.25cqw,21px)}
+ .large #intro{font-size:clamp(19px,5cqw,25px)}
+ .large #choices button{font-size:clamp(16px,4cqw,21px)}
+ .large #lab .gestures,.large #lab #reviewWalk,.large #big #lab .gestures{font-size:16px}
+ .large #big #lab #caption{font-size:18px}
+ .large #big #lab #stats,.large #big #lab #params{font-size:16px}
+ .large #big #labCode div{font-size:15px}
+ .large #lab .reviewParts{flex-wrap:wrap;font-size:14px}
+}
+.noDrawing{position:absolute;inset:10%;display:grid;place-items:center;pointer-events:none;margin:0;padding:1em;background:var(--paper);font-size:16px;text-align:center;border:1px dashed var(--teal);border-radius:10px;color:var(--teal)}

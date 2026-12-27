@@ -35,6 +35,14 @@ const build=fs.readFileSync('Mo-phong.html','utf8').split('<script>')[2].split('
 const code=build.replace(/const \$=id=>[\s\S]*?const subjects=/,'const subjects=')
 eval(code+`
 const assert=require('node:assert/strict')
+assert.equal(spokenMath('192.0.2.0/25'),'192 chấm 0 chấm 2 chấm 0 gạch chéo 25')
+assert.equal(spokenMath('198.51.100.1:40001'),'198 chấm 51 chấm 100 chấm 1 cổng 40001')
+assert.equal(spokenMath('A[0,1] = −0,003'),'A[0, 1] bằng âm 0 phẩy 0 0 3')
+assert.equal(spokenMath('SACK [400,600)'),'SACK từ 400 đến trước 600')
+assert.equal(spokenMath('k = ⌈7,65⌉ = 8'),'k bằng làm tròn lên của 7 phẩy 6 5, bằng 8')
+assert.equal(spokenMath('1011₂'),'1 0 1 1 hệ hai')
+assert.equal(spokenMath('2⁻¹⁴⁹'),'2 mũ âm 149')
+assert.equal(spokenMath('1 − α = 0,85'),'1 trừ an pha bằng 0 phẩy 8 5')
 const ml=courses[5]
 assert.equal(new Set(order).size,total,'Repeated lesson')
 assert.deepEqual(ml,mlGroups.flatMap(group=>group[1]),'Missing lesson in build')
@@ -72,9 +80,13 @@ for(const id of netIds){
  assert.ok(l.formula||netExamples[id]?.[0])
 }
 assert.equal(courseRoutes.length,courses.length)
+assert.equal(syllabi.length,courses.length)
 assert.equal(mlProjects.length,mlGroups.length)
 for(const [at,ids] of courses.entries()){
  const stages=courseStages(at),intro=guides[at].path.map(([id])=>id)
+ const [source,url,guide,examples]=syllabi[at]
+ assert.ok(source && guide && url.startsWith('https://'))
+ assert.ok(examples.length>=4 && new Set(examples).size===examples.length && examples.every(id=>ids.includes(id)),'Wrong syllabus link '+at)
  assert.equal(stages.length,4)
  assert.equal(courseRoutes[at].stages.at(-1)[0],groupsByChapter[at].length)
  assert.deepEqual(stages.flatMap(s=>s.ids),ids,'Incomplete study path '+at)

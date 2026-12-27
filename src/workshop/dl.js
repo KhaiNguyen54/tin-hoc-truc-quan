@@ -230,3 +230,14 @@ lab(576,'Học chuyển giao và đóng băng lớp','transfer learning fine tun
   rack(b,[['Đầu vào','x = 2'],[p.unfreeze?'Trích · mở':'Trích · giữ','u = '+(k<4?2:fmt(u))],['Đầu ra','v = '+(k<3?1:fmt(v))],['Dự đoán',k<5?4:fmt(pred,4)]],[0,3,2,2,1,3][k],[b.go(0),b.flip('unfreeze'),b.go(3),b.go(5)])
   meters(b,[['g_u',k<2?'?':2,p.unfreeze?mint:steel,b.flip('unfreeze')],['g_v',k<2?'?':4,blue,b.go(2)],['Mất mát',k<5?'0,5':fmt(loss,7),gold,b.go(5)]])
  })
+
+lessons[572].scope={
+ assume:'Chỉ tính cực đại và tổng trên các vị trí được phép chú ý. Mỗi hàng cần ít nhất một điểm hữu hạn hợp lệ. Giữ cùng cực đại cho tử và mẫu, nhân cả hai với cùng hệ số khi đổi thang. Với V nhiều chiều, thực hiện phép cộng cho từng thành phần.',
+ caution:'Bỏ qua khối bị che hoàn toàn. Nếu mọi vị trí trong cả hàng đều bị che thì tổng trọng số bằng 0, phép chia không xác định. Cần quy ước riêng trong triển khai. Chia khối giúp giảm truy cập bộ nhớ, còn số cặp truy vấn và khóa trong attention dày đặc vẫn tăng theo bình phương độ dài.',
+ compare:({factor,mask},{l,u,out})=>{
+  const den=2+factor*(mask?1:2),num=4+factor*(mask?4:10)
+  return (mask?'Vị trí 4 bị che nên bỏ cả trọng số và giá trị tương ứng. ':'Giữ cả bốn vị trí. ')+
+   'Tính trực tiếp cho tử 1 + 3 + '+factor+' × '+(mask?'4':'(4 + 6)')+' = '+num+' và mẫu 2 + '+factor+' × '+(mask?1:2)+' = '+den+'. Chia cả hai cho '+factor+' được u ≈ '+fmt(u,5)+' và l ≈ '+fmt(l,5)+'. Hai cách cùng cho '+num+'/'+den+' ≈ '+fmt(out,5)+'. Chỉ làm tròn khi hiển thị.'
+ },
+ sources:[['Milakov và Gimelshein (2018), Online normalizer calculation for softmax, thuật toán 3','https://arxiv.org/abs/1805.02867'],['Dao và cộng sự (2022), FlashAttention, thuật toán 1','https://arxiv.org/abs/2205.14135']]
+}

@@ -1,4 +1,6 @@
-"""Run the real book and each exercise, including every 3D link and return path."""
+"""Run every 3D link and reader checkpoint. Set WIDTH=480 HEIGHT=320
+EXPANDED=1 to check the full-screen phone layout with large text as well.
+"""
 import os
 from playwright.sync_api import sync_playwright
 
@@ -7,10 +9,12 @@ engine = os.getenv("BROWSER", "chromium")
 width = int(os.getenv("WIDTH", 360))
 gpu = os.getenv("GPU") == "1"
 touch = width < 941
+height = int(os.getenv("HEIGHT", 740 if touch else 768))
+expanded = os.getenv("EXPANDED") == "1"
 # Optional comma-separated subset to recheck a particular pack on a phone.
 subset = [int(i) for i in os.getenv("LESSONS", "").split(",") if i]
 
-exercise = """async ids=>{
+exercise = """async ({ids,expanded})=>{
   const expected = prefs.passed.join(), canvas = studio.canvas
   let links=0, tallest=0, tallestId
   for(const id of ids){
@@ -20,6 +24,20 @@ exercise = """async ids=>{
     check(index===id && $('reviewWalk').hidden && !panel.open,'load')
     const task=L.review, answer=task.answer, saved=JSON.stringify(values), original=pos
     const steps=task.solution
+    const inView=el=>{
+      const r=el.getBoundingClientRect()
+      return r.width>=30&&r.height>=30&&r.x>=-1&&r.y>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1
+    }
+    function layout(){
+      if(!expanded)return
+      check(big.open && big.scrollWidth<=big.clientWidth+1 && big.scrollHeight<=big.clientHeight+1,'expanded bounds')
+      check([canvas,$('zoom'),$('challenge'),$('counter'),$('playback'),$('readScene')].every(inView),'controls offscreen')
+      check(canvas.getBoundingClientRect().bottom<=$('playback').getBoundingClientRect().top+1,'covered model')
+      const details=$('labDetails')
+      check(details.clientHeight>=60 && details.scrollWidth<=details.clientWidth+1,'explanation bounds')
+      check(all('#lab button').every(b=>!b.offsetWidth||b.scrollWidth<=b.clientWidth+2),'clipped button')
+    }
+    if(expanded){click('#zoom');layout()}
     click('#challenge')
     check(panel.open && content.textContent.includes(task.question),'question')
     const buttons=all('.reviewAnswers button',content)
@@ -50,6 +68,7 @@ exercise = """async ids=>{
       check($('reviewWalk').scrollWidth<=$('reviewWalk').clientWidth+1 &&
         document.documentElement.scrollWidth<=innerWidth+1,'page overflow '+step)
       check($('lab').querySelector('.heading').scrollWidth<=$('lab').querySelector('.heading').clientWidth+1,'controls')
+      layout()
       if(document.body.scrollHeight>tallest){tallest=document.body.scrollHeight;tallestId=id}
       links++
     }
@@ -61,8 +80,20 @@ exercise = """async ids=>{
       check(parts[i].getAttribute('aria-current')==='step' && pos===step,'part '+i)
       check($('reviewWalk').lastChild.innerText===why && frames===trace,'replay '+i)
     }
-    click('.walkRestore')
-    check($('reviewWalk').hidden && JSON.stringify(values)===saved && pos===original,'restore')
+    click('#readScene')
+    const reader=$('readerReview'), spoken=all('.reviewPart',reader)
+    check(panel.open && !reader.hidden && spoken.length===steps.length,'reading controls')
+    for(const [i,[step,why]] of steps.entries()){
+      spoken[i].click()
+      check(spoken[i].getAttribute('aria-current')==='step' && +$('readerSeek').value===step &&
+        pos===step && frames===trace && matches(),'reading step '+i)
+      check(reader.lastChild.innerText===why && $('reviewWalk').lastChild.innerText===why &&
+        content.querySelector('.sceneStatus').textContent.includes(spokenMath(why)),'reading solution '+i)
+      check(panel.scrollWidth<=panel.clientWidth+1,'reading overflow '+i)
+    }
+    click('#readerReview .walkRestore')
+    check(!panel.open && $('reviewWalk').hidden && JSON.stringify(values)===saved && pos===original,'restore')
+    if(expanded)click('#zoom')
     click('#challenge')
     check(content.querySelector('.reviewAnswers [aria-pressed=true]')?.textContent.includes(task.choices[answer]),'lost selection')
     click('.reviewAgain')
@@ -156,7 +187,7 @@ with sync_playwright() as pw:
     elif engine == "webkit":
         config["executable_path"] = kind.executable_path
     browser = kind.launch(**config)
-    page = browser.new_page(viewport={"width": width, "height": 740 if touch else 768},
+    page = browser.new_page(viewport={"width": width, "height": height},
                             has_touch=touch, is_mobile=touch and engine != "firefox",
                             reduced_motion="reduce")
     errors = []
@@ -170,15 +201,17 @@ with sync_playwright() as pw:
     if engine == "chromium":
         assert page.evaluate("!!studio.renderer") == gpu
     walkthrough(page)
+    if expanded:
+        page.evaluate("prefs.large=true;setPrefs()")
     ids = subset or page.evaluate("order")
     links, tallest = 0, (0, 0)
     for i in range(0, len(ids), 8):
-        result = page.evaluate(exercise, ids[i:i+8])
+        result = page.evaluate(exercise, dict(ids=ids[i:i+8], expanded=expanded))
         links += result["links"]
         tallest = max(tallest, (result["tallest"], result["tallestId"]))
         assert not errors, errors
         if i % 96 == 0:
             print(engine, width, i, ids[i], "OK", flush=True)
-    print(engine, browser.version, width, "WebGL" if page.evaluate("!!studio.renderer") else "CPU",
-          len(ids), "lessons", links, "links verified, tallest", tallest)
+    print(engine, browser.version, (width, height), "WebGL" if page.evaluate("!!studio.renderer") else "CPU",
+          len(ids), "lessons", links, "links verified in the model and reader, tallest", tallest)
     browser.close()
