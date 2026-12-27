@@ -142,3 +142,37 @@ body.large #workroom{font-size:18px}
  .sqlRoom .roomGrid{grid-template-columns:minmax(0,1fr)}
  #roomBody #statement{height:12em}
 }
+
+#roomBody .photoIntro{gap:8px;justify-content:flex-start}
+#photoParams{grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:6px 14px}
+#photoSurface{position:relative;isolation:isolate;margin:auto;cursor:ew-resize;touch-action:pan-y;user-select:none;outline:1px solid #766e57;overflow:hidden;background:#e9e3d6}
+#photoSurface[data-tool=select],#photoSurface[data-tool=probe]{cursor:crosshair;touch-action:none}
+#photoSurface.tiny canvas{image-rendering:pixelated}
+#roomBody #photoSurface canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:0;pointer-events:none}
+#photoResult{clip-path:inset(0 0 0 var(--split))}
+#photoLine,#selection,#probeDot{position:absolute;pointer-events:none}
+#photoLine{top:0;bottom:0;left:var(--split);width:2px;background:white;box-shadow:0 0 0 1px #19333899}
+#photoLine::before{content:"↔";position:absolute;top:50%;left:0;transform:translate(-50%,-50%);font:700 21px/29px var(--sans);text-align:center;width:31px;color:white;background:#134540;border:2px solid white;border-radius:50%}
+#selection{outline:2px solid #792509;box-shadow:inset 0 0 0 2px #ffd46a}
+#probeDot{transform:translate(-50%,-50%);outline:2px solid #053e41;border-radius:50%;width:13px;height:13px;border:2px solid #fff}
+#roomBody .photoViewer{gap:9px}
+.photoStage .roomNote{font-variant-numeric:tabular-nums}
+#roomBody .photoViewer button{padding:8px 9px;font-size:.93em}
+.photoViewer .roomRow b:first-child{color:#195951}
+.photoViewer .roomRow b:last-child{color:#8e3e17}
+.coordGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+#histPlot{display:flex;gap:3px;height:90px;margin:12px 0;border-bottom:1px solid #8f846e}
+#histPlot span{display:flex;flex:1;align-items:end}
+#histPlot i{background:#19635d;flex:1}
+#histPlot i+i{background:#aa471f}
+#histTable{margin:12px 0}
+@media(max-width:750px){
+ .photoTools,.photoStage{display:contents}
+ .modeLabel{order:-4}
+ .photoViewer{order:-3;padding:8px}
+ .photoExplain{order:-1}
+ #roomBody .photoViewer .roomButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #roomBody .photoViewer button{padding:6px 4px}
+ #roomBody .photoIntro>button{font-size:.91em}
+ .photoRoom #fileNote{font-size:.875em}
+}

@@ -92,7 +92,7 @@ packs = {
     "math-linear": "learn/linear",
     "math-calculus": "learn/calculus",
     "math-stats": "learn/normal learn/stats",
-    "cv-color": "learn/color",
+    "cv-color": "learn/luma learn/color",
     "cv-vision": "learn/vision",
     "nlp-words": "learn/text learn/nlp",
     "nlp-models": "learn/text learn/llm",
@@ -132,6 +132,7 @@ offline_app = app.replace("/*lab-embedded*/",lab_code.replace("</script",r"<\/sc
 # exactly the same factories out of one self-contained HTML file.
 rooms = {
     "toan": "learn/normal rooms/math",
+    "anh": "learn/luma rooms/filters rooms/photo",
     "nlp": "learn/text rooms/language",
     "cloud": "learn/replicas rooms/cluster",
     "an-toan": "rooms/signature",

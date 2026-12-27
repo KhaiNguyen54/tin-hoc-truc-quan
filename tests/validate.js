@@ -1,4 +1,5 @@
 const fs=require('fs')
+require('./filters.cjs')
 // Check each hosted lesson module in isolation, as on a fresh deep link.
 // The offline book below then runs all calculation and geometry fixtures.
 const vm=require('node:vm')

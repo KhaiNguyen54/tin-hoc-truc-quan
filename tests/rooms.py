@@ -6,7 +6,7 @@ import re
 from playwright.sync_api import sync_playwright
 
 url = os.getenv("BOOK_URL", "http://127.0.0.1:3000/")
-offline = url.startswith("file:")
+offline = url.endswith(".html")
 engine = os.getenv("BROWSER", "chromium")
 width = int(os.getenv('WIDTH', '360'))
 height = int(os.getenv('HEIGHT', '740'))
@@ -259,7 +259,108 @@ def sql_room(p):
     assert list(map(len,wait())) == [4,3,4]
 
 
-checks = {'toan': math_room, 'nlp': nlp_room, 'cloud': cloud_room, 'an-toan': signature_room, 'sql': sql_room}
+def photo_room(p):
+    import zlib
+    from struct import pack
+
+    def chunk(label, data):
+        return pack('>I', len(data))+label+data+pack('>I', zlib.crc32(label+data))
+
+    def upload(rgb):
+        header = b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR', pack('>IIBBBBB', 8, 8, 8, 2, 0, 0, 0))
+        raw = (b'\0'+bytes(rgb)*8)*8
+        png = header+chunk(b'IDAT', zlib.compress(raw))+chunk(b'IEND', b'')
+        p.set_input_files('#photoFile', dict(name='mau.png', mimeType='image/png', buffer=png))
+        p.wait_for_function("rgb=>$('photoSource').width===8&&$('photoSource').getContext('2d').getImageData(0,0,1,1).data[0]===rgb", arg=rgb[0])
+        frame()
+
+    def frame():
+        p.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+
+    def pixel(x=0, y=0):
+        return p.evaluate("([x,y])=>Array.from($('photoResult').getContext('2d').getImageData(x,y,1,1).data.slice(0,3))", [x,y])
+
+    p.wait_for_selector('#photoResult')
+    assert p.locator('#photoMode option').count() == 25
+    p.locator('#wipe').press('Home')
+    assert p.input_value('#wipe') == '0' and p.is_hidden('#photoLine')
+    p.locator('#wipe').press('ArrowRight')
+    assert p.input_value('#wipe') == '1'
+    surface = p.locator('#photoSurface')
+    surface.evaluate("el=>el.scrollIntoView({block:'center'})")
+    frame()
+    area = surface.bounding_box()
+    x = lambda t: area['x']+area['width']*t
+    y = lambda t: area['y']+area['height']*t
+    p.mouse.move(x(.15), y(.5))
+    p.mouse.down()
+    p.mouse.move(x(.7), y(.5), steps=3)
+    p.mouse.up()
+    assert 68 <= int(p.input_value('#wipe')) <= 72
+    assert 150 < area['width'] <= p.viewport_size['width']
+    if offline and engine == 'webkit':
+        # Playwright's WPE offline emulation also blocks local file reads in
+        # FileReader, Blob.arrayBuffer and createImageBitmap. Keep the HTTP(S)
+        # deny rule active, and assert below that no network request is made.
+        p.context.set_offline(False)
+    upload((145,145,145))
+    p.select_option('#photoMode', 'dct')
+    frame()
+    assert pixel() == [146]*3
+    p.locator('#filter0').press('ArrowRight')
+    p.locator('#filter0').press('ArrowRight')
+    frame()
+    assert pixel() == [144]*3
+    upload((255,0,0))
+    for mode in p.locator('#photoMode option').evaluate_all('opts=>opts.map(o=>o.value)'):
+        p.select_option('#photoMode',mode)
+        frame()
+        assert 'roomError' not in p.locator('#filterState').get_attribute('class'), mode
+        fits(p)
+    p.select_option('#photoMode','gray')
+    frame()
+    assert pixel() == [76]*3
+    p.click('[data-tool=select]')
+    surface.evaluate("el=>el.scrollIntoView({block:'center'})")
+    frame()
+    area = surface.bounding_box()
+    p.mouse.move(x(.07),y(.07))
+    p.mouse.down()
+    p.mouse.move(x(.43),y(.43),steps=4)
+    p.mouse.up()
+    frame()
+    assert '4 × 4' in p.inner_text('#regionText'), p.inner_text('#regionText')
+    assert pixel() == [76]*3 and pixel(6,6) == [255,0,0]
+    p.click('#histogram summary')
+    p.wait_for_selector('#histTable table')
+    assert p.evaluate("all('#histTable tbody td:nth-child(2)').reduce((n,e)=>n+Number(e.textContent),0)") == 16
+    p.click('.photoRegion summary')
+    for i,v in enumerate([1,1,1,1,1,1]):
+        p.fill('#point'+str(i),str(v))
+    p.click('#photoCoords button')
+    frame()
+    assert pixel() == [255,0,0] and pixel(1,1) == [76]*3
+    p.click('#fullPhoto')
+    p.select_option('#photoMode','contrast')
+    p.locator('#filter0').press('End')
+    frame()
+    assert 'Mốc đen' in p.inner_text('#filterState')
+    p.select_option('#photoMode','threshold')
+    p.evaluate("""()=>{const r=$('filter0')
+        for(let i=0;i<500;i++){r.value=i%256;r.dispatchEvent(new Event('input',{bubbles:true}))}}""")
+    frame()
+    assert pixel() == [0]*3
+    p.set_input_files('#photoFile', dict(name='loi.png', mimeType='image/png', buffer=b'loi'))
+    p.wait_for_selector('#fileNote.roomError')
+    assert p.evaluate("$('photoSource').width===8") and pixel() == [0]*3
+    p.click('#photoReset')
+    frame()
+    assert p.evaluate("$('photoSource').width===480&&$('photoMode').value==='gray'")
+    if offline:
+        p.context.set_offline(True)
+
+
+checks = {'toan': math_room, 'nlp': nlp_room, 'cloud': cloud_room, 'an-toan': signature_room, 'sql': sql_room, 'anh': photo_room}
 
 
 def run(browser, slug):
@@ -270,8 +371,12 @@ def run(browser, slug):
     if offline:
         # WebKit's offline flag blocks even the initial file: navigation.
         # Deny every HTTP(S) request from the outset, then switch it off.
-        page.context.route(re.compile(r'^https?://'), lambda route: route.abort())
-        if engine != 'webkit':
+        def only_document(route):
+            if route.request.resource_type == 'document' and route.request.url.split('#')[0] == url:
+                return route.continue_()
+            return route.abort()
+        page.context.route(re.compile(r'^https?://'), only_document)
+        if url.startswith('file:') and engine != 'webkit':
             page.context.set_offline(True)
     page.set_default_timeout(12000)
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -290,7 +395,7 @@ def run(browser, slug):
         fits(page)
     assert not errors, errors
     if offline:
-        assert not any(u.startswith(('http:', 'https:')) for u in requests), requests
+        assert not any(u.startswith(('http:', 'https:')) and u.split('#')[0] != url for u in requests), requests
     else:
         assert not any('/three-' in u or '/ai-lab-' in u for u in requests), requests
         assert sum('/room-' in u for u in requests) == 1, requests
@@ -299,7 +404,7 @@ def run(browser, slug):
     page.wait_for_function("s=>!visit&&!$('workroom').open&&panel.open&&location.hash==='#chuyen-de-'+s", arg=slug)
     assert not errors, errors
     page.context.close()
-    print(engine, 'file' if offline else 'web', width, slug, 'OK', flush=True)
+    print(engine, 'file' if url.startswith('file:') else 'HTML' if offline else 'web', width, slug, 'OK', flush=True)
 
 
 if __name__ == '__main__':

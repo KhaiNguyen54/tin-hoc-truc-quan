@@ -56,7 +56,6 @@ teach(627,'Lượng tử hóa mức xám',
  },{needs:[625,1],alias:'quantization levels banding'})
 
 const rgb=[number('Đỏ R′',120,0,255),second('Lục G′',80,0,255),num('b','Lam B′',40,0,255)]
-const luma=(r,g,b)=>.299*r+.587*g+.114*b
 teach(628,'Tách kênh RGB và chuyển xám',
  'Hai màu có cùng tổng ba kênh có sáng như nhau khi chuyển xám? Thử tăng riêng kênh lục.',
  rgb,'Đọc ba kênh từ một điểm.|Nhân theo trọng số độ chói.|Cộng rồi làm tròn một lần.',
