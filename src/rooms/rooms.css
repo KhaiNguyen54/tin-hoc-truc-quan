@@ -130,3 +130,15 @@ body.large #workroom{font-size:18px}
 .signatureRoom code{word-break:break-all;padding:11px;border-radius:8px;color:#163e42;background:#eff3ea}
 .signatureRoom #trusted{vertical-align:middle}
 .signatureRoom #verification{white-space:pre-wrap}
+
+.sqlRoom .roomGrid{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+#roomBody #statement{font:16px/1.47 ui-monospace,monospace;tab-size:2;padding:10px}
+.sqlRoom .roomTable :is(td,th){min-width:4em;max-width:22em;white-space:pre-wrap}
+.sqlRoom #sqlResults:empty{display:none}
+.sqlRoom #seedSQL{max-height:46vh;overflow:auto}
+.sqlRoom #sqlTask{font-size:.95em}
+#roomBody.sqlRoom select{font-size:16px;text-overflow:ellipsis}
+@media(max-width:750px){
+ .sqlRoom .roomGrid{grid-template-columns:minmax(0,1fr)}
+ #roomBody #statement{height:12em}
+}

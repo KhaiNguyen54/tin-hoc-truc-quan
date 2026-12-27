@@ -187,7 +187,79 @@ def signature_room(p):
     fits(p)
 
 
-checks = {'toan': math_room, 'nlp': nlp_room, 'cloud': cloud_room, 'an-toan': signature_room}
+def sql_room(p):
+    def wait(state='result'):
+        p.wait_for_selector('#sqlStatus[data-state="'+state+'"]')
+        return p.locator('#sqlResults table').evaluate_all("""tables=>tables.map(t=>
+            Array.from(t.tBodies[0].rows,r=>Array.from(r.cells,c=>c.textContent)))""")
+    wait('ready')
+    assert 'SQLite 3.' in p.inner_text('#sqlVersion')
+    assert p.locator('#sqlSample option').count() == 15
+    expected = [
+        [[['An','Toán','8'],['An','Thuật toán','6'],['Bình','Toán','9'],['Chi','Thuật toán','7']]],
+        [[['A','2','8.5']]],
+        [[['An','2','2'],['Bình','1','1'],['Chi','1','1'],['Dũng','0','1']]],
+        [[['An'],['Bình'],['Chi']]],
+        [[['1']]],
+        [[['An']]],
+        [[['9','1','1'],['8','2','2'],['8','2','2'],['7','4','3'],['6','5','4']]],
+        [[['A'],['B']]],
+        None,
+        [[['10']],[['8']]],
+        [[['2']],[['4']]],
+        [],
+        [[['An'],['Bình'],['Chi']]],
+        [[['5','4']]],
+        [[['1','A','8'],['1','B','6'],['2','A','9'],['3','B','7'],['4','C','8']]],
+    ]
+    for i, example in enumerate(expected):
+        p.select_option('#sqlSample', str(i))
+        p.click('#execute')
+        rows = wait('error' if i == 11 else 'result')
+        if i == 8:
+            assert len(rows) == 2 and 'mon_diem' in str(rows[1]), rows
+        else:
+            assert rows == example, (i, rows, example)
+        if i == 11:
+            assert 'FOREIGN KEY' in p.inner_text('#sqlStatus')
+        fits(p)
+    p.click('#execute')
+    wait('error')
+    assert 'UNIQUE' in p.inner_text('#sqlStatus')
+    p.click('#newDatabase')
+    wait('ready')
+    p.click('#viewTables')
+    assert list(map(len,wait())) == [4,3,4]
+    p.fill('#statement', 'SELECT ten FROM absent')
+    p.locator('#statement').press('Control+Enter')
+    wait('error')
+    p.fill('#statement', '')
+    p.click('#execute')
+    wait('error')
+    p.fill('#statement', "SELECT NULL, '<h3>thử</h3>'; SELECT * FROM sinh_vien WHERE 0;")
+    p.click('#execute')
+    assert wait() == [[['NULL', '<h3>thử</h3>']],[]]
+    assert p.locator('#sqlResults h3').count() == 0
+    p.fill('#statement', 'WITH RECURSIVE seq(x) AS (VALUES(0) UNION ALL SELECT x+1 FROM seq WHERE x<99) SELECT x FROM seq;')
+    p.click('#execute')
+    assert len(wait()[0]) == 80
+    assert 'một phần' in p.inner_text('#sqlStatus')
+    p.fill('#statement', 'WITH RECURSIVE seq(x) AS (VALUES(0) UNION ALL SELECT x+1 FROM seq) SELECT max(x) FROM seq;')
+    p.click('#execute')
+    wait('running')
+    p.click('#cancelQuery')
+    wait('ready')
+    if os.getenv("CHECK_TIMEOUT"):
+        p.click('#execute')
+        wait('error')
+        assert '4 giây' in p.inner_text('#sqlStatus')
+        p.click('#newDatabase')
+        wait('ready')
+    p.click('#viewTables')
+    assert list(map(len,wait())) == [4,3,4]
+
+
+checks = {'toan': math_room, 'nlp': nlp_room, 'cloud': cloud_room, 'an-toan': signature_room, 'sql': sql_room}
 
 
 def run(browser, slug):

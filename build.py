@@ -135,13 +135,26 @@ rooms = {
     "nlp": "learn/text rooms/language",
     "cloud": "learn/replicas rooms/cluster",
     "an-toan": "rooms/signature",
+    "sql": "rooms/sql",
 }
 room_sources = {
     slug: ("roomFactories["+json.dumps(slug)+"]=(root,api)=>{\n" + read(files) + "\n};")
     for slug, files in rooms.items()
 }
+# sql.js runs off the main thread. The wasm binary is passed directly to
+# the worker so that file:// readers never fetch a sibling resource.
+sql_worker = read("vendor/sql-wasm-browser rooms/sql-worker")
+sql_wasm = (src/"vendor/sql-wasm-browser.wasm").read_bytes()
+sql_web = {"worker":publish("sqlite-worker.js",sql_worker),
+           "wasm":publish("sqlite.wasm",sql_wasm)}
+sql_local = {"embedded":True,
+             "worker":"data:text/javascript;base64,"+base64.b64encode(sql_worker.encode()).decode(),
+             "wasm":base64.b64encode(sql_wasm).decode()}
+sql_template = room_sources["sql"]
+room_sources["sql"] = sql_template.replace("/*sql-assets*/null",json.dumps(sql_web))
 room_urls = {slug:publish("room-"+slug+".js","'use strict';\n"+code) for slug,code in room_sources.items()}
 web_app = web_app.replace("/*room-urls*/null",json.dumps(room_urls))
+room_sources["sql"] = sql_template.replace("/*sql-assets*/null",json.dumps(sql_local))
 offline_app = offline_app.replace("/*room-embedded*/","\n".join(room_sources.values()).replace("</script",r"<\/script"))
 
 three = read("three.min")+"\n;function makeStudio()"+studio_body
