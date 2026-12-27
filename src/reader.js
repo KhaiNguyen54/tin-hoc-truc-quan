@@ -76,7 +76,7 @@ function sceneChoices(container,viewer,lastStep,activate){
 }
 function openSceneReader(){
  if(!L||labOpened||!commit())return
- dialog('Đọc mô hình',`<section class="sceneReader">
+ dialog(L.flat?'Đọc hình 2D':'Đọc mô hình',`<section class="sceneReader">
   <h3>`+esc(L.title)+`</h3>
   <div class="stepControl">
    <button id="readerPrev">Lùi</button>
@@ -91,8 +91,8 @@ function openSceneReader(){
    <div id="readerError" role="alert"></div>
   </details>
   <section class="objectReader">
-   <h4>Vật thể trên mô hình</h4>
-   <p>Chọn một nút để thao tác như khi chạm vào vật thể. Dùng Đổi dữ liệu để nhập giá trị thay cho thao tác kéo.</p>
+   <h4>${L.flat?'Dữ liệu trên hình':'Vật thể trên mô hình'}</h4>
+   <p>${L.flat?'Chọn một tham số để tăng một nấc, hoặc chọn bước cần xem.':'Chọn một nút để thao tác như khi chạm vào vật thể.'} Dùng Đổi dữ liệu để nhập giá trị thay cho thao tác kéo.</p>
    <div class="objectChoices"></div><p class="objectNotes"></p>
   </section>
   <button id="readerChallenge">Thử sức với bài này</button>

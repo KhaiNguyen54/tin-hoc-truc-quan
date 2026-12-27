@@ -80,6 +80,10 @@ $('close').onclick=()=>panel.close()
 for(const d of [panel,big])d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})
 function updateQuality(){
  $('quality').value=prefs.quality
+ if(L?.flat&&!labOpened){
+  update('qualityHint','Bài này dùng hình 2D. Tùy chọn sẽ áp dụng khi chuyển sang cảnh 3D.')
+  return
+ }
  const s=studio?.status()
  update('qualityHint',s?('Đang dùng '+(s.lightMode?'chế độ nhẹ':'chế độ chi tiết')+' · '+(s.webgl?'WebGL':'CPU')+'. '+
   (s.losses?'Đã mất kết nối đồ họa '+s.losses+' lần. ':'')+
@@ -641,7 +645,7 @@ async function openRoute(){
    if(ticket!==request)return
    useStudio(false)
    labOpened=true
-   aiLab.enter(labRoute[1],labQuery,studio,L?index:17)
+   aiLab.enter(labRoute[1],labQuery,studio,L?index:17,L?lessonHash(index,activeTrack):null)
    labQuery=''
   }catch(err){
    if(ticket!==request)return
@@ -655,7 +659,12 @@ async function openRoute(){
  }
  if(labOpened){
   labOpened=false;aiLab.leave()
-  if(L){useStudio(L.flat);draw()}
+  if(L){
+   useStudio(L.flat);draw()
+   if(location.hash===lessonHash(index,activeTrack)){
+    try{history.replaceState(routeState(),'',location.hash)}catch{}
+   }
+  }
  }
  const hash=location.hash,at=courseRoutes.findIndex((_,i)=>courseHash(i)===hash)
  const room=tracks.find(t=>roomHash(t)===hash)

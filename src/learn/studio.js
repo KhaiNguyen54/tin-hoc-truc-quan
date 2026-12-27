@@ -31,7 +31,7 @@ function makeDiagramStudio(){
   }))
   objects.push(...frames.map((f,i)=>({name:'Xem bước '+i,labels:[currentCode()[f.line]],click:()=>jump(i)})))
   canvas.setAttribute('aria-label',L.title+'. '+frames[pos].msg+' Phím trái, phải đổi '+L.params[0].label+'. Enter đọc hình.')
-  const hint=ctx?'Kéo nút vàng để đổi '+L.params[0].label.toLowerCase()+'.':'Không vẽ được hình. Chọn Đọc hình để xem dữ liệu.'
+  const hint=ctx?'Kéo nút vàng để đổi “'+L.params[0].label+'”.':'Không vẽ được hình. Chọn Đọc hình để xem dữ liệu.'
   update('modelHint',hint);canvas.title=hint
  }
  function resize(){
@@ -122,7 +122,10 @@ function makeDiagramStudio(){
 let spatialStudio,diagramStudio
 function useStudio(flat){
  const next=flat?(diagramStudio??=makeDiagramStudio()):(spatialStudio??=makeStudio())
- if(studio&&studio!==next)studio.release()
+ if(studio&&studio!==next){
+  studio.release()
+  next.quality()
+ }
  studio=next
  const lab=$('lab')
  lab.classList.toggle('flat',!!flat)

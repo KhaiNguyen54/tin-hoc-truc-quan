@@ -1,4 +1,4 @@
-"""Run every 3D link and reader checkpoint. Set WIDTH=480 HEIGHT=320
+"""Run every 2D/3D exercise link and reader checkpoint. Set WIDTH=480 HEIGHT=320
 EXPANDED=1 to check the full-screen phone layout with large text as well.
 """
 import os

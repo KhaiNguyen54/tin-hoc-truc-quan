@@ -103,7 +103,7 @@ function study(initial=0){
  else compare+='<p class="readHint">Ở dữ liệu này, các bước và chỉ số hiển thị vẫn giống mẫu ban đầu.</p>'
  }
  article.innerHTML='<h3>Dữ liệu hiện tại</h3><p>'+args.join(' · ')+'</p>'+compare+
- '<button class="readObjects">Đọc mô hình và chọn vật thể '+icon('book')+'</button>'+
+ '<button class="readObjects">'+(L.flat?'Đọc hình và đổi dữ liệu ':'Đọc mô hình và chọn vật thể ')+icon('book')+'</button>'+
  '<p>Chọn một bước để mở mô hình tại thời điểm đó.</p>'+frames.map((f,i)=>'<button class="trace" aria-current="'+(pos===i)+'"><b>'+i+'</b><span>'+esc(f.msg)+'<code>'+esc(currentCode()[f.line]||'')+'</code><small>'+f.stats.map(esc).join(' · ')+'</small></span></button>').join('')
  article.querySelector('.readObjects').onclick=openSceneReader
  if(chapter===0||chapter===1)addLessonComparison(article,article.querySelector('.trace').previousElementSibling)

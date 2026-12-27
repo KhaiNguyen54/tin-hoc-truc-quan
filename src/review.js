@@ -136,7 +136,7 @@ function reviewCase(article,task,standalone=false){
   const link=reviewButton(parent,end?'reviewLaunch':'reviewStep',
    (end?'Nạp dữ liệu và xem bước ':'Xem mô hình ở bước ')+step,()=>inspect(step))
   link.dataset.step=step
-  link.insertAdjacentHTML('afterbegin',icon('cube'))
+  link.insertAdjacentHTML('afterbegin',icon(L.flat?'chart':'cube'))
  }
  function render(i){
   const answered=Number.isInteger(i)

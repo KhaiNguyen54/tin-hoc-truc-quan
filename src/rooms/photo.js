@@ -72,7 +72,7 @@ function viewWipe(pct){
 function useTool(name){
  operation=name
  surface.dataset.tool=name
- for(const btn of root.querySelectorAll('[data-tool]'))btn.setAttribute('aria-pressed',btn.dataset.tool===name)
+ for(const btn of root.querySelectorAll('button[data-tool]'))btn.setAttribute('aria-pressed',btn.dataset.tool===name)
  find('#photoTip').textContent={
   wipe:'Kéo trên ảnh hoặc dùng phím mũi tên trên thanh. Đưa vạch về 0% để xem toàn bộ kết quả.',
   select:'Kéo một hình chữ nhật từ góc này sang góc kia. Vùng ngoài khung giữ nguyên.',
@@ -238,7 +238,7 @@ find('#photoCoords').onsubmit=e=>{
  syncFields();queue()
  if(matchMedia('(max-width:750px)').matches)surface.scrollIntoView({block:'center'})
 }
-for(const btn of root.querySelectorAll('[data-tool]'))btn.onclick=()=>useTool(btn.dataset.tool)
+for(const btn of root.querySelectorAll('button[data-tool]'))btn.onclick=()=>useTool(btn.dataset.tool)
 find('#photoParams').oninput=e=>{
  e.target.previousElementSibling.querySelector('span').textContent=e.target.value
  queue()

@@ -320,7 +320,9 @@ def photo_room(p):
     p.select_option('#photoMode','gray')
     frame()
     assert pixel() == [76]*3
-    p.click('[data-tool=select]')
+    p.click('button[data-tool=select]')
+    assert p.locator('button[data-tool=select]').get_attribute('aria-pressed') == 'true'
+    assert not p.locator('#photoSurface').get_attribute('aria-pressed')
     surface.evaluate("el=>el.scrollIntoView({block:'center'})")
     frame()
     area = surface.bounding_box()

@@ -339,13 +339,13 @@ function setup(){
  matchMedia('(max-width:980px)').addEventListener('change',()=>{if(active)adaptScreen()})
  window.addEventListener('pagehide',()=>{if(active){stopRun();cancelTask();localModel.release()}})
 }
-function enter(id,q,studio,bookId){
+function enter(id,q,studio,bookId,returnLink){
  if(!root)setup()
  if(active){closeDialog();toWide(false)}
  active=true;viewer=studio
  document.body.classList.add('usingLab')
  root.hidden=false
- el('Book').href='#bai-'+bookId
+ el('Book').href=returnLink||'#bai-'+bookId
  dockAngles(el('ReadScene'))
  viewer.mount(host)
  if(!q&&resumeThreads())return

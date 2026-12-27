@@ -250,7 +250,7 @@ function makeStudio(){
  else window.addEventListener('resize',()=>resize(false))
  function watchSoftware(surface){
   surface.addEventListener('contextlost',()=>{
-   if(surface!==(fallback||canvas))return
+   if(surface!==(fallback||canvas)||!surface.isConnected)return
    halt();settle();unavailable(surface)
   })
   surface.addEventListener('contextrestored',()=>{
@@ -262,7 +262,9 @@ function makeStudio(){
  canvas.addEventListener('webglcontextlost',event=>{
  event.preventDefault()
  if(contextLost)return
- contextLost=true;losses++;halt();settle()
+ contextLost=true;losses++
+ if(canvas.isConnected)halt()
+ settle()
  // Preserve controls on the original canvas while WebGL is unavailable.
  fallback=document.createElement('canvas')
  watchSoftware(fallback)
@@ -277,7 +279,13 @@ function makeStudio(){
  if(fallback){fallback.remove();fallback.width=fallback.height=1}
  fallback=null;canvas.style.opacity='';canvas.parentElement?.querySelector('.noDrawing')?.remove()
  contextLost=false;prev.clear();pixels=rgba=depth=null
- requestAnimationFrame(()=>{if(host||L){if(!!chooseLight()!==lightMode)quality();else build()}})
+ // A late restore can arrive while the learner is using the 2D canvas.
+ // Never attach this renderer to another lesson from a stale event.
+ requestAnimationFrame(()=>{
+  if(!canvas.isConnected||!host&&L?.flat)return
+  if(!!chooseLight()!==lightMode)quality()
+  else build()
+ })
  })
  }
  // A camera-only movement does not invalidate the directional-light shadow map.
@@ -532,7 +540,7 @@ function makeStudio(){
   for(const {g,goal} of track)g.position.copy(goal)
   invalidateShadows()
  }
- function suspend(){halt();settle()}
+ function suspend(){if(canvas.isConnected){halt();settle()}}
  const resume=()=>{if(!document.hidden&&canvas.isConnected)resize()}
  document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume())
  window.addEventListener('pagehide',suspend)
@@ -669,9 +677,18 @@ function makeStudio(){
  }
  function release(){
   settle()
-  last=-1
+  last=-1;home=bookView=null
   prev.clear();objects.length=0;root.clear();tags.length=0;targets.clear();tracked.clear()
   track=[];usedSprites.clear();trimSprites(true)
+  // Keep the WebGL context but release the previous lesson's backing stores.
+  for(const {mesh} of batches.values()){scene.remove(mesh);mesh.dispose()}
+  batches.clear()
+  for(const cache of [geoms,materials]){
+   cache.forEach(item=>item.dispose())
+   cache.clear()
+  }
+  renderer?.renderLists.dispose()
+  pixels=rgba=depth=null
   canvas.remove();fallback?.remove()
   if(renderer&&!contextLost)renderer.setSize(1,1,false)
   else canvas.width=canvas.height=1
