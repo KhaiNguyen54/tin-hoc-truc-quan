@@ -92,6 +92,8 @@ packs = {
     "math-linear": "learn/linear",
     "math-calculus": "learn/calculus",
     "math-stats": "learn/stats",
+    "cv-color": "learn/color",
+    "cv-vision": "learn/vision",
 }
 # Both the original boards and the new lab packs share one set of primitives.
 # Private closures keep subject-specific simulation names out of global scope.

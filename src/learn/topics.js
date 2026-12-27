@@ -60,3 +60,36 @@ syllabi.push(['MIT 6.042J · Mathematics for Computer Science',
 const extraChapters=[{name:'Toán học',symbol:'math',color:'#477d76',groups:mathGroups,projects:mathProjects,guide:mathGuide,
  curriculum:['Toán học cho khoa học máy tính và AI','Bắt đầu với bốn phép tính, số âm, tọa độ và phân số.','MIT Mathematics for Computer Science, Strang – Introduction to Linear Algebra, OpenStax Calculus và Introductory Statistics.']}]
 
+// Each extension has the same shape as the existing end-of-unit projects.
+// Only append, so old group positions are still meaningful in saved progress.
+function extendChapters(){
+ const add=(at,groups,projects,title,goal,rows)=>{
+  for(const [name,ids,topic,task,guide] of rows){
+   groups.push([name,ids])
+   projects.push([topic,task,guide])
+  }
+  courseRoutes[at].stages.at(-1).splice(0,3,groups.length,title,goal)
+ }
+ add(4,aiGroups,aiProjects,'Robot, tri thức và thị giác','Xếp hạng bằng chứng, xử lý tín hiệu ảnh và đo kết quả của mô hình.',[
+  ['Điểm ảnh và màu sắc',lessonIds(625,629),'Một sọc bị mất','Tạo dải 12 cột sáng tối xen kẽ. Thử ba bước lấy mẫu và dự đoán ảnh khi đổi pha.','Bước 1 và 3 còn xen kẽ, bước 2 cho một màu. Thử lấy trung bình từng cặp trước khi bỏ bớt mẫu.'],
+  ['Phân bố sáng và khử nhiễu',lessonIds(630,635),'Khôi phục ảnh thiếu sáng','Thử kéo giãn tương phản trước và sau lọc trung vị trên một ảnh có đốm trắng. So sánh biểu đồ đếm.','Ghi cực trị dùng khi kéo giãn. Một đốm sáng có thể làm phần ảnh còn lại chỉ chiếm một khoảng nhỏ.'],
+  ['Biên và hình thái học',lessonIds(636,642),'Đếm nét chữ','Thử tách hai nét chạm góc. Đổi quy tắc liên thông và kiểm tra ảnh trước, sau phép giãn.','Ghi mặt nạ và số nhãn. Hai nét chạm góc nối nhau theo tám hướng, có thể bị gộp theo bốn hướng sau giãn.'],
+  ['Tần số và nén ảnh',lessonIds(643,645),'Sai số sau nén','Lập bảng mức xám khôi phục của khối phẳng 145 khi q lần lượt là 8, 16, 32 và 64.','Với cách làm tròn về phía dương ở điểm giữa, được 145, 146, 144, 144. Mức sai phụ thuộc khoảng cách đến bội của q.'],
+  ['Đặc trưng và hình học camera',[646,647,652,648],'Đo khoảng cách bằng thị sai','Đặt B = 12 cm và f = 200 px. Tính Z cho d bằng 5, 10, 15 rồi xem sai lệch khi d tăng thêm 1 px.','Độ sâu lần lượt là 480, 240, 160 cm. Cùng sai số pixel làm kết quả thay đổi mạnh nhất ở vật xa.'],
+  ['Định vị, phân đoạn và giải thích',lessonIds(649,651),'Một dự đoán tốt đến đâu?','Thử một hộp bao vừa khít nhưng có nhiều ô rỗng. Đo Dice nếu coi toàn bộ hộp là vật, rồi nêu cách giải thích mô hình.','Với 5 ô thật nằm trong hộp 12 ô, Dice bằng 10/17. Che vùng đo độ nhạy, chưa xác nhận mô hình hiểu đúng vật.']
+ ])
+}
+Object.assign(aiTerms,{
+ 'điểm ảnh':'Một mẫu trên lưới ảnh, có thể gồm độ sáng hoặc nhiều kênh màu.',
+ 'mức xám':'Số biểu diễn độ sáng trên thang đã chọn, chẳng hạn 0 đến 255 cho 8 bit.',
+ 'histogram':'Biểu đồ đếm số mẫu trong từng khoảng giá trị.',
+ 'ngưỡng':'Mốc để phân loại giá trị đo được theo một quy tắc so sánh.',
+ 'mặt nạ':'Lưới đánh dấu điểm ảnh thuộc vùng cần quan tâm.',
+ 'tiền cảnh':'Các điểm được coi là đối tượng trong phép xử lý hiện tại.',
+ 'phần tử cấu trúc':'Mẫu hình xác định những ô lân cận tham gia phép toán hình thái.',
+ 'thị sai':'Độ lệch vị trí chiếu của cùng một điểm trên hai ảnh đã căn chỉnh.',
+ 'tiêu cự':'Tham số xác định tỷ lệ giữa hướng nhìn và tọa độ trên ảnh trong mô hình lỗ kim.',
+ 'DCT':'Biến đổi côsin rời rạc, biểu diễn một khối bằng các hệ số dao động côsin.',
+ 'gradient':'Véc-tơ các đạo hàm riêng. Trên ảnh có thể ước lượng bằng chênh lệch giữa các pixel.'
+})
+

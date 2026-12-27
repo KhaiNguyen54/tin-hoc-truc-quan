@@ -20,6 +20,7 @@ const mlGroups=[
  ['Mô hình chuỗi và trạng thái ẩn',[564,117,118,119,120]],
  ['Học tăng cường',[121,122,123,89,90,124]]
 ]
+extendChapters()
 const groupsByChapter={0:archGroups,1:osGroups,2:netGroups,3:algoGroups,4:aiGroups,5:mlGroups,6:dlGroups}
 extraChapters.forEach((c,i)=>{groupsByChapter[7+i]=c.groups;curriculum.push(c.curriculum)})
 for(const [family,ids] of Object.values(groupsByChapter).flat())for(let i of ids)if(lessons[i])lessons[i].family=family
