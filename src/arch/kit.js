@@ -109,7 +109,7 @@ function board(d,p,k,params){
  }
  function tip(text,key=params[0].name){
   rail(key)
-  d.hint('Kéo núm vàng để đổi '+find(key).label.toLowerCase()+'. '+text)
+  d.hint('Kéo núm vàng để đổi “'+find(key).label+'”. '+text)
  }
  d.base()
  d.view(-5,45,.8,13.45)

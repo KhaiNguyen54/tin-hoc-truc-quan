@@ -9,6 +9,10 @@ function cycleParameter(d,p,key,keep=true){
  const param=d.params.find(a=>a.name===key)
  return ()=>d.set(key,p[key]>=param.max?param.min:p[key]+(param.step||1),keep)
 }
+// Text controls remain available if a browser cannot allocate a 2D canvas.
+function drawingContext(surface,options){
+ try{return surface.getContext('2d',options)}catch{return null}
+}
 function makeStudio(){
  // One renderer and one set of GPU caches serve the book and the optional AI lab.
  let host=null,bookView
@@ -157,9 +161,6 @@ function makeStudio(){
  function line(a,b,r,c,parent){
  const start=vec(...a),delta=vec(...b).sub(start),len=delta.length(),mid=start.addScaledVector(delta,.5)
  const o=cyl(mid.x,mid.y,mid.z,r,Math.max(.001,len),c,parent);o.quaternion.setFromUnitVectors(vec(0,1,0),delta.normalize());return o
- }
- function drawingContext(surface){
-  try{return surface.getContext('2d')}catch{return null}
  }
  const measure=document.createElement('canvas')
  measure.width=measure.height=1

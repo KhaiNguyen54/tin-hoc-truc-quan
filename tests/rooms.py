@@ -292,6 +292,9 @@ def photo_room(p):
     area = surface.bounding_box()
     x = lambda t: area['x']+area['width']*t
     y = lambda t: area['y']+area['height']*t
+    if width < 750:
+        p.touchscreen.tap(x(.25), y(.45))
+        assert 23 <= int(p.input_value('#wipe')) <= 27
     p.mouse.move(x(.15), y(.5))
     p.mouse.down()
     p.mouse.move(x(.7), y(.5), steps=3)

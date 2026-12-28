@@ -55,7 +55,7 @@ root.innerHTML=`<div class="photoIntro roomRow between">
   </div>
  </div>`
 const src=find('#photoSource'),dst=find('#photoResult'),surface=find('#photoSurface')
-const source=src.getContext('2d',{willReadFrequently:true}),output=dst.getContext('2d',{willReadFrequently:true})
+const source=drawingContext(src,{willReadFrequently:true}),output=drawingContext(dst,{willReadFrequently:true})
 const chooser=find('#photoMode'),divider=find('#wipe'),note=find('#fileNote')
 const coords=Array.from(find('#photoCoords').querySelectorAll('input'))
 let roi,point,drag,readId=0,operation='wipe',pending=0,loading=null,stats
@@ -86,6 +86,47 @@ function markRegion(r){
  el.style.left=100*r.x/src.width+'%';el.style.top=100*r.y/src.height+'%'
  el.style.width=100*r.w/src.width+'%';el.style.height=100*r.h/src.height+'%'
  find('#regionText').textContent=`Vùng (${r.x}, ${r.y}) → (${r.x+r.w-1}, ${r.y+r.h-1}) · ${r.w} × ${r.h} điểm`
+}
+// Keep all filters usable on a known numerical sample if a browser
+// cannot create a canvas or refuses pixel readback. Never use the file then.
+function numberSample(){
+ stopRead()
+ loading=null
+ find('.photoIntro').remove()
+ find('.photoRegion').remove()
+ find('.photoSettings').remove()
+ note.textContent='Trình duyệt chưa cho phép xử lý ảnh trên máy. Hãy thử bộ lọc trên bảng 8 × 8 có sẵn. Mỗi ô ghi ba kênh đỏ, lục và lam.'
+ const params=find('#photoParams'),stage=find('.photoStage')
+ stage.replaceChildren(params)
+ const grid=stage.appendChild(document.createElement('div'))
+ grid.className='roomStack'
+ const ids=Array.from({length:8},(_,i)=>i),image=new Uint8ClampedArray(256)
+ for(const y of ids)for(const x of ids){
+  image.set(x>=2&&x<=5&&y>=2&&y<=5?[230,180,30,255]:[20,40,80,255],4*(8*y+x))
+ }
+ const rgb=(bytes,name)=>table(name,['y / x',...ids],ids.map(y=>[y,...ids.map(x=>{
+  const i=4*(8*y+x)
+  return bytes.subarray(i,i+3).join('·')
+ })]))
+ function recalculate(){
+  const msg=find('#filterState')
+  try{
+   const result=filter(image,8,8,chooser.value,...Array.from(params.querySelectorAll('input'),el=>+el.value))
+   grid.innerHTML=rgb(result.pixels,'Kết quả')+rgb(image,'Ảnh mẫu')
+   msg.className='roomHint'
+   msg.textContent=result.info||'Đã tính 64 điểm trên ảnh mẫu.'
+  }catch(error){
+   grid.innerHTML=rgb(image,'Ảnh mẫu')
+   msg.className='roomError'
+   msg.textContent=error instanceof RangeError?error.message:'Chưa xử lý được ảnh mẫu.'
+  }
+ }
+ chooser.onchange=()=>choose(recalculate)
+ params.oninput=e=>{
+  e.target.previousElementSibling.querySelector('span').textContent=e.target.value
+  recalculate()
+ }
+ choose(recalculate)
 }
 function inspect(){
  const [x,y]=point
@@ -134,7 +175,7 @@ function paint(){
 function queue(){
  if(!pending)pending=requestAnimationFrame(paint)
 }
-function choose(){
+function choose(render=queue){
  const [,name,id,hint,...fields]=modes[chooser.selectedIndex]
  find('#modeTitle').textContent=name
  find('#modeInfo').textContent=hint
@@ -142,7 +183,7 @@ function choose(){
  find('#photoParams').innerHTML=fields.map(([title,v,min,max,step=1],i)=>
   `<div><label for="filter${i}">${title} · <span>${v}</span></label><input id="filter${i}" type="range" min="${min}" max="${max}" value="${v}" step="${step}"></div>`).join('')
  find('#photoParams').hidden=!fields.length
- queue()
+ render()
 }
 function full(){
  roi=rectangle(0,0,src.width-1,src.height-1)
@@ -248,7 +289,7 @@ find('#photoFile').onchange=e=>{
  const file=e.target.files[0]
  e.target.value='';loadPhoto(file)
 }
-chooser.onchange=choose
+chooser.onchange=()=>choose()
 divider.oninput=()=>viewWipe(+divider.value)
 find('#histogram').ontoggle=histogram
 find('#photoReset').onclick=sample
@@ -265,7 +306,12 @@ function sample(){
  stopRead()
  const image=document.createElement('canvas')
  image.width=480;image.height=300
- const c=image.getContext('2d')
+ const c=drawingContext(image)
+ if(!source||!output||!c)return numberSample()
+ try{
+  source.getImageData(0,0,1,1)
+  output.getImageData(0,0,1,1)
+ }catch{return numberSample()}
  function gradient(y,end,...colors){
   const g=c.createLinearGradient(0,y,0,end)
   colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v))

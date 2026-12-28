@@ -1,7 +1,8 @@
 // One reusable 2D canvas for the book. ResizeObserver and input handlers
 // live as long as this instance, irrespective of the number of page turns.
 function makeDiagramStudio(){
- const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+ const canvas=document.createElement('canvas'),ctx=drawingContext(canvas)
+ let lost=!ctx
  const {between,value}=lessonKit
  let current,drag,raf=0,bar,objects=[],labels=[]
  canvas.tabIndex=0
@@ -31,11 +32,17 @@ function makeDiagramStudio(){
   }))
   objects.push(...frames.map((f,i)=>({name:'Xem bước '+i,labels:[currentCode()[f.line]],click:()=>jump(i)})))
   canvas.setAttribute('aria-label',L.title+'. '+frames[pos].msg+' Phím trái, phải đổi '+L.params[0].label+'. Enter đọc hình.')
-  const hint=ctx?'Kéo nút vàng để đổi “'+L.params[0].label+'”.':'Không vẽ được hình. Chọn Đọc hình để xem dữ liệu.'
+  const hint=!lost?'Kéo nút vàng để đổi “'+L.params[0].label+'”.':'Không vẽ được hình. Chọn Đọc hình để xem dữ liệu.'
   update('modelHint',hint);canvas.title=hint
+  const graphic=canvas.parentElement,note=graphic?.querySelector('.noDrawing')
+  if(lost&&graphic&&!note){
+   const warning=graphic.appendChild(document.createElement('p'))
+   warning.className='noDrawing'
+   warning.textContent=hint
+  }else if(!lost)note?.remove()
  }
  function resize(){
-  if(!current||!ctx||!canvas.isConnected||studio!==self)return
+  if(!current||lost||!canvas.isConnected||studio!==self)return
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(w<10||h<10)return
   const scale=Math.min(2,Math.sqrt(900000/(w*h)),Math.max(devicePixelRatio,1.5))
@@ -83,6 +90,14 @@ function makeDiagramStudio(){
   if(commit){apply();stop()}
   else raf=requestAnimationFrame(apply)
  }
+ canvas.addEventListener('contextlost',()=>{
+  lost=true;stop();bar=null
+  if(canvas.isConnected&&studio===self)self.build()
+ })
+ canvas.addEventListener('contextrestored',()=>{
+  lost=!ctx
+  if(canvas.isConnected&&studio===self)self.build()
+ })
  canvas.onpointerdown=e=>{
   if(!bar||e.button!==0||!e.isPrimary)return
   const r=canvas.getBoundingClientRect()
@@ -112,9 +127,9 @@ function makeDiagramStudio(){
   describe:()=>({items:objects,labels}),status:()=>({lightMode:true,webgl:false,width:canvas.width,height:canvas.height,losses:0}),
   quality(){},reset(){},restoreView(){},viewState(){},
   copyFrame(copy){
-   if(!ctx)return
+   if(lost)return
    copy.width=canvas.width;copy.height=canvas.height
-   copy.getContext('2d')?.drawImage(canvas,0,0)
+   drawingContext(copy)?.drawImage(canvas,0,0)
   }}
  return self
 }

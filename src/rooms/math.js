@@ -90,7 +90,7 @@ root.innerHTML=`<div class="roomStack mathTools">
   </div>
   <div id="mathLink" class="roomStack"></div>
  </div>`
-const chart=find('#mathChart'),ctx=chart.getContext('2d'),mode=find('#experiment')
+const chart=find('#mathChart'),ctx=drawingContext(chart),mode=find('#experiment')
 let diagram
 function paint(){
  if(!ctx||!diagram)return
@@ -135,7 +135,12 @@ find('#mathSets').onclick=e=>{
 find('#mathFields').oninput=calculate
 mode.onchange=choose
 choose()
-const observer=new ResizeObserver(paint)
-observer.observe(chart)
-signal.addEventListener('abort',()=>observer.disconnect(),{once:true})
+if(!ctx){
+ chart.hidden=true
+ find('.mathOutput details').open=true
+}else if(window.ResizeObserver){
+ const observer=new ResizeObserver(paint)
+ observer.observe(chart)
+ signal.addEventListener('abort',()=>observer.disconnect(),{once:true})
+}else window.addEventListener('resize',paint,{signal})
 document.fonts.ready.then(()=>{if(!signal.aborted)paint()})
