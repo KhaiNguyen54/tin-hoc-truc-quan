@@ -83,11 +83,11 @@ teach(629,'Chênh màu trong Y′CbCr',
  ['Với RGB = (0, 0, 0), Cb bằng bao nhiêu?','128|0|255','Hiệu B′ − Y′ bằng 0 nên Cb ở giữa thang.'],
  ['Hai kênh ở tâm',{x:80,y:80},'R′ = G′ = B′ = 80. Cb và Cr theo quy ước JPEG toàn dải là cặp nào?','(128; 128)|(80; 80)|(0; 0)'],
  ({x,y})=>{
-  const l=luma(y,y,x),cb=gray(128+(x-l)/1.772),cr=gray(128+(y-l)/1.402)
+  const l=luma(y,y,x),cb=gray(chroma(y,y,x,'cb')),cr=gray(chroma(y,y,x,'cr'))
   return [
    ['Y′ = 0,886R′ + 0,114B′',`Vì R′ và G′ cùng bằng ${y}, cộng trọng số của chúng được 0,886. Với B′ = ${x}, Y′ = ${value(l)}.`,pixels([[[y,y,x],gray(l)]]),l],
    ['B′ − Y′, R′ − Y′',`Chênh lam là ${value(x-l)}, chênh đỏ là ${value(y-l)}. Cả hai có thể mang dấu âm.`,bars(['Lam','Đỏ'],[x-l,y-l]),pair(x-l,y-l)],
-   ['Cb, Cr ← chặn và làm tròn',`Chia cho 1,772 và 1,402 rồi cộng 128. Cặp mã sau làm tròn là ${pair(cb,cr)}.`,bars(['Y′','Cb','Cr'],[gray(l),cb,cr]),pair(cb,cr)]
+   ['Cb, Cr ← chặn và làm tròn',`Chia cho 1,772 và 1,402 rồi cộng 128. Cặp mã sau làm tròn và chặn về 0…255 là ${pair(cb,cr)}.`,bars(['Y′','Cb','Cr'],[gray(l),cb,cr]),pair(cb,cr)]
   ]
  },{needs:[628],alias:'chroma YCbCr JPEG'})
 

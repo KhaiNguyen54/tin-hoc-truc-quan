@@ -306,6 +306,11 @@ def photo_room(p):
         # FileReader, Blob.arrayBuffer and createImageBitmap. Keep the HTTP(S)
         # deny rule active, and assert below that no network request is made.
         p.context.set_offline(False)
+    for mode, color, expected in [('gray',(0,36,12),23), ('cb',(97,97,94),127), ('cr',(0,159,159),49)]:
+        upload(color)
+        p.select_option('#photoMode',mode)
+        frame()
+        assert pixel() == [expected]*3, (mode,pixel())
     upload((145,145,145))
     p.select_option('#photoMode', 'dct')
     frame()

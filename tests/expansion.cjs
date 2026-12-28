@@ -59,6 +59,8 @@ module.exports=({assert,lessons,order,courses,courseRoutes,guides,notebook,track
  }
  assert.equal(answer(626,{x:2,y:1}),'0')
  assert.equal(answer(628,{x:0,y:255,b:0}),'150')
+ assert.equal(answer(628,{x:0,y:36,b:12}),'23')
+ assert.equal(answer(629,{x:94,y:97}),'(127; 128)')
  for(const v of [0,128,255])assert.equal(answer(629,{x:v,y:v}),'(128; 128)')
  assert.equal(answer(631,{x:10}),'0')
  assert.equal(answer(631,{x:220}),'255')

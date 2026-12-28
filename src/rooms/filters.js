@@ -226,8 +226,8 @@ const imageLab=(()=>{
    }
    case 'cb':case 'cr':
     result=g.map((_,i)=>{
-     const k=4*i,l=luma(pixels[k],pixels[k+1],pixels[k+2])
-     return byte(128+(mode==='cb'?(pixels[k+2]-l)/1.772:(pixels[k]-l)/1.402))
+     const k=4*i
+     return byte(chroma(pixels[k],pixels[k+1],pixels[k+2],mode))
     })
     break
    case 'contrast':
