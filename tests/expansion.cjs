@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm')
 const baseline=require('./fixtures/catalog-576.json')
-module.exports=({assert,lessons,order,courses,courseRoutes,guides,notebook,tracks,trackOf,parseTrack,lessonHash,trackHash,roomHash,readingsFor})=>{
+module.exports=({assert,lessons,order,courses,courseRoutes,guides,focusTerms,notebook,tracks,trackOf,parseTrack,lessonHash,trackHash,roomHash,readingsFor})=>{
  const script=fs.readFileSync('src/app.js','utf8')
  const legacy=script.slice(script.indexOf('const legacyNumbers='),script.indexOf('// Share in-flight requests'))
  const location={}
@@ -19,6 +19,10 @@ module.exports=({assert,lessons,order,courses,courseRoutes,guides,notebook,track
   const l=lessons[id]
   for(const ref of l.needs||[])assert.ok(lessons[ref]&&ref!==id,'Prerequisite '+id+' -> '+ref)
   if(id<=576)continue
+  const dictionary=guides[courses.findIndex(ids=>ids.includes(id))]
+  const word=focusTerms[id]
+  assert.ok(word&&dictionary.terms[word]?.length>14,'Undefined glossary entry '+id)
+  assert.equal(dictionary.lookup.get(word),word,'Term alias '+id)
   const defaults=Object.fromEntries(l.params.map(p=>[p.name,p.value]))
   const sample=l.sim(defaults),[name,value]=l.trial
   assert.ok(Object.hasOwn(defaults,name),'Missing trial parameter '+id)

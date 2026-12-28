@@ -387,7 +387,7 @@ Theo dõi tệp và tài nguyên qua biên container, xếp Pod và kiểm tra m
 
 #### Điều phối Kubernetes
 
-- [Bài 198 · Xếp Pod theo tài nguyên yêu cầu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-698) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-698 "RAM quyết định số chỗ") — Một nút Kubernetes còn 1.500 millicpu và 1.024 MiB có thể nhận thêm bao nhiêu Pod giống nhau?
+- [Bài 198 · Xếp Pod theo tài nguyên yêu cầu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-698) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-698 "RAM quyết định số chỗ") — Một nút Kubernetes còn 1500 millicpu và 1024 MiB có thể nhận thêm bao nhiêu Pod giống nhau?
 - [Bài 199 · Pod sẵn sàng và lưu lượng dịch vụ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-699) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-699 "Hai đích thay phiên") — Ba Pod đều ở pha Running. Vì sao Service có thể chỉ gửi yêu cầu tới một hoặc hai Pod trong số đó?
 - [Bài 200 · Tính số bản sao theo HPA](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-700) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-700 "Chặn đề xuất tăng quá lớn") — Bốn Pod có mức sử dụng CPU trung bình cao hơn mục tiêu. Bộ co giãn ngang đề xuất bao nhiêu bản sao trước và sau khi áp giới hạn?
 - [Bài 201 · Ngân sách gián đoạn Pod](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-701) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-701 "Ngân sách đã cạn") — Khi bảo trì một nút, đã có vài Pod không khỏe. Có thể chủ động đưa thêm mấy Pod khỏe ra khỏi dịch vụ?

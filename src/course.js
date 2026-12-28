@@ -46,6 +46,8 @@ function study(initial=0){
  dialog(L.title,'<div class="readingbar">'+tabs.map(s=>'<button>'+s+'</button>').join('')+'</div><article></article>','reading')
  const article=content.lastChild,buttons=all('.readingbar button')
  const paragraph=s=>'<p>'+esc(s)+'</p>'
+ const term=focusTerms[index]
+ const concept=term?'<details class="lessonTerm"><summary>Thuật ngữ · '+esc(term)+'</summary><p>'+esc(guides[chapter].terms[term])+'</p></details>':''
  const sources=readingsFor(index)
  const readingList=sources.length?'<ul class="further">'+sources.map(([, ,name,url])=>
   '<li><a rel="noopener noreferrer" target="_blank" href="'+esc(url)+'">'+esc(name)+' ↗</a></li>').join('')+'</ul>':paragraph(reading)
@@ -56,7 +58,7 @@ function study(initial=0){
  const formula=guided?wording+'<div class="mathBlock">'+esc(notes.formula)+'</div>':''
  function theory(){
  const paragraphs=notes?.paragraphs||L.detail.split('\n').filter(Boolean)
- article.innerHTML='<h3>'+esc(L.family||topic)+'</h3>'+paragraph(paragraphs[0])+
+ article.innerHTML='<h3>'+esc(L.family||topic)+'</h3>'+paragraph(paragraphs[0])+concept+
  (guided?'<h4>Công thức và quy tắc tính</h4>'+formula+'<div class="studyLinks"><button class="readNext">Xem ví dụ tính tay '+icon('right')+'</button>'+(L.complexity?'<button class="costLink">'+(sortIds.includes(index)?'So sánh các cách sắp xếp':'Phân tích độ phức tạp')+' '+icon('right')+'</button>':'')+'</div>':'')+
  paragraphs.slice(1).map(paragraph).join('')+
  '<h4>Kiến thức nền</h4>'+foundation+

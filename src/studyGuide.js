@@ -107,7 +107,8 @@ function termDialog(word=''){
  const list=content.querySelector('dl'),field=content.querySelector('input')
  const words=Object.keys(terms).sort((a,b)=>a.localeCompare(b))
  const notes=notebook(index)
- const local=new Set()
+ const key=focusTerms[index]
+ const local=new Set(key?[key]:[])
  for(const s of [L.title,L.intro,...L.steps,L.detail,L.reading,notes.formula,...notes.steps,L.review.question,...L.review.solution.map(([,text])=>text),L.review.limit]){
   if(!s)continue
   for(const m of s.matchAll(pattern)){
@@ -118,6 +119,10 @@ function termDialog(word=''){
  const show=()=>{
   const q=normalizeTitle(field.value)
   const matched=words.filter(t=>normalizeTitle(t+' '+terms[t]).includes(q))
+  if(key&&matched.includes(key)){
+   matched.splice(matched.indexOf(key),1)
+   matched.unshift(key)
+  }
   if(word&&q===normalizeTitle(word)){list.innerHTML='<dt>'+esc(word)+'</dt><dd>'+esc(terms[word])+'</dd>';return}
   const group=(title,entries)=>entries.length?'<h3>'+title+'</h3>'+entries.map(t=>'<dt>'+esc(t)+'</dt><dd>'+esc(terms[t])+'</dd>').join(''):''
   list.innerHTML=group('Trong bài này',matched.filter(t=>local.has(t)))+group('Thuật ngữ khác',matched.filter(t=>!local.has(t)))||'<p>Không tìm thấy thuật ngữ này.</p>'

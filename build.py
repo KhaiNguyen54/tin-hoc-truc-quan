@@ -114,7 +114,7 @@ kit = ("const workshopKit=(()=>{\n"+read("arch/kit workshop/scene")
        +"\nreturn {"+primitives+"}\n})();")
 scene_core, studio_body = read("engine").split("function makeStudio()", 1)
 engine = "\n;\n".join([scene_core, read("algoArray"), kit, read("learn/kit")])
-shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse arch/course arch/terms learningGuides syllabus pathways learn/topics studyGuide course learn/tracks learn/sources")
+shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse arch/course arch/terms learningGuides syllabus pathways learn/topics learn/terms studyGuide course learn/tracks learn/sources")
 app = read("reader resume progress questions review learn/diagrams learn/studio learn/routes rooms/hub app")
 # Restrict the lab bundle to our own local sources. Neither build loads any AI weights.
 lab_files = "python domain arrays math trees grid network paths scatter optimizer intent plan scene story downloads model cache threads study assistant ui".split()

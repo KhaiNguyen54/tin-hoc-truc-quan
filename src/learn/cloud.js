@@ -54,14 +54,14 @@ teach(697,'Giới hạn bộ nhớ bằng cgroup',
  },{needs:[425,368],alias:'memory.max cgroups v2 container OOM memory limit'})
 
 teach(698,'Xếp Pod theo tài nguyên yêu cầu',
- 'Một nút Kubernetes còn 1.500 millicpu và 1.024 MiB có thể nhận thêm bao nhiêu Pod giống nhau?',
+ 'Một nút Kubernetes còn 1500 millicpu và 1024 MiB có thể nhận thêm bao nhiêu Pod giống nhau?',
  [number('CPU mỗi Pod (m)',500,100,1000,100),second('RAM mỗi Pod (MiB)',256,128,768,128)],
  'Đổi yêu cầu CPU ra cùng đơn vị.|Tính riêng số chỗ theo CPU và bộ nhớ.|Lấy cận nhỏ hơn.',
  'K = min(⌊CPU còn/cpu request⌋, ⌊RAM còn/ram request⌋)',
  'Chia phần tài nguyên chưa được yêu cầu cho yêu cầu của mỗi Pod, bỏ phần lẻ rồi lấy số nhỏ hơn.',
- 'Kubernetes xếp lịch dựa trên requests của Pod và phần tài nguyên có thể cấp phát còn lại trên nút. 1.000m là một CPU. Bài xét Pod một container, không có phụ phí hoặc cản trở khác.|Giới hạn khi chạy (limits) và mức sử dụng tức thời có vai trò khác. Trên cụm thật còn có ràng buộc vị trí, thiết bị, số Pod tối đa và chính sách lập lịch.',
+ 'Kubernetes xếp lịch dựa trên requests của Pod và phần tài nguyên có thể cấp phát còn lại trên nút. 1000m là một CPU. Bài xét Pod một container, không có phụ phí hoặc cản trở khác.|Giới hạn khi chạy (limits) và mức sử dụng tức thời có vai trò khác. Trên cụm thật còn có ràng buộc vị trí, thiết bị, số Pod tối đa và chính sách lập lịch.',
  ['Dư CPU nhưng thiếu RAM theo request, Pod có vừa nút này không?','Không|Có|Chỉ cần CPU rảnh','Cả hai loại tài nguyên đều phải đáp ứng.'],
- ['RAM quyết định số chỗ',{x:300,y:512},'Còn 1.500m CPU và 1.024 MiB RAM. Mỗi Pod yêu cầu 300m và 512 MiB. Xếp tối đa mấy Pod?','2|5|3'],
+ ['RAM quyết định số chỗ',{x:300,y:512},'Còn 1500m CPU và 1024 MiB RAM. Mỗi Pod yêu cầu 300m và 512 MiB. Xếp tối đa mấy Pod?','2|5|3'],
  ({x,y})=>{
   const cpu=Math.floor(1500/x),mem=Math.floor(1024/y),n=Math.min(cpu,mem)
   return [
@@ -239,7 +239,7 @@ teach(707,'Theo dõi trôi phân phối đầu vào',
 teach(708,'Triển khai thử một phần lưu lượng',
  'Bản mô hình mới chỉ nhận một phần nhỏ yêu cầu. Tỷ lệ lỗi toàn hệ thống có thể che lấp lỗi của riêng bản mới không?',
  [number('Lỗi bản mới (%)',4,0,20),second('Lưu lượng mới (%)',10,5,50,5)],
- 'Chia 10.000 yêu cầu thành hai nhóm.|Tính lỗi của từng phiên bản và toàn hệ thống.|Áp điều kiện dừng cho nhóm thử.',
+ 'Chia 10 000 yêu cầu thành hai nhóm.|Tính lỗi của từng phiên bản và toàn hệ thống.|Áp điều kiện dừng cho nhóm thử.',
  'e chung = (1 − p)e cũ + p e mới     dừng khi e mới > 3%',
  'Lấy trung bình tỷ lệ lỗi có trọng số theo lưu lượng. Sau đó xem riêng tỷ lệ bản mới để ra quyết định.',
  'Phát hành canary đưa một phần nhỏ lưu lượng tới phiên bản mới trước khi mở rộng. Bài giả sử các nhóm tương đồng, bản cũ lỗi 2%, số lượt đã đủ cho quy tắc minh họa.|Ngưỡng 3% do bài đặt. Triển khai thực tế cần tính độ bất định, chất lượng dự đoán, độ trễ và tiêu chí quay về phiên bản trước. Không tự tăng lưu lượng chỉ vì chưa có cảnh báo.',
@@ -248,7 +248,7 @@ teach(708,'Triển khai thử một phần lưu lượng',
  ({x,y})=>{
   const n=100*y,old=(10000-n)*.02,fresh=x*y,global=(old+fresh)/100,stop=x>3
   return [
-   ['N mới = 10 000 × p',`Bản mới nhận ${n} yêu cầu và bản cũ nhận ${10000-n}. Hai nhóm cộng lại bằng 10.000 lượt.`,bars(['Cũ','Mới'],[10000-n,n],1),n],
+   ['N mới = 10 000 × p',`Bản mới nhận ${n} yêu cầu và bản cũ nhận ${10000-n}. Hai nhóm cộng lại bằng 10 000 lượt.`,bars(['Cũ','Mới'],[10000-n,n],1),n],
    ['E = lỗi cũ + lỗi mới',`Bản cũ có ${old} lỗi, bản mới có ${fresh} lỗi. Trên toàn hệ thống có ${old+fresh} lỗi, bằng ${value(global)}%.`,bars(['Cũ %','Mới %','Chung %'],[2,x,global],2),value(global)+'%'],
    ['So riêng bản mới với 3%',`Nhóm thử lỗi ${x}%, ${stop?'cao hơn 3% nên dừng và chuyển lưu lượng về bản cũ':'không vượt 3% nên tiếp tục quan sát'}. Tỷ lệ chung không thay quyết định này.`,bars(['Mới','Giới hạn'],[x,3],0),stop?'Dừng thử':'Quan sát']
   ]

@@ -92,3 +92,7 @@
 .further{padding-left:1.3em}
 .further li+li{margin-top:.5em}
 .further a{color:#14545c;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+
+#content .lessonTerm{margin:.5em 0 1em;color:#173f41}
+#content .lessonTerm summary{padding:.5em 0;font-weight:600;cursor:pointer;min-height:42px;color:#185954;overflow-wrap:anywhere}
+#content .lessonTerm p{border-inline-start:3px solid #278477;padding-inline-start:.8em;line-height:1.55;margin:.25em 0 .6em}

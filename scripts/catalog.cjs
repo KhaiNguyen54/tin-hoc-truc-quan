@@ -9,7 +9,7 @@ function loadCatalog(){
  const html=fs.readFileSync(path.join(folder,'Mo-phong.html'),'utf8')
  const code=html.split('<script>')[2].split('const storeKey=')[0]
   .replace(/const \$=id=>[\s\S]*?const subjects=/,'const subjects=')
- return vm.runInNewContext(code+'\n;({order,lessons,subjects,courses,number,courseHash,guides,courseStages,stageLabels,tracks,trackHash,roomHash,lessonHash,readingsFor})')
+ return vm.runInNewContext(code+'\n;({order,lessons,subjects,courses,number,courseHash,guides,focusTerms,courseStages,stageLabels,tracks,trackHash,roomHash,lessonHash,readingsFor})')
 }
 function markdown(catalog){
  const {order,lessons,subjects,courses,number,courseHash,guides,courseStages,stageLabels,tracks,trackHash,roomHash,lessonHash}=catalog
