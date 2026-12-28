@@ -225,19 +225,34 @@ Path("Mo-phong.html").write_text(offline+"\n<!-- "+licenses.replace("--","—")+
 Path("public/Mo-phong.html").write_bytes(Path("Mo-phong.html").read_bytes())
 
 urls = {name:publish(name+".js","'use strict';\n"+source) for name,source in blocks.items()}
-for entry in catalog:
-    if entry:
-        del entry["inline"]
-        entry["pack"] = urls[entry["pack"]]
-catalog = json.dumps(catalog,ensure_ascii=False,separators=(",",":"))
-core = publish("book.js","'use strict';const lessons="+catalog+";\n"+engine+"\n;\n"+shared+"\n;\n"+web_app)
+def js_json(data):
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+# The on-demand catalog previously repeated a full asset URL 768 times.
+# Keep the runtime objects, but transmit each URL once and omit empty flags.
+pack_ids = {name:i for i,name in enumerate(urls)}
+files = js_json(list(urls.values()))
+by_id = [pack_ids[item["pack"]] if item else None for item in catalog]
+flat = [i for i,item in enumerate(catalog) if item and item.get("flat")]
+rows = [[item["title"],item.get("alias",""),i] + ([1] if item.get("flat") else [])
+        if item else None for item,i in zip(catalog,by_id)]
+index = ("'use strict';const lessonFiles="+files+";\nconst lessons="+js_json(rows)
+         +".map(r=>r&&({title:r[0],alias:r[1],pack:lessonFiles[r[2]],flat:!!r[3]}));\n")
+core = publish("book.js",index+engine+"\n;\n"+shared+"\n;\n"+web_app)
+
+# Let the browser fetch the requested pack in parallel with the book, before
+# parsing the inline styles. Never speculate on another lesson or AI weights.
+hints = (read("preload").replace("/*packs*/[]",files)
+         .replace("/*pack-ids*/[]",js_json(by_id))
+         .replace("/*flat-ids*/[]",js_json(flat))
+         .replace("/*rooms*/{}",js_json(room_urls))
+         .replace("/*three-url*/null",js_json(library)))
 web = template.split("<script>/*three*/")[0].replace("/*fonts*/","")
+web = web.replace("<style>", f'<script defer src="{core}"></script>\n<script>{hints}</script>\n<style>')
 web = web.replace("/*css*/",style(lambda f:publish(f.name,f.read_bytes())))
-web = web.replace("</head>", f'<script defer src="{core}"></script></head>')
 # A failed main script cannot render the normal retry dialog. Keep this
 # last-resort button independent of the book and the 3D engine.
-web += """<noscript><p id="noScripts">Cần bật JavaScript để mở sách và mô phỏng.</p></noscript>
-<script>
+web += """<script>
 document.addEventListener('DOMContentLoaded',()=>{
  if(typeof window.openRoute==='function'&&window.onhashchange===window.openRoute)return
  document.querySelector('.shell').inert=true

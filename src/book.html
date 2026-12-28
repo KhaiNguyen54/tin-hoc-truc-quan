@@ -9,7 +9,7 @@
 <clipPath id="leftLeaf" clipPathUnits="objectBoundingBox"><path d="M0 .02 Q0 .008 .014 .008 Q.6 -.009 .91 .005 Q.98 .01 1 .021 L1 .999 Q.94 .979 .8 .982 Q.2 .997 .01 .985 Q0 .984 0 .969 Z"/></clipPath>
 <clipPath id="rightLeaf" clipPathUnits="objectBoundingBox"><path d="M1 .02 Q1 .008 .986 .008 Q.4 -.009 .09 .005 Q.02 .01 0 .021 L0 .999 Q.06 .979 .2 .982 Q.8 .997 .99 .985 Q1 .984 1 .969 Z"/></clipPath>
 </defs></svg>
-<div class="shell">
+<div class="shell" inert>
 <header>
 <div class="bookLinks"><button id="menu" class="paperBtn" data-i="book">Mục lục</button>
 <a class="paperBtn labLink" href="#phong-ai" aria-label="Phòng AI · Thí nghiệm thuật toán" title="Phòng thí nghiệm AI"><span data-i="flask"></span>Phòng AI</a>
@@ -27,7 +27,7 @@
 <div class="eyebrow" id="chapter"></div>
 <button id="backToStudy" hidden type="button"></button>
 <h1 id="name">Tin học trực quan</h1>
-<div id="intro">Đang mở sách… <noscript>Hãy bật JavaScript để đọc sách và chạy mô phỏng.</noscript></div>
+<div id="intro"></div>
 <div class="lineHead"><h2>Ý tưởng</h2><button id="jump" data-i="cube">Mô phỏng</button><button id="more">Đọc sâu hơn <span data-i="right"></span></button></div>
 <ol id="steps"></ol>
 <div class="code" id="code"></div>
@@ -80,6 +80,11 @@
 <button id="progress"></button>
 <button id="forward" title="Bài sau" data-i="right"></button></nav>
 </div>
+<div id="opening" role="status">
+<svg viewBox="0 0 32 28" aria-hidden="true"><path d="M16 7Q10 3 2 5V23Q10 21 16 25Q22 21 30 23V5Q22 3 16 7V25"/></svg>
+<strong>Tin học<br>trực quan</strong>
+<span>Đang mở sách…</span></div>
+<noscript><p id="noScripts">Cần bật JavaScript để mở sách và mô phỏng.</p></noscript>
 <div id="tip" role="status"></div>
 <dialog id="panel" aria-labelledby="panelTitle"><div class="dialogHeader"><h2 id="panelTitle"></h2><button id="close" data-i="close" title="Đóng"></button></div><div id="content"></div></dialog>
 <dialog id="big" aria-label="Mô phỏng phóng to"></dialog>

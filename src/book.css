@@ -16,6 +16,22 @@ button:disabled{opacity:.45;cursor:default}
 [tabindex]:focus-visible,select:focus,input:focus{outline:3px solid #228eb4;outline-offset:2px}
 .ico{height:1.35em;width:1.35em;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
 .shell{width:min(85vw,137svh,1500px);min-width:min(92vw,955px);container-type:inline-size;margin:0 auto}
+/* Keep the blank controls out of the tab order and off screen until the
+   first lesson is ready. No minimum duration, animation or extra asset. */
+.shell[inert]{position:fixed;visibility:hidden}
+.shell:not([inert])+#opening,.usingLab #opening,#opening:has(~ dialog[open],~ #tip button,~ noscript #noScripts){display:none}
+#opening{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2em;
+ position:fixed;inset:0;margin:auto;width:10em;height:12.5em;
+ color:#ffeac1;background:linear-gradient(92deg,#062f34 0%,#257272 3%,#083e40 6%,#195857 12%,#094045);
+ border-radius:.2em .65em .65em .2em;border:1px solid #0b3439;
+ font-size:min(7.2vw,6.4svh,28px);text-align:center;
+ box-shadow:inset 0 1px 0 #fff5,0 3px #f2dfb0,0 5px #d3b580,0 7px #124046,.3em .7em 1.4em #4e210986;
+}
+#opening::before{content:"";position:absolute;inset:.5em .5em .5em .86em;border:1px solid #ddc68896;border-radius:.1em .3em .3em .1em}
+#opening svg{width:1.75em;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;fill:none}
+#opening strong{font:700 1.47em/1.1 var(--serif);letter-spacing:-.03em}
+#opening span{color:#fff7e4;font:600 max(12px,.58em)/1.4 var(--sans)}
 header,nav,.tools,.lineHead,.heading,.eyebrow,.foot,#params,#playback,#stats,.dialogHeader{display:flex;align-items:center}
 header,nav{position:relative;justify-content:space-between;padding:0 .35cqw;font-size:1.35cqw}
 header{height:6.65cqw;color:#40291a}
