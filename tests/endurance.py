@@ -10,10 +10,13 @@ parser.add_argument("--minutes", type=float, default=15)
 parser.add_argument("--interval", type=float, default=1.25, help="Minimum seconds on each lesson")
 parser.add_argument("--cpu", action="store_true")
 parser.add_argument("--light", action="store_true", help="Request lightweight graphics")
+parser.add_argument("--mixed", action="store_true", help="Include the six tracks and both drawing surfaces")
 args = parser.parse_args()
 url = os.environ.get("BOOK_URL", "http://127.0.0.1:3000/")
 # One heavier board and one recent workshop per subject.
 lessons = [468, 387, 353, 245, 219, 65, 150, 527, 534, 541, 546, 558, 567, 571]
+if args.mixed:
+    lessons += [577, 597, 605, 607, 637, 648, 673, 679, 685, 691, 738, 729, 753, 151]
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path="/usr/bin/chromium", args=[
@@ -33,6 +36,7 @@ with sync_playwright() as pw:
     client = page.context.new_cdp_session(page)
     ev("document.fonts.ready")
     ev("""window.originalCanvas=studio.canvas
+          window.flatCanvas=null
           window.dropped=0
           studio.canvas.addEventListener('webglcontextlost',()=>window.dropped++)""")
     start = time.monotonic()
@@ -47,7 +51,10 @@ with sync_playwright() as pw:
                 if(index!==id || panel.open)throw Error("bad load "+id)
                 $('zoom').click()
                 studio.tools.jump(Math.floor(frames.length/2))
-                studio.zoom(1.35)
+                if(L.flat){
+                    flatCanvas??=studio.canvas
+                    studio.canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}))
+                }else studio.zoom(1.35)
                 await new Promise(requestAnimationFrame)
                 const visible=el=>{
                     const r=el.getBoundingClientRect()
@@ -62,7 +69,7 @@ with sync_playwright() as pw:
                 $('readerNext').click()
                 if(+$('readerSeek').value!==pos)throw Error("step mismatch "+id)
                 panel.close()
-                studio.nudge('ArrowLeft')
+                if(!L.flat)studio.nudge('ArrowLeft')
                 const view=JSON.stringify(studio.viewState())
                 const saved=JSON.stringify(values),step=pos
                 $('challenge').click()
@@ -71,13 +78,13 @@ with sync_playwright() as pw:
                 if(pos!==L.review.step||$('reviewWalk').hidden)throw Error('exercise '+id)
                 $('reviewWalk').querySelector('.reviewPart').click()
                 await new Promise(requestAnimationFrame)
-                studio.zoom(1.5)
+                if(!L.flat)studio.zoom(1.5)
                 $('reviewWalk').querySelector('.walkRestore').click()
                 if(JSON.stringify(studio.viewState())!==view)throw Error('camera '+id)
                 if(!$('reviewWalk').hidden||pos!==step||JSON.stringify(values)!==saved)
                     throw Error('return from exercise '+id)
                 studio.tools.jump(frames.length-1)
-                return index===id && !big.open && originalCanvas===studio.canvas &&
+                return index===id && !big.open && (L.flat?flatCanvas:originalCanvas)===studio.canvas &&
                     studio.canvas.isConnected && pos===frames.length-1 &&
                     !!$('code').querySelector('.lit') && all('#graphic canvas').length===1 &&
                     !dropped && !studio.renderer?.getContext()?.isContextLost()

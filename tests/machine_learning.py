@@ -1,4 +1,4 @@
-"""Check the numerical notebook, navigation, and 3D control wiring in the built book."""
+"""Check the numerical notebook, navigation, and 2D and 3D control wiring in the built book."""
 import os
 from playwright.sync_api import sync_playwright
 
@@ -19,7 +19,8 @@ with sync_playwright() as playwright:
     page.wait_for_function('index === 48')
     page.click('#menu')
     page.select_option('.groupSelect','9')
-    assert 'Học tăng cường sâu' in page.locator('.lessons h4').last.inner_text()
+    assert 'Học tăng cường sâu' in page.locator('.lessons h4').nth(9).inner_text()
+    assert 'Đánh giá văn bản sinh' in page.locator('.lessons h4').last.inner_text()
     page.click('#close')
     page.goto(url + '#lesson-180')
     page.wait_for_function('index === 178')
@@ -29,7 +30,8 @@ with sync_playwright() as playwright:
     page.select_option('.groupSelect', '10')
     assert 'đa tác tử' in page.locator('.lessons h4').nth(10).inner_text()
     page.select_option('.groupSelect', '11')
-    assert 'bằng chứng' in page.locator('.lessons h4').last.inner_text()
+    assert 'bằng chứng' in page.locator('.lessons h4').nth(11).inner_text()
+    assert 'cú pháp và thực thể' in page.locator('.lessons h4').last.inner_text()
     page.fill('.search','AI')
     assert page.locator('.lessons button').count() == page.evaluate('courses[4].length')
     page.fill('.search','MCTS')
@@ -55,7 +57,7 @@ with sync_playwright() as playwright:
           const trace=all('.trace').length===frames.length
           all('.trace').at(-1).click()
           const end=pos===frames.length-1
-          const drag=studio.objects.some(o=>o.userData.drop)
+          const drag=studio.objects.some(o=>L.flat?o.draggable:o.userData.drop)
           const field=$('params').querySelector('input[type=range],select')
           let compare=true
           if(field){
@@ -77,5 +79,5 @@ with sync_playwright() as playwright:
     page.click('.readingbar button:nth-child(2)')
     assert page.evaluate('panel.scrollWidth<=panel.clientWidth+1')
     assert not errors, errors
-    print(len(ids), 'lessons checked across seven subjects')
+    print(len(ids), 'lessons checked across ten subjects')
     browser.close()

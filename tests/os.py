@@ -15,7 +15,7 @@ with sync_playwright() as pw:
     assert page.locator('.routeItem').count()==7
     page.locator('.routeItem').first.click()
     assert page.url.endswith('#bai-403')
-    assert ev('index===403 && courses[1].length===87 && osGroups.length===21')
+    assert ev('index===403 && courses[1].length===97 && osGroups.length===24')
     assert ev('!!lessons[403].sim && !lessons[411].sim && !lessons[355].sim')
     page.click('#lesson .term:text-is("nhân")')
     assert page.locator('.lexicon dt').all_text_contents()==['nhân']
@@ -35,7 +35,7 @@ with sync_playwright() as pw:
     page.click('.continueNet')
     assert '7 / 7' in page.locator('.routeCount').inner_text()
     page.click('.fullCourse')
-    assert page.locator('.lessons h4').count()==21
+    assert page.locator('.lessons h4').count()==24
     page.fill('.search','HRRN')
     page.locator('.lessons button').first.click()
     page.wait_for_function('index===415')
@@ -93,5 +93,5 @@ with sync_playwright() as pw:
         assert result is True,(i,result)
     assert ev('!lessons[56].sim && !lessons[342].sim')
     assert not errors,errors
-    print('87 OS lessons, 7-step path, glossary, 4 comparison tables and 87 trials passed.')
+    print('97 OS lessons, 7-step path, glossary, 4 comparison tables and 97 trials passed.')
     browser.close()

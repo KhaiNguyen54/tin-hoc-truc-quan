@@ -22,12 +22,12 @@ def follow_paths(browser, width, height):
     if portable:
         page.context.set_offline(True)
     ev, click = page.evaluate, page.click
-    assert ev("all('.roadSubject').length===7 && !prefs.last")
+    assert ev("all('.roadSubject').length===courses.length && !prefs.last")
     click(".roadResume")
     assert ev("location.hash===guides[0].hash && all('.routeItem').length===7")
     click(".openCourseMap")
     routes = ev("courseRoutes.map((_,i)=>courseHash(i))")
-    assert len(set(routes)) == 7
+    assert len(set(routes)) == ev('courses.length')
     for at, route in enumerate(routes):
         click(".allPaths")
         page.locator(".roadSubject").nth(at).click()
@@ -79,7 +79,7 @@ def follow_paths(browser, width, height):
         page.context.set_offline(False)
     page.reload()
     page.wait_for_selector(".roadHero")
-    assert ev("prefs.passed.length===7 && prefs.recent.every(id=>id>0)")
+    assert ev("prefs.passed.length===courses.length && prefs.recent.every(id=>id>0)")
     click(".allPaths")
     click(".roadResume")
     page.wait_for_function("!panel.open&&index===prefs.last")
@@ -117,7 +117,7 @@ def follow_paths(browser, width, height):
       return true
     }""")
     assert not errors, errors
-    print("Seven paths, 28 milestones, quick selection and saved progress", width, flush=True)
+    print(len(routes), "paths,", 4 * len(routes), "milestones, quick selection and saved progress", width, flush=True)
     page.close()
 
 

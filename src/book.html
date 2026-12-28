@@ -12,10 +12,11 @@
 <div class="shell">
 <header>
 <div class="bookLinks"><button id="menu" class="paperBtn" data-i="book">Mục lục</button>
-<a class="paperBtn labLink" href="#phong-ai" aria-label="Phòng AI · Thí nghiệm thuật toán" title="Phòng thí nghiệm AI"><span data-i="flask"></span>Phòng AI</a></div>
+<a class="paperBtn labLink" href="#phong-ai" aria-label="Phòng AI · Thí nghiệm thuật toán" title="Phòng thí nghiệm AI"><span data-i="flask"></span>Phòng AI</a>
+<button class="paperBtn" id="topics" data-i="topics" title="Sáu chuyên đề và phòng thực hành" aria-haspopup="dialog"><span>Chuyên đề</span></button></div>
 <div class="brand"><i></i>Tin học trực quan<i></i></div>
 <div class="tools">
-<button id="paths" class="paperBtn" data-i="route" title="Lộ trình học 7 môn">Lộ trình</button>
+<button id="paths" class="paperBtn" data-i="route" title="Lộ trình học và chuyên đề">Lộ trình</button>
 <button data-i="muted" id="sound" title="Bật âm thanh"></button><button id="expand" data-i="expand" title="Toàn màn hình"></button><button data-i="settings" id="prefs" title="Tùy chỉnh"></button>
 </div></header>
 <main>
@@ -24,6 +25,7 @@
 <div class="spread">
 <section class="leaf left" id="lesson">
 <div class="eyebrow" id="chapter"></div>
+<button id="backToStudy" hidden type="button"></button>
 <h1 id="name">Tin học trực quan</h1>
 <div id="intro">Đang mở sách… <noscript>Hãy bật JavaScript để đọc sách và chạy mô phỏng.</noscript></div>
 <div class="lineHead"><h2>Ý tưởng</h2><button id="jump" data-i="cube">Mô phỏng</button><button id="more">Đọc sâu hơn <span data-i="right"></span></button></div>
@@ -81,6 +83,12 @@
 <div id="tip" role="status"></div>
 <dialog id="panel" aria-labelledby="panelTitle"><div class="dialogHeader"><h2 id="panelTitle"></h2><button id="close" data-i="close" title="Đóng"></button></div><div id="content"></div></dialog>
 <dialog id="big" aria-label="Mô phỏng phóng to"></dialog>
+<dialog id="workroom" aria-labelledby="roomTitle">
+<div class="roomHead"><span id="roomSymbol" aria-hidden="true"></span>
+<div><a id="roomTrack"></a><h2 id="roomTitle"></h2></div>
+<button id="exitRoom" title="Đóng phòng thực hành" data-i="close" autofocus></button></div>
+<div id="roomBody"></div>
+</dialog>
 <script>/*three*/</script>
 <script>
 'use strict';

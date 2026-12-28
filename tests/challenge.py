@@ -1,4 +1,4 @@
-"""Run every 3D link and reader checkpoint. Set WIDTH=480 HEIGHT=320
+"""Run every 2D/3D exercise link and reader checkpoint. Set WIDTH=480 HEIGHT=320
 EXPANDED=1 to check the full-screen phone layout with large text as well.
 """
 import os
@@ -15,13 +15,16 @@ expanded = os.getenv("EXPANDED") == "1"
 subset = [int(i) for i in os.getenv("LESSONS", "").split(",") if i]
 
 exercise = """async ({ids,expanded})=>{
-  const expected = prefs.passed.join(), canvas = studio.canvas
+  const expected = prefs.passed.join(), surfaces = new Map()
   let links=0, tallest=0, tallestId
   for(const id of ids){
     const check=(ok,msg)=>{if(!ok)throw Error(id+' · '+msg)}
     const click=sel=>document.querySelector(sel).click()
     await go(id,false)
     check(index===id && $('reviewWalk').hidden && !panel.open,'load')
+    const canvas = studio.canvas, type = !!L.flat
+    if(surfaces.has(type))check(surfaces.get(type)===canvas,'reused canvas')
+    surfaces.set(type,canvas)
     const task=L.review, answer=task.answer, saved=JSON.stringify(values), original=pos
     const steps=task.solution
     const inView=el=>{

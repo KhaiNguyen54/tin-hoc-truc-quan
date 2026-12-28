@@ -23,7 +23,7 @@ with sync_playwright() as pw:
         ev = page.evaluate
         assert ev("!!studio.renderer") == gpu
         assert ev("prefs.marks") == [21] and ev("prefs.passed") == []
-        assert ev("prefs.recent") == [None, None, None, None, 217, 68, None]
+        assert ev("prefs.recent") == [None, None, None, None, 217, 68, None, None, None, None]
         assert ev("prefs.last") == 217
         assert not ev("prefs.voice")
         assert ev("""()=>{

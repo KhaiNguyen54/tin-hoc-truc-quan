@@ -1,4 +1,7 @@
-"""Round-trip the actual exported file between isolated WebKit and Chromium profiles."""
+"""Round-trip real backups between isolated WebKit and Chromium profiles.
+
+Set BASE_BOOK_URL to a second build of 8739ea0 for a full 576-ID import.
+"""
 import json
 import os
 from playwright.sync_api import sync_playwright
@@ -7,14 +10,14 @@ url = os.getenv('BOOK_URL', 'http://127.0.0.1:3000/')
 errors = []
 
 
-def device(browser, phone, lesson):
+def device(browser, phone, lesson, source=url):
     context = browser.new_context(is_mobile=phone, has_touch=phone, reduced_motion='reduce',
                                   viewport=dict(width=360, height=740) if phone else
                                   dict(width=1366, height=768))
     page = context.new_page()
     page.set_default_timeout(20000)
     page.on('pageerror', lambda e: errors.append(str(e)))
-    page.goto(url + '#bai-' + str(lesson))
+    page.goto(source + '#bai-' + str(lesson))
     page.wait_for_function('id=>!!studio&&index===id', arg=lesson)
     page.click('#mark')
     page.evaluate("studio.tools.jump(2);$('choices').children[L.quiz[2]].click();panel.close()")
@@ -32,6 +35,7 @@ def download(page):
 
 
 def merge(page, payload, added):
+    incoming = json.loads(payload)
     previous = page.evaluate('progressFile()')
 
     def choose():
@@ -48,7 +52,8 @@ def merge(page, payload, added):
     saved = page.evaluate('progressFile()')
     assert saved['last'] == previous['last']
     for key in ['marks', 'passed']:
-        assert set(saved[key]) == set(previous[key]) | {added}
+        assert set(saved[key]) == set(previous[key]) | set(incoming[key])
+        assert len(saved[key]) == len(set(saved[key]))
     choose()
     page.wait_for_function("$('progressNotice').textContent.includes('đều đã có')")
     assert page.is_hidden('#combineProgress') and page.evaluate('progressFile()') == saved
@@ -93,6 +98,34 @@ with sync_playwright() as pw:
     target.click('#combineProgress')
     assert set(target.evaluate('prefs.passed')) == {17, 567, 571}
     assert target.input_value('#progressText') == ''
+    math = device(webkit, True, 577)
+    sql = device(chrome, False, 729)
+    security = device(webkit, True, 768)
+    merge(sql, download(math), 577)
+    merge(security, download(sql), 729)
+    merge(sql, download(security), 768)
+    for p in (sql, security):
+        p.reload()
+        p.wait_for_function('!!studio && prefs.passed.length===3 && prefs.marks.length===3')
+        assert set(p.evaluate('prefs.passed')) == {577, 729, 768}
+    print('WebKit ↔ Chromium, all three new chapters and repeated merges OK')
+    base_url = os.getenv('BASE_BOOK_URL')
+    if base_url:
+        legacy = device(chrome, False, 576, base_url)
+        assert legacy.evaluate('total===576 && prefs.last===576')
+        # Generate synthetic, complete progress through the old exporter.
+        legacy.evaluate('prefs.marks=order.slice();prefs.passed=order.slice();save()')
+        backup = download(legacy)
+        security.click('#prefs')
+        security.click('.progressTools>summary')
+        merge(security, backup, 576)
+        security.click('#openLastLesson')
+        security.wait_for_function('index===576 && L===lessons[576] && !panel.open')
+        security.reload()
+        security.wait_for_function('!!studio && index===576')
+        for key in ['passed', 'marks']:
+            assert set(security.evaluate('prefs.' + key)) == set(range(1, 578)) | {729, 768}
+        print('Baseline 576-ID backup → expanded book, repeat, open last and reload OK')
     assert not errors, errors
     print('WebKit phone ↔ Chromium desktop, two imports each, clipboard fallback and validation OK')
     chrome.close()

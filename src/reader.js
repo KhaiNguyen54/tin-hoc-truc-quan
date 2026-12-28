@@ -4,6 +4,9 @@ const spokenSymbols={'≈':'xấp xỉ','≠':'khác','≤':'nhỏ hơn hoặc b
   '×':'nhân','÷':'chia','−':'trừ','±':'cộng trừ','+∞':'dương vô cùng','−∞':'âm vô cùng',
   '∞':'vô cùng','%':'phần trăm','→':'sang','α':'an pha','ρ':'rô','Σ':'tổng','β':'bê ta',
   'λ':'lam đa','θ':'thê ta','ε':'ép xi lon','π':'pi','μ':'miu','σ':'xích ma','δ':'đen ta',
+  'Δ':'đen ta','η':'ê ta','∇':'na bla','∂':'đạo hàm riêng','∅':'tập rỗng','∈':'thuộc',
+  '∩':'giao','∪':'hợp','⊆':'là tập con của','⇒':'suy ra','⇔':'khi và chỉ khi','≡':'tương đương',
+  '∧':'và','∨':'hoặc','¬':'phủ định','∀':'với mọi','∃':'tồn tại',
   '⌈':'làm tròn lên của','⌉':',','⌊':'làm tròn xuống của','⌋':',',
   '√':'căn bậc hai','=':'bằng','+':'cộng','<':'nhỏ hơn','>':'lớn hơn'}
 function spokenMath(text){
@@ -21,7 +24,7 @@ function spokenMath(text){
    !sign&&n==='²'?' bình phương ':!sign&&n==='³'?' lập phương ':
    ' mũ '+(sign?'âm ':'')+digits(n,'⁰¹²³⁴⁵⁶⁷⁸⁹')+' ')
   .replace(/(^|[\s(=×÷])[-−](?=\d)/g,'$1âm ')
-  .replace(/[+−]∞|[≈≠≤≥×÷−±∞%→αρΣβλθεπμσδ⌈⌉⌊⌋√]| [=+<>] /gu,
+  .replace(/[+−]∞|[≈≠≤≥×÷−±∞%→αρΣβλθεπμσδΔη∇∂∅∈∩∪⊆⇒⇔≡∧∨¬∀∃⌈⌉⌊⌋√]| [=+<>] /gu,
     key=>' '+spokenSymbols[key.trim()]+' ')
   .replace(/(\d)[.,](\d+)/g,(_,n,tail)=>n+' phẩy '+tail.split('').join(' '))
   .replace(/(\d) *\/ *(?=\d)/g,'$1 trên ')
@@ -76,7 +79,7 @@ function sceneChoices(container,viewer,lastStep,activate){
 }
 function openSceneReader(){
  if(!L||labOpened||!commit())return
- dialog('Đọc mô hình',`<section class="sceneReader">
+ dialog(L.flat?'Đọc hình 2D':'Đọc mô hình',`<section class="sceneReader">
   <h3>`+esc(L.title)+`</h3>
   <div class="stepControl">
    <button id="readerPrev">Lùi</button>
@@ -91,8 +94,8 @@ function openSceneReader(){
    <div id="readerError" role="alert"></div>
   </details>
   <section class="objectReader">
-   <h4>Vật thể trên mô hình</h4>
-   <p>Chọn một nút để thao tác như khi chạm vào vật thể. Dùng Đổi dữ liệu để nhập giá trị thay cho thao tác kéo.</p>
+   <h4>${L.flat?'Dữ liệu trên hình':'Vật thể trên mô hình'}</h4>
+   <p>${L.flat?'Chọn một tham số để tăng một nấc, hoặc chọn bước cần xem.':'Chọn một nút để thao tác như khi chạm vào vật thể.'} Dùng Đổi dữ liệu để nhập giá trị thay cho thao tác kéo.</p>
    <div class="objectChoices"></div><p class="objectNotes"></p>
   </section>
   <button id="readerChallenge">Thử sức với bài này</button>

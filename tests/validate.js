@@ -1,4 +1,6 @@
 const fs=require('fs')
+require('./filters.cjs')
+require('../scripts/catalog.cjs').write(true)
 // Check each hosted lesson module in isolation, as on a fresh deep link.
 // The offline book below then runs all calculation and geometry fixtures.
 const vm=require('node:vm')
@@ -43,6 +45,10 @@ assert.equal(spokenMath('k = ⌈7,65⌉ = 8'),'k bằng làm tròn lên của 7 
 assert.equal(spokenMath('1011₂'),'1 0 1 1 hệ hai')
 assert.equal(spokenMath('2⁻¹⁴⁹'),'2 mũ âm 149')
 assert.equal(spokenMath('1 − α = 0,85'),'1 trừ an pha bằng 0 phẩy 8 5')
+assert.equal(spokenMath('A ∩ B = ∅'),'A giao B bằng tập rỗng')
+assert.equal(spokenMath('P ∧ ¬Q ⇒ R'),'P và phủ định Q suy ra R')
+assert.equal(spokenMath('η = 0,25'),'ê ta bằng 0 phẩy 2 5')
+require('./expansion.cjs')({assert,lessons,order,courses,courseRoutes,guides,focusTerms,notebook,tracks,trackOf,parseTrack,lessonHash,trackHash,roomHash,readingsFor})
 const ml=courses[5]
 assert.equal(new Set(order).size,total,'Repeated lesson')
 assert.deepEqual(ml,mlGroups.flatMap(group=>group[1]),'Missing lesson in build')
@@ -97,7 +103,7 @@ for(const [at,ids] of courses.entries()){
 }
 for(const id of order){
  const l=lessons[id],note=notebook(id)
- assert.equal(typeof models[id],'function','3D model '+id)
+ assert.equal(typeof models[id],'function','Model '+id)
  assert.ok(note.paragraphs.length>=2&&note.formula&&note.steps.length===3,'Study content '+id)
  const [key,value,reason,caption]=trialFor(id),p=l.params.find(a=>a.name===key)
  assert.ok(p&&reason&&p.value!==value,'Experiment '+id)
@@ -462,6 +468,19 @@ const aiIds=new Set(courses[4])
 for(const id of aiIds)assert.ok(lessons[id].formula||aiExamples[id]?.[0],'AI formula '+id)
 let frames,actionCount=0
 function checkGeometry(id,p,k,frame){
+ if(lessons[id].flat){
+  let seen=false
+  models[id]({diagram(g,params,step){
+   assert.equal(g,frame.state.visual)
+   assert.equal(params,p)
+   assert.equal(step,k)
+   assert.ok(diagramText(g).length>0,'Described diagram '+id)
+   assert.ok(!/undefined|NaN|Infinity/.test(JSON.stringify(g)),'Invalid visual '+id)
+   seen=true
+  }},p,k,frame)
+  assert.ok(seen,'Missing diagram '+id)
+  return
+ }
  const buttons=[]
  let action,edited
  let shapes=0,draggable=false,clickable=false

@@ -9,6 +9,10 @@ function cycleParameter(d,p,key,keep=true){
  const param=d.params.find(a=>a.name===key)
  return ()=>d.set(key,p[key]>=param.max?param.min:p[key]+(param.step||1),keep)
 }
+// Text controls remain available if a browser cannot allocate a 2D canvas.
+function drawingContext(surface,options){
+ try{return surface.getContext('2d',options)}catch{return null}
+}
 function makeStudio(){
  // One renderer and one set of GPU caches serve the book and the optional AI lab.
  let host=null,bookView
@@ -158,9 +162,6 @@ function makeStudio(){
  const start=vec(...a),delta=vec(...b).sub(start),len=delta.length(),mid=start.addScaledVector(delta,.5)
  const o=cyl(mid.x,mid.y,mid.z,r,Math.max(.001,len),c,parent);o.quaternion.setFromUnitVectors(vec(0,1,0),delta.normalize());return o
  }
- function drawingContext(surface){
-  try{return surface.getContext('2d')}catch{return null}
- }
  const measure=document.createElement('canvas')
  measure.width=measure.height=1
  const metrics=drawingContext(measure),font='bold 66px Arial,sans-serif'
@@ -250,7 +251,7 @@ function makeStudio(){
  else window.addEventListener('resize',()=>resize(false))
  function watchSoftware(surface){
   surface.addEventListener('contextlost',()=>{
-   if(surface!==(fallback||canvas))return
+   if(surface!==(fallback||canvas)||!surface.isConnected)return
    halt();settle();unavailable(surface)
   })
   surface.addEventListener('contextrestored',()=>{
@@ -262,7 +263,9 @@ function makeStudio(){
  canvas.addEventListener('webglcontextlost',event=>{
  event.preventDefault()
  if(contextLost)return
- contextLost=true;losses++;halt();settle()
+ contextLost=true;losses++
+ if(canvas.isConnected)halt()
+ settle()
  // Preserve controls on the original canvas while WebGL is unavailable.
  fallback=document.createElement('canvas')
  watchSoftware(fallback)
@@ -277,7 +280,13 @@ function makeStudio(){
  if(fallback){fallback.remove();fallback.width=fallback.height=1}
  fallback=null;canvas.style.opacity='';canvas.parentElement?.querySelector('.noDrawing')?.remove()
  contextLost=false;prev.clear();pixels=rgba=depth=null
- requestAnimationFrame(()=>{if(host||L){if(!!chooseLight()!==lightMode)quality();else build()}})
+ // A late restore can arrive while the learner is using the 2D canvas.
+ // Never attach this renderer to another lesson from a stale event.
+ requestAnimationFrame(()=>{
+  if(!canvas.isConnected||!host&&L?.flat)return
+  if(!!chooseLight()!==lightMode)quality()
+  else build()
+ })
  })
  }
  // A camera-only movement does not invalidate the directional-light shadow map.
@@ -532,7 +541,7 @@ function makeStudio(){
   for(const {g,goal} of track)g.position.copy(goal)
   invalidateShadows()
  }
- function suspend(){halt();settle()}
+ function suspend(){if(canvas.isConnected){halt();settle()}}
  const resume=()=>{if(!document.hidden&&canvas.isConnected)resize()}
  document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume())
  window.addEventListener('pagehide',suspend)
@@ -667,5 +676,24 @@ function makeStudio(){
   const surface=fallback||canvas
   return {lightMode,losses,webgl:!!renderer&&!fallback,width:surface.width,height:surface.height,mag}
  }
- return {build,mount,reset,nudge,quality,status,copyFrame,viewState,restoreView,zoom:v=>zoom(mag*v),objects,canvas,camera,paint,resize,renderer,scene,tools,describe}
+ function release(){
+  settle()
+  last=-1;home=bookView=null
+  prev.clear();objects.length=0;root.clear();tags.length=0;targets.clear();tracked.clear()
+  track=[];usedSprites.clear();trimSprites(true)
+  // Keep the WebGL context but release the previous lesson's backing stores.
+  for(const {mesh} of batches.values()){scene.remove(mesh);mesh.dispose()}
+  batches.clear()
+  for(const cache of [geoms,materials]){
+   cache.forEach(item=>item.dispose())
+   cache.clear()
+  }
+  renderer?.renderLists.dispose()
+  pixels=rgba=depth=null
+  canvas.remove();fallback?.remove()
+  if(renderer&&!contextLost)renderer.setSize(1,1,false)
+  else canvas.width=canvas.height=1
+  if(fallback)fallback.width=fallback.height=1
+ }
+ return {build,mount,release,reset,nudge,quality,status,copyFrame,viewState,restoreView,zoom:v=>zoom(mag*v),objects,canvas,camera,paint,resize,renderer,scene,tools,describe}
 }

@@ -126,7 +126,9 @@ function showRoadmap(at=-1,link=true){
   const entry='<button class="roadResume">'+icon(last?'play':'bulb')+'<span><small>'+(last?'Mở lại bài gần nhất':'Lần đầu học tin học?')+'</small>'+
    '<strong>'+(last?esc(lessons[last].title):'Bắt đầu với 7 bài về máy tính')+'</strong></span>'+icon('right')+'</button>'
   dialog('Lộ trình học','<p class="roadIntro">Mỗi môn có 4 chặng và 7 bài nhập môn. Thanh tiến độ đếm các bài bạn đã trả lời đúng câu dự đoán trên trình duyệt này.</p>'+
+   '<button class="trackJump">'+icon('topics')+'<span><strong>6 chuyên đề và phòng thực hành</strong><small>Toán, ảnh, ngôn ngữ, SQL, Cloud và an toàn thông tin</small></span>'+icon('right')+'</button>'+
    '<div class="roadSubjects">'+courseRoutes.map(item).join('')+entry+'</div>','roadmap')
+  content.querySelector('.trackJump').onclick=()=>showTracks()
   content.querySelector('.roadResume').onclick=()=>{if(!last)return studyPath(0);quickCourse=-1;panel.close();go(last)}
   all('.roadSubject',content).forEach((b,i)=>b.onclick=()=>showRoadmap(i))
   return
@@ -145,7 +147,7 @@ function showRoadmap(at=-1,link=true){
    '<section><p>'+goal+'</p>'+part.map(([name,list])=>unit(name,list)).join('')+
    '<div class="milestone"><strong>Tự kiểm tra cuối chặng</strong><p>'+question+'</p><details><summary>Đối chiếu lời giải</summary><p>'+answer+'</p></details></div></section></details>'
  }
- dialog(subjects[at],'<div class="roadTools"><button class="allPaths">'+icon('left')+' Cả 7 môn</button><button class="quickPath">Nhập môn 7 bài '+icon('right')+'</button></div>'+
+ dialog(subjects[at],'<div class="roadTools"><button class="allPaths">'+icon('left')+' Cả '+subjects.length+' chương</button><button class="quickPath">Nhập môn 7 bài '+icon('right')+'</button></div>'+
   '<div class="roadHero"><strong>'+focus+'</strong><div>'+meter(ids)+'<small>Đã trả lời đúng '+done(ids)+' / '+ids.length+'</small></div>'+
    '<button data-go="'+target+'">'+icon('play')+'<span>'+(next===undefined?'Ôn lại':done(ids)||last?'Học tiếp':'Bắt đầu')+' · '+esc(lessons[target].title)+'</span></button></div>'+
   (needs.length?'<details class="roadPrep"><summary>Có thể ôn trước</summary>'+needs.map(id=>lessonBtn(id)).join('')+'</details>':'')+

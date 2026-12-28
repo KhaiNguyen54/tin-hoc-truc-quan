@@ -1,12 +1,55 @@
 # Tin học trực quan
 
-[Mở sách 3D](https://khainguyen54.github.io/tin-hoc-truc-quan/) · [Lộ trình 7 môn](https://khainguyen54.github.io/tin-hoc-truc-quan/#lo-trinh) · [Danh sách bài và đề](Muc-luc.md) · [Phòng AI](https://khainguyen54.github.io/tin-hoc-truc-quan/#phong-ai)
+**768 bài · 10 chương · 6 chuyên đề thực hành**. Mỗi bài có mô phỏng từng bước, ví dụ tính tay, câu hỏi dự đoán và bài **Thử sức**.
 
-1. Chọn **Lộ trình** rồi bắt đầu với **Nhập môn 7 bài** hoặc đi theo 4 chặng của một môn. Bấm ruy băng đỏ để đánh dấu bài.
-2. Mở **Lý thuyết & tính tay** để đọc công thức bằng lời và tra từ gạch chân. Chọn **Ghi chỗ chưa hiểu** để lưu câu hỏi. Tải ghi chú riêng trong **Tùy chỉnh → Ghi chú đã lưu**.
-3. Bấm **Từng bước** hoặc **Chạy**. Kéo nền để xoay, chụm hai ngón để thu phóng. Nút bốn mũi tên giúp xoay và dịch bằng một tay. Nếu máy bị giật, chọn **Tùy chỉnh → Đồ họa 3D → Nhẹ**.
-4. Dùng **Đọc mô hình** để đổi dữ liệu và chọn vật thể bằng chữ. [Thử sức với sắp xếp nổi bọt](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-17), chọn đáp án rồi xem từng bước trên 3D hoặc **Đọc lời giải theo từng mốc**. Bấm **Trở về** để khôi phục dữ liệu cũ.
-5. Để đổi máy, vào **Tùy chỉnh → Sao lưu và nhập tiến độ**. Tải tệp hoặc sao chép văn bản, xem trước trên máy mới rồi chọn **Gộp tiến độ**.
-6. Ở [bài hợp ngữ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-468), chọn **Sửa lệnh và xem thanh ghi** rồi **Nạp vào mô hình**. Trong **Phòng AI**, thử `Pancake Sort [6, 2, 8, 3, 5]`, kiểm tra bản nháp rồi **Dựng mô phỏng**.
+[Mục lục theo chương](Muc-luc.md) · [Bản đã phát hành trên GitHub Pages](https://khainguyen54.github.io/tin-hoc-truc-quan/) · [Kiểm thử và việc còn lại](VIEC-CAN-TIEP-TUC.md)
 
-Miễn phí, không cần khóa API. Mẫu và mã Python chạy ngay. **Qwen2.5 Coder 1.5B** trong **AI trên máy** là tùy chọn, cần tải khoảng 1,13 GB lần đầu và có thể trả lời sai. Ưu tiên WebGPU nếu có.
+> GitHub Pages phục vụ bản đã phát hành từ `main`. Để học đúng phiên bản của nhánh này, dùng `Mo-phong.html` hoặc dựng sách theo hướng dẫn bên dưới.
+
+## Bắt đầu học
+
+1. Vào **Lộ trình** để xem bốn chặng của mỗi chương. Người mới có thể chọn **Nhập môn 7 bài**. Mở **Chuyên đề** nếu muốn học một chủ đề xuyên chương.
+2. Chọn **Lý thuyết & tính tay** để đọc công thức bằng lời, tra thuật ngữ và xem ví dụ. Khi theo liên kết kiến thức nền, bấm **Trở lại** để tiếp tục với dữ liệu đang thử. Tùy chọn **Nhớ bước và góc nhìn khi tải lại tab** chỉ cần bật nếu muốn khôi phục sau khi tải lại.
+3. Dự đoán kết quả rồi bấm **Từng bước**. Trên hình 2D, kéo nút vàng hoặc chọn hình rồi dùng phím mũi tên. Với 3D, kéo nền để xoay, chụm hai ngón để thu phóng hoặc dùng cụm nút bốn mũi tên. Máy yếu có thể chọn **Tùy chỉnh → Đồ họa 3D → Nhẹ**.
+4. Chọn **Đọc hình** hoặc **Đọc mô hình** để thao tác bằng chữ. Trong **Thử sức**, trả lời rồi bấm từng mốc lời giải. **Trở về** khôi phục dữ liệu và bước trước khi xem lời giải.
+5. Bấm ruy băng đỏ để đánh dấu bài. Khi đổi máy, vào **Tùy chỉnh → Sao lưu và nhập tiến độ**, chuyển tệp JSON hoặc văn bản, xem trước rồi **Gộp tiến độ**. Tệp chứa dấu trang, bài đã dự đoán đúng và mã bài gần nhất. Tải ghi chú riêng tại **Ghi chú đã lưu**.
+
+## Sáu phòng thực hành
+
+Thêm phần bắt đầu bằng `#` vào sau địa chỉ sách. Ví dụ `Mo-phong.html#phong-anh` mở thẳng Xưởng ảnh. Vào `#chuyen-de` để xem cả sáu tuyến.
+
+| Phòng | Đường dẫn | Thử làm |
+|---|---|---|
+| Bảng Toán | `#phong-toan` | Chọn một trong 6 thí nghiệm. Xoay véc-tơ 90° rồi thử ma trận làm mất một chiều. |
+| Xưởng ảnh | `#phong-anh` | Mở ảnh mẫu hoặc ảnh trên máy, chọn vùng, thử 25 chế độ và kéo vạch so sánh. |
+| Phòng NLP | `#phong-nlp` | Sửa từ điển tiếng Việt rồi so thứ hạng TF–IDF. Chấm hai câu bằng BLEU-2, ROUGE-L và WER. |
+| Phòng SQL | `#phong-sql` | Chỉnh 15 ví dụ trên bảng sinh viên, môn học và đăng ký. Thử JOIN, truy vấn đệ quy hoặc ROLLBACK rồi đặt lại bảng. |
+| Cụm ba máy | `#phong-cloud` | Ngắt kết nối, đổi số phản hồi cần cho đọc và ghi, làm mất phản hồi sau khi lưu rồi thử lại. Bầu trưởng Raft ở `#chuyen-de-cloud/bai-691`. |
+| Phòng chữ ký số | `#phong-an-toan` | Ký câu mẫu, sửa một chữ rồi xác minh. Kiểm tra riêng căn cứ tin cậy khóa công khai. |
+
+Liên kết `#bai-17` và `#thu-suc-17` mở bài sắp xếp nổi bọt và đề tương ứng. Mã bài cố định dù số trang thay đổi. Đường dẫn như `#chuyen-de-nlp/bai-673` giữ thứ tự trước và sau của chuyên đề. Các tuyến dùng chung dấu trang và kết quả với sách.
+
+## Dựng sách
+
+Cần Python 3 và Node.js. Chạy từ thư mục gốc của kho mã.
+
+```sh
+python3 build.py
+python3 -m http.server 3000 --bind 127.0.0.1 --directory public
+```
+
+- Mở [bản web cục bộ](http://127.0.0.1:3000/) hoặc lưu tệp `Mo-phong.html` để học ngoại tuyến. Bản web tải nhóm bài, Three.js và các phòng khi cần. Bản HTML nhúng các tài nguyên cốt lõi, kể cả SQLite.
+- Muốn tra bài khi không có mạng, chạy thêm `node scripts/offline-catalog.cjs`. Đặt `Muc-luc.html` cạnh `Mo-phong.html` rồi mở mục lục bằng trình duyệt. Có thể tìm bằng tên không dấu hoặc mã như `#bai-673` và `#thu-suc-673`.
+- Miễn phí, không cần khóa API. Ảnh, câu nhập, truy vấn và khóa thử được xử lý trong trình duyệt. Dùng dữ liệu mẫu. Phòng SQL dùng một kết nối SQLite trong bộ nhớ qua [sql.js](src/vendor/README.md). Các tình huống giao dịch đồng thời và MVCC có mô phỏng riêng. Web Crypto cần môi trường an toàn như HTTPS hoặc localhost.
+- **Phòng AI** ở `#phong-ai` có mẫu chạy sẵn. Thử `Pancake Sort [6, 2, 8, 3, 5]`, kiểm tra bản nháp rồi chọn **Dựng mô phỏng**. **Qwen2.5 Coder 1.5B** là tùy chọn, ưu tiên WebGPU và cần tải khoảng 1,13 GB lần đầu. Hãy kiểm tra câu trả lời của mô hình.
+
+## Kiểm tra khi sửa sách
+
+```sh
+python3 build.py
+node tests/validate.js
+node tests/lab.cjs
+node tests/lab-runtime.cjs
+```
+
+Khi đổi tên bài, nhóm hoặc thứ tự, dựng lại sách rồi chạy `node scripts/catalog.cjs` để cập nhật [Mục lục](Muc-luc.md). Lệnh `node scripts/catalog.cjs --check` kiểm tra độ khớp và cũng được gọi trong `tests/validate.js`. Xem [hướng dẫn kiểm thử](KIEM-THU.md) để chạy trên trình duyệt.

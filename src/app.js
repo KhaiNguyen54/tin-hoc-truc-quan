@@ -1,5 +1,11 @@
 const $=id=>document.getElementById(id), all=(selector,root=document)=>[...root.querySelectorAll(selector)]
 const icons={
+ topics:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17.5 14v7M14 17.5h7',
+ text:'M4 4h16v12H9l-5 4V4zM8 8h8M8 12h5',
+ photo:'M3 4h18v16H3zM3 17l5-5 4 4 3-4 6 6M16 8a1.4 1.4 0 1 1-2.8 0A1.4 1.4 0 1 1 16 8',
+ math:'M3 5h7M6.5 1.5v7M15 5h7M4 14l6 6M10 14l-6 6M15 15h7M15 19h7',
+ data:'M4 5a8 3 0 1 0 16 0a8 3 0 1 0-16 0v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0',
+ shield:'M12 2l8 3v6q0 6-8 11-8-5-8-11V5ZM8 11l3 3 5-5',
  move:'M12 2v20M8.5 5.5 12 2l3.5 3.5M8.5 18.5 12 22l3.5-3.5M2 12h20M5.5 8.5 2 12l3.5 3.5M18.5 8.5 22 12l-3.5 3.5',
  route:'M6 8a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z M18 21a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z M9 5.5h8a3.25 3.25 0 1 1 0 6.5H7a3.25 3.25 0 1 0 0 6.5h8',
  flask:'M9 3h6M10 3v6l-6 9a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-9V3M7 14h10M10 17h.1M14 18h.1',
@@ -27,11 +33,11 @@ const icons={
  check:'M4 12l5 5L20 6'
 }
 function icon(id){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[id]+'" '+(['play','pause'].includes(id)?'style="fill:currentColor"':'')+'/></svg>'}
-const subjects=['Kiến trúc máy tính và hợp ngữ','Hệ điều hành','Mạng máy tính','Thiết kế thuật toán','Trí tuệ nhân tạo','Máy học','Học sâu']
-const courses=[archGroups.flatMap(g=>g[1]),osGroups.flatMap(g=>g[1]),netGroups.flatMap(g=>g[1]),algoGroups.flatMap(g=>g[1]),aiGroups.flatMap(g=>g[1]),mlGroups.flatMap(g=>g[1]),dlGroups.flatMap(g=>g[1])].map(ids=>ids.filter(i=>lessons[i]))
+const subjects=['Kiến trúc máy tính và hợp ngữ','Hệ điều hành','Mạng máy tính','Thiết kế thuật toán','Trí tuệ nhân tạo','Máy học','Học sâu',...extraChapters.map(c=>c.name)]
+const courses=Object.values(groupsByChapter).map(groups=>groups.flatMap(g=>g[1]).filter(i=>lessons[i]))
 const order=courses.flat(),number=i=>order.indexOf(i)+1,total=order.length
 let studio
-const symbol=['cpu','pc','net','bars','bot','chart','deep','mark'],color=['#396b9b','#618d69','#c77d2c','#15726e','#815b97','#c55b44','#3e81a3','#a0493a']
+const symbol=['cpu','pc','net','bars','bot','chart','deep',...extraChapters.map(c=>c.symbol),'mark'],color=['#396b9b','#618d69','#c77d2c','#15726e','#815b97','#c55b44','#3e81a3',...extraChapters.map(c=>c.color),'#a0493a']
 const pad=n=>String(n).padStart(2,'0'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const storeKey='tinhoc3d.v1'
 let canStore=true,savedText=readPreferences()
@@ -74,6 +80,10 @@ $('close').onclick=()=>panel.close()
 for(const d of [panel,big])d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})
 function updateQuality(){
  $('quality').value=prefs.quality
+ if(L?.flat&&!labOpened){
+  update('qualityHint','Bài này dùng hình 2D. Tùy chọn sẽ áp dụng khi chuyển sang cảnh 3D.')
+  return
+ }
  const s=studio?.status()
  update('qualityHint',s?('Đang dùng '+(s.lightMode?'chế độ nhẹ':'chế độ chi tiết')+' · '+(s.webgl?'WebGL':'CPU')+'. '+
   (s.losses?'Đã mất kết nối đồ họa '+s.losses+' lần. ':'')+
@@ -103,17 +113,20 @@ function toc(at=chapter){
  const buttons=content.firstChild,body=content.lastChild
  buttons.innerHTML=[...subjects,'Đã đánh dấu'].map((s,c)=>'<button class="tocBtn" aria-current="'+(at===c)+'"><i style="background:'+color[c]+'">'+icon(symbol[c])+'</i>'+s+'</button>').join('')
  all('button',buttons).forEach((b,n)=>b.onclick=()=>toc(n))
- const ids=at===7?order.filter(id=>prefs.marks.includes(id)):courses[at]
- body.innerHTML='<h3>'+(at===7?'Bài đã lưu':'Chương '+pad(at+1)+' · '+ids.length+' bài')+'</h3>'+ids.map((j,i)=>(lessons[j].family&&lessons[j].family!==lessons[ids[i-1]]?.family?'<h4>'+esc(lessons[j].family)+'</h4>':'')+'<button class="tocBtn" aria-current="'+(j===index)+'"><span>'+pad(number(j))+'</span>'+esc(lessons[j].title)+(prefs.passed.includes(j)?'<i style="color:#156956" title="Đã trả lời đúng">✓</i>':'')+'<small>'+pad(number(j)*2-1)+'–'+pad(number(j)*2)+'</small></button>').join('')+(ids.length?'':'<p>Nhấn dải ruy băng đỏ trên trang sách để lưu bài ở đây.</p>')
+ const ids=at===subjects.length?order.filter(id=>prefs.marks.includes(id)):courses[at]
+ body.innerHTML='<h3>'+(at===subjects.length?'Bài đã lưu':'Chương '+pad(at+1)+' · '+ids.length+' bài')+'</h3>'+ids.map((j,i)=>(lessons[j].family&&lessons[j].family!==lessons[ids[i-1]]?.family?'<h4>'+esc(lessons[j].family)+'</h4>':'')+'<button class="tocBtn" aria-current="'+(j===index)+'"><span>'+pad(number(j))+'</span>'+esc(lessons[j].title)+(prefs.passed.includes(j)?'<i style="color:#156956" title="Đã trả lời đúng">✓</i>':'')+'<small>'+pad(number(j)*2-1)+'–'+pad(number(j)*2)+'</small></button>').join('')+(ids.length?'':'<p>Nhấn dải ruy băng đỏ trên trang sách để lưu bài ở đây.</p>')
  if(ids.includes(index)&&at===chapter)body.scrollTop=Math.max(0,body.querySelector('[aria-current=true]').offsetTop-80)
  const search=document.createElement('input')
- search.type='search';search.placeholder='Tìm bài trong 7 môn…';search.className='search';search.setAttribute('aria-label',search.placeholder);buttons.prepend(search)
+ search.type='search';search.placeholder='Tìm bài trong '+subjects.length+' chương…';search.className='search';search.setAttribute('aria-label',search.placeholder);buttons.prepend(search)
  if(guides[at]){
   const start=document.createElement('button')
   start.className='routeShortcut'
   start.textContent='Lộ trình từ cơ bản đến nâng cao'
   start.onclick=()=>showRoadmap(at);buttons.append(start)
  }
+ const moreTracks=document.createElement('button')
+ moreTracks.textContent='Chuyên đề & thực hành';moreTracks.className='topicShortcut'
+ moreTracks.onclick=()=>showTracks();buttons.append(moreTracks)
  if(groupsByChapter[at]){
  const sel=document.createElement('select');sel.className='groupSelect';sel.setAttribute('aria-label','Chuyển nhóm bài học')
  sel.innerHTML='<option value="">Đến nhóm bài học…</option>'+groupsByChapter[at].map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')
@@ -137,14 +150,15 @@ function toc(at=chapter){
  }
  all('button',body).forEach((b,n)=>b.onclick=()=>{panel.close();go(ids[n])})
 }
-$('menu').onclick=$('progress').onclick=()=>toc()
+$('menu').onclick=()=>toc()
+$('topics').onclick=()=>showTracks()
 $('paths').onclick=()=>showRoadmap()
 function rememberLesson(){
  if(!L||prefs.last===index&&prefs.recent[chapter]===index)return
  prefs.recent[chapter]=prefs.last=index;save()
 }
 function isStudyLink(hash){
- return hash==='#lo-trinh'||courseRoutes.some((_,i)=>courseHash(i)===hash||guides[i].hash===hash)
+ return hash==='#lo-trinh'||hash==='#chuyen-de'||tracks.some(t=>trackHash(t)===hash)||courseRoutes.some((_,i)=>courseHash(i)===hash||guides[i].hash===hash)
 }
 function studyLink(hash){
  if(location.hash===hash)return
@@ -152,14 +166,14 @@ function studyLink(hash){
 }
 function leaveMap(){
  if(L&&isStudyLink(location.hash)){
-  try{history.replaceState(null,'','#bai-'+index)}catch{}
+  try{history.replaceState(routeState(),'',lessonHash(index,activeTrack))}catch{}
  }
 }
 panel.addEventListener('close',()=>{
  if(panel.open)return
  leaveMap()
  if(location.hash==='#thu-suc-'+index){
-  try{history.replaceState(null,'','#bai-'+index)}catch{}
+  try{history.replaceState(routeState(),'',lessonHash(index,activeTrack))}catch{}
  }
  // Object handlers can retain the old frame and its meshes after navigation.
  if(panel.classList.contains('sceneDialog'))content.replaceChildren()
@@ -219,7 +233,7 @@ function renderLesson(){
  reviewReturn=null
  if(!$('viewPad').hidden)viewPad(false)
  update('viewStatus','')
- L=lessons[index];chapter=courses.findIndex(c=>c.includes(index))
+ L=lessons[index];useStudio(L.flat);chapter=courses.findIndex(c=>c.includes(index))
  $('more').firstChild.textContent=groupsByChapter[chapter]?'Lý thuyết & tính tay ':'Đọc sâu hơn '
  updateMark()
  all('#tabs button').forEach((b,i)=>b.setAttribute('aria-current',i===chapter))
@@ -233,6 +247,7 @@ function renderLesson(){
  $('intro').innerHTML=text(L.intro);$('steps').innerHTML=L.steps.map(s=>'<li>'+text(s)+'</li>').join('')
  all('#lesson .term').forEach(b=>b.onclick=()=>termDialog(b.textContent))
  $('editRV').hidden=!L.edit
+ $('lab').classList.toggle('spatialLesson',index>576&&!L.flat)
  const [q,choices,correct,why]=L.quiz
  update('question',q)
  $('choices').className=choices.some(z=>z.length>28)?'stacked':''
@@ -248,18 +263,18 @@ function renderLesson(){
  observe.textContent='Kiểm tra trên mô hình'
  observe.onclick=()=>{panel.close();$('jump').click()}
  $('try').after(observe)
- if(ok&&guides[chapter])afterQuiz()
+ if(ok&&activeTrack)trackQuiz()
+ else if(ok&&guides[chapter])afterQuiz()
  addQuestion(content)
  })
  update('num1',pad(number(index)*2-1));update('num2',pad(number(index)*2))
  update('smallChapter','Bài '+pad(number(index))+'  ·  '+L.title)
  update('figure','Hình '+(chapter+1)+'.'+(courses[chapter].indexOf(index)+1)+'  ·  '+L.title)
- $('progress').innerHTML='<b>Bài '+pad(number(index))+' / '+total+'</b><i><u style="width:'+number(index)/total*100+'%"></u></i>'+icon('book')
- label($('progress'),'Bài '+pad(number(index))+' / '+total+' · Mở mục lục')
- $('prev').disabled=index===order[0];$('forward').disabled=index===order.at(-1)
+ updateJourney()
  const snapshot=resumeData;resumeData=null
  const resumed=restoreResume(snapshot)
- if(!resumed)defaults()
+ const stored=studyStates.get(lessonHash(index,activeTrack))
+ if(!resumed&&!restoreResume(stored,true))defaults()
  return resumed
 }
 function defaults(){values=Object.fromEntries(L.params.map(p=>[p.name,p.value]));inputs();calc()}
@@ -317,7 +332,6 @@ function calc(where=0,prepared){stopPlayback();frames=prepared||L.sim({...values
  draw()}
 function draw(){
  const frame=frames[pos]
- if(!studio)studio=makeStudio()
  const explanation=reviewReturn||!$('reviewWalk').hidden?syncReviewWalk():''
  studio.build()
  $('stats').innerHTML=frame.stats.map(str=>'<span>'+esc(str).replace(/([0-9]+([,.][0-9]+)?(\/[0-9]+)?)$/,'<b>$1</b>')+'</span>').join('')
@@ -382,6 +396,11 @@ $('cam').onkeydown=steerKeys
 $('readScene').onclick=()=>{$('readScene').focus({preventScroll:true});openSceneReader()}
 $('help3').onclick=()=>{
  stopPlayback()
+ if(L.flat){
+  dialog('Cách dùng hình 2D','<p>Kéo nút vàng hoặc dùng phím trái và phải trên hình để đổi dữ liệu. Dùng các ô bên dưới để điều chỉnh từng tham số.</p><p>Bấm <b>Từng bước</b> để theo dõi phép tính. Chọn <b>Đọc hình</b> hoặc nhấn Enter khi đang ở hình để nghe dữ liệu và chuyển bước bằng bàn phím.</p><button class="primary">Đọc hình</button>')
+  content.lastChild.onclick=openSceneReader
+  return
+ }
  const h=$('modelHint').textContent
  dialog('Điều khiển mô hình','<p><b>'+esc(h)+'</b></p><p>Chọn nút bốn mũi tên để xoay bằng từng lần chạm. Bật <b>Dịch</b> để di chuyển khung nhìn. Đóng dãy mũi tên để dùng lại nút +, − và hình khối đặt lại góc nhìn.</p><p>'+(prefs.scrollScene?'Bạn đang dùng thao tác vuốt để cuộn trang. Tắt tùy chọn này trong Tùy chỉnh để kéo vật thể.':'Kéo vùng trống để xoay. Chụm hoặc tách hai ngón tại vị trí muốn thu phóng. Chạm hoặc kéo vật thể để thử dữ liệu khác.')+'</p><p>Dùng Tab chọn mô hình. Các phím mũi tên xoay, Shift cùng mũi tên dịch, + và − thu phóng, 0 đặt lại, Enter mở phần đọc.</p><p>Câu hỏi dự đoán dùng ví dụ gốc. Nhấn Dữ liệu mẫu để khôi phục.</p>')
  content.insertAdjacentHTML('beforeend','<button class="primary">Đọc mô hình và chọn vật thể</button>')
@@ -455,18 +474,27 @@ const legacyNumbers=[
  121,122,123,89,90,124,31,32,163,33,164,34,165,166,167,168,45,169,170,44,171,172,173,35,
  133,134,135,136,137,138,139,140,141,142,143,144,145,46,146,147,148,47,149,150,151,152,174,175,
  176,179,180,48,153,154,155,156,157,158,159,160,161,162,177,178,
+ // Last positional fallbacks before the curriculum expanded.
+ 168,45,169,170,44,171,172,173,35,133,134,135,136,137,138,139,140,141,142,576,143,144,145,46,146,147,575,570,148,47,149,150,572,151,152,571,174,175,573,176,179,180,48,153,154,155,156,157,158,159,160,161,162,177,178,574
 ]
 function route(){
  const slug=location.hash.slice(1),n=Number(slug.match(/^lesson-(\d+)$/)?.[1])
- return n?legacyNumbers[n-1]??order[n-1]:Number(slug.match(/^(?:bai|thu-suc)-(\d+)$/)?.[1])
+ if(slug.startsWith('chuyen-de-'))return parseTrack(location.hash)?.id||NaN
+ return n?legacyNumbers[n-1]:Number(slug.match(/^(?:bai|thu-suc)-(\d+)$/)?.[1])
 }
 // Share in-flight requests and ignore stale completions after navigation.
 const fetching=new Map()
+const threeURL=/*three-url*/null
+function loadSpace(){
+ if(globalThis.THREE&&typeof makeStudio==='function')return
+ return loadAsset(threeURL,()=>globalThis.THREE&&typeof makeStudio==='function')
+}
 // The modules replace catalog entries. Keep the original URL and family for
 // retrying an interrupted load and only touch lessons from that one module.
 const assetsByLesson=lessons.map(l=>({pack:l?.pack,family:l?.family}))
 const resumeKey=storeKey+'.resume'
 let resumeData=takeResume()
+takeStudyState()
 window.addEventListener('pagehide',saveResume)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveResume()})
 const packMembers=new Map()
@@ -511,25 +539,29 @@ function loadLesson(n){
  })
 }
 let mobileTurn,request=0
-async function go(n,hash=true){
- if(!lessons[n])return
+async function go(n,hash=true,track=null,back=[]){
+ if(!lessons[n]||track&&!track.ids.includes(n))return
  const ticket=++request
  if(!L){
   document.querySelector('.shell').inert=true
   update('name',lessons[n].title)
   update('intro','Đang tải mô phỏng…')
  }
- if(!lessonReady(n)){
+ if(!lessonReady(n)||(!lessons[n].flat&&!globalThis.THREE)){
   stopPlayback()
   const wait=setTimeout(()=>{if(ticket===request)toast('Đang tải '+lessons[n].title+'…')},450)
-  try{await loadLesson(n)}catch{
+  try{await Promise.all([loadLesson(n),lessons[n].flat?null:loadSpace()])}catch{
    if(ticket===request){
-    dialog('Chưa tải được bài','<p>Kiểm tra kết nối để tiếp tục học '+esc(lessons[n].title)+'. Nếu sách vừa cập nhật, hãy tải lại trang.</p><button class="primary">Thử lại</button> <button class="reloadPage">Tải lại trang</button>')
-    content.querySelector('.primary').onclick=()=>{panel.close();if(hash)go(n);else openRoute()}
+    dialog(!lessons[n].flat&&!globalThis.THREE?'Chưa tải được thư viện 3D':'Chưa tải được bài','<p>Kiểm tra kết nối để tiếp tục học '+esc(lessons[n].title)+'. Nếu sách vừa cập nhật, hãy tải lại trang.</p><button class="primary">Thử lại</button> <button class="reloadPage">Tải lại trang</button>')
+    content.querySelector('.primary').onclick=()=>{
+     if(!L&&!lessons[n].flat&&!globalThis.THREE){location.reload();return}
+     panel.close()
+     if(hash)go(n,true,track,back);else openRoute()
+    }
     content.querySelector('.reloadPage').onclick=()=>{
      // The cached catalog can point to a retired module after a Pages deploy.
      // Reload the requested lesson, preserving a course route on first load.
-     if(hash)try{history.replaceState(null,'','#bai-'+n)}catch{}
+     if(hash)try{history.replaceState({bookBack:back},'',lessonHash(n,track))}catch{}
      location.reload()
     }
     if(!L){
@@ -545,15 +577,25 @@ async function go(n,hash=true){
   if($('tip').textContent.startsWith('Đang tải'))update('tip','')
  }
  if(!L){document.querySelector('.shell').inert=false;update('tip','')}
+ const previousTrack=activeTrack
+ if(L&&index!==n&&(activeTrack||studyBack.length||back.length))keepStudyState()
+ activeTrack=track;studyBack=back
+ if(activeTrack)quickCourse=-1
  if(L&&index===n){
-  if(hash){leaveMap();rememberLesson()}
+  updateJourney()
+  if(hash){
+   const link=lessonHash(index,activeTrack)
+   if(location.hash!==link)try{history.replaceState(routeState(),'',link)}catch{}
+   rememberLesson()
+  }
   return
  }
  stopPlayback();document.querySelector('.turn')?.remove();mobileTurn?.cancel()
  if(big.open)big.close()
  restoreLab()
  const animate=!!L&&!reduced(),flip=animate&&!small.matches
- const rev=number(n)<number(index)
+ const rev=activeTrack&&previousTrack===activeTrack?
+  activeTrack.ids.indexOf(n)<activeTrack.ids.indexOf(index):number(n)<number(index)
  const clone=el=>{
  const copy=el.cloneNode(true);copy.inert=true
  for(const el of [copy,...all('[id]',copy)]){el.dataset.copy=el.id;el.removeAttribute('id')}
@@ -566,7 +608,7 @@ async function go(n,hash=true){
  const resumed=renderLesson()
  if(chapter!==quickCourse||!guides[chapter].path.some(([id])=>id===index))quickCourse=-1
  if(hash||route()===index)rememberLesson()
- if(hash){try{history.pushState(null,'','#bai-'+index)}catch{}}
+ if(hash){try{history.pushState(routeState(),'',lessonHash(index,activeTrack))}catch{}}
  if(flip){
  let turn=document.createElement('div');turn.className='turn';turn.setAttribute('aria-hidden','true')
  const sheet=document.createElement('div');sheet.className='sheet'+(rev?' reverse':'')
@@ -577,7 +619,7 @@ async function go(n,hash=true){
  if(!resumed)window.scrollTo(0,0)
  ping(328)
 }
-$('prev').onclick=()=>go(order[number(index)-2]);$('forward').onclick=()=>go(order[number(index)])
+$('prev').onclick=()=>turnLesson(-1);$('forward').onclick=()=>turnLesson(1)
 // The lab is downloaded only when requested. The standalone book embeds it here.
 let aiLab,labLoading,labQuery='',labOpened=false
 const labURL=/*lab-url*/null
@@ -587,16 +629,9 @@ function loadLab(){
  if(!labLoading)labLoading=loadAsset(labURL,()=>!!aiLab).finally(()=>{labLoading=null})
  return labLoading
 }
+document.addEventListener('click',followRoomLink)
 async function openRoute(){
- if(!globalThis.THREE){
-  document.querySelector('.shell').inert=true
-  const retry=()=>location.reload()
-  dialog('Chưa tải được thư viện 3D','<p>Kiểm tra kết nối rồi tải lại trang để mở sách.</p><button class="primary">Tải lại trang</button>')
-  content.querySelector('.primary').onclick=retry
-  $('tip').innerHTML='<button id="retryPage">Tải lại trang</button>'
-  $('retryPage').onclick=retry
-  return
- }
+ leaveRoom()
  if(panel.open)panel.close()
  if(big.open)big.close()
  restoreLab()
@@ -606,11 +641,11 @@ async function openRoute(){
   stopPlayback();document.querySelector('.turn')?.remove();mobileTurn?.cancel()
   const wait=setTimeout(()=>{if(ticket===request)toast('Đang mở Phòng AI…')},450)
   try{
-   await loadLab()
+   await Promise.all([loadSpace(),loadLab()])
    if(ticket!==request)return
-   if(!studio)studio=makeStudio()
+   useStudio(false)
    labOpened=true
-   aiLab.enter(labRoute[1],labQuery,studio,L?index:17)
+   aiLab.enter(labRoute[1],labQuery,studio,L?index:17,L?lessonHash(index,activeTrack):null)
    labQuery=''
   }catch(err){
    if(ticket!==request)return
@@ -624,30 +659,48 @@ async function openRoute(){
  }
  if(labOpened){
   labOpened=false;aiLab.leave()
-  if(L)draw()
+  if(L){
+   useStudio(L.flat);draw()
+   if(location.hash===lessonHash(index,activeTrack)){
+    try{history.replaceState(routeState(),'',location.hash)}catch{}
+   }
+  }
  }
  const hash=location.hash,at=courseRoutes.findIndex((_,i)=>courseHash(i)===hash)
+ const room=tracks.find(t=>roomHash(t)===hash)
+ if(room){
+  const from=history.state?.fromRoom
+  return enterRoom(room,typeof from==='string'&&(isStudyLink(from)||L&&from===lessonHash(index,activeTrack))?from:null)
+ }
+ const tagged=parseTrack(hash)
+ if(tagged?.id)return go(tagged.id,false,tagged.track,readBack())
+ if(hash==='#chuyen-de'||tagged){
+  const dest=L?index:tagged?.track.ids[0]||577
+  await go(dest,false,activeTrack,studyBack)
+  if(L&&location.hash===hash)tagged?showTrack(tagged.track,false):showTracks(false)
+  return
+ }
  if(hash==='#lo-trinh'||at>=0){
   const dest=L?index:at<0?17:prefs.recent[at]||courses[at][0]
-  await go(dest,false)
+  await go(dest,false,activeTrack,studyBack)
   if(L&&hash===location.hash)showRoadmap(at,false)
   return
  }
  const guide=Object.values(guides).find(g=>g.hash===hash),n=route()
- await go(guide?guide.path[0][0]:lessons[n]?n:17,false)
+ await go(guide?guide.path[0][0]:lessons[n]?n:17,false,null,readBack())
  if(guide&&index===guide.path[0][0]&&L&&location.hash===guide.hash)studyPath()
  if(L&&index===n&&hash==='#thu-suc-'+n&&location.hash===hash)openReview()
 }
 window.onhashchange=openRoute
 document.addEventListener('keydown',e=>{
- if(labOpened||!L||panel.open||e.defaultPrevented||e.target.closest('input,select,[data-set]')||e.ctrlKey||e.metaKey||e.altKey)return
+ if(visit||labOpened||!L||panel.open||e.defaultPrevented||e.target.closest('input,select,[data-set]')||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('play').click()}
  if(big.open)return
- if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(order[number(index)+(e.key==='ArrowLeft'?-2:0)])}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turnLesson(e.key==='ArrowLeft'?-1:1)}
 })
 let start
 document.querySelector('main').addEventListener('touchstart',e=>{start=e.touches.length===1&&!e.target.closest('input,select,button,#graphic')?e.touches[0]:null},{passive:true})
 document.querySelector('main').addEventListener('touchcancel',()=>{start=null},{passive:true})
-document.querySelector('main').addEventListener('touchend',e=>{if(start){let last=e.changedTouches[0],dx=last.clientX-start.clientX;if(Math.abs(dx)>90&&Math.abs(last.clientY-start.clientY)<48)go(order[number(index)+(dx<0?0:-2)]);start=null}},{passive:true})
+document.querySelector('main').addEventListener('touchend',e=>{if(start){let last=e.changedTouches[0],dx=last.clientX-start.clientX;if(Math.abs(dx)>90&&Math.abs(last.clientY-start.clientY)<48)turnLesson(dx<0?1:-1);start=null}},{passive:true})
 setPrefs()
 openRoute()

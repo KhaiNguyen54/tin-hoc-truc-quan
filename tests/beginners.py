@@ -1,4 +1,4 @@
-"""Walk all 49 introductory stops, then take the bubble-sort exercise."""
+"""Walk all introductory stops, then take the bubble-sort exercise."""
 import os
 from playwright.sync_api import sync_playwright
 
@@ -46,7 +46,7 @@ def follow(page):
         assert '7 / 7' in page.inner_text('.routeCount')
         assert not errors, errors
         print(c + 1, route, 'intro, simulation, notes and quiz OK', flush=True)
-        if c != 6:
+        if c + 1 < len(ids):
             tap('#close')
     tap('.finishIntro')
     wait("index===17 && panel.open && !!content.querySelector('.reviewAnswers')")
@@ -57,24 +57,24 @@ def follow(page):
         page.locator('#reviewWalk .reviewPart').nth(i).tap()
         assert ev('i=>pos===L.review.solution[i][0]', i)
     tap('.walkRestore')
-    assert ev("prefs.passed.length===49 && $('reviewWalk').hidden")
+    assert ev("prefs.passed.length===7*courses.length && $('reviewWalk').hidden")
     page.reload()
     wait("!!studio && index===17")
     tap("#prefs")
     tap(".noteLibrary summary")
-    assert ev('Object.keys(readNotes()).length===7')
-    wait("all('.noteLibrary section').length===7")
+    assert ev('Object.keys(readNotes()).length===courses.length')
+    wait("all('.noteLibrary section').length===courses.length")
     assert not page.locator('.noteLibrary section b').count()
     assert ev("!JSON.stringify(progressFile()).includes('Thuật ngữ')")
     with page.expect_download() as download:
         tap(".noteLibrary .primary")
     raw = download.value.path().read_text()
-    assert raw.count('Bước 1') == 7 and raw.count('Thuật ngữ — ') == 7
+    assert raw.count('Bước 1') == len(ids) and raw.count('Thuật ngữ — ') == len(ids)
     page.once("dialog", lambda d: d.accept())
     page.locator('.noteLibrary section button').nth(1).tap()
-    assert ev("Object.keys(readNotes()).length===6")
+    assert ev("Object.keys(readNotes()).length===courses.length-1")
     tap("#close")
-    print("49 lessons, bubble-sort exercise, separate plain-text notes and deletion OK", flush=True)
+    print(7*len(ids), "lessons, bubble-sort exercise, separate plain-text notes and deletion OK", flush=True)
     for lesson, data, expected in [(554, {'easy': 80}, '82 − 72 = 10'),
                                    (567, {'alpha': .05}, 'ít nhất 19 mẫu'),
                                    (572, {'factor': 4, 'mask': 1}, '20/6')]:

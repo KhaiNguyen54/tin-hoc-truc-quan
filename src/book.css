@@ -336,6 +336,7 @@ dialog{overscroll-behavior:contain}
 @media(max-width:940px){.groupSelect{grid-column:1/-1}}
 #counter{display:inline-flex;color:var(--teal);border-bottom:1px dotted currentColor;line-height:1.55}
 #panel.reading article{overflow-wrap:anywhere}
+#panel.reading article button{max-width:100%;white-space:normal}
 .mathBlock{font:600 1.04em/1.68 var(--serif);color:#194f51;background:#e1ece0;white-space:pre-line;border-left:4px solid var(--teal);padding:13px 17px;margin-bottom:14px;border-radius:3px 9px 9px 3px}
 .reading .readNext{margin-bottom:12px;color:var(--rust)}
 .worked{counter-reset:math;list-style:none;padding:0;line-height:1.75}

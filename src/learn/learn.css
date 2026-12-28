@@ -1,0 +1,98 @@
+/* Ten chapter tabs share the original book edge. */
+@media(min-width:941px){
+ #tabs{gap:.55cqw;top:5.5%}
+ #tabs button{height:4.45cqw}
+ .toc #content .subjects{overflow-y:auto;overscroll-behavior:contain}
+ .toc #content .subjects button{padding-block:6px}
+}
+@media(max-width:940px){
+ #tabs{gap:.8cqw}
+ #tabs button{width:9.2cqw;font-size:3.85cqw;padding-inline:0}
+ #content .subjects{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #content .subjects .search{grid-column:1/-1}
+}
+#lab.flat #cam>button:not(#readScene){display:none}
+#lab.flat #graphic{background:#fffdf694;border-radius:10px;border:1px solid #c7b891;width:100%;overflow:hidden}
+#lab.flat #graphic canvas{cursor:default;touch-action:pan-y;filter:none}
+#lab.flat #params select{max-width:100%;text-overflow:ellipsis}
+#lab.flat .heading .eyebrow{white-space:nowrap}
+#lab.flat #stats span{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:941px){
+ #lab.flat #graphic{width:94%;margin-right:6%}
+ #lab.flat #cam{top:1%;right:-1.25cqw}
+ #big #lab.flat #cam{right:0}
+}
+@media(max-width:940px){
+ #lab.flat #cam{justify-content:center}
+}
+@media(max-width:480px){
+ #lab.flat #params label{flex-wrap:wrap}
+ #lab.flat #params select{max-width:55vw}
+}
+
+/* Specialty paths share the paper dialog, navigation and lesson storage. */
+#topics{background:linear-gradient(#fff6e1,#f7dcb3)}
+#backToStudy[hidden]{display:none}
+#backToStudy{color:var(--teal);white-space:normal;text-align:left;line-height:1.4;font-size:.92em;margin:.5em 0 0}
+#panel.topicHub{width:865px}
+.topicGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.topicCard{display:flex;flex-direction:column;border:1px solid #d0c0a1;background:#fffcf3b8;border-radius:14px;padding:14px 16px}
+.topicOpen{display:flex;align-items:flex-start;gap:12px;width:100%;justify-content:space-between;color:var(--ink)}
+.topicOpen strong{font:700 1.18em/1.3 var(--serif)}
+.topicOpen>span{flex:1;min-width:0}
+.topicOpen>i{flex:none;display:grid;place-items:center;width:38px;height:38px;color:#fff;background:var(--tone);border-radius:10px}
+.topicOpen>small,.topicOpen small{color:var(--tone);font-weight:600;display:block;margin-top:4px}
+.topicOpen>.ico{color:var(--tone);align-self:center}
+#content .topicCard p{margin:9px 0 14px;line-height:1.55;font-size:.94em;flex:1}
+.roomLink,.trackJump{display:flex;align-items:center;gap:.5em;text-decoration:none;background:#e7f0e6;border:1px solid #adc7b1;border-radius:9px;color:#15534d;min-height:44px;text-align:left;white-space:normal;font-weight:600;font-size:.94em;padding:8px 12px}
+.topicCard .roomLink,.roomActions .roomLink,.trackJump{justify-content:flex-start}
+.roomLink>:last-child,.trackJump>:last-child{margin-left:auto;flex:none}
+.roomLink:hover,.trackJump:hover{background:#d6e9dc}
+.roomLink:focus-visible,.trackJump:focus-visible{outline:3px solid #1580a1;outline-offset:2px}
+.roomActions,.referenceButtons{display:flex;gap:.6em;flex-wrap:wrap;margin:.8em 0}
+.roomActions>*{flex:1 1 200px}
+.roadmap .topicGroup{border-top:1px solid #cec3a7}
+.topicGroup summary{display:flex;align-items:center;gap:.65em;min-height:52px;padding:8px;color:#155651}
+.topicGroup summary::before{content:'+'}
+.topicGroup[open] summary::before{content:'−'}
+.topicGroup summary::-webkit-details-marker{display:none}
+.topicGroup summary small{margin-left:auto;white-space:nowrap}
+.topicGroup .roadLesson{padding:7px 12px;gap:13px}
+.topicGroup .roadLesson b{font:600 .9em var(--sans);color:#774420}
+.topicGroup .roadLesson span{flex:1}
+.topicGroup .roadLesson[aria-current=true]{color:#124d48}
+.roadmap .trackJump{width:100%;margin:0 0 1em}
+.roadmap .trackJump strong{font-weight:700}
+.roadmap .trackJump small{display:block}
+#content .subjects .topicShortcut{color:#165853;grid-column:1/-1;background:#f4e7c9}
+@media(min-width:941px){
+ header .bookLinks .paperBtn{padding-inline:1cqw}
+ header .brand i{width:2.4cqw}
+ .spread #lab.spatialLesson #graphic{aspect-ratio:14/7.88}
+ .spread #lab.spatialLesson #params{row-gap:.36cqw}
+}
+@media(max-width:940px){
+ header .brand{display:none}
+ #topics{gap:0}
+ #topics span{display:none}
+ #backToStudy{min-height:40px}
+}
+@media(max-width:680px){
+ .topicGrid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .topicCard{padding:12px}
+ .topicOpen strong{font-size:1.15em}
+ .topicOpen{gap:9px}
+ .topicGroup .roadLesson{padding-inline:5px}
+ .topicMap .roadTools{flex-wrap:wrap}
+}
+
+
+.referenceButtons button{font-size:.93em;min-height:44px;color:#125656;border-radius:9px;border:1px solid #d3bd92;background:#fffbef;white-space:normal;text-align:left;padding:8px 11px;gap:6px}
+.referenceButtons button .ico{flex:none}
+.further{padding-left:1.3em}
+.further li+li{margin-top:.5em}
+.further a{color:#14545c;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+
+#content .lessonTerm{margin:.5em 0 1em;color:#173f41}
+#content .lessonTerm summary{padding:.5em 0;font-weight:600;cursor:pointer;min-height:42px;color:#185954;overflow-wrap:anywhere}
+#content .lessonTerm p{border-inline-start:3px solid #278477;padding-inline-start:.8em;line-height:1.55;margin:.25em 0 .6em}
