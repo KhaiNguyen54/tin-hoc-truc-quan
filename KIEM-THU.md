@@ -60,7 +60,10 @@ do
   BROWSER="$browser" python3 tests/rooms.py || exit 1
 done
 BOOK_URL=http://127.0.0.1:3000/cpu/ python3 tests/rooms.py
+BROWSER=webkit WIDTH=320 HEIGHT=568 CHECK_TIMEOUT=1 python3 tests/rooms.py
 ```
+
+Ở chiều rộng 320 px, `rooms.py` kiểm tra lần lượt các nhãn trong ô chọn với cỡ chữ thường và lớn. Lệnh WebKit cuối mở thẳng các phòng ở kích thước này, chạy cả 15 ví dụ SQL và kiểm tra việc dừng truy vấn quá 4 giây. Có thể đặt thêm `ROOMS=sql` để chạy riêng Phòng SQL.
 
 Để đối chiếu bài cũ, dựng riêng mã nguồn tin cậy tại `8739ea0` và phục vụ thư mục `public/` của nó ở cổng khác. Các lệnh sau giả sử bản nền nằm trong `../baseline` và máy chủ cũ dùng cổng 3001. Không dùng chung thư mục đầu ra giữa hai bản.
 

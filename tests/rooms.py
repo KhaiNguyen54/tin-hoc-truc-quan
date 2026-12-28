@@ -21,6 +21,32 @@ def fits(p):
     assert 0 < info['y'] <= p.viewport_size['height'] + 1, info
 
 
+def menu_widths(p):
+    # WebKit can propagate the selected option's text width beyond its
+    # control. Rotating after the last sample misses the longer labels.
+    issues = p.evaluate("""()=>{
+        const room=$('workroom'),errors=[]
+        const classes=document.body.classList,initial=classes.contains('large')
+        for(const large of [false,true]){
+            classes.toggle('large',large)
+            for(const select of room.querySelectorAll('select')){
+                const before=select.selectedIndex
+                // Only exercise layout, leaving each room's data unchanged.
+                for(let i=0;i<select.options.length;i++){
+                    select.selectedIndex=i
+                    if(room.scrollWidth>room.clientWidth+1){
+                        errors.push([select.id,i+1,large,room.scrollWidth,room.clientWidth])
+                    }
+                }
+                select.selectedIndex=before
+            }
+        }
+        classes.toggle('large',initial)
+        return errors
+    }""")
+    assert not issues, issues
+
+
 def math_room(p):
     p.wait_for_selector('#mathChart')
     switch = lambda n: p.select_option('#experiment', str(n))
@@ -403,6 +429,8 @@ def run(browser, slug):
         page.set_viewport_size(dict(width=w, height=h))
         page.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
         fits(page)
+        if w == 320:
+            menu_widths(page)
     assert not errors, errors
     if offline:
         assert not any(u.startswith(('http:', 'https:')) and u.split('#')[0] != url for u in requests), requests

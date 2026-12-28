@@ -21,6 +21,8 @@
 #roomBody button:not(:disabled):not([aria-pressed=true],.action):hover{color:#16413d;background:#e0f1e5;border-color:#408070}
 #roomBody button:is(.action,[aria-pressed=true]){background:var(--tone);border-color:var(--tone);color:#fff}
 #roomBody :where(textarea,select,input:not([type=radio],[type=checkbox])){width:100%;display:block;font-size:max(16px,1em)}
+/* Let WebKit wrap long option labels instead of widening the whole dialog. */
+#roomBody select{white-space:normal}
 #roomBody :where(input[type=checkbox],input[type=radio]){width:1.25em;height:1.25em;margin:0 .45em 0 0}
 #roomBody :where(input[type=range]){margin:0;cursor:pointer;height:34px}
 #roomBody :where(textarea){resize:vertical}
