@@ -27,7 +27,7 @@ teach(602,'Từ cát tuyến tới đạo hàm',
  'Đạo hàm là giới hạn của hệ số góc cát tuyến. Với hàm bình phương tại a, kết quả là hai lần a.',
  'Cát tuyến nối hai điểm phân biệt. Tiếp tuyến tại điểm đầu biểu thị xấp xỉ tuyến tính tốt nhất ở lân cận điểm đó.|Đạo hàm không yêu cầu đặt h bằng không trong thương. Rút gọn trước, sau đó mới lấy giới hạn.',
  ['Đạo hàm của x² tại 0 bằng bao nhiêu?','0|1|Không xác định','Hệ số góc cát tuyến khi đó bằng h và tiến về 0.'],
- ['Dốc về bên âm',{x:-2,y:.5},'Đạo hàm của x² tại a = −2 là bao nhiêu?','−4|−3,5|4'],
+ ['Đạo hàm tại điểm âm',{x:-2,y:.5},'Đạo hàm của x² tại a = −2 là bao nhiêu?','−4|−3,5|4'],
  ({x:a,y:h})=>{
   const graph=k=>plot([curve(square),...(k?[curve(t=>a*a+(2*a+(k===1?h:0))*(t-a),a-.9,a+.9,2)]:[])],[[a,a*a,'A'],[a+h,(a+h)**2,'B']])
   return [
@@ -100,7 +100,7 @@ teach(606,'Hessian và điểm dừng',
  'Hessian là ma trận đạo hàm riêng bậc hai. Ở đây các đạo hàm chéo đều bằng không nên hai phần tử đường chéo cũng là hai trị riêng.',
  'Với hàm trơn tại điểm dừng, hai trị riêng dương cho cực tiểu nghiêm ngặt, hai trị riêng âm cho cực đại nghiêm ngặt. Hai dấu khác nhau cho điểm yên ngựa.|Nếu có trị riêng không, phép thử bằng Hessian có thể chưa đủ. Với ví dụ bậc hai này, hãy kiểm tra trực tiếp trục phẳng.',
  ['Hessian có một trị riêng âm và một dương tại điểm dừng thì sao?','Yên ngựa|Cực tiểu|Cực đại','Có cả hướng tăng lẫn hướng giảm trong mọi lân cận.'],
- ['Đổi chiều cong',{x:-1,y:2},'Tại gốc, f = −x² + 2y² có loại điểm dừng nào?','Yên ngựa|Cực tiểu|Cực đại'],
+ ['Phân loại điểm dừng',{x:-1,y:2},'Tại gốc, f = −x² + 2y² có loại điểm dừng nào?','Yên ngựa|Cực tiểu|Cực đại'],
  ({x,y})=>{
   const shape=x*y<0?'Yên ngựa':!x||!y?'Có trục phẳng':x>0?'Cực tiểu':'Cực đại'
   const g=plot([curve(t=>x*t*t),curve(t=>y*t*t)],[[0,0,'O']])

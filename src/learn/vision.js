@@ -25,7 +25,7 @@ teach(637,'Canny và nối biên yếu',
  'Giữ điểm có độ lớn từ ngưỡng cao trở lên. Điểm yếu phải có một đường qua các ứng viên tới điểm mạnh.',
  'Sau khi làm trơn và tính gradient, Canny làm mảnh biên bằng cách so theo hướng gradient. Ở đây xét ba ô cột giữa, giả sử cả ba gradient nằm ngang, hai bên mỗi ô có độ lớn 5.|Dùng tám láng giềng để truy vết. Nếu xóa một điểm yếu nối hai đoạn thì đoạn không còn đường đến biên mạnh sẽ mất. Giữ cả những điểm bằng ngưỡng trong mô hình này.',
  ['Điểm yếu đứng riêng không có đường tới biên mạnh sẽ ra sao?','Bị loại|Luôn giữ|Đổi thành mạnh','Hai ngưỡng phân biệt điểm mồi với những điểm cần chứng cứ liên thông.'],
- ['Mất cầu nối Canny',20,'Ba cực đại thẳng cột có độ lớn 90, 20, 35. Hai ngưỡng bằng 30 và 70. Có mấy điểm được giữ?','1|2|3'],
+ ['Lần theo ba điểm biên',20,'Ba cực đại liên tiếp trên một cột có độ lớn 90, 20, 35. Canny dùng hai ngưỡng 30 và 70. Nếu không còn điểm biên nào khác, có mấy điểm được giữ?','1|2|3'],
  ({x,y})=>{
   const a=[90,x,35],codes=a.map(v=>v>=y?2:v>=30?1:0),kept=codes.map(v=>v===2)
   for(let j=0;j<2;j++)for(const i of range(3))if(codes[i]&&(kept[i-1]||kept[i+1]))kept[i]=true
@@ -88,7 +88,7 @@ teach(640,'Giãn miền và lấp khe',
  'Một ô thuộc kết quả khi có ít nhất một ô sáng trong vùng lân cận. Hai phía cùng tiến vào khe.',
  'Phép giãn làm dày tiền cảnh, có thể nối các phần bị đứt. Ví dụ chỉ xét số ô tối nằm giữa hai điểm ban đầu, phần giãn ra ngoài khung bị cắt.|Với phần tử cấu trúc đối xứng, giãn tương ứng lấy cực đại trong cửa sổ. Giãn rộng cũng có thể gộp nhầm hai vật cạnh nhau.',
  ['Khe 3 ô, r = 1. Khe còn mấy ô?','1|0|2','Mỗi đầu phủ một ô, còn một ô ở giữa.'],
- ['Chạm nhau sau khi giãn',{x:4,y:2},'Hai điểm sáng cách nhau 4 ô tối. Giãn hai phía bán kính 2. Còn mấy ô tối ở giữa?','0|2|4'],
+ ['Đo khoảng trống sau giãn',{x:4,y:2},'Hai điểm sáng cách nhau 4 ô tối. Giãn hai phía bán kính 2. Còn mấy ô tối ở giữa?','0|2|4'],
  ({x,y})=>{
   const a=[1,...Array(x).fill(0),1],d=morph(a,Math.max,y),gap=d.length-sum(d)
   return [
@@ -106,7 +106,7 @@ teach(641,'Mở và đóng ảnh nhị phân',
  'Đọc từ trong ngoặc ra ngoài. Mở bắt đầu bằng co, đóng bắt đầu bằng giãn.',
  'Ở đây vật dài năm ô có một lỗ ở vị trí thứ tư. Một đốm đơn cách vật ba ô tối. Cửa sổ đối xứng dài ba, bên ngoài khung bằng 0.|Mở có thể xóa đốm nhỏ và những đoạn quá mảnh. Đóng có thể lấp khe hẹp. Hai phép không phải nghịch đảo của nhau vì chi tiết đã mất không được lưu.',
  ['Phép nào thường dùng để xóa một đốm sáng rời?','Mở|Đóng|Chỉ giãn','Co xóa đốm trước khi giãn lại phần còn sống.'],
- ['Một lỗ và một đốm',1,'Dãy 01110100010 qua phép đóng với cửa sổ 3 ô, ngoài ảnh bằng 0. Kết quả có mấy ô sáng?','6|3|5'],
+ ['Phép đóng trên một hàng',1,'Dãy 01110100010 qua phép đóng với cửa sổ 3 ô, ngoài ảnh bằng 0. Kết quả có mấy ô sáng?','6|3|5'],
  ({x})=>{
   const a=[0,1,1,1,0,1,0,0,0,1,0],b=morph(a,x?Math.max:Math.min),c=morph(b,x?Math.min:Math.max)
   return [
@@ -124,7 +124,7 @@ teach(642,'Gán nhãn miền liên thông',
  'Hai ô kề cạnh có tổng độ lệch bằng một. Khi tính cả đường chéo, lấy độ lệch lớn nhất bằng một.',
  'Một thành phần liên thông gồm tất cả các ô tiền cảnh đi đến được từ nhau theo quy tắc kề. Duyệt theo chiều rộng hay sâu đều tìm cùng miền nếu đánh dấu ô đã thăm.|Đổi từ bốn sang tám hướng chỉ có thể nối thêm miền. Số nhãn không tăng. Nền mang nhãn 0 và không được tính.',
  ['Một đường chéo ba ô, xét tám hướng, có mấy miền?','1|2|3','Mỗi ô trên đường chéo kề ô tiếp theo ở một góc.'],
- ['Thêm một cầu ngang',{x:0,y:1},'Ba ô sáng nằm trên đường chéo chính của lưới 3 × 3. Bật thêm ô hàng đầu, cột giữa. Theo 4 hướng có mấy miền?','2|1|3'],
+ ['Đếm miền theo bốn hướng',{x:0,y:1},'Ba ô sáng nằm trên đường chéo chính của lưới 3 × 3. Bật thêm ô hàng đầu, cột giữa. Theo 4 hướng có mấy miền?','2|1|3'],
  ({x,y})=>{
   const a=[1,y,0,0,1,0,0,0,1],id=Array(9).fill(0),grid=v=>steps(3,i=>v.slice(3*i,3*i+3))
   let n=0,first
@@ -263,7 +263,7 @@ teach(648,'Đo chiều sâu bằng hai camera',
  'Nhân tiêu cự theo pixel với khoảng cách hai tâm, rồi chia cho độ lệch theo pixel. Kết quả cùng đơn vị với khoảng cách hai tâm.',
  'Hai camera lỗ kim có cùng tiêu cự 200 px, trục song song và ảnh đã hiệu chỉnh về cùng hàng, cùng gốc tọa độ chính. Thị sai là chênh lệch hoành độ của cùng một điểm.|Vật xa cho thị sai nhỏ nên sai số một pixel có thể làm Z sai nhiều. Với d bằng 0, công thức không cho độ sâu hữu hạn. Hình thu ngắn trục sâu để thấy hai tia.',
  ['Giữ B và f, tăng d gấp đôi thì Z thế nào?','Giảm một nửa|Gấp đôi|Không đổi','Thị sai nằm ở mẫu số.'],
- ['Giao điểm hai tia',{x:20,y:8},'Hai camera cách 8 cm, tiêu cự 200 px, cùng điểm lệch 20 px. Độ sâu tính bằng cm là bao nhiêu?','80|160|8'],
+ ['Giao điểm hai tia',{x:20,y:8},'Hai camera song song cách nhau 8 cm, tiêu cự 200 px. Cùng một điểm có độ chênh tọa độ ngang 20 px giữa hai ảnh đã căn chỉnh. Độ sâu bằng bao nhiêu cm?','80|160|8'],
  ({x,y})=>[
   ['B = '+y+' cm',`Đặt hai tâm cách nhau ${y} cm. Camera trái có tiêu cự 200 px và thấy điểm P tại u = ${value(150+x/2)} px.`,null,y],
   ['d = u trái − u phải',`Tìm thấy cùng điểm ở ảnh phải tại u = ${value(150-x/2)} px. Thị sai bằng ${value(150+x/2)} − ${value(150-x/2)} = ${x} px.`,null,x],

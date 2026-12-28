@@ -25,7 +25,7 @@ teach(723,'Bao đóng thuộc tính và khóa ứng viên',
  'Thêm những thuộc tính suy ra được bằng các luật đã có cho đến khi không còn gì để thêm.',
  'Siêu khóa xác định mọi thuộc tính. Khóa ứng viên là siêu khóa tối thiểu theo bao hàm, nghĩa là bỏ bất kỳ thuộc tính nào cũng không còn là siêu khóa.|Ở lược đồ ABCDE chỉ có các phụ thuộc đã nêu cùng hệ quả của chúng. A và D không xuất hiện ở bất kỳ vế phải nào nên phải nằm trong mọi khóa ứng viên.',
  ['ABD bao phủ cả bảng, nhưng bỏ B vẫn bao phủ. ABD là gì?','Siêu khóa không tối thiểu|Khóa ứng viên|Không là siêu khóa','B được xác định từ A nên không cần nằm trong tập khởi đầu.'],
- ['Hai thuộc tính đủ và cần',1,'R(ABCDE), các luật A → B, B → C, CD → E. Tập AD là gì?','Khóa ứng viên|Chỉ xác định ABCD|Siêu khóa không tối thiểu'],
+ ['Xét bao đóng của AD',1,'R(ABCDE), các luật A → B, B → C, CD → E. Tập AD là gì?','Khóa ứng viên|Chỉ xác định ABCD|Siêu khóa không tối thiểu'],
  ({x})=>{
   const start=['A','AD','BD','ABD','CD'][x],rules=[['A','B'],['B','C'],['CD','E']]
   const expand=s=>{
@@ -72,7 +72,7 @@ teach(725,'Phụ thuộc bộ phận và dạng chuẩn hai',
  'Mã môn một mình đã đủ quyết định tên môn. Điểm trong bài phụ thuộc đầy đủ vào cặp sinh viên và môn.',
  'Dạng chuẩn hai (2NF) đòi hỏi 1NF và mỗi thuộc tính không thuộc khóa ứng viên nào phải phụ thuộc đầy đủ vào từng khóa ứng viên. Ở đây cặp (SV, Môn) là khóa ứng viên duy nhất.|Tách Môn(Mã, Tên) để lưu tên một lần, giữ mã môn trong đăng ký làm khóa ngoại. Số lượt đăng ký không thay đổi sau tách.',
  ['Thêm sinh viên thứ năm học cùng môn có cần thêm hàng tên môn ở bảng Môn không?','Không|Có|Chỉ khi điểm cao','Môn đã có hàng riêng dùng chung mã.'],
- ['Chỉnh tên môn đúng một nơi',{x:5,y:1},'Năm người học cùng môn A. Đăng ký chỉ giữ mã môn, bảng Môn có một dòng A. Đổi tên A cần sửa mấy ô lưu tên?','1|5|6'],
+ ['Đổi tên môn sau khi tách bảng',{x:5,y:1},'Năm người học cùng môn A. Đăng ký chỉ giữ mã môn, bảng Môn có một dòng A. Đổi tên A cần sửa mấy ô lưu tên?','1|5|6'],
  ({x,y})=>{
   const n=y?1:x
   return [
@@ -109,7 +109,7 @@ teach(727,'BCNF và phép tách không mất mát',
  'Với hai bảng và các phụ thuộc hàm, phần thuộc tính chung cần xác định trọn ít nhất một bảng để bảo đảm nối chính xác cho mọi dữ liệu hợp lệ.',
  'BCNF yêu cầu mỗi vế trái của phụ thuộc không tầm thường phải là siêu khóa. Trong R, C xác định B nhưng không xác định A. Hai khóa ứng viên là AB và AC. Vì B thuộc một khóa, R đạt 3NF nhưng chưa đạt BCNF.|Tách AC và BC không mất mát nhờ C → B, dù không còn kiểm tra AB → C bằng từng bảng riêng. Tách AB và AC không được bảo đảm vì A không xác định B hay C. Một ví dụ nối đúng chưa đủ chứng minh tổng quát.',
  ['Trong phép tách AC và BC, thuộc tính chung là gì?','C|A|B','C có ở cả hai hình chiếu và xác định BC.'],
- ['Nối sinh hai bộ giả',1,'R gồm (1,a,x), (1,b,y). Chiếu AB và AC rồi nối theo A. Có bao nhiêu bộ mới chưa từng có trong R?','2|0|4'],
+ ['Khôi phục quan hệ bằng phép nối',1,'R(A,B,C) gồm (1,a,x), (1,b,y). Chiếu lên AB và AC rồi nối theo A. Có bao nhiêu bộ mới chưa từng có trong R?','2|0|4'],
  ({x,y})=>{
   // C → B permits many A values for a given C. Keep AB → C even in
   // the "same B" case by giving the second tuple a different A.

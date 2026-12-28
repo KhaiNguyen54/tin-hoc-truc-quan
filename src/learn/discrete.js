@@ -43,7 +43,7 @@ teach(579,'Phép toán trên tập hợp',
  'Giao đòi hỏi cả hai điều kiện, hợp đòi hỏi ít nhất một điều kiện. Hiệu A trừ B giữ phần tử chỉ ở A.',
  'Tập hợp không lưu số lần lặp hay thứ tự. Mỗi số ở đây là một mã bạn đọc. A luôn là {1, 2, 3}. B gồm hai mã liên tiếp bắt đầu ở ô Mẫu.|Hiệu có hướng. Bạn đọc chỉ mượn cuốn thứ hai nằm trong B ∖ A và bị loại khỏi A ∖ B.',
  ['Đổi thứ tự A và B có thể thay kết quả nào?','Hiệu|Hợp|Giao','Giao và hợp có tính giao hoán. Hiệu kiểm tra cả thứ tự.'],
- ['Chỉ mượn cuốn đầu',{x:2,y:3},'A = {1, 2, 3} và B = {3, 4}. Có bao nhiêu phần tử trong A ∖ B?','2|1|4'],
+ ['Phần riêng của tập A',{x:2,y:3},'A = {1, 2, 3} và B = {3, 4}. Có bao nhiêu phần tử trong A ∖ B?','2|1|4'],
  ({x,y})=>{
   const a=[1,2,3],b=[y,y+1],u=[...new Set([...a,...b])],z=u.filter(i=>[a.includes(i)&&b.includes(i),true,!b.includes(i)][x])
   const diag=k=>({kind:'sets',left:a.filter(t=>!b.includes(t)),mid:b.filter(t=>a.includes(t)),right:b.filter(t=>!a.includes(t)),selected:k===2?z:[]})
@@ -61,7 +61,7 @@ teach(580,'Đếm không trùng bằng bao hàm – loại trừ',
  'Kích thước hợp bằng tổng số phần tử hai tập trừ đi số phần tử chung.',
  'Khi cộng kích thước từng tập, một người học hai môn đóng góp hai lượt. Mục tiêu là đếm người, mỗi người góp một.|Nếu hai tập rời nhau, phần trừ bằng không. Nếu B nằm trọn trong A, hợp có kích thước bằng A.',
  ['Nếu cả 6 bạn SQL đều học Python, hợp có mấy bạn?','8|14|6','Tập SQL nằm trọn trong tập Python nên chỉ có 8 người.'],
- ['Hai danh sách có bốn tên chung',4,'Lớp Python có 8 bạn, SQL có 6 bạn và 4 bạn học cả hai. Có mấy người khác nhau?','10|14|6'],
+ ['Ghi danh hai lớp lập trình',4,'Lớp Python có 8 bạn, SQL có 6 bạn và 4 bạn học cả hai. Có mấy người khác nhau?','10|14|6'],
  ({x})=>[
   ['8 + 6 = 14',`Cộng 8 với 6 được 14 lượt đăng ký, trong đó ${x} người học cả hai.`,bars(['Python','SQL'],[8,6]),14],
   [`8 − ${x} ; 6 − ${x}`,`Có ${8-x} người chỉ học Python và ${6-x} người chỉ học SQL. Còn ${x} người nằm trong cả hai danh sách.`,bars(['Riêng A','Chung','Riêng B'],[8-x,x,6-x],1),x],
@@ -95,7 +95,7 @@ teach(582,'Quan hệ tương đương và lớp dư',
  'Hai số tương đương khi có cùng số dư với cùng một số chia dương.',
  'Một quan hệ tương đương có tính phản xạ, đối xứng và bắc cầu. Ở đây cả ba tính chất đều suy ra từ phép so sánh bằng giữa các số dư.|Các lớp rời nhau và phủ hết miền. Mỗi số có đúng một số dư từ 0 đến m trừ một, kể cả khi lớp cuối có ít phần tử hơn.',
  ['Hai số cùng dư với một số thứ ba có cùng dư với nhau?','Có|Không|Chỉ khi chia hết','Đó là tính bắc cầu của quan hệ cùng dư.'],
- ['Bạn cùng lớp với 6',{x:4,y:6},'Từ 0 tới 8, có bao nhiêu số cùng dư với 6 khi chia 4, kể cả 6?','2|3|4'],
+ ['Lớp dư theo môđun 4',{x:4,y:6},'Từ 0 tới 8, có bao nhiêu số cùng dư với 6 khi chia 4, kể cả 6?','2|3|4'],
  ({x,y})=>{
   const r=y%x,g=steps(x,i=>range(9).filter(t=>t%x===i))
   const rows=[['Dư','Các số'],...g.map((a,i)=>[i,a.join(', ')])]
@@ -166,7 +166,7 @@ teach(586,'Nguyên lý Dirichlet',
  'max tải ≥ ⌈n / m⌉','Tải lớn nhất không nhỏ hơn thương của số tệp và số ổ làm tròn lên.',
  'Giả sử mỗi ổ đều có ít hơn cận trên hình. Cộng các sức chứa sẽ không đủ cho n tệp. Đây là lập luận phản chứng.|Phân đều nhất cho thấy cận này đạt được. Một cách chia khác có thể khiến một ổ chứa nhiều hơn. Ta chỉ đếm tệp, không xét số byte.',
  ['Bốn tệp vào ba ổ bảo đảm có một ổ chứa ít nhất mấy tệp?','2|1,33|3','Nếu mỗi ổ chỉ có một tệp thì mới lưu được ba.'],
- ['Không thể chia đều',{x:10,y:3},'Đặt 10 tệp vào 3 ổ. Giá trị nhỏ nhất có thể của tải lớn nhất là bao nhiêu?','4|3|5'],
+ ['Cân tải ba ổ đĩa',{x:10,y:3},'Chia 10 tệp có cùng dung lượng vào 3 ổ. Tải của mỗi ổ là số tệp nhận được. Giá trị nhỏ nhất có thể của tải lớn nhất là bao nhiêu?','4|3|5'],
  ({x,y})=>{
   const a=Math.floor(x/y),r=x%y,loads=steps(y,i=>a+(i<r)),labels=steps(y,i=>'Ổ '+(i+1))
   return [
@@ -184,7 +184,7 @@ teach(587,'Đếm hành trình bằng ma trận kề',
  'Với mỗi đỉnh giữa, nhân số cách đi đến nó và số cách đi tiếp tới C, sau đó cộng lại.',
  'Ma trận kề của đồ thị có hướng ghi một tại hàng nguồn và cột đích nếu có cạnh. Cố định các cạnh A đến B, A đến D, D đến C.|Lũy thừa bậc k đếm hành trình đúng k cạnh. Một cạnh đi thẳng tới C chưa đủ hai bước, trừ khi sau đó đi tiếp qua vòng tại C. Đường đơn có thêm điều kiện không lặp đỉnh.',
  ['Mũ ba của ma trận kề đếm hành trình dài mấy cạnh?','3|2|Tối đa 3','Mỗi lần nhân ma trận nối thêm đúng một cạnh.'],
- ['Hai đỉnh trung gian',1,'Có A → B, A → D, B → C và D → C. Có mấy hành trình hai cạnh từ A tới C?','2|1|4'],
+ ['Hành trình qua một đỉnh trung gian',1,'Có A → B, A → D, B → C và D → C. Có mấy hành trình hai cạnh từ A tới C?','2|1|4'],
  ({x,y})=>{
   const m=[[0,1,+(x===2),1],[0,0,+(x===1),0],[0,0,y,0],[0,0,1,0]],v=['A','B','C','D']
   const products=m[0].map((a,i)=>a*m[i][2]),n=sum(products)

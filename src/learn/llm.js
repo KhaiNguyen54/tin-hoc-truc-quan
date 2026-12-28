@@ -103,7 +103,7 @@ teach(672,'So sánh độ dài khi chấm câu dịch',
  'Cộng âm log xác suất có điều kiện, rồi chia cho độ dài lũy thừa alpha. Alpha bằng không giữ nguyên tổng.',
  'Bài so hai ứng viên đã sinh. Câu A dài 2 đơn vị có chi phí 4. Câu B dài 4 đơn vị. Độ dài tính cả ký hiệu kết thúc theo cùng quy ước. Khi hòa ưu tiên A.|Thêm một đơn vị có xác suất dưới một làm tổng chi phí tăng. Chuẩn hóa thay đổi thiên hướng về độ dài nhưng không bảo đảm câu được chọn đúng nghĩa. Cần kiểm tra thêm bản dịch mẫu.',
  ['Với α = 0, mẫu số của câu 4 đơn vị là mấy?','1|4|0','Mọi độ dài dương mũ 0 đều bằng 1.'],
- ['Câu dài thắng sau chuẩn hóa',1,'Câu A tốn 4 cho 2 đơn vị, câu B tốn 6 cho 4 đơn vị. Khi lấy trung bình, chọn câu nào?','B|A|Hòa'],
+ ['So sánh chi phí trên mỗi đơn vị',1,'Câu A tốn 4 cho 2 đơn vị, câu B tốn 6 cho 4 đơn vị. Nếu ưu tiên chi phí trung bình thấp hơn trên mỗi đơn vị, chọn câu nào?','B|A|Hòa'],
  ({x,y})=>{
   const a=4/2**x,b=y/4**x,chosen=a<=b?'A':'B'
   return [
@@ -162,7 +162,7 @@ teach(675,'ROUGE-L và thứ tự từ',
  'Là số đơn vị giữ đúng thứ tự tối đa, L được nhân đôi rồi chia tổng độ dài câu chuẩn r và đầu ra c.',
  'ROUGE-L dùng dãy con chung dài nhất (LCS), không bắt buộc liền nhau nhưng phải giữ thứ tự. Ta dùng F₁ cân bằng giữa độ chính xác và độ bao phủ, tách theo tiếng và chỉ so một cặp câu.|Khi có nhiều dãy con cùng dài nhất, chỉ độ dài được dùng trong điểm này. Một từ khác nghĩa có thể làm đảo ý của câu mà điểm vẫn khá cao, nên cần đọc kết quả.',
  ['Dãy “em học về” có là dãy con của “em đi học về” không?','Có|Không, vì thiếu đi|Chỉ khi đảo vị trí','Có thể bỏ qua “đi” mà vẫn giữ trật tự ba tiếng còn lại.'],
- ['Ba tiếng chung trong hai câu',1,'Bản chuẩn “em đi học về”, đầu ra “em đi chơi về”. Dùng ROUGE-L dạng F₁ và tách theo tiếng. Điểm là bao nhiêu?','0,75|0,6|0,25'],
+ ['Hai câu cùng độ dài',1,'Bản chuẩn “em đi học về”, đầu ra “em đi chơi về”. Dùng ROUGE-L dạng F₁ và tách theo tiếng. Điểm là bao nhiêu?','0,75|0,6|0,25'],
  ({x})=>{
   const a=tokenize(reference),b=tokenize(variations[x]),v=compare(a,b)
   const lengths=b.map((_,i)=>compare(a,b.slice(0,i+1)).common)
@@ -202,7 +202,7 @@ teach(677,'WER của bản chép lời',
  'Đếm ba loại thao tác với chi phí một. Chia cho số đơn vị của bản tham chiếu và nhân một trăm để viết theo phần trăm.',
  'WER thường đo lỗi theo từ. Bài chọn bốn từ đơn “em đi học về”. Khi dùng bộ tách khác phải báo rõ đơn vị và cùng cách chuẩn hóa hai bản.|Đầu ra thêm nhiều từ có thể làm tỷ lệ vượt 100%. Nếu chuẩn rỗng thì mẫu số bằng 0, nên báo riêng số từ thừa thay vì chia cho 0.',
  ['Chuẩn bốn từ, máy chèn thêm hai từ và không sai nơi khác. WER bằng mấy?','50%|33,33%|0%','Mẫu số là 4 từ chuẩn, nên 2/4 bằng một nửa.'],
- ['Thiếu động từ đi',2,'Chuẩn “em đi học về”, bản chép “em học về”. Tách theo tiếng và căn tối ưu. WER bằng bao nhiêu?','25%|33,33%|75%'],
+ ['Đối chiếu bản chép với câu chuẩn',2,'Chuẩn “em đi học về”, bản chép “em học về”. Tách theo tiếng và căn tối ưu. WER bằng bao nhiêu?','25%|33,33%|75%'],
  ({x})=>{
   const a=tokenize(reference),b=tokenize([...variations,'em vừa mới đi học về rồi đấy mà'][x]),v=compare(a,b)
   const c=['S','D','I'].map(op=>v.ops.filter(o=>o[0]===op).length),pct=value(v.wer*100)+'%'

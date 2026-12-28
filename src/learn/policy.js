@@ -6,7 +6,7 @@ teach(757,'Xác thực danh tính và phân quyền',
  'Xác thực cho biết ai đang yêu cầu. Phân quyền kiểm tra người đó được làm gì trên đối tượng cụ thể.',
  'Bài xét một thao tác được bảo vệ là sửa điểm của một lớp. Nếu chưa xác thực thì dừng trước khi xét quyền. Nếu đã có danh tính thì máy chủ còn kiểm tra hành động, lớp và quyền hiện hành.|Ẩn nút trên giao diện chỉ để hỗ trợ người dùng. Quyết định có hiệu lực phải được thực hiện ở nơi xử lý yêu cầu, cho từng tài nguyên và từng thao tác.',
  ['Một người được đọc nhưng chưa được sửa có thể lưu điểm mới không?','Không|Có nếu đã đăng nhập|Luôn có','Quyền đọc và quyền cập nhật là hai hành động riêng.'],
- ['Đủ cả hai điều kiện',{x:0,y:1},'Giáo viên đã được xác thực và có quyền sửa điểm đúng lớp. Theo quy tắc chỉ xét hai điều kiện trên, máy chủ quyết định gì?','Cho phép|Cần xác thực|Từ chối quyền'],
+ ['Quyết định của dịch vụ điểm',{x:0,y:1},'Giáo viên đã được xác thực và có quyền sửa điểm đúng lớp. Theo quy tắc chỉ xét hai điều kiện trên, máy chủ quyết định gì?','Cho phép|Cần xác thực|Từ chối quyền'],
  ({x,y})=>{
   const status=x?'Cần xác thực':y?'Cho phép':'Từ chối quyền'
   return [
@@ -24,7 +24,7 @@ teach(758,'Xác thực nhiều yếu tố',
  'Nếu cả hai kiểm tra thuộc cùng một nhóm thì tập hợp chỉ có một phần tử, dù quy trình có hai bước.',
  'Xác thực nhiều yếu tố kết hợp các loại khác nhau. Ví dụ phân loại minh họa, không thu nhận mật khẩu, mã hoặc dữ liệu sinh trắc. Mã PIN ghi nhớ đứng riêng thuộc nhóm điều biết.|Đếm loại mới là bước đầu đánh giá. Với sinh trắc, cần cơ chế phù hợp đi cùng thiết bị xác thực vật lý và có phương án thay thế. Ưu tiên dịch vụ xác thực chuẩn có chính sách khôi phục rõ ràng.',
  ['Mật khẩu và một PIN ghi nhớ đều thuộc nhóm nào?','Điều biết|Vật sở hữu|Đặc điểm vốn có','Cả hai là bí mật người dùng phải nhớ.'],
- ['Một điều biết và một vật sở hữu',{x:0,y:1},'Quy trình gồm một mật khẩu và chứng minh đang giữ thiết bị đã đăng ký. Có mấy loại yếu tố khác nhau?','2|1|0'],
+ ['Hai bước xác thực',{x:0,y:1},'Quy trình gồm một mật khẩu và chứng minh đang giữ thiết bị đã đăng ký. Có mấy loại yếu tố khác nhau?','2|1|0'],
  ({x,y})=>{
   const groups=['Điều biết','Sở hữu','Vốn có'],n=new Set([x,y]).size
   return [
@@ -79,7 +79,7 @@ teach(761,'Rà soát đặc quyền tối thiểu',
  'Đổi thứ tự hai tập sẽ đổi câu hỏi từ quyền thừa sang quyền thiếu. Cần kiểm tra cả hai trước khi điều chỉnh.',
  'Nguyên tắc đặc quyền tối thiểu giới hạn quyền theo công việc, phạm vi và thời gian. Ví dụ lập báo cáo cần đọc và xuất, còn theo dõi chỉ cần đọc.|Việc rà soát cần xác nhận nhu cầu với người phụ trách và kiểm tra ảnh hưởng. Mô phỏng chỉ tính số lượng, không thay đổi quyền thật.',
  ['Đã cấp đúng bằng tập cần thì số quyền dư là bao nhiêu?','0|1|Bằng số quyền cần','Hiệu của hai tập bằng nhau là tập rỗng.'],
- ['Vừa dư vừa thiếu quyền',{x:2,y:0},'Cần Đọc, Xuất. Đã cấp Đọc, Sửa, Xóa. Cặp (số quyền dư; số quyền thiếu) bằng gì?','(2; 1)|(1; 2)|(3; 0)'],
+ ['Đối chiếu quyền đã cấp',{x:2,y:0},'Cần Đọc, Xuất. Đã cấp Đọc, Sửa, Xóa. Cặp (số quyền dư; số quyền thiếu) bằng gì?','(2; 1)|(1; 2)|(3; 0)'],
  ({x,y})=>{
   const names=['Đọc','Xuất','Sửa','Xóa'],needed=y?[0]:[0,1],given=[[0,1],[0,1,2],[0,2,3],[0]][x]
   const extra=given.filter(v=>!needed.includes(v)),miss=needed.filter(v=>!given.includes(v))
@@ -117,7 +117,7 @@ teach(763,'Kiểm tra dữ liệu ở biên ứng dụng',
  'Cú pháp, giới hạn nghiệp vụ và sức chứa là ba kiểm tra riêng. Không dùng phần đầu của chuỗi làm đại diện cho cả chuỗi.',
  'Hợp đồng mẫu chỉ nhận số nguyên thập phân ASCII không có số 0 thừa ở đầu. Chuỗi “0” đúng cú pháp nhưng không thuộc miền đặt chỗ. Các quy ước này chỉ áp dụng cho trường số lượng trong bài.|Kiểm tra giao diện giúp phản hồi sớm. Máy chủ vẫn cần kiểm tra độc lập và bảo đảm thao tác kiểm tra sức chứa cùng cập nhật là nguyên tử trước các yêu cầu đồng thời.',
  ['Số 6 khi còn 6 chỗ có hợp lệ theo giới hạn mỗi lượt không?','Không|Có|Chỉ khi nhập 06','Mỗi lượt tối đa 5, dù còn đủ ghế.'],
- ['Đúng mẫu nhưng không đủ chỗ',{x:0,y:2},'Chuỗi “3” đúng định dạng, mỗi lượt 1 đến 5 người. Hiện chỉ còn 2 chỗ. Lý do chưa thể nhận là gì?','Thiếu chỗ|Sai cú pháp|Vượt giới hạn 5'],
+ ['Nhận đăng ký theo nhóm',{x:0,y:2},'Chuỗi “3” đúng định dạng, mỗi lượt 1 đến 5 người. Hiện chỉ còn 2 chỗ. Lý do chưa thể nhận là gì?','Thiếu chỗ|Sai cú pháp|Vượt giới hạn 5'],
  ({x,y})=>{
   const raw=['3','03','0','6','hai'][x],syntax=/^(0|[1-9][0-9]*)$/.test(raw),n=syntax?Number(raw):null
   const inRange=syntax&&n>0&&n<=5,out=!syntax?'Sai cú pháp':!inRange?'Ngoài miền':n>y?'Thiếu chỗ':'Có thể nhận'
@@ -193,7 +193,7 @@ teach(767,'Mục tiêu khôi phục dữ liệu và dịch vụ',
  'RPO đặt mục tiêu cho khoảng dữ liệu có thể mất tính lùi từ sự cố. RTO đặt mục tiêu cho thời gian khôi phục sau sự cố.',
  'Giả sử chỉ có thể khôi phục đến bản sao tốt cuối, không có nhật ký mới hơn. Mục tiêu minh họa là RPO 15 phút và RTO 60 phút. Thời gian đo bằng cùng một đồng hồ.|Một bản sao mới không bảo đảm khôi phục nhanh. Cần kiểm tra cả tính sử dụng được của bản sao, quy trình phục hồi và thời gian kiểm chứng dịch vụ.',
  ['Bản lưu cách sự cố 5 phút nhưng cần 90 phút để phục vụ lại. Vi phạm mục tiêu nào của bài?','RTO|RPO|Cả hai','5 không vượt 15, còn 90 vượt 60.'],
- ['Đúng hạn phục vụ, trễ mốc dữ liệu',{x:20,y:60},'Bản tốt cuối cách sự cố 20 phút, dịch vụ phục hồi sau 60 phút. RPO 15, RTO 60. Có mấy mục tiêu đạt?','1|0|2'],
+ ['Đánh giá lần khôi phục',{x:20,y:60},'Bản tốt cuối cách sự cố 20 phút, dịch vụ phục hồi sau 60 phút. RPO tối đa 15 phút, RTO tối đa 60 phút. Có mấy mục tiêu đạt?','1|0|2'],
  ({x,y})=>{
   const a=x<=15,b=y<=60,n=+a + +b
   return [

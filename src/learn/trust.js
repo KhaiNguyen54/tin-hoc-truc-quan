@@ -6,7 +6,7 @@ teach(745,'Bí mật, toàn vẹn và sẵn sàng',
  'Bí mật giới hạn ai được xem. Toàn vẹn yêu cầu dữ liệu đúng và không bị thay đổi ngoài ý muốn. Sẵn sàng là có thể dùng khi cần.',
  'Ba mục tiêu thường gọi là bộ ba CIA. Bài cô lập một tác động trực tiếp trong mỗi tình huống. Ví dụ nhầm bản in làm thông tin đến người không được phép xem, dù nội dung còn nguyên.|Trong thực tế một sự cố có thể ảnh hưởng nhiều mục tiêu. Cần xác định đối tượng, mức ưu tiên và hành động giảm tác động phù hợp với chính sách.',
  ['Một bản ghi bị nhập sai nhưng vẫn đọc được liên quan trực tiếp tới mục tiêu nào?','Toàn vẹn|Sẵn sàng|Dung lượng','Giá trị sai làm mất độ tin cậy của thông tin.'],
- ['Dịch vụ tạm ngừng',{x:2,y:1},'Bảng điểm mẫu vẫn nguyên vẹn, chỉ đúng người được phép xem, nhưng giáo viên không thể mở trước hạn. Mục tiêu nào bị ảnh hưởng trực tiếp?','Sẵn sàng|Toàn vẹn|Bí mật'],
+ ['Bảng điểm trước hạn nộp',{x:2,y:1},'Bảng điểm mẫu vẫn nguyên vẹn, chỉ đúng người được phép xem, nhưng giáo viên không thể mở trước hạn. Mục tiêu nào bị ảnh hưởng trực tiếp?','Sẵn sàng|Toàn vẹn|Bí mật'],
  ({x,y})=>{
   const names=['Bí mật','Toàn vẹn','Sẵn sàng'],asset=y?'Bảng điểm mẫu':'Lịch nội bộ'
   const fact=['Bản in được chuyển nhầm tới người ngoài nhóm.',y?'Có một điểm được nhập sai.':'Số tiết trên lịch sai so với bản gốc.','Người có quyền không thể mở đúng lúc.'][x]
@@ -44,7 +44,7 @@ teach(747,'Giảm dữ liệu theo mục đích',
  'Mỗi hàng có bốn trường. Nhân số trường không dùng trong phép tính với số bản ghi để đo phần được loại khỏi bản trích.',
  'Dữ liệu tổng hợp gồm mã môn, mã người học giả lập, điểm và ghi chú. Mỗi hàng là một lượt, có thể có nhiều lượt mỗi người. Với đếm lượt theo môn chỉ cần mã môn và số hàng.|Giảm trường đưa vào xử lý và hạn chế trường công bố là hai bước riêng. Báo cáo tổng hợp chưa chắc vô danh nếu nhóm có quá ít người. Ví dụ không dùng hồ sơ thật.',
  ['Có cần ghi chú để tính trung bình điểm từng môn không?','Không|Luôn cần|Chỉ khi có mười hàng','Chỉ cần trường nhóm môn và trường điểm theo quy ước của bài.'],
- ['Bỏ hai cột khỏi bản trích',{x:1,y:60},'Có 60 lượt với bốn cột. Chỉ giữ mã môn và mã người giả để đếm người khác nhau theo môn. Loại bao nhiêu ô dữ liệu khỏi bản trích?','120|60|240'],
+ ['Trích dữ liệu đăng ký',{x:1,y:60},'Có 60 lượt với bốn cột. Chỉ giữ mã môn và mã người giả để đếm người khác nhau theo môn. Loại bao nhiêu ô dữ liệu khỏi bản trích?','120|60|240'],
  ({x,y})=>{
   const keep=['Môn',...([[],['Mã người'],['Điểm']][x])],n=y*(4-keep.length)
   return [
@@ -99,7 +99,7 @@ teach(750,'Bố cục một gói mã hóa có xác thực',
  'Dùng IV 96 bit và thẻ 128 bit trong ví dụ. AES-GCM không thêm phần đệm khối vào độ dài dữ liệu.',
  'AES-GCM là cơ chế mã hóa có xác thực. Với Web Crypto, kết quả mã hóa gồm bản mã và thẻ nối sau. Bài cộng thêm IV lưu bên cạnh, bỏ qua tiêu đề và chi phí chuyển thành văn bản.|Mỗi lần mã hóa phải có IV duy nhất dưới cùng khóa, tuân thủ giới hạn sử dụng của thư viện và tiêu chuẩn. Chỉ dùng dữ liệu sau khi xác thực thành công. Phép đếm kích thước này không thực hiện mã hóa.',
  ['Với thông điệp rỗng, gói mẫu gồm IV và thẻ dài mấy byte?','28|0|16','Vẫn có IV 12 byte và thẻ 16 byte.'],
- ['Hai thông điệp ngắn',{x:24,y:2},'Mỗi thông điệp 24 byte, mỗi gói kèm IV 12 byte và thẻ 16 byte. Lưu hai gói riêng cần bao nhiêu byte?','104|76|80'],
+ ['Hai thông điệp ngắn',{x:24,y:2},'Mỗi thông điệp có 24 byte. Mỗi gói AES-GCM giữ bản mã cùng độ dài, IV 12 byte và thẻ 16 byte. Lưu hai gói riêng cần bao nhiêu byte?','104|76|80'],
  ({x,y})=>{
   const web=x+16,total=y*(web+12)
   return [
@@ -187,7 +187,7 @@ teach(755,'TLS và tên dịch vụ HTTPS',
  'Trong bài chỉ dùng hai tên miền ASCII cụ thể, không ký tự đại diện. Kiểm tra tên cần mở có khớp một tên được chứng thư bao phủ.',
  'TLS cho HTTPS bảo vệ lưu lượng giữa các đầu cuối và thường xác thực máy chủ. Thư viện cần kiểm tra chuỗi tin cậy cùng tên dịch vụ trong Subject Alternative Name (SAN). Ví dụ giả sử các bước khác đã đạt.|Dùng tên miền dành cho ví dụ, không kết nối mạng thật. HTTPS không tự quyết định người dùng có được xem hồ sơ nào trong ứng dụng. Xem thêm bài TLS 1.3 để tính độ trễ bắt tay.',
  ['Nếu không có tên khớp với dịch vụ yêu cầu, nên làm gì?','Dừng kết nối|Mặc nhiên tin|Chỉ kiểm tra tốc độ','Không có căn cứ xác thực tên dịch vụ theo quy tắc này.'],
- ['Đúng chuỗi chưa đủ đúng tên',{x:1,y:0},'Cần sach.example nhưng chứng thư chỉ có DNS-ID hoc.example. Giả sử chuỗi đạt, kiểm tra tên cho kết quả gì?','Không khớp|Khớp|Hai tên giống nhau'],
+ ['Kiểm tra tên dịch vụ',{x:1,y:0},'Cần sach.example nhưng chứng thư chỉ có DNS-ID hoc.example. Giả sử chuỗi đạt, kiểm tra tên cho kết quả gì?','Không khớp|Khớp|Hai tên giống nhau'],
  ({x,y})=>{
   const names=['hoc.example','sach.example'],san=y===2?names:[names[y]],ok=san.includes(names[x])
   return [

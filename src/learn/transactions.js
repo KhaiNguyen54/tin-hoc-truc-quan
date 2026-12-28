@@ -118,7 +118,7 @@ teach(739,'Hàng ảo trong truy vấn khoảng',
  'Một hàng mới chỉ làm tăng số đếm khi vừa xuất hiện trong ảnh đọc vừa lọt qua điều kiện.',
  'Hiện tượng phantom liên quan tới tập các hàng thỏa cùng một vị từ giữa hai lần truy vấn. Nó khác với việc chỉ đọc lại một hàng đã biết theo khóa.|Ở đây minh họa một thao tác chèn. Ảnh chụp cố định có thể tránh thấy hàng mới trong lúc đọc, nhưng chưa đủ bảo đảm mọi lịch có ghi đều tuần tự hóa được.',
  ['Thêm điểm 6 rồi lấy ảnh mới có làm COUNT của điều kiện điểm ≥ 8 tăng không?','Không|Có|Chỉ khi trùng tên','Hàng mới không đạt ngưỡng 8.'],
- ['Có hàng mới nhưng không nhìn thấy',{x:8,y:1},'T1 thấy điểm 7, 8, 9 rồi giữ ảnh chụp. T2 chèn thêm 8 và cam kết. T1 đếm lại điểm ≥ 8 được mấy hàng?','2|3|4'],
+ ['Đếm lại sau một lần chèn',{x:8,y:1},'T1 thấy điểm 7, 8, 9 rồi giữ ảnh chụp. T2 chèn thêm 8 và cam kết. T1 đếm lại điểm ≥ 8 được mấy hàng?','2|3|4'],
  ({x,y})=>{
   const before=[7,8,9],after=[...before,x],read=y?before:after,n=read.filter(s=>s>=8).length
   return [

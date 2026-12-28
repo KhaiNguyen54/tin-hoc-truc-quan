@@ -33,7 +33,7 @@ teach(679,'Nhân bản và độ trễ đồng bộ',
  'So thời điểm quan sát với lúc bản ghi tới từng máy. Đường bị ngắt từ đầu không chuyển bản mới.',
  'Nhân bản bất đồng bộ cho phép A xác nhận trước khi mọi máy có dữ liệu. Mô hình bỏ qua độ trễ ghi ở A. Tới B cần 10 ms, tới C cần 40 ms. Kết nối bị ngắt trước lần gửi và chưa được nối lại.|Trong khoảng trễ, đọc ở một máy khác có thể thấy v1. Ngắt liên lạc không xóa đĩa. Khi nối lại cần cơ chế bắt kịp các cập nhật đã thiếu.',
  ['Thời điểm 30 ms, mọi đường thông. Máy nào còn v1?','C|A|B','C cần tới 40 ms để có v2.'],
- ['Một bản sao không nhận được',{x:50,y:1},'A ghi v2 tại 0 ms, B cần 10 ms nhưng bị ngắt, C nhận sau 40 ms. Lúc 50 ms có mấy máy có v2?','2|1|3'],
+ ['Quan sát ở mốc 50 ms',{x:50,y:1},'A ghi v2 tại 0 ms, B cần 10 ms nhưng bị ngắt, C nhận sau 40 ms. Lúc 50 ms có mấy máy có v2?','2|1|3'],
  ({x,y})=>{
   const mask=y*2,online=live(mask),active=online.filter(i=>x>=[0,10,40][i])
   const scene=(copies,caption,arrows=[])=>({mask,active:copies,caption,arrows,leader:0,tags:nodes.map((_,i)=>copies.includes(i)?'v2':'v1')})
@@ -244,7 +244,7 @@ teach(690,'Cân bằng tải theo số kết nối',
  'Lấy số kết nối đang hoạt động chia trọng số năng lực của từng máy. Chọn tỷ lệ nhỏ nhất, hòa thì ưu tiên theo thứ tự A, B, C.',
  'Weighted least connections hợp lý khi số kết nối là một chỉ báo tốt về tải và trọng số phản ánh năng lực tương đối. Ở đây mọi máy đều sẵn sàng và chọn theo trạng thái trước khi giao.|Một kết nối có thể phục vụ nhiều yêu cầu. Nếu lượng công việc chênh lệch lớn, cần quan sát thêm hàng đợi, độ trễ và mức sử dụng tài nguyên.',
  ['Cùng bốn kết nối, máy trọng số 2 có điểm nào?','2|4|8','Theo quy ước chia tải, điểm bằng 4/2.'],
- ['Máy nhiều kết nối nhưng khỏe hơn',{x:6,y:3},'A, B, C lần lượt có 3, 6, 4 kết nối và trọng số 1, 3, 1. Chọn máy có số kết nối chia trọng số nhỏ nhất. Máy nào nhận kết nối kế tiếp?','B|A|C'],
+ ['Chọn đích theo tải có trọng số',{x:6,y:3},'A, B, C lần lượt có 3, 6, 4 kết nối và trọng số 1, 3, 1. Chọn máy có số kết nối chia trọng số nhỏ nhất. Máy nào nhận kết nối kế tiếp?','B|A|C'],
  ({x,y})=>{
   const c=[3,x,4],scores=[3,x/y,4],i=scores.indexOf(Math.min(...scores)),next=c.map((v,j)=>v+ +(i===j))
   return [
@@ -263,7 +263,7 @@ teach(691,'Bầu trưởng nhóm trong Raft',
  'Chia số thành viên cấu hình cho hai, lấy phần nguyên rồi cộng một. Chỉ đếm phiếu đồng ý đã nhận trong cùng nhiệm kỳ.',
  'Raft dùng tối đa một phiếu mỗi máy mỗi nhiệm kỳ và kiểm tra nhật ký ứng viên có đủ mới. Xét nhiệm kỳ 4 với ba nhật ký đủ mới, B hoặc C có thể đã bỏ phiếu cho ứng viên khác trước khi A liên lạc.|Giả sử không xuất hiện nhiệm kỳ cao hơn trong lượt này. Yêu cầu gửi đi chưa phải phiếu nhận về. Nếu chưa đủ đa số, A không tự lên trưởng, dù chỉ mình A còn liên lạc được.',
  ['Cấu hình A, B, C nhưng chỉ A còn liên lạc được. Cần mấy phiếu?','2|1|3','Đa số tính trên cấu hình ba máy, không thay bằng số máy đang thấy.'],
- ['Phiếu đủ đến cuối cùng',{x:1,y:0},'Trong cụm ba máy, A tự bầu và không liên lạc được B. C đồng ý. Sau khi nhận phiếu C, A có tổng cộng mấy phiếu?','2|1|3'],
+ ['Phiếu bầu trong cụm ba máy',{x:1,y:0},'Trong cụm ba máy, A tự bầu và không liên lạc được B. C đồng ý. Sau khi nhận phiếu C, A có tổng cộng mấy phiếu?','2|1|3'],
  ({x,y})=>{
   const mask=x*2,peers=live(mask).slice(1)
   const responds=i=>!(mask&1<<i),grants=i=>responds(i)&&!(y*2&1<<i)
@@ -310,7 +310,7 @@ teach(693,'Cam kết hai pha và trạng thái chờ',
  'Bộ điều phối chỉ cam kết khi nhận đủ phiếu thuận. Bên đã bỏ phiếu thuận phải tuân theo quyết định cuối.',
  'Trong hai pha (2PC), A luôn ghi trạng thái đã chuẩn bị và giữ tài nguyên. B có thể từ chối. Ví dụ bộ điều phối nhận đủ hai phản hồi, ghi quyết định trước khi thông báo.|Nếu sau khi chuẩn bị, A bị cô lập khỏi tất cả nguồn có thể xác nhận quyết định, A có thể phải chờ. Tự hủy sau khi đã đồng ý có thể làm hai bên khác kết quả.',
  ['Một phiếu NO và một YES có thể cam kết chung không?','Không|Có vì đủ hai phiếu|Có khi A gửi trước','Cam kết hai pha đòi hỏi mọi bên sẵn sàng.'],
- ['Quyết định có rồi nhưng A chưa biết',{x:0,y:1},'A và B đều YES, bộ điều phối đã ghi COMMIT. A bị cô lập trước khi nhận quyết định. A đang ở trạng thái nào?','Chờ quyết định|Đã cam kết|Đã hủy'],
+ ['Thành viên mất liên lạc',{x:0,y:1},'A và B đều YES, bộ điều phối đã ghi COMMIT. A bị cô lập trước khi nhận quyết định. A đang ở trạng thái nào?','Chờ quyết định|Đã cam kết|Đã hủy'],
  ({x,y})=>{
   const v=x?'ABORT':'COMMIT',res=y?'Chờ quyết định':x?'Đã hủy':'Đã cam kết'
   return [

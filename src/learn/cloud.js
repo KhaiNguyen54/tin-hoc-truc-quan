@@ -6,7 +6,7 @@ teach(695,'Các lớp ảnh Docker và bộ nhớ đệm',
  'Trên một chuỗi phụ thuộc tuyến tính, bước có đầu vào đổi và các bước phụ thuộc phía sau cần thực hiện lại.',
  'Ảnh Docker gồm nhiều lớp. Trong mô hình, lấy nền tốn 5 giây, cài thư viện 20 giây, chép mã 1 giây, biên dịch 4 giây. Bỏ qua phí kiểm tra và chép tệp khai báo riêng.|Nếu chép mọi tệp trước khi cài thì sửa mã làm bước cài mất đệm. Với đồ thị nhiều giai đoạn, một nhánh độc lập có thể vẫn dùng lại kết quả cũ.',
  ['Thay ảnh nền trong chuỗi phụ thuộc này phải dựng lại từ đâu?','Từ đầu|Chỉ bước cuối|Không bước nào','Mọi bước sau đều phụ thuộc lớp nền đã đổi.'],
- ['Sao chép cả thư mục sớm',{x:0,y:1},'Sau ảnh nền là chép chung 1 giây, cài 20 giây và biên dịch 4 giây. Chỉ sửa mã. Cần mấy giây dựng lại nếu nền còn trong đệm?','25|5|30'],
+ ['Sao chép cả thư mục sớm',{x:0,y:1},'Sau ảnh nền, chép chung mã và tệp phụ thuộc mất 1 giây, cài đặt 20 giây và biên dịch 4 giây. Lớp đã đổi làm mất hiệu lực các lớp sau. Chỉ sửa mã, nền còn trong đệm. Cần mấy giây dựng lại?','25|5|30'],
  ({x,y})=>{
   const labels=y?['Nền','Chép','Cài','Dịch']:['Nền','Cài','Chép','Dịch'],t=y?[5,1,20,4]:[5,20,1,4]
   const cut=x===2?0:y||x===1?1:2,cost=sum(t.slice(cut))
@@ -43,7 +43,7 @@ teach(697,'Giới hạn bộ nhớ bằng cgroup',
  'Cộng yêu cầu vào mức đang dùng, trừ phần thu hồi được rồi trừ giới hạn cứng. Chỉ phần dương là thiếu hụt.',
  'Cgroup v2 có memory.max để giới hạn bộ nhớ. Mô hình dùng 192 MiB hiện tại, gồm 48 MiB đệm thu hồi được. Bỏ qua swap, cấp phát đồng thời và các nguồn thu hồi khác.|Nếu thu hồi không đủ, hệ thống có thể kích hoạt xử lý hết bộ nhớ trong nhóm. Đây là phép tính nhu cầu tại một thời điểm. Nó không dự báo chính xác tiến trình nào sẽ kết thúc.',
  ['Cùng memory.max, tăng phần có thể thu hồi có thể làm gì?','Giảm thiếu hụt|Tăng hạn mức CPU|Tăng số lõi','Thu hồi giải phóng phần đã dùng, không đổi giới hạn cấu hình.'],
- ['Cấp phát vượt cả phần đệm',{x:160,y:256},'Đang dùng 192 MiB, cần thêm 160, thu hồi được 48, giới hạn 256. Sau thu hồi còn thiếu mấy MiB?','48|96|0'],
+ ['Đối chiếu giới hạn bộ nhớ',{x:160,y:256},'Đang dùng 192 MiB, cần thêm 160, thu hồi được 48, giới hạn 256. Sau thu hồi còn thiếu mấy MiB?','48|96|0'],
  ({x,y})=>{
   const total=192+x,need=Math.max(0,total-y),got=Math.min(48,need),deficit=need-got
   return [
@@ -61,7 +61,7 @@ teach(698,'Xếp Pod theo tài nguyên yêu cầu',
  'Chia phần tài nguyên chưa được yêu cầu cho yêu cầu của mỗi Pod, bỏ phần lẻ rồi lấy số nhỏ hơn.',
  'Kubernetes xếp lịch dựa trên requests của Pod và phần tài nguyên có thể cấp phát còn lại trên nút. 1000m là một CPU. Bài xét Pod một container, không có phụ phí hoặc cản trở khác.|Giới hạn khi chạy (limits) và mức sử dụng tức thời có vai trò khác. Trên cụm thật còn có ràng buộc vị trí, thiết bị, số Pod tối đa và chính sách lập lịch.',
  ['Dư CPU nhưng thiếu RAM theo request, Pod có vừa nút này không?','Không|Có|Chỉ cần CPU rảnh','Cả hai loại tài nguyên đều phải đáp ứng.'],
- ['RAM quyết định số chỗ',{x:300,y:512},'Còn 1500m CPU và 1024 MiB RAM. Mỗi Pod yêu cầu 300m và 512 MiB. Xếp tối đa mấy Pod?','2|5|3'],
+ ['Xếp Pod theo hai loại tài nguyên',{x:300,y:512},'Còn 1500m CPU và 1024 MiB RAM. Mỗi Pod yêu cầu 300m và 512 MiB. Xếp tối đa mấy Pod?','2|5|3'],
  ({x,y})=>{
   const cpu=Math.floor(1500/x),mem=Math.floor(1024/y),n=Math.min(cpu,mem)
   return [
@@ -98,7 +98,7 @@ teach(700,'Tính số bản sao theo HPA',
  'Nhân số bản sao hiện tại với tỷ lệ mức sử dụng trên mục tiêu. Làm tròn lên và giữ kết quả trong khoảng từ hai đến tám.',
  'Horizontal Pod Autoscaler (HPA) điều chỉnh số bản sao. Tỷ lệ CPU sử dụng so với request có thể vượt 100%. Giả sử cả bốn Pod có đủ chỉ số và request bằng nhau.|Đây là công thức đề xuất cơ bản, bỏ qua dung sai, khoảng ổn định, Pod chưa sẵn sàng và chính sách giới hạn tốc độ thay đổi. Tạo thêm Pod cũng cần thời gian và nút còn chỗ.',
  ['Bốn Pod đúng bằng mục tiêu cho đề xuất mấy bản?','4|8|2','Tỷ lệ bằng một, số bản nằm trong khoảng cho phép.'],
- ['Chặn đề xuất tăng quá lớn',{x:120,y:40},'Có 4 Pod, CPU 120% so với mục tiêu 40%, giới hạn 2 đến 8 bản. Sau khi chặn, đề xuất mấy bản?','8|12|3'],
+ ['Giới hạn số bản sao',{x:120,y:40},'Có 4 Pod, CPU 120% so với mục tiêu 40%, giới hạn 2 đến 8 bản. Sau khi chặn, đề xuất mấy bản?','8|12|3'],
  ({x,y})=>{
   const ratio=x/y,n=Math.ceil(4*x/y),out=between(n,2,8)
   return [
@@ -116,7 +116,7 @@ teach(701,'Ngân sách gián đoạn Pod',
  'Trừ mức tối thiểu khỏi số đang khỏe. Nếu đã thấp hơn mức yêu cầu thì không cấp thêm lượt gián đoạn.',
  'PodDisruptionBudget (PDB) hạn chế gián đoạn tự nguyện qua API eviction. Ví dụ có sáu Pod thuộc cùng một nhóm, minAvailable là số nguyên, trạng thái đã cập nhật và không có yêu cầu đang chờ xử lý.|Sự cố máy có thể làm số Pod khỏe giảm dưới mức dự kiến. PDB không tự tạo Pod mới và không phải giới hạn maxUnavailable của một lần cập nhật Deployment.',
  ['Nếu số khỏe đúng bằng minAvailable thì được chủ động đẩy thêm mấy Pod khỏe ra?','0|1|Tất cả','Mất một Pod khỏe sẽ làm số còn lại thấp hơn yêu cầu.'],
- ['Ngân sách đã cạn',{x:3,y:4},'Trong 6 Pod có 3 Pod khỏe, minAvailable = 4. Qua eviction, còn được đẩy thêm mấy Pod khỏe ra?','0|1|2'],
+ ['Ngân sách gián đoạn tự nguyện',{x:3,y:4},'Trong 6 Pod có 3 Pod khỏe, minAvailable = 4. Qua eviction, còn được đẩy thêm mấy Pod khỏe ra?','0|1|2'],
  ({x,y})=>{
   const diff=x-y,n=Math.max(0,diff)
   return [
@@ -190,7 +190,7 @@ teach(705,'Ghi vết một lượt huấn luyện',
  'So từng trường của hai bộ ba theo đúng thứ tự. Mỗi trường không bằng nhau góp một vào số khác biệt.',
  'Một bản ghi thí nghiệm (run) cần trỏ đến dữ liệu, mã, tham số và môi trường. Bài cố định môi trường và siêu tham số để xem ba trường còn lại. Giả sử các mã phiên bản tham chiếu nội dung bất biến.|Ngay cả khi cả ba trường khớp, không nên hứa kết quả giống đến từng bit nếu còn phép tính không tất định hoặc sai khác phần cứng. Ghi thêm chỉ số và hiện vật mô hình để đối chiếu.',
  ['Cùng seed có đủ khi dữ liệu thay đổi không?','Không|Luôn đủ|Đủ khi học một vòng','Seed điều khiển nguồn ngẫu nhiên, không đóng băng dữ liệu.'],
- ['Đổi hai yếu tố cùng lúc',{x:1,y:1,z:0},'A dùng d1, v1, seed 7. B dùng d2, v2, seed 7. Có mấy trường cấu hình khác nhau?','2|1|3'],
+ ['Đối chiếu cấu hình hai lần chạy',{x:1,y:1,z:0},'A dùng d1, v1, seed 7. B dùng d2, v2, seed 7. Có mấy trường cấu hình khác nhau?','2|1|3'],
  ({x,y,z})=>{
   const a=['d1','v1',7],b=['d'+(1+x),'v'+(1+y),7+z],diff=b.map((v,i)=>+(a[i]!==v))
   return [
@@ -244,7 +244,7 @@ teach(708,'Triển khai thử một phần lưu lượng',
  'Lấy trung bình tỷ lệ lỗi có trọng số theo lưu lượng. Sau đó xem riêng tỷ lệ bản mới để ra quyết định.',
  'Phát hành canary đưa một phần nhỏ lưu lượng tới phiên bản mới trước khi mở rộng. Bài giả sử các nhóm tương đồng, bản cũ lỗi 2%, số lượt đã đủ cho quy tắc minh họa.|Ngưỡng 3% do bài đặt. Triển khai thực tế cần tính độ bất định, chất lượng dự đoán, độ trễ và tiêu chí quay về phiên bản trước. Không tự tăng lưu lượng chỉ vì chưa có cảnh báo.',
  ['Nếu bản mới lỗi đúng 3% và quy tắc là dừng khi lớn hơn 3% thì sao?','Tiếp tục quan sát|Dừng ngay|Tăng lên 100%','Đúng ngưỡng chưa vi phạm điều kiện lớn hơn, cũng chưa chứng minh đủ an toàn để tăng.'],
- ['Tỷ lệ gộp che mất hồi quy',{x:10,y:5},'Bản cũ lỗi 2%, bản mới lỗi 10% trên 5% lưu lượng. Quy tắc dừng nếu riêng bản mới vượt 3%. Làm gì?','Dừng thử|Tăng lên 100%|Dựa vào 2,4% để tiếp tục'],
+ ['Quyết định sau khi thử trên ít lưu lượng',{x:10,y:5},'Bản cũ lỗi 2%, bản mới lỗi 10% trên 5% lưu lượng. Quy tắc dừng nếu riêng bản mới vượt 3%. Làm gì?','Dừng thử|Tăng lên 100%|Dựa vào 2,4% để tiếp tục'],
  ({x,y})=>{
   const n=100*y,old=(10000-n)*.02,fresh=x*y,global=(old+fresh)/100,stop=x>3
   return [

@@ -45,7 +45,7 @@ teach(627,'Lượng tử hóa mức xám',
  'B bit cho hai mũ b mức, gồm cả hai đầu đen và trắng. Chia trục thành số mức trừ một khoảng.',
  'Lượng tử hóa làm tròn biên độ trên cùng lưới điểm. Với ít mức, một dải sáng trơn có thể lộ các đường bậc thang.|Ví dụ dùng các mức cách đều, có cả 0 và 255. Mã k để lưu khác với cường độ tái tạo khi hiển thị lại trên màn 8 bit.',
  ['Hai bit cho bao nhiêu mức?','4|2|3','Các mã hai bit lần lượt là 00, 01, 10 và 11.'],
- ['Mã và màu hiển thị',{x:2,y:160},'Với bốn mức 0, 85, 170, 255, mức xám 160 sẽ được tái tạo thành bao nhiêu?','170|85|2'],
+ ['Mã và màu hiển thị',{x:2,y:160},'Ánh xạ đến mức gần nhất trong bốn mức 0, 85, 170, 255. Mức xám 160 sẽ được tái tạo thành bao nhiêu?','170|85|2'],
  ({x,y})=>{
   const n=2**x,k=Math.round(y*(n-1)/255),r=gray(255*k/(n-1))
   return [
@@ -81,7 +81,7 @@ teach(629,'Chênh màu trong Y′CbCr',
  'Kênh Cb mô tả chênh lệch lam, Cr mô tả chênh lệch đỏ. Mã 128 là mốc trung tính cho cả hai.',
  'Luma và hai thành phần màu tách độ sáng mã hóa khỏi sai khác màu. Mẫu dùng quy ước JPEG toàn dải, làm tròn rồi chặn về 0 đến 255.|Giảm độ phân giải kênh màu là một bước khác, có thể làm nhòe biên màu. Bản thân phép đổi hệ màu trong số thực có thể đảo được.',
  ['Với RGB = (0, 0, 0), Cb bằng bao nhiêu?','128|0|255','Hiệu B′ − Y′ bằng 0 nên Cb ở giữa thang.'],
- ['Hai kênh ở tâm',{x:80,y:80},'R′ = G′ = B′ = 80. Cb và Cr theo quy ước JPEG toàn dải là cặp nào?','(128; 128)|(80; 80)|(0; 0)'],
+ ['Màu xám trong Y′CbCr',{x:80,y:80},'R′ = G′ = B′ = 80. Cb và Cr theo quy ước JPEG toàn dải là cặp nào?','(128; 128)|(80; 80)|(0; 0)'],
  ({x,y})=>{
   const l=luma(y,y,x),cb=gray(chroma(y,y,x,'cb')),cr=gray(chroma(y,y,x,'cr'))
   return [
@@ -137,7 +137,7 @@ teach(632,'Cân bằng histogram',
  'C là số điểm có mức không vượt quá v. Trừ giá trị tích lũy dương đầu tiên ở cả tử và mẫu.',
  'Phép biến đổi dùng thứ hạng tích lũy. Mọi điểm cùng mức nhận cùng đầu ra, nên không thể buộc các cột của ảnh rời rạc cao bằng nhau.|Giả sử có x điểm mức 40, hai điểm mức 80 và hai điểm mức 160. Tăng x chỉ tăng phần bị trừ trong quy ước này. Với ảnh hằng phải xử lý riêng.',
  ['Cần biết thông tin gì ngoài mức nhỏ nhất và lớn nhất?','Số điểm từng mức|Vị trí bốn góc|Tên tệp','Ánh xạ được xác định bởi toàn bộ phân phối tích lũy.'],
- ['Cột ở giữa histogram',{x:2,y:0},'Hai điểm ở mỗi mức 40, 80 và 160. Dùng C trừ C nhỏ nhất, mức 80 được đổi thành gì?','128|170|85'],
+ ['Cột ở giữa histogram',{x:2,y:0},'Có hai điểm ở mỗi mức 40, 80 và 160. C(v) đếm số điểm có mức ≤ v. Kéo tuyến tính từ C(40)…C(160) về 0…255 và làm tròn nửa lên. Mức 80 được đổi thành gì?','128|170|85'],
  ({x,y})=>{
   const levels=[40,80,160],i=[1,0,2][y],c=[x,x+2,x+4],r=gray(255*(c[i]-x)/4)
   return [
@@ -155,7 +155,7 @@ teach(633,'Lọc trung bình trên cửa sổ',
  'Mỗi điểm trong cửa sổ có trọng số một phần chín. Tổng các trọng số bằng một nên ảnh hằng được giữ nguyên.',
  'Bộ lọc hộp tính trung bình lân cận. Giá trị thay thế ở tâm được tính từ ảnh gốc. Nếu ghi đè trước khi trượt, các cửa sổ sau sẽ vô tình dùng kết quả đã lọc.|Bộ lọc làm yếu nhiễu nhưng làm mờ cả biên. Ví dụ chỉ tính một tâm nên không cần giả định cách đệm ngoài ảnh.',
  ['Nếu mọi điểm đều là 20 thì tâm ra bao nhiêu?','20|0|180','180 là tổng trước chuẩn hóa. Chia 9 khôi phục đúng 20.'],
- ['Một đốm trắng',245,'Vùng có tám điểm 20 và một điểm 245. Trung bình chín điểm bằng bao nhiêu?','45|20|65'],
+ ['Thay một điểm bằng trung bình',245,'Vùng có tám điểm 20 và một điểm 245. Trung bình chín điểm bằng bao nhiêu?','45|20|65'],
  ({x})=>{
   const a=patch((i,j)=>i===1&&j===1?x:20),v=gray((160+x)/9)
   return [
@@ -173,7 +173,7 @@ teach(634,'Làm mờ Gaussian tách hai lượt',
  'Lọc ngang rồi lọc dọc bằng dãy một, hai, một chia bốn. Tích hai hệ số chuẩn hóa là một phần mười sáu.',
  'Mặt nạ nhị thức là xấp xỉ Gaussian đối xứng. Cửa sổ mẫu chỉ có một điểm sáng, các điểm khác bằng không.|Tách mặt nạ cho phép tính hai lượt một chiều. Giữ số thực sau lượt ngang để sai số làm tròn không cộng dồn.',
  ['Tổng trọng số nguyên của mặt nạ là bao nhiêu?','16|9|8','Tổng mỗi dãy bằng 4. Tích ngoài có tổng bằng 4 × 4.'],
- ['Từ góc tới tâm',{x:192,y:2},'Chỉ ô góc bằng 192. Dùng mặt nạ [1,2,1] hai chiều chia 16. Mức ở tâm bằng bao nhiêu?','12|48|24'],
+ ['Từ góc tới tâm',{x:192,y:2},'Trong vùng 3 × 3, chỉ một ô góc có mức 192, các ô khác bằng 0. Dùng tích ngoài của [1,2,1] với chính nó, chia 16. Mức ở tâm bằng bao nhiêu?','12|48|24'],
  ({x,y})=>{
   const i=[4,1,0][y],w=[4,2,1][y],v=gray(x*w/16)
   return [

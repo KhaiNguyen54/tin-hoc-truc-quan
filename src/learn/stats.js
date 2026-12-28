@@ -203,7 +203,7 @@ teach(621,'Sai lầm loại I và loại II',
  'Loại một là bác bỏ khi giả thuyết gốc đúng. Loại hai là không bác bỏ ở một phương án thay thế cụ thể. Lực kiểm định bằng một trừ bê ta.',
  'Tăng ngưỡng làm sự kiện báo động hiếm hơn dưới cả hai giả thuyết. Điều này giảm báo nhầm nhưng làm tăng bỏ sót.|Xác suất loại hai phụ thuộc vào phương án thay thế. Ở đây mọi phép tung độc lập và xác suất ngửa thay thế được cố định bằng 0,8.',
  ['Nếu nâng ngưỡng báo động, nguy cơ bỏ sót sẽ ra sao?','Tăng|Giảm|Luôn bằng 0','Thêm trường hợp từ vùng báo động vào vùng không báo.'],
- ['Chỉ báo khi cả mười đều ngửa',10,'Báo nếu có 10 ngửa trong 10 lần. Với p thật 0,8, xác suất bỏ sót xấp xỉ bao nhiêu?','89,26%|10,74%|0,1%'],
+ ['Chỉ báo khi cả mười đều ngửa',10,'Tung xu 10 lần độc lập, xác suất ngửa mỗi lần là 0,8. Chỉ báo động nếu cả 10 lần đều ngửa. Xác suất bỏ sót tín hiệu xấp xỉ bao nhiêu?','89,26%|10,74%|0,1%'],
  ({x:k})=>{
   const a=steps(11,i=>mass(.5,10,i)),b=steps(11,i=>mass(.8,10,i)),alpha=sum(a.slice(k)),beta=sum(b.slice(0,k))
   return [
@@ -258,7 +258,7 @@ teach(624,'Thông tin tương hỗ',
  'Thông tin tương hỗ là entropy ban đầu trừ entropy có điều kiện khi đã quan sát đầu ra.',
  'Giả sử việc đảo bit độc lập với đầu vào và có cùng xác suất cho hai ký hiệu. Với nguồn đều, biết Y cho hai khả năng của X với xác suất e và một trừ e.|Kênh luôn đảo vẫn mang đủ một bit vì quy luật đảo đã biết. Kênh đảo ngẫu nhiên một nửa mới làm đầu ra độc lập với đầu vào.',
  ['Kênh luôn đảo truyền được bao nhiêu bit thông tin mỗi lượt?','1|0|0,5','Biết đầu ra và quy luật đảo, ta khôi phục chắc chắn bit ban đầu.'],
- ['Kênh hoàn toàn ngẫu nhiên',50,'Nguồn cân đối, xác suất đảo độc lập là 1/2. I(X;Y) bằng bao nhiêu bit?','0|1|0,5'],
+ ['Đo thông tin ở đầu ra',50,'Nguồn cân đối, xác suất đảo độc lập là 1/2. I(X;Y) bằng bao nhiêu bit?','0|1|0,5'],
  ({x})=>{
   const e=x/100,h=info(e)+info(1-e)
   return [

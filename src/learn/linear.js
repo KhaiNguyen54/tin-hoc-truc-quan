@@ -10,7 +10,7 @@ teach(589,'Cộng véc-tơ trên lưới',
  'u + v = (x + 2, y − 1)','Cộng độ dời ngang với ngang, độ dời dọc với dọc. Tọa độ âm chỉ hướng ngược lại.',
  'Véc-tơ mô tả độ dời. Tịnh tiến một mũi tên mà không đổi hướng và chiều dài giữ nguyên véc-tơ đó.|Ghép hai mũi tên đầu nối đuôi cho đường đi. Mũi tên từ gốc đến đích là tổng. Thứ tự ghép không đổi đích cuối.',
  ['Cộng véc-tơ không vào u cho kết quả nào?','u|0|2u','Không có độ dời bổ sung, tọa độ được giữ nguyên.'],
- ['Một bước sang phải',{x:-1,y:2},'Từ u = (−1; 2), cộng (2; −1). Đích là điểm nào?','(1; 1)|(−3; 3)|(1; 3)'],
+ ['Cộng hai véc-tơ trên mặt phẳng',{x:-1,y:2},'Từ u = (−1; 2), cộng (2; −1). Đích là điểm nào?','(1; 1)|(−3; 3)|(1; 3)'],
  ({x,y})=>{
   const u=arrow(x,y,'u'),v=arrow(x+2,y-1,'v',x,y)
   return [
@@ -27,7 +27,7 @@ teach(590,'Tích vô hướng và góc',
  'Tích vô hướng bằng tổng các tích cùng tọa độ. Với hai véc-tơ khác không, dấu của tổng trùng dấu của cô sin góc giữa chúng.',
  'Tích vô hướng là một số. Nếu tổng bằng không và cả hai véc-tơ khác không thì chúng vuông góc.|Véc-tơ không có tích vô hướng bằng không với mọi véc-tơ, nhưng góc với nó không xác định. Nếu tính cô sin phải kiểm tra chuẩn trước khi chia.',
  ['Khi u là véc-tơ không, góc với v ra sao?','Không xác định|Luôn 90°|Luôn 0°','Công thức cô sin sẽ chia cho chuẩn bằng không.'],
- ['Kiểm tra vuông góc',{x:-1,y:2},'Tính (−1; 2) · (2; 1).','0|−4|4'],
+ ['Đo hướng bằng tích vô hướng',{x:-1,y:2},'Tính (−1; 2) · (2; 1).','0|−4|4'],
  ({x,y})=>{
   const d=dot(x,y,2,1),a=arrow(x,y,'u'),b=arrow(2,1,'v')
   return [
@@ -62,7 +62,7 @@ teach(592,'Hình chiếu trực giao',
  'Chia tích vô hướng của v và u cho bình phương độ dài u rồi nhân lại với u. Véc-tơ hướng phải khác không.',
  'Các điểm trên đường qua gốc có dạng t nhân u. Ở chân chiếu, hiệu v trừ p vuông góc với u. Điều kiện đó xác định t.|Theo Pythagore, đi từ chân chiếu đến bất kỳ điểm khác trên đường đều làm tăng bình phương khoảng cách. Hệ số âm đặt p ở phía đối diện u.',
  ['Tích vô hướng của phần dư và u bằng gì?','0|1|5','Phần dư vuông góc với đường chiếu nên tích bằng không.'],
- ['Tìm chân đường vuông góc',{x:3,y:-1},'Chiếu (3; −1) lên đường qua (2; 1) và gốc. Chân chiếu ở đâu?','(2; 1)|(1; 2)|(3; 0)'],
+ ['Tìm chân đường vuông góc',{x:3,y:-1},'Chiếu vuông góc (3; −1) lên đường thẳng qua (2; 1) và gốc. Chân chiếu ở đâu?','(2; 1)|(1; 2)|(3; 0)'],
  ({x,y})=>{
   const d=2*x+y,t=d/5,a=arrow(x,y,'v'),b=arrow(2*t,t,'p'),axis=[[-4,-2],[4,2]]
   return [
@@ -130,7 +130,7 @@ teach(596,'Hạng và không gian nhân',
  'Số chiều ảnh cộng số chiều của tập véc-tơ bị đưa về không bằng số chiều miền đầu vào.',
  'Hạng là số chiều của không gian sinh bởi các cột. Với ma trận chéo hai chiều, mỗi hệ số khác không giữ lại một hướng độc lập.|Không gian nhân gồm các đầu vào có ảnh là véc-tơ không. Hệ số âm lật hướng nhưng vẫn giữ chiều, chỉ hệ số bằng không mới xóa trục.',
  ['Nhân cả hai trục với −1 làm hạng bằng mấy?','2|1|0','Cả hai hướng đều còn độc lập sau khi đảo.'],
- ['Một trục biến mất',{x:2,y:0},'A đưa (u; v) tới (0; 2v). Không gian nhân có số chiều bằng bao nhiêu?','1|2|0'],
+ ['Số chiều của không gian nhân',{x:2,y:0},'A đưa (u; v) tới (0; 2v). Không gian nhân có số chiều bằng bao nhiêu?','1|2|0'],
  ({x,y})=>{
   const r=+(x!==0)+(y!==0)
   return [
@@ -161,7 +161,7 @@ teach(597,'Biến đổi khối trong không gian',
  'Độ lớn định thức của ma trận chéo ba chiều bằng tích độ dài ba cạnh mới của khối đơn vị.',
  'Một khối lập phương cạnh một có thể tích một. Kéo theo các trục tọa độ cho hình hộp chữ nhật. Thay đổi từng hệ số tác động độc lập đến cạnh tương ứng.|Khi một hệ số bằng không, các đỉnh ở hai mặt đối diện trùng nhau. Diện tích mặt có thể còn dương dù thể tích bằng không.',
  ['Tăng gấp đôi cả ba cạnh làm thể tích gấp mấy lần?','8|6|2','Ba lần nhân hai tạo hệ số 2 × 2 × 2 = 8.'],
- ['Hai mặt trùng nhau',{x:0,y:3,h:2},'Khối có chiều rộng 3, chiều cao 2, chiều sâu 0. Thể tích còn lại là bao nhiêu?','0|6|5'],
+ ['Thể tích sau biến đổi',{x:0,y:3,h:2},'Khối có chiều rộng 3, chiều cao 2, chiều sâu 0. Thể tích còn lại là bao nhiêu?','0|6|5'],
  ({x,y,h})=>[
   ['V₀ = 1',`Khối đơn vị có ba cạnh dài 1. Hệ số chiều sâu đang chọn là ${x}.`,null,1,{w:1,h:1,z:1}],
   ['S = a × b',`Mặt trước có kích thước ${y} × ${h}. Với chiều sâu tạm bằng 1, thể tích bằng ${y*h}.`,null,y*h,{w:y,h,z:1}],

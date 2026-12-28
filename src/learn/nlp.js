@@ -46,7 +46,7 @@ teach(655,'Từ tiếng đến từ ghép',
  'Ở mỗi vị trí thử các cụm bắt đầu bằng tiếng hiện tại. Nếu không có cụm nào khớp, lấy một tiếng.',
  'Trong tiếng Việt khoảng trắng thường phân cách tiếng. Một từ có thể có nhiều tiếng. Dấu gạch dưới ở kết quả biểu thị các tiếng thuộc cùng đơn vị theo từ điển.|Bộ tách tham lam chọn cụm dài nhất tại vị trí hiện tại. Nó không biết ngữ cảnh nên có thể ghép nhầm “học máy” trong câu có “máy tính”. Bảng tra chỉ xét nhóm cùng tiếng đầu.',
  ['Từ điển thiếu cụm khớp thì con trỏ tiến mấy tiếng?','1|0|2','Giữ nguyên một tiếng giúp thuật toán luôn tiến về cuối câu.'],
- ['Khi cụm đầu thắng',{x:2,y:1},'Duyệt trái sang phải “Em học máy tính” với hai mục “học máy”, “máy tính”. Đơn vị thứ hai là gì?','học_máy|học|máy_tính'],
+ ['Hai mục từ chồng lấn',{x:2,y:1},'Tách “Em học máy tính” từ trái sang phải, mỗi bước chọn cụm dài nhất trong từ điển gồm “học máy” và “máy tính”. Nếu không khớp, lấy một tiếng. Đơn vị thứ hai là gì?','học_máy|học|máy_tính'],
  ({x,y})=>{
   const s=y?'Em học máy tính':'Em học tin học',d=['tin học','học máy','học máy, máy tính'][x]
   const a=tokenize(s),index=dictionary(d),b=tokenize(s,index)
@@ -139,7 +139,7 @@ teach(660,'Trọng số từ khóa TF–IDF',
  'Lấy số tài liệu cộng một chia số tài liệu có từ cộng một, tính lôgarit tự nhiên rồi cộng một. Nhân với số lần xuất hiện.',
  'Trong năm tài liệu, df đếm số tài liệu có chứa “ảnh”, mỗi tài liệu góp tối đa một lần. TF ở đây dùng số đếm nguyên. Có nhiều quy ước làm trơn, cần dùng cùng công thức ở truy vấn và tài liệu.|Với công thức này, từ có trong mọi tài liệu mang IDF bằng 1. Bước chuẩn hóa độ dài véc-tơ khi so bằng cosine là bước riêng.',
  ['Một từ lặp 7 lần trong một tài liệu làm df tăng mấy đơn vị cho tài liệu đó?','1|7|0','Tần số tài liệu chỉ kiểm tra từ có mặt hay không.'],
- ['Từ có mặt khắp kho',{x:3,y:5},'Từ xuất hiện 3 lần trong bài và có ở cả 5 tài liệu. Dùng IDF = 1 + ln(6/(df+1)). Trọng số bằng bao nhiêu?','3|0|15'],
+ ['Từ có mặt khắp kho',{x:3,y:5},'Từ xuất hiện 3 lần trong một bài và có ở cả 5 tài liệu. Dùng TF là số lần xuất hiện, IDF = 1 + ln(6/(df+1)). Tích TF × IDF bằng bao nhiêu?','3|0|15'],
  ({x,y})=>{
   const d=idf(5,y)
   return [
@@ -158,7 +158,7 @@ teach(661,'Cosine giữa truy vấn và tài liệu',
  'Chia tổng các tích theo tọa độ cho tích độ dài. Nếu một véc-tơ có độ dài bằng 0, không thể tính góc.',
  'Truy vấn q = (1, 0) chỉ nhắc đến ảnh. Véc-tơ d dùng hai trọng số không âm nên cosine nằm từ 0 đến 1 khi xác định. Nhân cả d với cùng số dương không đổi kết quả.|Tài liệu rỗng hoặc truy vấn chỉ có từ ngoài từ vựng có thể cho véc-tơ 0. Cần báo thiếu dữ liệu để so sánh, tránh tự xếp nó ngang một kết quả có điểm 0.',
  ['Véc-tơ (0, 2) so với (1, 0) cho cosine nào?','0|1|Không xác định','Hai hướng vuông góc, cả hai độ dài đều dương.'],
- ['Truy vấn không có từ chung trong từ điển',{x:0,y:0},'Với q = (1, 0), một tài liệu sau lọc chỉ còn d = (0, 0). Cosine bằng gì?','Không xác định|0|1'],
+ ['Tài liệu sau khi lọc từ',{x:0,y:0},'Với q = (1, 0), một tài liệu sau lọc chỉ còn d = (0, 0). Cosine bằng gì?','Không xác định|0|1'],
  ({x,y})=>{
   const n=Math.hypot(x,y),score=cosine(new Map([['ảnh',1]]),new Map([['ảnh',x],['nhạc',y]]))
   const view={kind:'vectors',arrows:[[0,0,1,0,'q'],[0,0,x,y,'d']]}
@@ -177,7 +177,7 @@ teach(662,'Cặp từ thường đi cùng nhau',
  'Nhân số cửa sổ với số lần A đi trước B, chia cho tích hai số đếm biên, rồi lấy lôgarit cơ số hai.',
  'Thông tin tương hỗ điểm đo mức liên hệ của một cặp cụ thể. Trong 64 cửa sổ hai từ, có 8 lần A ở vị trí đầu. Chỉ xét số đếm dương để phép log có nghĩa.|Một cặp hiếm có thể đạt PMI cao do rất ít quan sát. Khi khai thác cụm từ cần xem cả số lần và ngữ cảnh, hoặc đặt ngưỡng tần suất tối thiểu.',
  ['Nếu số quan sát bằng kỳ vọng độc lập, PMI bằng mấy bit?','0|1|2','Tỷ số bằng 1 và log₂ 1 = 0.'],
- ['Cụm xuất hiện gấp bốn dự kiến',{x:8,y:16},'Có 64 cặp, A đứng đầu 8 lần, B đứng sau 16 lần, cùng xuất hiện 8 lần. PMI bằng bao nhiêu bit?','2|4|1'],
+ ['Liên hệ giữa hai vị trí trong cặp',{x:8,y:16},'Có 64 cặp, A đứng đầu 8 lần, B đứng sau 16 lần, cùng xuất hiện 8 lần. PMI bằng bao nhiêu bit?','2|4|1'],
  ({x,y})=>{
   const expected=y/8,ratio=x/expected,pmi=Math.log2(ratio)
   return [
@@ -213,7 +213,7 @@ teach(664,'Cây phụ thuộc và nút gốc',
  'Có đúng một từ mang cha 0. Từ mỗi nút đi theo liên kết cha phải tới 0 mà không lặp nút.',
  'Trong cây phụ thuộc một gốc, mỗi từ có một cha hoặc là gốc thật trỏ tới 0. Ví dụ giữ cha của Lan là đọc. Bảng đọc theo chiều từ phụ đến từ chi phối.|Kiểm tra hình dạng cây mới là điều kiện cần. Cây hợp lệ về cấu trúc vẫn có thể gán sai quan hệ chủ ngữ, tân ngữ hoặc chọn sai từ trung tâm.',
  ['Mỗi từ đã có một cha. Cần kiểm tra thêm điều gì?','Một gốc và không chu trình|Các từ dài bằng nhau|Mọi cha đứng trước con','Một chu trình vẫn có thể thỏa điều kiện mỗi từ có đúng một cha.'],
- ['Có gốc nhưng còn vòng',{x:1,y:1},'Lan → đọc, đọc → Lan, sách → 0. Với một cha cho mỗi từ, trở ngại nào làm cấu trúc này sai?','Có chu trình|Có hai gốc|Thiếu từ sách'],
+ ['Kiểm tra cây phụ thuộc',{x:1,y:1},'Lan → đọc, đọc → Lan, sách → 0. Với một cha cho mỗi từ, trở ngại nào làm cấu trúc này sai?','Có chu trình|Có hai gốc|Thiếu từ sách'],
  ({x,y})=>{
   const head=[0,2,[0,1,3][x],y?0:2],names=['Gốc','Lan','đọc','sách'],roots=head.slice(1).filter(v=>!v).length
   let i=1
@@ -237,7 +237,7 @@ teach(665,'Ghép cụm từ bằng bảng CKY',
  'Đoạn từ i tới trước j chia tại k. Nếu hai đoạn nhỏ chứa hai nhãn ở vế phải thì thêm nhãn vế trái cho đoạn lớn.',
  'CKY phân tích câu bằng quy hoạch động trên các đoạn liên tiếp. Dùng bộ luật nhỏ chỉ có S → N VP và VP → V N, trong đó S là câu, VP là cụm động từ, N là danh từ và V là động từ.|Với câu dài cần thử mọi điểm chia của mỗi đoạn. Một văn phạm tổng quát có thể cho nhiều cây. Bộ luật minh họa cố ý chỉ chấp nhận một dạng câu.',
  ['Nhãn nào được thêm khi ghép V rồi N?','VP|S|N','Luật VP → V N ghép động từ và danh từ đứng sau.'],
- ['Thiếu thành phần tân ngữ',{x:0,y:1},'Các từ có nhãn N, V, V. Chỉ có S → N VP và VP → V N. Có bao nhiêu cách tạo S phủ cả ba từ?','0|1|2'],
+ ['Ghép cụm theo văn phạm',{x:0,y:1},'Các từ có nhãn N, V, V. Chỉ có S → N VP và VP → V N. Có bao nhiêu cách tạo S phủ cả ba từ?','0|1|2'],
  ({x,y})=>{
   const tags=['N',x?'N':'V',y?'V':'N'],ok=+(!x&&!y)
   const rows=[['Đoạn','Nhãn'],['[0,1)','N'],['[1,3)',ok?'VP':'∅'],['[0,3)',ok?'S':'∅']]
@@ -256,7 +256,7 @@ teach(666,'Nhận diện thực thể bằng nhãn BIO',
  'Đọc từ trái sang phải. Nhãn B mở một thực thể mới dù ngay trước nó có một thực thể cùng loại.',
  'NER tìm vị trí và loại của một thực thể trong văn bản. PER chỉ người, LOC chỉ địa điểm. Ở đây gán nhãn theo tiếng, dùng quy ước BIO2.|Để tính khớp chính xác, cùng loại còn phải cùng hai ranh giới. Gán hai nhãn B-LOC liên tiếp sẽ tách một tên địa danh thành hai đoạn riêng.',
  ['Dùng B-LOC rồi I-LOC cho hai tiếng tạo mấy thực thể?','1|2|0','Tiếng thứ hai nối vào địa danh đã mở ở tiếng đầu.'],
- ['Hai nhãn bắt đầu địa danh',1,'Chuỗi B-PER, O, B-LOC, B-LOC mở tổng cộng bao nhiêu thực thể theo BIO2?','3|2|1'],
+ ['Tách thực thể theo nhãn BIO2',1,'Chuỗi B-PER, O, B-LOC, B-LOC mở tổng cộng bao nhiêu thực thể theo BIO2?','3|2|1'],
  ({x,y})=>{
   const words=['An','đến','Hà','Nội'],tags=[y?'O':'B-PER','O','B-LOC',['I-LOC','B-LOC','O'][x]],spans=[]
   tags.forEach((t,i)=>{

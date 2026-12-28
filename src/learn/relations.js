@@ -124,7 +124,7 @@ teach(715,'Giữ hàng không khớp với LEFT JOIN',
  'Nếu điều kiện môn nằm trong ON, một sinh viên không có môn ấy vẫn có một hàng với các cột đăng ký là NULL.',
  'LEFT JOIN phát sinh dòng bù khi không có hàng bên phải thỏa điều kiện nối. Đặt bộ lọc R.môn = m trong WHERE sau khi nối theo mã sẽ loại cả các dòng có R.môn là NULL.|Nếu một sinh viên có môn khác nhưng thiếu môn cần tìm thì phép nối theo mã đã có cặp khớp. Chỉ thêm OR R.môn IS NULL vào WHERE chưa giải quyết được trường hợp này.',
  ['Làm sao giữ cả người chỉ học B trong danh sách điểm A?','Đưa điều kiện môn A vào ON|Đòi môn A trong WHERE|Dùng INNER JOIN','Điều kiện trong ON cho phép sinh dòng bù khi không có cặp môn A.'],
- ['Khi bộ lọc loại cả hàng bù',{x:1,y:1},'Có 4 người, chỉ mã 1 và 3 học B, mỗi người một lần. Nối trái theo mã rồi WHERE môn = B. Còn mấy hàng?','2|4|5'],
+ ['Đặt điều kiện sau nối trái',{x:1,y:1},'Có 4 người, chỉ mã 1 và 3 học B, mỗi người một lần. Nối trái theo mã rồi WHERE môn = B. Còn mấy hàng?','2|4|5'],
  ({x,y})=>{
   const m='ABC'[y],data=people.flatMap((name,i)=>{
    const rows=reg.filter(r=>r[0]===i+1&&(x||r[1]===m))
@@ -222,7 +222,7 @@ teach(720,'Cửa sổ SQL và xếp hạng đồng điểm',
  'RANK chừa vị trí sau đồng hạng. DENSE_RANK chỉ đếm mức điểm. ROW_NUMBER đánh số từng hàng theo thứ tự duyệt.',
  'Hàm cửa sổ giữ lại từng dòng. Dùng ORDER BY điểm DESC cho hai hàm xét đồng hạng. Với ROW_NUMBER, thêm mã tăng dần làm tiêu chí phụ cho kết quả xác định.|Thêm mã duy nhất vào ORDER BY bên trong RANK sẽ tách các hàng đồng điểm. Thứ tự trả ra ngoài có thể đặt riêng để bảng dễ đọc.',
  ['Điểm 9, 9, 8 có hạng RANK nào theo thứ tự đó?','1, 1, 3|1, 1, 2|1, 2, 3','Hai người xếp trước 8 nên hạng của 8 là 3.'],
- ['Không chừa khoảng sau đồng hạng',2,'Điểm giảm dần 9, 9, 8, 7. Chi có điểm 8. DENSE_RANK của Chi là bao nhiêu?','2|3|1'],
+ ['Xếp hạng điểm thi',2,'Điểm giảm dần 9, 9, 8, 7. Chi có điểm 8. DENSE_RANK của Chi là bao nhiêu?','2|3|1'],
  ({x,y})=>{
   const a=people.map((name,i)=>[name,[9,y,8,7][i],i]).sort((u,v)=>v[1]-u[1]||u[2]-v[2])
   const rows=a.map(([s,v],i)=>[s,v,i+1,1+a.filter(t=>t[1]>v).length,1+new Set(a.filter(t=>t[1]>v).map(t=>t[1])).size])
@@ -243,7 +243,7 @@ teach(721,'Lần theo môn tiên quyết bằng CTE đệ quy',
  'Bắt đầu bằng các môn cần trực tiếp. Ở mỗi lượt, từ môn mới tìm được, dò tiếp môn mà nó yêu cầu.',
  'Biểu thức bảng chung (CTE) đệ quy có một phần neo và một phần đệ quy. Ví dụ chỉ giữ cột mã, dùng UNION để loại mã đã thấy. Môn không yêu cầu môn khác có giá trị tiên quyết NULL và không đưa NULL vào kết quả.|Đồ thị mẫu không có chu trình. Nếu thêm cột độ sâu vào kết quả thì cùng một mã ở độ sâu khác nhau sẽ không còn là dòng trùng. Khi ấy phải có biện pháp dừng khác.',
  ['Nếu môn không có tiên quyết, phần neo trả mấy hàng sau lọc NULL?','0|1|2','Không có mã hợp lệ nào để bắt đầu lặp.'],
- ['Đi ngược hai cạnh',1,'C cần B, B cần A, A không yêu cầu gì. Tính cả gián tiếp nhưng không tính C, có bao nhiêu môn cần học?','2|1|3'],
+ ['Chuỗi môn tiên quyết',1,'C cần B, B cần A, A không yêu cầu gì. Tính cả gián tiếp nhưng không tính C, có bao nhiêu môn cần học?','2|1|3'],
  ({x,y})=>{
   const start=['B','C','A'][x],prev={C:'B',B:y?null:'A',A:null},out=[]
   let v=prev[start]

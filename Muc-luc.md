@@ -383,14 +383,14 @@ Theo dõi tệp và tài nguyên qua biên container, xếp Pod và kiểm tra m
 
 - [Bài 195 · Các lớp ảnh Docker và bộ nhớ đệm](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-695) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-695 "Sao chép cả thư mục sớm") — Khi chỉ sửa mã nguồn, vì sao đặt bước cài thư viện trước bước sao chép mã có thể tiết kiệm thời gian dựng lại?
 - [Bài 196 · Lớp ghi của container và volume](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-696) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-696 "Tạo lại với đúng ổ dữ liệu") — Một thư mục lưu báo cáo cần tồn tại sau khi thay container. Dữ liệu nào sống qua thao tác dừng và thao tác xóa?
-- [Bài 197 · Giới hạn bộ nhớ bằng cgroup](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-697) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-697 "Cấp phát vượt cả phần đệm") — Một container sắp cấp phát bộ nhớ. Nếu nhóm đã sát giới hạn và chỉ phần đệm có thể thu hồi, còn thiếu bao nhiêu MiB?
+- [Bài 197 · Giới hạn bộ nhớ bằng cgroup](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-697) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-697 "Đối chiếu giới hạn bộ nhớ") — Một container sắp cấp phát bộ nhớ. Nếu nhóm đã sát giới hạn và chỉ phần đệm có thể thu hồi, còn thiếu bao nhiêu MiB?
 
 #### Điều phối Kubernetes
 
-- [Bài 198 · Xếp Pod theo tài nguyên yêu cầu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-698) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-698 "RAM quyết định số chỗ") — Một nút Kubernetes còn 1500 millicpu và 1024 MiB có thể nhận thêm bao nhiêu Pod giống nhau?
+- [Bài 198 · Xếp Pod theo tài nguyên yêu cầu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-698) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-698 "Xếp Pod theo hai loại tài nguyên") — Một nút Kubernetes còn 1500 millicpu và 1024 MiB có thể nhận thêm bao nhiêu Pod giống nhau?
 - [Bài 199 · Pod sẵn sàng và lưu lượng dịch vụ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-699) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-699 "Hai đích thay phiên") — Ba Pod đều ở pha Running. Vì sao Service có thể chỉ gửi yêu cầu tới một hoặc hai Pod trong số đó?
-- [Bài 200 · Tính số bản sao theo HPA](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-700) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-700 "Chặn đề xuất tăng quá lớn") — Bốn Pod có mức sử dụng CPU trung bình cao hơn mục tiêu. Bộ co giãn ngang đề xuất bao nhiêu bản sao trước và sau khi áp giới hạn?
-- [Bài 201 · Ngân sách gián đoạn Pod](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-701) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-701 "Ngân sách đã cạn") — Khi bảo trì một nút, đã có vài Pod không khỏe. Có thể chủ động đưa thêm mấy Pod khỏe ra khỏi dịch vụ?
+- [Bài 200 · Tính số bản sao theo HPA](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-700) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-700 "Giới hạn số bản sao") — Bốn Pod có mức sử dụng CPU trung bình cao hơn mục tiêu. Bộ co giãn ngang đề xuất bao nhiêu bản sao trước và sau khi áp giới hạn?
+- [Bài 201 · Ngân sách gián đoạn Pod](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-701) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-701 "Ngân sách gián đoạn tự nguyện") — Khi bảo trì một nút, đã có vài Pod không khỏe. Có thể chủ động đưa thêm mấy Pod khỏe ra khỏi dịch vụ?
 - [Bài 202 · Cập nhật cuốn chiếu Deployment](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-702) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-702 "Hai cận của một lần cập nhật") — Khi đổi phiên bản, có thể tạo bao nhiêu Pod mới trước khi phải chờ Pod khác rời đi? Vẫn cần bao nhiêu bản phục vụ?
 
 #### Khởi động và phát hành
@@ -548,7 +548,7 @@ Theo dõi độ trễ, bản sao, giao thức đồng thuận và kết quả kh
 
 #### Bản sao và nhất quán dữ liệu
 
-- [Bài 282 · Nhân bản và độ trễ đồng bộ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-679) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-679 "Một bản sao không nhận được") — Máy A đã lưu v2. Hai bản sao B và C nhận muộn hơn. Đổi thời điểm đọc hoặc ngắt một đường truyền để xem còn bao nhiêu bản mới.
+- [Bài 282 · Nhân bản và độ trễ đồng bộ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-679) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-679 "Quan sát ở mốc 50 ms") — Máy A đã lưu v2. Hai bản sao B và C nhận muộn hơn. Đổi thời điểm đọc hoặc ngắt một đường truyền để xem còn bao nhiêu bản mới.
 - [Bài 283 · Đọc bản mới và sửa bản cũ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-680) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-680 "Sửa bản sao trong vùng liên lạc") — Ba bản sao có số phiên bản khác nhau. Đọc từ một tập máy rồi chuyển giá trị mới nhất nhìn thấy cho các máy đó có giúp cả cụm đồng bộ?
 - [Bài 284 · Quorum đọc và ghi có giao nhau?](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-681) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-681 "Giao nhỏ nhất của hai đa số") — Khi một lần ghi đã được W máy xác nhận, cần đọc từ bao nhiêu máy để chắc chắn gặp ít nhất một máy trong nhóm ghi?
 - [Bài 285 · Phân vùng mạng và lựa chọn CAP](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-682) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-682 "Phản hồi khi bị cô lập") — A và B đã xác nhận ghi giá trị 8. C bị tách khỏi nhóm từ trước và còn giá trị 7. C có thể trả lời ngay một lượt đọc mới ra sao?
@@ -565,13 +565,13 @@ Theo dõi độ trễ, bản sao, giao thức đồng thuận và kết quả kh
 - [Bài 290 · Chia mảnh dữ liệu theo phần dư](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-687) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-687 "Thu cụm còn hai máy") — Mã đơn hàng từ 0 tới 11 được chia lên ba máy. Nếu đổi số máy, bao nhiêu mã bị ánh xạ sang vị trí khác?
 - [Bài 291 · Phân phối khóa trên vòng nhất quán](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-688) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-688 "Thêm máy sát trước C") — Trên vòng mười hai vị trí, thêm một máy giữa hai máy cũ. Những khóa nào phải rời máy đang giữ chúng?
 - [Bài 292 · Độ trễ đuôi khi hỏi nhiều mảnh](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-689) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-689 "Hai nhánh cùng phải xong") — Một trang phải đợi tất cả máy trả lời. Dù từng máy ít khi chậm, xác suất cả trang bị chậm tăng ra sao?
-- [Bài 293 · Cân bằng tải theo số kết nối](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-690) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-690 "Máy nhiều kết nối nhưng khỏe hơn") — Ba máy phục vụ cùng một dịch vụ nhưng có sức chứa khác nhau. Nếu tính cả trọng số năng lực thì đẩy kết nối tiếp theo về đâu?
+- [Bài 293 · Cân bằng tải theo số kết nối](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-690) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-690 "Chọn đích theo tải có trọng số") — Ba máy phục vụ cùng một dịch vụ nhưng có sức chứa khác nhau. Nếu tính cả trọng số năng lực thì đẩy kết nối tiếp theo về đâu?
 
 #### Đồng thuận và giao dịch phân tán
 
-- [Bài 294 · Bầu trưởng nhóm trong Raft](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-691) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-691 "Phiếu đủ đến cuối cùng") — A vừa hết hạn chờ và tự bỏ phiếu. Quan sát từng phản hồi để tìm thời điểm sớm nhất A có thể trở thành trưởng nhóm.
+- [Bài 294 · Bầu trưởng nhóm trong Raft](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-691) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-691 "Phiếu bầu trong cụm ba máy") — A vừa hết hạn chờ và tự bỏ phiếu. Quan sát từng phản hồi để tìm thời điểm sớm nhất A có thể trở thành trưởng nhóm.
 - [Bài 295 · Cam kết mục nhật ký trong Raft](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-692) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-692 "Đa số cho mục nhiệm kỳ cũ") — Trưởng nhóm đã chép mục số 6 tới một đa số. Có được tăng ngay chỉ số cam kết nếu mục đó thuộc nhiệm kỳ cũ?
-- [Bài 296 · Cam kết hai pha và trạng thái chờ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-693) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-693 "Quyết định có rồi nhưng A chưa biết") — Muốn giữ chỗ và trừ suất ăn trong một giao dịch, bộ điều phối phải làm gì khi một bên từ chối hoặc quyết định chưa tới nơi?
+- [Bài 296 · Cam kết hai pha và trạng thái chờ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-693) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-693 "Thành viên mất liên lạc") — Muốn giữ chỗ và trừ suất ăn trong một giao dịch, bộ điều phối phải làm gì khi một bên từ chối hoặc quyết định chưa tới nơi?
 - [Bài 297 · Saga và hành động bù](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-694) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-694 "Dừng ở bước hoàn tiền") — Đơn hàng đi qua ba dịch vụ độc lập. Nếu giao hàng thất bại sau khi đã giữ kho và thu tiền, phải bù theo thứ tự nào?
 
 ## 4. Thiết kế thuật toán · 77 bài
@@ -852,26 +852,26 @@ Xử lý ảnh, phân tích tiếng Việt, xếp hạng tài liệu và kiểm 
 - [Bài 441 · Lấy mẫu và hiện tượng răng cưa](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-626) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-626 "Chỉ giữ cột chẵn") — Một dải ảnh xen kẽ sọc sáng tối từng cột. Nếu chỉ giữ mỗi cột thứ hai thì chuyện gì xảy ra?
 - [Bài 442 · Lượng tử hóa mức xám](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-627) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-627 "Mã và màu hiển thị") — Giảm số bit lưu một điểm ảnh làm mất bao nhiêu sắc độ? Theo dõi phép làm tròn về mức gần nhất.
 - [Bài 443 · Tách kênh RGB và chuyển xám](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-628) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-628 "Một điểm đỏ thuần") — Hai màu có cùng tổng ba kênh có sáng như nhau khi chuyển xám? Thử tăng riêng kênh lục.
-- [Bài 444 · Chênh màu trong Y′CbCr](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-629) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-629 "Hai kênh ở tâm") — Vì sao xám trung tính cho hai kênh màu ở giữa thang? Thử một điểm có nhiều lam hơn đỏ.
+- [Bài 444 · Chênh màu trong Y′CbCr](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-629) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-629 "Màu xám trong Y′CbCr") — Vì sao xám trung tính cho hai kênh màu ở giữa thang? Thử một điểm có nhiều lam hơn đỏ.
 
 #### Phân bố sáng và khử nhiễu
 
 - [Bài 445 · Histogram và tần suất mức xám](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-630) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-630 "Đúng tại biên một khoảng") — Một ảnh nhỏ có nhiều vùng tối. Dùng bốn khoảng mức xám để đếm điểm mà không cần nhìn từng vị trí.
 - [Bài 446 · Kéo giãn tương phản](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-631) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-631 "Giữa hai mốc") — Ảnh chỉ có các mức 50 tới 200. Làm sao dùng hết dải hiển thị mà giữ được thứ tự sáng tối?
 - [Bài 447 · Cân bằng histogram](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-632) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-632 "Cột ở giữa histogram") — Nhiều điểm tụ ở vài mức tối. Ánh xạ theo số điểm tích lũy khác gì kéo giãn tuyến tính?
-- [Bài 448 · Lọc trung bình trên cửa sổ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-633) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-633 "Một đốm trắng") — Một điểm sáng bất thường nằm giữa tám điểm mức 20. Sau khi lấy trung bình chín điểm, ô tâm sẽ nhận mức nào?
+- [Bài 448 · Lọc trung bình trên cửa sổ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-633) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-633 "Thay một điểm bằng trung bình") — Một điểm sáng bất thường nằm giữa tám điểm mức 20. Sau khi lấy trung bình chín điểm, ô tâm sẽ nhận mức nào?
 - [Bài 449 · Làm mờ Gaussian tách hai lượt](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-634) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-634 "Từ góc tới tâm") — Vì sao điểm giữa có ảnh hưởng gấp bốn điểm góc trong mặt nạ Gaussian gần đúng 3 × 3?
 - [Bài 450 · Lọc trung vị và nhiễu xung](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-635) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-635 "Quá nửa cửa sổ") — Trong một vùng màu phẳng, bao nhiêu đốm trắng đủ làm trung vị của chín điểm đổi màu?
 
 #### Biên và hình thái học
 
 - [Bài 451 · Sobel và hướng của biên](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-636) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-636 "Một cạnh nằm ngang") — Một cạnh thẳng chia cửa sổ thành hai miền sáng tối. Làm sao phân biệt cạnh đứng với cạnh ngang bằng hai phép tính?
-- [Bài 452 · Canny và nối biên yếu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-637) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-637 "Mất cầu nối Canny") — Ba điểm ứng viên nằm dưới nhau. Điểm nào đủ mạnh để kéo cả chuỗi qua bước chọn biên cuối?
+- [Bài 452 · Canny và nối biên yếu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-637) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-637 "Lần theo ba điểm biên") — Ba điểm ứng viên nằm dưới nhau. Điểm nào đủ mạnh để kéo cả chuỗi qua bước chọn biên cuối?
 - [Bài 453 · Tách nền bằng ngưỡng Otsu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-638) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-638 "Ghép mức xám trung gian") — Ảnh có ba mức xám 0, 50 và 100. Thay số điểm ở hai đầu để xem nên ghép mức giữa vào nhóm nào.
 - [Bài 454 · Co miền tiền cảnh](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-639) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-639 "Nét mảnh qua phép co") — Một vệt sáng trên nền tối bị thu hẹp ra sao khi phần tử cấu trúc dài hơn?
-- [Bài 455 · Giãn miền và lấp khe](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-640) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-640 "Chạm nhau sau khi giãn") — Hai điểm sáng cách nhau một dãy ô tối. Bán kính nào giúp chúng nối thành một đoạn?
-- [Bài 456 · Mở và đóng ảnh nhị phân](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-641) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-641 "Một lỗ và một đốm") — Một vật có lỗ nhỏ cạnh một đốm sáng rời. Cùng một cửa sổ, đổi thứ tự co và giãn sẽ sửa chi tiết nào?
-- [Bài 457 · Gán nhãn miền liên thông](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-642) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-642 "Thêm một cầu ngang") — Các điểm chỉ chạm ở góc có cùng một nhãn hay thuộc nhiều miền? Thử thêm một cầu nối rồi đổi quy tắc kề.
+- [Bài 455 · Giãn miền và lấp khe](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-640) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-640 "Đo khoảng trống sau giãn") — Hai điểm sáng cách nhau một dãy ô tối. Bán kính nào giúp chúng nối thành một đoạn?
+- [Bài 456 · Mở và đóng ảnh nhị phân](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-641) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-641 "Phép đóng trên một hàng") — Một vật có lỗ nhỏ cạnh một đốm sáng rời. Cùng một cửa sổ, đổi thứ tự co và giãn sẽ sửa chi tiết nào?
+- [Bài 457 · Gán nhãn miền liên thông](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-642) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-642 "Đếm miền theo bốn hướng") — Các điểm chỉ chạm ở góc có cùng một nhãn hay thuộc nhiều miền? Thử thêm một cầu nối rồi đổi quy tắc kề.
 
 #### Tần số và nén ảnh
 
@@ -896,7 +896,7 @@ Xử lý ảnh, phân tích tiếng Việt, xếp hạng tài liệu và kiểm 
 
 - [Bài 468 · Đếm ký tự và byte UTF-8](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-653) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-653 "Cỡ dữ liệu của từ học") — Tại sao một chữ nhìn thấy có thể cần nhiều byte? So cách đếm của JavaScript với dung lượng chuỗi khi lưu UTF-8.
 - [Bài 469 · Chuẩn hóa dấu tiếng Việt](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-654) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-654 "Nguyên âm và hai dấu") — Hai chữ nhìn giống hệt nhau có thể bị đếm thành hai từ. Làm sao gom những cách mã hóa tương đương?
-- [Bài 470 · Từ tiếng đến từ ghép](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-655) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-655 "Khi cụm đầu thắng") — “Em học tin học” có bốn tiếng viết cách nhau. Nếu từ điển có cụm “tin học”, máy sẽ trả về những đơn vị nào?
+- [Bài 470 · Từ tiếng đến từ ghép](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-655) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-655 "Hai mục từ chồng lấn") — “Em học tin học” có bốn tiếng viết cách nhau. Nếu từ điển có cụm “tin học”, máy sẽ trả về những đơn vị nào?
 - [Bài 471 · Chọn cách tách từ theo toàn câu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-656) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-656 "Một điểm cuối quyết định") — Hai cách ghép “học máy tính” cạnh tranh nhau. Nếu có điểm cho từng từ thì nên xét cả câu như thế nào?
 
 #### Thống kê ngôn ngữ và truy hồi
@@ -905,15 +905,15 @@ Xử lý ảnh, phân tích tiếng Việt, xếp hạng tài liệu và kiểm 
 - [Bài 473 · Làm trơn xác suất từ kế tiếp](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-658) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-658 "Một từ chưa theo sau “trời”") — Sau “trời”, ta thấy “mưa” sáu lần và “nắng” hai lần. Một từ khác đã có trong từ vựng nhưng chưa theo sau “trời” có xác suất bao nhiêu?
 - [Bài 474 · Độ bối rối của mô hình ngôn ngữ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-659) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-659 "Hai từ chênh nhau hai bit") — Cho xác suất mô hình gán cho hai từ đúng kế tiếp. Một từ bất ngờ làm độ bối rối của cả đoạn thay đổi ra sao?
 - [Bài 475 · Trọng số từ khóa TF–IDF](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-660) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-660 "Từ có mặt khắp kho") — Hai tài liệu nhắc đến “ảnh” nhiều như nhau. Độ phổ biến của từ này trong cả kho ảnh hưởng gì đến trọng số?
-- [Bài 476 · Cosine giữa truy vấn và tài liệu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-661) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-661 "Truy vấn không có từ chung trong từ điển") — Với hai tọa độ “ảnh” và “nhạc”, một tài liệu dài có luôn khớp truy vấn “ảnh” tốt hơn không?
-- [Bài 477 · Cặp từ thường đi cùng nhau](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-662) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-662 "Cụm xuất hiện gấp bốn dự kiến") — Một cặp từ xuất hiện nhiều có thật sự gắn bó? So tần suất quan sát với tần suất dự kiến khi hai vị trí độc lập.
+- [Bài 476 · Cosine giữa truy vấn và tài liệu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-661) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-661 "Tài liệu sau khi lọc từ") — Với hai tọa độ “ảnh” và “nhạc”, một tài liệu dài có luôn khớp truy vấn “ảnh” tốt hơn không?
+- [Bài 477 · Cặp từ thường đi cùng nhau](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-662) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-662 "Liên hệ giữa hai vị trí trong cặp") — Một cặp từ xuất hiện nhiều có thật sự gắn bó? So tần suất quan sát với tần suất dự kiến khi hai vị trí độc lập.
 
 #### Từ loại, cú pháp và thực thể
 
 - [Bài 478 · Gán từ loại theo ngữ cảnh](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-663) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-663 "Gán nhãn sau phó từ") — “Bàn” là danh từ trong “cái bàn” nhưng có thể là động từ trong “đang bàn”. Một bộ gán nhãn kết hợp chứng cứ ra sao?
-- [Bài 479 · Cây phụ thuộc và nút gốc](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-664) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-664 "Có gốc nhưng còn vòng") — Trong “Lan đọc sách”, mỗi từ trỏ về từ chi phối nó. Nếu hai từ cùng trỏ vào nhau thì còn một cây hợp lệ không?
-- [Bài 480 · Ghép cụm từ bằng bảng CKY](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-665) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-665 "Thiếu thành phần tân ngữ") — Từ ba nhãn “Lan đọc sách”, thử dựng một câu theo vài quy tắc nhị phân. Một lỗi từ loại có thể chặn phép ghép nào?
-- [Bài 481 · Nhận diện thực thể bằng nhãn BIO](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-666) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-666 "Hai nhãn bắt đầu địa danh") — Trong câu “An đến Hà Nội”, làm sao giữ trọn tên địa danh và phân biệt nó với tên người?
+- [Bài 479 · Cây phụ thuộc và nút gốc](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-664) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-664 "Kiểm tra cây phụ thuộc") — Trong “Lan đọc sách”, mỗi từ trỏ về từ chi phối nó. Nếu hai từ cùng trỏ vào nhau thì còn một cây hợp lệ không?
+- [Bài 480 · Ghép cụm từ bằng bảng CKY](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-665) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-665 "Ghép cụm theo văn phạm") — Từ ba nhãn “Lan đọc sách”, thử dựng một câu theo vài quy tắc nhị phân. Một lỗi từ loại có thể chặn phép ghép nào?
+- [Bài 481 · Nhận diện thực thể bằng nhãn BIO](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-666) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-666 "Tách thực thể theo nhãn BIO2") — Trong câu “An đến Hà Nội”, làm sao giữ trọn tên địa danh và phân biệt nó với tên người?
 
 ## 6. Máy học · 100 bài
 
@@ -1066,10 +1066,10 @@ Suy luận trạng thái ẩn, học từ phản hồi rồi theo dõi dữ li�
 
 #### MLOps và giám sát sau phát hành
 
-- [Bài 578 · Ghi vết một lượt huấn luyện](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-705) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-705 "Đổi hai yếu tố cùng lúc") — Hai mô hình có cùng mã nguồn và hạt giống nhưng dùng hai ảnh chụp dữ liệu. Có thể coi chúng là cùng một cấu hình thí nghiệm không?
+- [Bài 578 · Ghi vết một lượt huấn luyện](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-705) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-705 "Đối chiếu cấu hình hai lần chạy") — Hai mô hình có cùng mã nguồn và hạt giống nhưng dùng hai ảnh chụp dữ liệu. Có thể coi chúng là cùng một cấu hình thí nghiệm không?
 - [Bài 579 · Lệch tiền xử lý giữa học và phục vụ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-706) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-706 "Một đặc trưng bị dịch") — Cùng một đầu vào nhưng dịch vụ lại ước lượng trung bình trên lô mới. Điểm chuẩn hóa thay đổi bao nhiêu so với lúc huấn luyện?
 - [Bài 580 · Theo dõi trôi phân phối đầu vào](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-707) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-707 "Chạm ngưỡng theo dõi") — Ban đầu 70% ảnh đến từ nguồn A, còn lại từ B. Tỷ trọng mới lệch bao nhiêu và đã đủ để cần điều tra chưa?
-- [Bài 581 · Triển khai thử một phần lưu lượng](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-708) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-708 "Tỷ lệ gộp che mất hồi quy") — Bản mô hình mới chỉ nhận một phần nhỏ yêu cầu. Tỷ lệ lỗi toàn hệ thống có thể che lấp lỗi của riêng bản mới không?
+- [Bài 581 · Triển khai thử một phần lưu lượng](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-708) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-708 "Quyết định sau khi thử trên ít lưu lượng") — Bản mô hình mới chỉ nhận một phần nhỏ yêu cầu. Tỷ lệ lỗi toàn hệ thống có thể che lấp lỗi của riêng bản mới không?
 
 ## 7. Học sâu · 79 bài
 
@@ -1198,15 +1198,15 @@ So sánh biểu diễn từ, chi phí giải mã, chất lượng đầu ra và 
 
 - [Bài 652 · Căn chỉnh từ trong dịch máy](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-670) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-670 "Bỏ quên một tính từ") — Dịch “áo đỏ” thành “red shirt” cần đổi vị trí hai từ. Làm sao đo lỗi của các liên kết nguồn và đích?
 - [Bài 653 · Dịch nhãn khi huấn luyện decoder](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-671) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-671 "Dừng đúng sau tiếng cuối") — Muốn dự đoán từ kế tiếp mà không lộ đáp án ở chính vị trí đó, ta xếp đầu vào và nhãn lệch nhau ra sao?
-- [Bài 654 · So sánh độ dài khi chấm câu dịch](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-672) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-672 "Câu dài thắng sau chuẩn hóa") — Hai câu dịch có số từ khác nhau. Vì sao cộng log xác suất và lấy trung bình theo độ dài có thể cho hai lựa chọn khác nhau?
+- [Bài 654 · So sánh độ dài khi chấm câu dịch](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-672) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-672 "So sánh chi phí trên mỗi đơn vị") — Hai câu dịch có số từ khác nhau. Vì sao cộng log xác suất và lấy trung bình theo độ dài có thể cho hai lựa chọn khác nhau?
 - [Bài 655 · Cửa sổ ngữ cảnh của LLM](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-673) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-673 "Ngân sách tài liệu sau truy hồi") — Sau khi dành chỗ cho câu trả lời và câu hỏi, còn đủ ô để đưa bao nhiêu đoạn tài liệu vào mô hình?
 
 #### Đánh giá văn bản sinh và chép lời
 
 - [Bài 656 · BLEU và n-gram trùng có giới hạn](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-674) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-674 "Cụm lặp không tăng điểm") — Ứng viên lặp lại đúng một từ nhiều lần có được điểm cao? So với câu chuẩn “trời mưa rất to”.
-- [Bài 657 · ROUGE-L và thứ tự từ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-675) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-675 "Ba tiếng chung trong hai câu") — So bản tóm tắt với câu chuẩn “em đi học về”. Các từ giống nhau nhưng đảo vị trí có còn được tính hết không?
+- [Bài 657 · ROUGE-L và thứ tự từ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-675) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-675 "Hai câu cùng độ dài") — So bản tóm tắt với câu chuẩn “em đi học về”. Các từ giống nhau nhưng đảo vị trí có còn được tính hết không?
 - [Bài 658 · Căn hàng và đường sửa ngắn nhất](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-676) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-676 "Hai tiếng đổi chỗ") — Cùng một từ bị thiếu có thể làm mọi cột phía sau lệch đi. Làm sao đặt khoảng trống để so đầu ra với câu chuẩn?
-- [Bài 659 · WER của bản chép lời](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-677) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-677 "Thiếu động từ đi") — Máy chép lời bỏ sót một từ trong bốn từ chuẩn. Tỷ lệ lỗi dựa trên độ dài câu nào?
+- [Bài 659 · WER của bản chép lời](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-677) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-677 "Đối chiếu bản chép với câu chuẩn") — Máy chép lời bỏ sót một từ trong bốn từ chuẩn. Tỷ lệ lỗi dựa trên độ dài câu nào?
 - [Bài 660 · Đánh giá theo nhóm dữ liệu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-678) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-678 "Khi mỗi nhóm một phiếu") — Mô hình chép tốt nhóm câu phổ biến nhưng kém ở nhóm hiếm. Một điểm trung bình cho toàn bộ có che khuất khác biệt này?
 
 ## 8. Toán học · 48 bài
@@ -1221,18 +1221,18 @@ Biểu diễn điều kiện, đếm không lặp và kiểm chứng bằng quy 
 
 - [Bài 661 · Khi nào phép kéo theo sai?](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-577) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-577 "Bài nộp muộn vẫn được chấm") — Lớp đặt quy tắc “nếu nộp đúng hạn thì được chấm”. Trường hợp nào bác bỏ quy tắc?
 - [Bài 662 · Với mọi hay tồn tại?](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-578) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-578 "Tìm một nhân chứng") — Một phép thử đạt nếu số đo ít nhất bằng ngưỡng. Cần bao nhiêu phép thử đạt để nói “mọi phép thử đều đạt”?
-- [Bài 663 · Phép toán trên tập hợp](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-579) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-579 "Chỉ mượn cuốn đầu") — Bạn đọc cả hai sách có tên trong danh sách nào? Thử lọc theo giao, hợp hoặc hiệu.
-- [Bài 664 · Đếm không trùng bằng bao hàm – loại trừ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-580) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-580 "Hai danh sách có bốn tên chung") — Có 8 bạn học Python và 6 bạn học SQL. Biết số học cả hai, tính số bạn học ít nhất một môn.
+- [Bài 663 · Phép toán trên tập hợp](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-579) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-579 "Phần riêng của tập A") — Bạn đọc cả hai sách có tên trong danh sách nào? Thử lọc theo giao, hợp hoặc hiệu.
+- [Bài 664 · Đếm không trùng bằng bao hàm – loại trừ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-580) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-580 "Ghi danh hai lớp lập trình") — Có 8 bạn học Python và 6 bạn học SQL. Biết số học cả hai, tính số bạn học ít nhất một môn.
 - [Bài 665 · Ánh xạ và ảnh của một tập](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-581) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-581 "Hai nguồn cùng kho") — Ba máy gửi bản ghi vào ba kho. Khi nào từ kho đích có thể lần ngược duy nhất đến máy gửi?
-- [Bài 666 · Quan hệ tương đương và lớp dư](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-582) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-582 "Bạn cùng lớp với 6") — Nhóm các số từ 0 đến 8 theo số dư khi chia. Vì sao mỗi số thuộc đúng một nhóm?
+- [Bài 666 · Quan hệ tương đương và lớp dư](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-582) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-582 "Lớp dư theo môđun 4") — Nhóm các số từ 0 đến 8 theo số dư khi chia. Vì sao mỗi số thuộc đúng một nhóm?
 
 #### Đếm và chứng minh
 
 - [Bài 667 · Quy tắc nhân và cây lựa chọn](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-583) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-583 "Bốn màu trên cùng bảng") — Một biểu tượng có màu và hình. Có bao nhiêu thiết kế nếu mọi cặp màu và hình đều dùng được?
 - [Bài 668 · Chọn nhóm bằng tổ hợp](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-584) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-584 "Chia nhóm ba người") — Chọn k người từ một lớp để thảo luận, không phân vai. Tại sao đếm theo thứ tự sẽ thừa?
 - [Bài 669 · Chỉnh hợp và hoán vị](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-585) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-585 "Bốn người xếp bốn ghế") — Chọn trưởng nhóm, thư ký và các vai khác nhau cho một đội. Khi nào phải giữ thứ tự chọn?
-- [Bài 670 · Nguyên lý Dirichlet](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-586) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-586 "Không thể chia đều") — Phân các tệp vào ba ổ. Dù chia khéo tới đâu, ít nhất một ổ phải chứa bao nhiêu tệp?
-- [Bài 671 · Đếm hành trình bằng ma trận kề](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-587) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-587 "Hai đỉnh trung gian") — Một thông điệp phải qua đúng hai cạnh từ A đến C. Có mấy cách đi nếu cho phép lặp đỉnh?
+- [Bài 670 · Nguyên lý Dirichlet](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-586) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-586 "Cân tải ba ổ đĩa") — Phân các tệp vào ba ổ. Dù chia khéo tới đâu, ít nhất một ổ phải chứa bao nhiêu tệp?
+- [Bài 671 · Đếm hành trình bằng ma trận kề](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-587) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-587 "Hành trình qua một đỉnh trung gian") — Một thông điệp phải qua đúng hai cạnh từ A đến C. Có mấy cách đi nếu cho phép lặp đỉnh?
 - [Bài 672 · Quy nạp và tổng các số lẻ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-588) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-588 "Viền ngoài hình vuông") — Xếp thêm hai cạnh của một hình vuông chấm tròn. Vì sao tổng n số lẻ đầu tiên là n bình phương?
 
 ### 2. Cốt lõi · Biểu diễn trong không gian
@@ -1241,8 +1241,8 @@ Tính độ dài, xét hướng và kiểm tra một phép biến đổi có là
 
 #### Véc-tơ và phép chiếu
 
-- [Bài 673 · Cộng véc-tơ trên lưới](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-589) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-589 "Một bước sang phải") — Đi từ gốc đến u, rồi đi thêm hai ô sang phải và một ô xuống dưới. Tọa độ cuối nằm ở đâu?
-- [Bài 674 · Tích vô hướng và góc](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-590) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-590 "Kiểm tra vuông góc") — So sánh hướng của u với v = (2; 1). Có thể biết góc nhọn hay tù mà chưa cần đo góc không?
+- [Bài 673 · Cộng véc-tơ trên lưới](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-589) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-589 "Cộng hai véc-tơ trên mặt phẳng") — Đi từ gốc đến u, rồi đi thêm hai ô sang phải và một ô xuống dưới. Tọa độ cuối nằm ở đâu?
+- [Bài 674 · Tích vô hướng và góc](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-590) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-590 "Đo hướng bằng tích vô hướng") — So sánh hướng của u với v = (2; 1). Có thể biết góc nhọn hay tù mà chưa cần đo góc không?
 - [Bài 675 · Chuẩn và khoảng cách](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-591) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-591 "Đường phố vuông góc") — Từ điểm P về gốc, đi thẳng hay đi theo đường phố vuông góc sẽ ngắn hơn?
 - [Bài 676 · Hình chiếu trực giao](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-592) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-592 "Tìm chân đường vuông góc") — Tìm điểm trên đường thẳng theo hướng u = (2; 1) gần v nhất. Phần bị bỏ đi có hướng nào?
 
@@ -1251,8 +1251,8 @@ Tính độ dài, xét hướng và kiểm tra một phép biến đổi có là
 - [Bài 677 · Ma trận biến đổi mặt phẳng](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-593) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-593 "Trượt một hàng đơn vị") — Nếu biết ảnh của hai véc-tơ đơn vị, làm sao tìm ảnh của mọi điểm?
 - [Bài 678 · Định thức và diện tích](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-594) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-594 "Đổi chiều định hướng") — Hai cạnh (2; 1) và (x; y) tạo hình bình hành. Tính diện tích và kiểm tra chiều định hướng.
 - [Bài 679 · Cơ sở và tọa độ mới](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-595) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-595 "Đổi sang trục xiên") — Điểm P có tọa độ (x; y) trên lưới vuông. Nếu hai trục mới là u = (1; 0), v = (1; 1) thì cần đi mấy bước mỗi hướng?
-- [Bài 680 · Hạng và không gian nhân](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-596) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-596 "Một trục biến mất") — Một phép biến đổi ép mặt phẳng lên trục. Có mấy chiều thông tin bị mất?
-- [Bài 681 · Biến đổi khối trong không gian](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-597) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-597 "Hai mặt trùng nhau") — Kéo cùng một khối theo ba trục vuông góc. Thể tích thay đổi ra sao khi ép một chiều về 0?
+- [Bài 680 · Hạng và không gian nhân](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-596) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-596 "Số chiều của không gian nhân") — Một phép biến đổi ép mặt phẳng lên trục. Có mấy chiều thông tin bị mất?
+- [Bài 681 · Biến đổi khối trong không gian](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-597) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-597 "Thể tích sau biến đổi") — Kéo cùng một khối theo ba trục vuông góc. Thể tích thay đổi ra sao khi ép một chiều về 0?
 - [Bài 682 · Giải hệ bằng khử Gauss](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-598) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-598 "Phục hồi từ tổng và hiệu") — Biết tổng x + y và hiệu x − y, làm sao tìm hai ẩn mà không thử từng cặp?
 - [Bài 683 · Trị riêng và véc-tơ riêng](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-599) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-599 "Đo theo trục dọc") — Cho A nhân hoành độ với 2, tung độ với 3. Những hướng nào không bị lệch khi biến đổi?
 - [Bài 684 · Bình phương tối thiểu và phần dư](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-600) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-600 "Khớp một hằng số") — Hai cảm biến đo cùng một nhiệt độ. Nếu chỉ được báo một số, chọn số nào để tổng bình phương sai số nhỏ nhất?
@@ -1264,14 +1264,14 @@ Tính độ dài, xét hướng và kiểm tra một phép biến đổi có là
 #### Từ giới hạn đến gradient
 
 - [Bài 685 · Giới hạn tại một điểm khuyết](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-601) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-601 "Lấp lỗ bằng một giá trị khác") — Biểu thức (x² − 1)/(x − 1) không tính được ở 1. Khi x tiến gần 1 từ hai phía, giá trị tiến về đâu?
-- [Bài 686 · Từ cát tuyến tới đạo hàm](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-602) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-602 "Dốc về bên âm") — Thu nhỏ khoảng đo trên đường y = x². Độ dốc nào mô tả biến thiên ngay tại điểm đang xét?
+- [Bài 686 · Từ cát tuyến tới đạo hàm](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-602) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-602 "Đạo hàm tại điểm âm") — Thu nhỏ khoảng đo trên đường y = x². Độ dốc nào mô tả biến thiên ngay tại điểm đang xét?
 - [Bài 687 · Đạo hàm riêng theo từng trục](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-603) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-603 "Đổi lát cắt") — Độ nóng của một tấm kim loại được mô hình hóa bởi x² + 2y². Nếu chỉ đi theo một trục, số đo thay đổi với tốc độ nào?
 - [Bài 688 · Quy tắc dây chuyền](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-604) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-604 "Hai khâu nối tiếp") — Một tín hiệu đi qua hai khâu u = 3x + 1 và z = u². Đầu ra nhạy với x đến mức nào?
 - [Bài 689 · Gradient và đạo hàm theo hướng](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-605) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-605 "Đo độ dốc về tây") — Bạn đứng trên bản đồ f = x² + y². Đi một bước rất nhỏ theo hướng đã chọn sẽ lên hay xuống?
 
 #### Độ cong, tối ưu và xấp xỉ
 
-- [Bài 690 · Hessian và điểm dừng](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-606) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-606 "Đổi chiều cong") — Gradient bằng 0 ở gốc. Hai lát cắt của f = ax² + by² có cho biết đó là cực tiểu hay điểm yên ngựa?
+- [Bài 690 · Hessian và điểm dừng](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-606) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-606 "Phân loại điểm dừng") — Gradient bằng 0 ở gốc. Hai lát cắt của f = ax² + by² có cho biết đó là cực tiểu hay điểm yên ngựa?
 - [Bài 691 · Đi xuống mặt mất mát](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-607) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-607 "Hai bước trên mặt bát") — Đi ngược gradient của L = x² + 2y². Vì sao một tọa độ tiến về đáy nhanh hơn tọa độ kia?
 - [Bài 692 · Tối ưu có ràng buộc](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-608) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-608 "Cùng chia tám đơn vị") — Chia ngân sách s cho hai công việc không âm sao cho x² + y² nhỏ nhất. Phải chia đều hay dồn về một phía?
 - [Bài 693 · Diện tích và tổng Riemann](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-609) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-609 "Tám hình chữ nhật") — Vận tốc tăng theo v(t) = 2t trong một giây. Dùng tốc độ ở đầu mỗi khoảng để ước lượng quãng đường có bị thiếu không?
@@ -1302,7 +1302,7 @@ Phân biệt mật độ và xác suất, so sánh ước lượng và lý giả
 
 - [Bài 706 · Entropy của một nguồn tin](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-622) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-622 "Hai ký hiệu đồng khả năng") — Một cảm biến gửi 0 hoặc 1. Tỉ lệ hai ký hiệu nào làm thông điệp khó đoán nhất trước khi đọc?
 - [Bài 707 · Độ phân kỳ KL](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-623) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-623 "Trả giá cho dự đoán lệch") — Nguồn thật phát 1 với xác suất p nhưng mô hình dự đoán q. Dùng mô hình này tốn thêm trung bình bao nhiêu bit?
-- [Bài 708 · Thông tin tương hỗ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-624) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-624 "Kênh hoàn toàn ngẫu nhiên") — Một bit cân đối đi qua kênh đảo bit với xác suất e. Biết đầu ra giúp giảm bao nhiêu bất định về đầu vào?
+- [Bài 708 · Thông tin tương hỗ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-624) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-624 "Đo thông tin ở đầu ra") — Một bit cân đối đi qua kênh đảo bit với xác suất e. Biết đầu ra giúp giảm bao nhiêu bất định về đầu vào?
 
 ## 9. Cơ sở dữ liệu · 36 bài
 
@@ -1323,7 +1323,7 @@ Xác định khóa, lọc, chiếu và ghép các quan hệ.
 - [Bài 712 · Phép chiếu và dòng trùng](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-712) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-712 "Mỗi môn một dòng") — Chỉ lấy một cột từ bảng đăng ký có bốn hàng. Khi nào phép chiếu cho ít hơn bốn giá trị?
 - [Bài 713 · Hợp, giao và hiệu của kết quả](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-713) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-713 "Có B nhưng thiếu A") — Hai môn có danh sách sinh viên riêng. Làm sao tìm người học cả hai, ít nhất một hoặc chỉ một môn chỉ định?
 - [Bài 714 · Từ tích Descartes đến phép nối](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-714) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-714 "Một người có hai kết quả") — Có bốn sinh viên và bốn đăng ký. Khi ghép từng cặp rồi chỉ giữ mã phù hợp, số hàng thay đổi thế nào?
-- [Bài 715 · Giữ hàng không khớp với LEFT JOIN](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-715) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-715 "Khi bộ lọc loại cả hàng bù") — Cần danh sách sinh viên kể cả người chưa học môn A. Đặt điều kiện lọc bên phải trong ON hay trong WHERE tạo khác biệt gì?
+- [Bài 715 · Giữ hàng không khớp với LEFT JOIN](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-715) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-715 "Đặt điều kiện sau nối trái") — Cần danh sách sinh viên kể cả người chưa học môn A. Đặt điều kiện lọc bên phải trong ON hay trong WHERE tạo khác biệt gì?
 - [Bài 716 · Tìm người đã học đủ mọi môn](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-716) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-716 "Chương trình chưa có môn bắt buộc") — Làm thế nào diễn đạt “đã học tất cả các môn bắt buộc” bằng một phép kiểm tra có thể tính cho từng người?
 
 ### 2. Cốt lõi · Truy vấn và tổ chức dữ liệu
@@ -1335,17 +1335,17 @@ Xử lý NULL, nhóm, phân tích phụ thuộc hàm và tách bảng.
 - [Bài 717 · NULL và logic ba giá trị](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-717) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-717 "Giữ cả sinh viên chưa chấm") — Khi cột điểm còn trống, điều kiện “không dưới 5” có tự động giữ dòng đó không?
 - [Bài 718 · Lọc hàng rồi lọc nhóm](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-718) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-718 "Điểm sàn tách hai nhóm") — Một môn chỉ xuất hiện trong báo cáo nếu đủ người đạt điểm sàn. WHERE và HAVING tác động vào hai thời điểm nào?
 - [Bài 719 · Đếm hàng và đếm giá trị](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-719) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-719 "Đếm các mức điểm có thật") — Một lớp có năm lượt nộp điểm, có điểm trùng và một ô chưa chấm. Ba cách dùng COUNT khác nhau ở đâu?
-- [Bài 720 · Cửa sổ SQL và xếp hạng đồng điểm](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-720) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-720 "Không chừa khoảng sau đồng hạng") — Bốn sinh viên có thể cùng điểm cao nhất. Tại sao ROW_NUMBER, RANK và DENSE_RANK gán số khác nhau cho cùng một hàng?
-- [Bài 721 · Lần theo môn tiên quyết bằng CTE đệ quy](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-721) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-721 "Đi ngược hai cạnh") — C cần học B, B lại cần A. Nếu chỉ đọc hàng của C, ta sẽ bỏ sót môn nào?
+- [Bài 720 · Cửa sổ SQL và xếp hạng đồng điểm](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-720) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-720 "Xếp hạng điểm thi") — Bốn sinh viên có thể cùng điểm cao nhất. Tại sao ROW_NUMBER, RANK và DENSE_RANK gán số khác nhau cho cùng một hàng?
+- [Bài 721 · Lần theo môn tiên quyết bằng CTE đệ quy](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-721) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-721 "Chuỗi môn tiên quyết") — C cần học B, B lại cần A. Nếu chỉ đọc hàng của C, ta sẽ bỏ sót môn nào?
 
 #### Phụ thuộc hàm và chuẩn hóa
 
 - [Bài 722 · Kiểm tra phụ thuộc hàm](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-722) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-722 "Một mã hai số tín chỉ") — Trong bảng môn học, cùng một mã môn có luôn cho cùng một số tín chỉ không? Dùng hai hàng để tìm phản ví dụ.
-- [Bài 723 · Bao đóng thuộc tính và khóa ứng viên](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-723) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-723 "Hai thuộc tính đủ và cần") — Biết A suy ra B, B suy ra C và CD suy ra E. Bắt đầu từ tập nào thì có thể xác định toàn bộ năm thuộc tính?
+- [Bài 723 · Bao đóng thuộc tính và khóa ứng viên](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-723) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-723 "Xét bao đóng của AD") — Biết A suy ra B, B suy ra C và CD suy ra E. Bắt đầu từ tập nào thì có thể xác định toàn bộ năm thuộc tính?
 - [Bài 724 · Tách nhóm lặp về dạng chuẩn một](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-724) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-724 "Một người chưa học môn nào") — Mỗi hàng sinh viên có một ô liệt kê nhiều mã môn. Cần bao nhiêu hàng đăng ký khi chuyển sang mỗi hàng một môn?
-- [Bài 725 · Phụ thuộc bộ phận và dạng chuẩn hai](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-725) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-725 "Chỉnh tên môn đúng một nơi") — Khóa đăng ký gồm sinh viên và môn, nhưng tên môn chỉ phụ thuộc vào mã môn. Nếu đổi tên một môn, cần sửa bao nhiêu bản sao?
+- [Bài 725 · Phụ thuộc bộ phận và dạng chuẩn hai](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-725) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-725 "Đổi tên môn sau khi tách bảng") — Khóa đăng ký gồm sinh viên và môn, nhưng tên môn chỉ phụ thuộc vào mã môn. Nếu đổi tên một môn, cần sửa bao nhiêu bản sao?
 - [Bài 726 · Phụ thuộc bắc cầu và dạng chuẩn ba](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-726) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-726 "Xóa sinh viên cuối cùng") — Mỗi sinh viên thuộc một khoa. Khi xóa sinh viên cuối cùng trong khoa, thông tin tên khoa còn nằm ở đâu?
-- [Bài 727 · BCNF và phép tách không mất mát](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-727) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-727 "Nối sinh hai bộ giả") — Với R(A,B,C), biết AB → C và C → B. Vì sao đưa cặp (C,B) sang bảng riêng vẫn nối lại đúng R?
+- [Bài 727 · BCNF và phép tách không mất mát](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-727) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-727 "Khôi phục quan hệ bằng phép nối") — Với R(A,B,C), biết AB → C và C → B. Vì sao đưa cặp (C,B) sang bảng riêng vẫn nối lại đúng R?
 
 ### 3. Nâng cao · Tìm kiếm và đọc kế hoạch
 
@@ -1377,7 +1377,7 @@ Phân tích sự cố, phiên bản nhìn thấy, lịch đợi khóa và cập 
 - [Bài 736 · Đọc bẩn và thay đổi bị hủy](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-736) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-736 "Đọc trước khi bên ghi hủy") — T1 ghi 90 rồi hủy. Giữa hai mốc ấy, T2 đọc được 90 hay vẫn thấy giá trị 60 đã cam kết?
 - [Bài 737 · Đọc lại cùng một hàng](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-737) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-737 "Giữ nguyên ảnh chụp") — T1 đọc điểm 7 hai lần. Nếu T2 cam kết điểm mới giữa hai câu lệnh, lần thứ hai có thấy sự thay đổi không?
 - [Bài 738 · MVCC và ranh giới nhìn thấy phiên bản](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-738) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-738 "Ngay lúc phiên bản hai kết thúc") — Cùng một hàng có nhiều phiên bản. Khi ảnh chụp ở đúng mốc thay thế một bản, bản cũ hay bản mới được nhìn thấy?
-- [Bài 739 · Hàng ảo trong truy vấn khoảng](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-739) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-739 "Có hàng mới nhưng không nhìn thấy") — T1 đếm điểm từ 8 trở lên. T2 không sửa các hàng cũ mà thêm một hàng. Vì sao lần đếm tiếp có thể thay đổi?
+- [Bài 739 · Hàng ảo trong truy vấn khoảng](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-739) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-739 "Đếm lại sau một lần chèn") — T1 đếm điểm từ 8 trở lên. T2 không sửa các hàng cũ mà thêm một hàng. Vì sao lần đếm tiếp có thể thay đổi?
 - [Bài 740 · Lệch ghi trên hai hàng khác nhau](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-740) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-740 "Kiểm tra sau khi người trước đã nghỉ") — Hai người cùng trực, phải luôn còn ít nhất một người. Nếu cả hai cùng xin nghỉ sau khi thấy người kia đang trực, điều gì xảy ra?
 
 #### Đồng thời và xung đột
@@ -1397,12 +1397,12 @@ Phân tích sự cố, phiên bản nhìn thấy, lịch đợi khóa và cập 
 
 #### Mục tiêu bảo vệ và rủi ro
 
-- [Bài 745 · Bí mật, toàn vẹn và sẵn sàng](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-745) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-745 "Dịch vụ tạm ngừng") — Một trường lưu hồ sơ và lịch học. Trong từng sự cố giả định, thuộc tính nào của thông tin cần được khôi phục trước?
+- [Bài 745 · Bí mật, toàn vẹn và sẵn sàng](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-745) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-745 "Bảng điểm trước hạn nộp") — Một trường lưu hồ sơ và lịch học. Trong từng sự cố giả định, thuộc tính nào của thông tin cần được khôi phục trước?
 - [Bài 746 · Ước lượng tổn thất và chi phí phòng ngừa](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-746) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-746 "Mức tiết kiệm trong một năm") — Có nên thêm quy trình kiểm tra bản sao lưu? So chi phí mỗi năm với mức tổn thất kỳ vọng có thể tránh.
 
 #### Phạm vi và thời hạn dữ liệu
 
-- [Bài 747 · Giảm dữ liệu theo mục đích](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-747) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-747 "Bỏ hai cột khỏi bản trích") — Một báo cáo thống kê lượt đăng ký theo môn cần những cột nào? Tách dữ liệu dùng để tính khỏi dữ liệu được công bố.
+- [Bài 747 · Giảm dữ liệu theo mục đích](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-747) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-747 "Trích dữ liệu đăng ký") — Một báo cáo thống kê lượt đăng ký theo môn cần những cột nào? Tách dữ liệu dùng để tính khỏi dữ liệu được công bố.
 - [Bài 748 · Thời hạn lưu trữ dữ liệu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-748) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-748 "Có một ngoại lệ được phê duyệt") — Bản ghi đến đúng ngày hết hạn phải được xử lý ra sao nếu có một yêu cầu lưu giữ hợp lệ?
 
 ### 2. Cốt lõi · Kiểm chứng nguồn và nội dung
@@ -1420,7 +1420,7 @@ Phân biệt mã hóa, kiểm tra toàn vẹn, xác minh chữ ký và danh tín
 
 - [Bài 753 · Chữ ký số và danh tính người ký](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-753) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-753 "Chữ ký đúng dưới khóa chưa rõ nguồn") — Thư viện báo chữ ký hợp lệ với một khóa công khai. Còn cần bằng chứng nào trước khi gắn tài liệu với đơn vị phát hành?
 - [Bài 754 · Chuỗi chứng thư và mốc hiệu lực](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-754) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-754 "Đúng hạn nhưng thiếu liên kết") — Chứng thư của một dịch vụ có thể đang đúng hạn nhưng vẫn chưa đủ tin cậy. Những điều kiện nào còn cần kiểm tra?
-- [Bài 755 · TLS và tên dịch vụ HTTPS](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-755) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-755 "Đúng chuỗi chưa đủ đúng tên") — Khi mở trang học tập, có đường chứng thư hợp lệ đã đủ để khẳng định đang nối tới đúng tên dịch vụ chưa?
+- [Bài 755 · TLS và tên dịch vụ HTTPS](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-755) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-755 "Kiểm tra tên dịch vụ") — Khi mở trang học tập, có đường chứng thư hợp lệ đã đủ để khẳng định đang nối tới đúng tên dịch vụ chưa?
 - [Bài 756 · Chữ ký gắn với dãy byte nào?](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-756) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-756 "Một chữ, hai cách ghi") — Hai chuỗi tiếng Việt nhìn giống nhau nhưng một chuỗi dùng dấu rời. Phải thống nhất cách biểu diễn trước khi ký như thế nào?
 
 ### 3. Nâng cao · Kiểm soát truy cập
@@ -1429,14 +1429,14 @@ Xác thực danh tính, kiểm tra quyền và phân tách công việc.
 
 #### Danh tính và yếu tố xác thực
 
-- [Bài 757 · Xác thực danh tính và phân quyền](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-757) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-757 "Đủ cả hai điều kiện") — Một người đã đăng nhập vào hệ thống học tập. Máy chủ có thể cho phép sửa điểm chỉ dựa trên kết quả đăng nhập không?
-- [Bài 758 · Xác thực nhiều yếu tố](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-758) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-758 "Một điều biết và một vật sở hữu") — Hai cách xác thực có nhất thiết thuộc hai yếu tố độc lập? Phân loại theo điều biết, vật sở hữu và đặc điểm vốn có.
+- [Bài 757 · Xác thực danh tính và phân quyền](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-757) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-757 "Quyết định của dịch vụ điểm") — Một người đã đăng nhập vào hệ thống học tập. Máy chủ có thể cho phép sửa điểm chỉ dựa trên kết quả đăng nhập không?
+- [Bài 758 · Xác thực nhiều yếu tố](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-758) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-758 "Hai bước xác thực") — Hai cách xác thực có nhất thiết thuộc hai yếu tố độc lập? Phân loại theo điều biết, vật sở hữu và đặc điểm vốn có.
 
 #### Cấp quyền và tách nhiệm vụ
 
 - [Bài 759 · Vai trò và tập quyền RBAC](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-759) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-759 "Kiêm nhiệm biên tập") — Một người kiêm hai vai trò cùng có quyền xem. Tổng số quyền có bằng tổng số ô đã đánh dấu trong hai hàng không?
 - [Bài 760 · Chính sách theo thuộc tính ABAC](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-760) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-760 "Một phút sau 16 giờ 59") — Một bản thảo chỉ được đọc bởi người cùng nhóm trong thời gian mở. Điều gì xảy ra ở đúng thời điểm đóng?
-- [Bài 761 · Rà soát đặc quyền tối thiểu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-761) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-761 "Vừa dư vừa thiếu quyền") — Một tài khoản lập báo cáo chỉ cần đọc dữ liệu tổng hợp và xuất báo cáo. Có bao nhiêu quyền đang cấp vượt nhu cầu?
+- [Bài 761 · Rà soát đặc quyền tối thiểu](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-761) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-761 "Đối chiếu quyền đã cấp") — Một tài khoản lập báo cáo chỉ cần đọc dữ liệu tổng hợp và xuất báo cáo. Có bao nhiêu quyền đang cấp vượt nhu cầu?
 - [Bài 762 · Tách người lập và người duyệt](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-762) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-762 "Hai vai trò cùng một chủ thể") — Một đề nghị chuyển điểm cần người duyệt khác người lập. Có quyền duyệt chung đã đủ để tự phê duyệt chưa?
 
 ### 4. Ứng dụng · Bảo vệ và phục hồi ứng dụng
@@ -1445,12 +1445,12 @@ Kiểm tra đầu vào và nhật ký, thực hành chọn bản phục hồi c�
 
 #### Bảo vệ dữ liệu trong ứng dụng
 
-- [Bài 763 · Kiểm tra dữ liệu ở biên ứng dụng](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-763) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-763 "Đúng mẫu nhưng không đủ chỗ") — Dịch vụ đăng ký chỗ nhận một chuỗi số. Nếu chỗ trống thay đổi, một số đúng định dạng còn chắc đặt được không?
+- [Bài 763 · Kiểm tra dữ liệu ở biên ứng dụng](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-763) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-763 "Nhận đăng ký theo nhóm") — Dịch vụ đăng ký chỗ nhận một chuỗi số. Nếu chỗ trống thay đổi, một số đúng định dạng còn chắc đặt được không?
 - [Bài 764 · Hiển thị văn bản đúng ngữ cảnh](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-764) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-764 "Độ dài chuỗi người dùng đọc") — Tên một môn trên trang chứa ký hiệu & hoặc dấu nhỏ hơn. Khi muốn hiển thị nguyên văn, nên đặt dữ liệu vào đâu?
 - [Bài 765 · Tách tham số khỏi câu lệnh SQL](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-765) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-765 "Cùng tên khác kỳ") — Một biểu mẫu lọc môn theo tên và học kỳ. Làm sao thay giá trị mà giữ nguyên cấu trúc câu lệnh?
 - [Bài 766 · Nhật ký kiểm toán đủ dùng](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-766) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-766 "Thống kê không lưu hồ sơ") — Cần biết một lần duyệt có thành công mà không giữ nội dung hồ sơ trong log. Phải ghi những trường nào?
 
 #### Duy trì và khôi phục dịch vụ
 
-- [Bài 767 · Mục tiêu khôi phục dữ liệu và dịch vụ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-767) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-767 "Đúng hạn phục vụ, trễ mốc dữ liệu") — Bản sao gần nhất cách lúc xảy ra sự cố 12 phút, hệ thống chạy lại sau 40 phút. Đây là một hay hai chỉ tiêu khác nhau?
+- [Bài 767 · Mục tiêu khôi phục dữ liệu và dịch vụ](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-767) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-767 "Đánh giá lần khôi phục") — Bản sao gần nhất cách lúc xảy ra sự cố 12 phút, hệ thống chạy lại sau 40 phút. Đây là một hay hai chỉ tiêu khác nhau?
 - [Bài 768 · Diễn tập khôi phục bản sao](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-768) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-768 "Chọn bản có bằng chứng đầy đủ") — Đã có ba bản lưu nhưng cần chọn mốc gần nhất thực sự khôi phục được. Một tệp kiểm tra đúng dấu băm đã đủ chưa?
