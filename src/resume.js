@@ -6,7 +6,7 @@ function takeResume(){
   if(!raw)return
   sessionStorage.removeItem(resumeKey)
   const nav=performance.getEntriesByType?.('navigation')[0]
-  if(raw.length>2048||(!document.wasDiscarded&&nav?.type!=='reload'))return
+  if(!prefs.resume||raw.length>2048||(!document.wasDiscarded&&nav?.type!=='reload'))return
   const item=JSON.parse(raw)
   if(item?.path===location.pathname+location.hash&&order.includes(item.id))return item
  }catch{}
@@ -41,7 +41,7 @@ function validModelValue(p,v){
  }
 }
 function lessonSnapshot(hash){
-  if(labOpened||!L||!frames||!prefs.resume)return
+  if(labOpened||!L||!frames)return
   const view=studio?.viewState()
   if(!view&&!pos&&L.params.every(p=>values[p.name]===p.value))return
   const data={}
@@ -64,13 +64,13 @@ function saveResume(){
  saveStudyState()
  try{
   sessionStorage.removeItem(resumeKey)
-  if(location.hash&&route()!==index)return
+  if(!prefs.resume||location.hash&&route()!==index)return
   const snap=lessonSnapshot(location.hash)
   if(snap)sessionStorage.setItem(resumeKey,JSON.stringify(snap))
  }catch{}
 }
 function restoreResume(snapshot,fromStudy=false){
- if(!prefs.resume||!snapshot||snapshot.id!==index||
+ if(!snapshot||snapshot.id!==index||
     snapshot.path!==location.pathname+(fromStudy?lessonHash(index,activeTrack):location.hash)||snapshot.pack!==assetsByLesson[index].pack||
     !Number.isSafeInteger(snapshot.step)||snapshot.step<0||snapshot.step>=snapshot.count||
     !snapshot.data||typeof snapshot.data!=='object'||Array.isArray(snapshot.data))return false

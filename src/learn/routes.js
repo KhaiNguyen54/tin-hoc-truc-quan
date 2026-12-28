@@ -10,8 +10,9 @@ function readBack(){
  if(!Array.isArray(refs)||refs.length>8)return []
  return refs.filter(r=>order.includes(r?.id)&&(r.track===null||trackBySlug(r.track)?.ids.includes(r.id)))
 }
+// Returning from a prerequisite is an in-page action. Keep the snapshot in
+// memory even when saving snapshots across reloads is turned off.
 function keepStudyState(){
- if(!prefs.resume){studyStates.clear();return}
  if(!L)return
  const key=lessonHash(index,activeTrack),snap=lessonSnapshot(key)
  studyStates.delete(key)
@@ -24,7 +25,7 @@ function saveStudyState(){
  try{
   const key=storeKey+'.study'
   sessionStorage.removeItem(key)
-  if(!prefs.resume){studyStates.clear();return}
+  if(!prefs.resume)return
   if(activeTrack||studyBack.length)keepStudyState()
   if(studyStates.size)sessionStorage.setItem(key,JSON.stringify([...studyStates]))
  }catch{}
