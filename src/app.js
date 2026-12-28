@@ -35,7 +35,13 @@ const icons={
 function icon(id){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[id]+'" '+(['play','pause'].includes(id)?'style="fill:currentColor"':'')+'/></svg>'}
 const subjects=['Kiến trúc máy tính và hợp ngữ','Hệ điều hành','Mạng máy tính','Thiết kế thuật toán','Trí tuệ nhân tạo','Máy học','Học sâu',...extraChapters.map(c=>c.name)]
 const courses=Object.values(groupsByChapter).map(groups=>groups.flatMap(g=>g[1]).filter(i=>lessons[i]))
-const order=courses.flat(),number=i=>order.indexOf(i)+1,total=order.length
+const order=courses.flat(),total=order.length
+const threeURL=/*three-url*/null
+const termURLs=/*term-urls*/null
+const chapterOf=[],pageOf=[]
+courses.forEach((ids,at)=>ids.forEach(id=>chapterOf[id]=at))
+order.forEach((id,i)=>pageOf[id]=i+1)
+const number=id=>pageOf[id]??0
 let studio
 const symbol=['cpu','pc','net','bars','bot','chart','deep',...extraChapters.map(c=>c.symbol),'mark'],color=['#396b9b','#618d69','#c77d2c','#15726e','#815b97','#c55b44','#3e81a3',...extraChapters.map(c=>c.color),'#a0493a']
 const pad=n=>String(n).padStart(2,'0'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -236,7 +242,7 @@ function renderLesson(){
  reviewReturn=null
  if(!$('viewPad').hidden)viewPad(false)
  update('viewStatus','')
- L=lessons[index];useStudio(L.flat);chapter=courses.findIndex(c=>c.includes(index))
+ L=lessons[index];useStudio(L.flat);chapter=chapterOf[index]
  $('more').firstChild.textContent=groupsByChapter[chapter]?'Lý thuyết & tính tay ':'Đọc sâu hơn '
  updateMark()
  all('#tabs button').forEach((b,i)=>b.setAttribute('aria-current',i===chapter))
@@ -487,7 +493,10 @@ function route(){
 }
 // Share in-flight requests and ignore stale completions after navigation.
 const fetching=new Map()
-const threeURL=/*three-url*/null
+function loadTerms(at){
+ if(guides[at].pattern)return
+ return loadAsset(termURLs[at],()=>!!guides[at].pattern)
+}
 function loadSpace(){
  if(globalThis.THREE&&typeof makeStudio==='function')return
  return loadAsset(threeURL,()=>globalThis.THREE&&typeof makeStudio==='function')
@@ -550,10 +559,10 @@ async function go(n,hash=true,track=null,back=[]){
   update('name',lessons[n].title)
   update('intro','Đang tải mô phỏng…')
  }
- if(!lessonReady(n)||(!lessons[n].flat&&!globalThis.THREE)){
+ if(!lessonReady(n)||!guides[chapterOf[n]].pattern||(!lessons[n].flat&&!globalThis.THREE)){
   stopPlayback()
   const wait=setTimeout(()=>{if(ticket===request)toast('Đang tải '+lessons[n].title+'…')},450)
-  try{await Promise.all([loadLesson(n),lessons[n].flat?null:loadSpace()])}catch{
+  try{await Promise.all([loadLesson(n),loadTerms(chapterOf[n]),lessons[n].flat?null:loadSpace()])}catch{
    if(ticket===request){
     dialog(!lessons[n].flat&&!globalThis.THREE?'Chưa tải được thư viện 3D':'Chưa tải được bài','<p>Kiểm tra kết nối để tiếp tục học '+esc(lessons[n].title)+'. Nếu sách vừa cập nhật, hãy tải lại trang.</p><button class="primary">Thử lại</button> <button class="reloadPage">Tải lại trang</button>')
     content.querySelector('.primary').onclick=()=>{

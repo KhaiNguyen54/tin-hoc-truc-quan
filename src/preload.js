@@ -20,6 +20,9 @@
  if(byId[id]==null)return
  const files=/*packs*/[]
  const flat=/*flat-ids*/[]
+ const chapters=/*chapters*/[]
+ const dictionaries=/*term-urls*/[]
  hint(files[byId[id]])
+ hint(dictionaries[chapters[id]])
  if(!flat.includes(id))hint(/*three-url*/null)
 })()

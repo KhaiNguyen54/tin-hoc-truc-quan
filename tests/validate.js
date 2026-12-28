@@ -7,8 +7,10 @@ const vm=require('node:vm')
 function checkWeb(){
  const html=fs.readFileSync('public/index.html','utf8')
  const script=html.match(/src="(assets\/book-[a-f0-9]+\.js)"/)[1]
- const core=fs.readFileSync('public/'+script,'utf8').split('const storeKey=')[0]
+ const main=fs.readFileSync('public/'+script,'utf8')
+ const core=main.split('const storeKey=')[0]
    .replace(/const \$=id=>[\s\S]*?const subjects=/,'const subjects=')
+ require('./startup.cjs')(core,main)
  const catalog=vm.runInNewContext(core+'\nlessons')
  const files=new Set(catalog.filter(Boolean).map(l=>l.pack))
  for(const file of files){

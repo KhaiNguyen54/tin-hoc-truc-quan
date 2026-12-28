@@ -1,6 +1,5 @@
 // Attach one key concept to each new lesson. Reuse the chapter dictionary
 // for speech, inline definitions and the glossary's "Trong bài này" group.
-const focusTerms=Object.create(null)
 function addConcepts(terms,entries){
  for(const [id,entry] of Object.entries(entries)){
   const [word,meaning]=typeof entry==='string'?[entry]:entry
@@ -10,7 +9,7 @@ function addConcepts(terms,entries){
  }
 }
 
-addConcepts(mathGuide.terms,{
+addConcepts(mathTerms,{
  577:'mệnh đề',
  578:'lượng từ',
  579:'tập hợp',
@@ -158,7 +157,7 @@ addConcepts(mlTerms,{
  708:'canary'
 })
 
-addConcepts(dbGuide.terms,{
+addConcepts(dbTerms,{
  709:'khóa chính',
  710:'khóa ngoại',
  711:'phép chọn',
@@ -197,7 +196,7 @@ addConcepts(dbGuide.terms,{
  744:['kiểm soát đồng thời lạc quan','Cho phép xử lý trước rồi kiểm tra xung đột khi ghi hoặc cam kết. Nếu phiên bản đã đổi thì phải xử lý lại theo chính sách.']
 })
 
-addConcepts(securityGuide.terms,{
+addConcepts(securityTerms,{
  745:'sẵn sàng',
  746:'rủi ro',
  747:['tối thiểu hóa dữ liệu','Chỉ thu thập và xử lý lượng dữ liệu cần thiết cho mục đích đã nêu. Một mã thay tên vẫn có thể liên kết tới một người.'],
@@ -223,3 +222,6 @@ addConcepts(securityGuide.terms,{
  767:'RTO',
  768:'RPO'
 })
+
+// Same stable chapter order as groupsByChapter.
+const dictionaries=[archTerms,osTerms,netTerms,algoTerms,aiTerms,mlTerms,dlTerms,mathTerms,dbTerms,securityTerms]

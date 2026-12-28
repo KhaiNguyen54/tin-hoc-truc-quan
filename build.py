@@ -6,6 +6,11 @@ from pathlib import Path
 import re
 import subprocess
 
+
+def js_json(data):
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
 src = Path("src")
 assets = Path("public/assets")
 assets.mkdir(parents=True, exist_ok=True)
@@ -115,7 +120,8 @@ kit = ("const workshopKit=(()=>{\n"+read("arch/kit workshop/scene")
        +"\nreturn {"+primitives+"}\n})();")
 scene_core, studio_body = read("engine").split("function makeStudio()", 1)
 engine = "\n;\n".join([scene_core, read("algoArray"), kit, read("learn/kit")])
-shared = read("mlNotebook dlCourse aiCourse algoCourse netTerms netCourse osTerms osCourse arch/course arch/terms learningGuides syllabus pathways learn/topics learn/terms studyGuide course learn/tracks learn/sources")
+shared = read("mlNotebook dlCourse aiCourse algoCourse netCourse osCourse arch/course learningGuides syllabus pathways learn/topics studyGuide course learn/tracks learn/sources")
+definitions = read("arch/terms osTerms netTerms guideTerms learn/topicTerms learn/terms")
 app = read("reader resume progress questions review learn/diagrams learn/studio learn/routes rooms/hub app")
 # Restrict the lab bundle to our own local sources. Neither build loads any AI weights.
 lab_files = "python domain arrays math trees grid network paths scatter optimizer intent plan scene story downloads model cache threads study assistant ui".split()
@@ -177,9 +183,33 @@ blocks = {name:lesson_pack(name,files) for name,files in packs.items()}
 collect = ["'use strict';const lessons=[],catalog=[];", engine]
 for name,source in blocks.items():
     collect.extend([source, "lessons.forEach(({title,alias,flat,reading,review},i)=>{catalog[i]??={title,alias,flat,inline:!!(reading&&review),pack:'"+name+"'}})"])
-collect.append("process.stdout.write(JSON.stringify(catalog))")
-catalog = json.loads(subprocess.run(["node","-"], input="\n;\n".join(collect), text=True,
-                                    check=True, stdout=subprocess.PIPE).stdout)
+# Reuse the book's own chapter order to split its glossary. A cross-chapter
+# track brings in the dictionary of the current lesson, even in a mixed pack.
+collect.extend([shared, definitions, """
+const glossaries=dictionaries.map(terms=>({terms,focus:{}}))
+Object.values(groupsByChapter).forEach((groups,at)=>{
+ for(const [,ids] of groups)for(const id of ids){
+  if(catalog[id].chapter!==undefined)throw Error('Duplicate lesson '+id)
+  catalog[id].chapter=at
+  const word=focusTerms[id]
+  if(word){
+   if(!dictionaries[at][word])throw Error('Unknown chapter term '+id)
+   glossaries[at].focus[id]=word
+  }
+ }
+})
+process.stdout.write(JSON.stringify({catalog,glossaries}))
+"""])
+data = json.loads(subprocess.run(["node","-"], input="\n;\n".join(collect), text=True,
+                                 check=True, stdout=subprocess.PIPE).stdout)
+catalog = data["catalog"]
+glossary_scripts = [
+    f"registerTerms({i},{js_json(d['terms'])},{js_json(d['focus'])});"
+    for i,d in enumerate(data["glossaries"])
+]
+glossary_urls = [publish(f"terms-{i}.js",code) for i,code in enumerate(glossary_scripts)]
+web_app = web_app.replace("/*term-urls*/null",js_json(glossary_urls))
+
 def unique_keys(pairs):
     result = {}
     for key, value in pairs:
@@ -218,16 +248,13 @@ add_supplements(supplements("readings"), "reading", str)
 add_supplements(supplements("practice"), "review", dict)
 
 # A single offline file uses the same source as the web modules.
-full = "\n;\n".join([engine, *blocks.values(), shared])
+full = "\n;\n".join([engine, *blocks.values(), shared, *glossary_scripts])
 offline = template.replace("/*fonts*/","").replace("/*css*/",style(embed))
 offline = offline.replace("/*three*/",three).replace("/*lessons*/",full).replace("/*app*/",offline_app)
 Path("Mo-phong.html").write_text(offline+"\n<!-- "+licenses.replace("--","—")+" -->")
 Path("public/Mo-phong.html").write_bytes(Path("Mo-phong.html").read_bytes())
 
 urls = {name:publish(name+".js","'use strict';\n"+source) for name,source in blocks.items()}
-def js_json(data):
-    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-
 # The on-demand catalog previously repeated a full asset URL 768 times.
 # Keep the runtime objects, but transmit each URL once and omit empty flags.
 pack_ids = {name:i for i,name in enumerate(urls)}
@@ -245,10 +272,12 @@ core = publish("book.js",index+engine+"\n;\n"+shared+"\n;\n"+web_app)
 hints = (read("preload").replace("/*packs*/[]",files)
          .replace("/*pack-ids*/[]",js_json(by_id))
          .replace("/*flat-ids*/[]",js_json(flat))
+         .replace("/*chapters*/[]",js_json([item and item["chapter"] for item in catalog]))
+         .replace("/*term-urls*/[]",js_json(glossary_urls))
          .replace("/*rooms*/{}",js_json(room_urls))
          .replace("/*three-url*/null",js_json(library)))
 web = template.split("<script>/*three*/")[0].replace("/*fonts*/","")
-web = web.replace("<style>", f'<script defer src="{core}"></script>\n<script>{hints}</script>\n<style>')
+web = web.replace("<style>", f'<script defer src="{core}"></script>\n<script id="preload">{hints}</script>\n<style>')
 web = web.replace("/*css*/",style(lambda f:publish(f.name,f.read_bytes())))
 # A failed main script cannot render the normal retry dialog. Keep this
 # last-resort button independent of the book and the 3D engine.
