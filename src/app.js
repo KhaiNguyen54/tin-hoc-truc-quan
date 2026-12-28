@@ -56,11 +56,14 @@ all('[data-i]').forEach(b=>{b.insertAdjacentHTML('afterbegin',icon(b.dataset.i))
 function setPrefs(){
  document.body.classList.toggle('large',prefs.large)
  document.body.classList.toggle('reduced',prefs.reduced)
+ document.body.classList.toggle('opaque',prefs.opaque)
  document.body.classList.toggle('scrollScene',prefs.scrollScene)
  studio?.quality()
  if($('quality'))updateQuality()
  $('sound').innerHTML=icon(prefs.voice?'audio':'muted')
- label($('sound'),prefs.voice?'Tắt âm thanh':'Bật âm thanh')
+ $('sound').setAttribute('aria-pressed',prefs.voice)
+ $('sound').title=prefs.voice?'Tắt âm thanh':'Bật âm thanh'
+ $('sound').setAttribute('aria-label','Âm thanh khi thao tác')
 }
 $('sound').onclick=()=>{prefs.voice=!prefs.voice;save();setPrefs();ping()}
 $('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Trình duyệt chặn toàn màn hình. Hãy mở tệp HTML trong thẻ riêng.')}}
@@ -90,11 +93,11 @@ function updateQuality(){
   (s.lightMode?'Giảm độ phân giải, bỏ bóng đổ và chuyển động giữa các bước.':'Chọn Nhẹ nếu thao tác bị giật hoặc máy nóng.')):'Chọn Nhẹ nếu thao tác bị giật hoặc máy nóng.')
 }
 $('prefs').onclick=()=>{
- dialog('Tùy chỉnh sách','<label>Chữ lớn hơn<input type="checkbox" id="bigger"></label><label>Giảm chuyển động<input type="checkbox" id="reduce"></label><label>Âm thanh khi thao tác<input type="checkbox" id="listen"></label><hr><p>Nhấn ← hoặc → để lật trang, phím cách để chạy hoặc dừng. Nhấn dải ruy băng để lưu bài vào mục lục.</p><p>Dấu trang và kết quả dự đoán được lưu trên trình duyệt khi thiết bị cho phép.</p>')
+ dialog('Tùy chỉnh sách','<label>Chữ lớn hơn<input type="checkbox" id="bigger"></label><label>Giảm chuyển động<input type="checkbox" id="reduce"></label><label>Giảm độ trong suốt<input type="checkbox" id="opaque"></label><label>Âm thanh khi thao tác<input type="checkbox" id="listen"></label><hr><p>Nhấn ← hoặc → để lật trang, phím cách để chạy hoặc dừng. Nhấn dải ruy băng để lưu bài vào mục lục.</p><p>Dấu trang và kết quả dự đoán được lưu trên trình duyệt khi thiết bị cho phép.</p>')
  content.querySelector('hr').insertAdjacentHTML('beforebegin','<label>Luôn mở phần đọc công thức bằng lời<input type="checkbox" id="readWords"></label><label>Nhớ bước và góc nhìn khi tải lại tab<input type="checkbox" id="resumeStep"></label><label>Cuộn trang khi vuốt trên mô hình<input type="checkbox" id="scrollScene" aria-describedby="scrollHint"></label><p class="settingHint" id="scrollHint">Khi bật, hãy dùng nút bốn mũi tên để xoay và dịch. Bạn vẫn có thể chạm vào vật thể.</p><label>Đồ họa 3D<select id="quality" aria-describedby="qualityHint"><option value="auto">Tự động</option><option value="light">Nhẹ</option><option value="detail">Chi tiết</option></select></label><p class="settingHint" id="qualityHint" role="status"></p>')
  $('quality').onchange=e=>{prefs.quality=e.target.value;save();setPrefs()}
  updateQuality()
- for(let [id,key] of [['bigger','large'],['reduce','reduced'],['listen','voice'],['readWords','words'],['resumeStep','resume'],['scrollScene','scrollScene']]){
+ for(let [id,key] of [['bigger','large'],['reduce','reduced'],['opaque','opaque'],['listen','voice'],['readWords','words'],['resumeStep','resume'],['scrollScene','scrollScene']]){
  $(id).dataset.pref=key;$(id).checked=prefs[key];$(id).onchange=e=>{prefs[key]=e.target.checked;save();setPrefs();if(key==='resume')saveResume();if(key==='large'||key==='reduced')draw();ping()}
  }
  addProgressTools();noteLibrary()

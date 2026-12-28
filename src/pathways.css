@@ -61,7 +61,7 @@
 .milestone summary{padding:10px 0}
 .roadmap :is(.unit, .stage){scroll-margin-top:90px}
 @media(max-width:940px){
- #paths{font-size:3.35cqw;min-width:18cqw;padding:0 2cqw}
+ #paths{font-size:max(11px,3.35cqw);min-width:18cqw;padding:0 1.55cqw}
  #paths .ico{display:none}
  header .brand{left:48%;font-size:4.1cqw}
  .roadHero{padding:13px}

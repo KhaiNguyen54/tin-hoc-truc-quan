@@ -14,7 +14,8 @@ template = (src/"book.html").read_text()
 leaves = template.split('<div class="spread">')[1].split('</section></div>')[0]
 leaf_ids = re.findall(r'id="(\w+)"', leaves)
 css = re.sub(r'#('+'|'.join(leaf_ids)+r')\b', r':is(#\1,[data-copy="\1"])',
-             (src/"book.css").read_text()+"\n"+(src/"pathways.css").read_text()+"\n"+(src/"learn/learn.css").read_text()+"\n"+(src/"rooms/rooms.css").read_text())
+             "\n".join((src/path).read_text() for path in
+                       ("book.css", "pathways.css", "learn/learn.css", "rooms/rooms.css", "glass.css")))
 licenses = "\n".join(f.read_text() for f in sorted(src.glob("*LICENSE*")))
 
 def read(names):
