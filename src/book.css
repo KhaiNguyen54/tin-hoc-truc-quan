@@ -117,6 +117,7 @@ h2{font:700 1.86cqw/1.3 var(--serif)}
 #mark{position:absolute;top:.1cqw;right:4.2cqw;width:2.54cqw;height:4.45cqw;background:linear-gradient(90deg,#9d2b21,#ce4738 18%,#d04738 81%,#a8362b);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);color:white;padding-bottom:.74cqw;font-size:1.1cqw;filter:drop-shadow(1px 1px 1px #623526)}
 #mark:before{content:"";position:absolute;inset:.2cqw .22cqw .77cqw;border-inline:1px dashed #f9927d}
 #mark[aria-pressed=true] svg{fill:#ffe497;stroke:#ffe497}
+#mark:focus-visible:before{border:2px solid white;box-shadow:0 0 0 2px #003b40}
 #tabs{display:flex;flex-direction:column;gap:.8cqw;position:absolute;right:-3.15cqw;top:8%;z-index:-1;align-items:flex-end}
 #tabs button{background:linear-gradient(90deg,#0004,transparent 53%,#fff1),var(--tab);font-size:1.57cqw;color:white;width:6cqw;height:5.05cqw;padding-left:2.4cqw;border-radius:.8cqw;box-shadow:inset -1px 1px 2px #fff7,0 .25cqw .11cqw #28140888,.14cqw .41cqw .42cqw #47240960;transform:translateX(-.35cqw)}
 #tabs button[aria-current=true],#tabs button:hover{transform:translateX(.52cqw);box-shadow:inset 0 0 0 2px #fcecc5,0 .28cqw .32cqw #451b0799}
@@ -438,7 +439,7 @@ dialog{overscroll-behavior:contain}
 #tip #retryBook{font-size:15px;height:auto;min-height:44px;padding:.45em 1em;margin-top:.3em;pointer-events:auto}
 #noScripts{position:fixed;inset:1em auto auto 50%;transform:translateX(-50%);padding:1em;background:var(--paper);border-radius:.7em;width:min(92vw,36em)}
 @media(max-width:940px){
- #chapter .routeOpen{font-size:clamp(11px,3.15cqw,16px);min-height:32px}
+ #chapter .routeOpen{font-size:clamp(11px,3.15cqw,16px);min-height:36px}
  #chapter:has(.routeOpen){letter-spacing:0;flex-wrap:wrap;gap:5px}
  .routeItem small{font-size:.9em}
  #panel .routeShortcut{font-size:14px}
@@ -552,6 +553,7 @@ dialog{overscroll-behavior:contain}
 #content .formulaWords .term{min-height:0;line-height:inherit;text-align:left;display:inline}
 .formulaWords .term[aria-expanded=true]{background:#ffe39c;color:#26443d}
 .wordMeaning:not(:empty){padding:.25em .85em .7em;border-left:3px solid #dca44b;margin:-.25em 0 1em;line-height:1.55}
+@media(min-width:941px){#challenge,#counter,#more,#chapter .routeOpen{min-height:24px}}
 #challenge{color:#175751;border:1px solid #91af98;font:600 1.12cqw var(--sans);padding:.28em .9em;border-radius:2em;margin-right:.3em}
 #big #challenge{font-size:clamp(13px,1.85cqw,18px);min-height:38px}
 @media(max-width:940px){

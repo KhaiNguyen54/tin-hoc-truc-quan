@@ -88,7 +88,10 @@ def exercise(browser, gpu):
     wait("!!studio && index===673 && !!L.flat")
     assert not ev("!!globalThis.THREE") and not errors
     scripts=[u.split("/")[-1] for u in requests if u.endswith('.js')]
-    assert len(scripts)==2 and scripts[0].startswith('book-') and scripts[1].startswith('nlp-models-'), scripts
+    # This 2D chapter needs one glossary, and no unrelated packs or renderer.
+    assert len(scripts)==3 and scripts[0].startswith('book-'),scripts
+    assert sorted(scripts[1:])==sorted(ev("[assetsByLesson[673].pack,termURLs[6]].map(url=>url.split('/').at(-1))")),scripts
+    assert ev("Object.values(guides).filter(g=>g.terms).length===1 && !!guides[6].terms[focusTerms[673]]")
     assert not any('.wasm' in u for u in requests)
     page.focus('#graphic canvas')
     page.keyboard.press('End')
@@ -116,6 +119,8 @@ def exercise(browser, gpu):
     if gpu:
         recovered_offscreen(page)
     transition_loop(page,gpu)
+    dictionaries=[u for u in requests if '/terms-' in u]
+    assert len(dictionaries)==len(set(dictionaries)),dictionaries
     assert sum('/three-' in u for u in requests) == 1
     assert not any('.wasm' in u for u in requests)
     assert not errors, errors
