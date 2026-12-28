@@ -150,7 +150,7 @@ dialog::backdrop{background:#241c14a6;backdrop-filter:blur(4px)}
 #content .primary{padding:10px 20px;border-radius:12px}
 #content label{display:flex;justify-content:space-between;gap:1em;align-items:center;padding:10px 0}
 #content input[type=checkbox]{width:22px;height:22px}
-#panel.toc{width:915px}
+#panel.toc{width:915px;height:min(90svh,920px)}
 .toc #content{display:grid;grid-template-columns:41% 1fr;gap:24px}
 #content .subjects,#content .lessons{display:flex;flex-direction:column;gap:6px}
 #content .subjects button,#content .lessons button{display:flex;width:100%;justify-content:flex-start;white-space:normal;text-align:left;padding:9px 12px;border-radius:9px;font-size:15px;gap:14px}
@@ -158,6 +158,13 @@ dialog::backdrop{background:#241c14a6;backdrop-filter:blur(4px)}
 #panel button[aria-current=true],#panel .tocBtn:hover{background:#e6ddc5}
 .lessons button{background:#fffdf49c;border:1px solid #ddcbb2}
 .lessons span{font-size:13px;color:#70522d}
+.lessons i{color:#156956}
+#tocResults{position:relative;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto;padding:4px;scrollbar-gutter:stable}
+#tocResults button{overflow-wrap:anywhere}
+#tocResults button:focus-visible{outline-offset:0}
+#tocHeading{padding-left:4px;flex:none;scroll-margin-top:50px}
+/* Draw the first screen immediately, including a single pasted match. */
+.searching #tocResults button:nth-child(n+17){content-visibility:auto;contain-intrinsic-height:auto 46px}
 .lessons small{margin-left:auto;white-space:nowrap;color:#735232}
 .lessons svg{color:#b33927}
 .lessons h3{font:700 22px var(--serif);margin:6px 0 12px}
@@ -289,14 +296,29 @@ body{background:#c78343 var(--speck) repeat;
 #big .gestures{font-size:clamp(13px,1.8cqw,17px)}
 #big #cam button{font-size:21px;width:36px;height:36px}
 #big #cam{right:0}
-.search{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--rule);background:#fffdf4}
+.bookSearch{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:9px;
+ flex:none;background:#fffdf7;border-radius:14px;border:1px solid #92b2a3;
+ padding-left:12px;color:#1d605c;box-shadow:inset 0 1px 3px #62391a14,0 0 0 4px var(--paper)}
+.bookSearch:focus-within{outline:3px solid #00618b;outline-offset:-1px}
+.bookSearch .search{min-width:0;width:100%;height:44px;padding:0 4px;border:0;background:transparent;color:var(--ink);outline:none}
+.bookSearch .search::-webkit-search-cancel-button{display:none}
+.search::placeholder{color:#556b69;opacity:1}
+#content #clearSearch{width:44px;flex:none;align-items:center;justify-content:center;color:var(--teal);padding:0;font-size:15px}
+#content #clearSearch:focus-visible{outline-offset:-4px}
+#content #clearSearch[hidden]{display:none}
 .lessons h4{margin:9px 0;font-size:14px;color:var(--rust)}
-.lessons{max-height:62svh;overflow:auto;position:relative;padding:0 7px 4px}
+.lessons{max-height:62svh;min-height:0;min-width:0}
 .lessons button{flex-shrink:0}
 @media(max-width:940px){
  .gestures{font-size:clamp(12px,3.12cqw,17px)}
- .search{grid-column:1/-1}
- .lessons{max-height:45svh}
+ .bookSearch{grid-column:1/-1}
+ .toc.searching #content .subjects>:not(.bookSearch){display:none}
+ #panel.toc.searching[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+ .toc.searching #content{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);min-height:0;gap:8px}
+ .toc.searching .lessons{max-height:none}
+ #panel.toc .subjects :is(.routeShortcut,.topicShortcut){grid-column:span 2;flex-direction:row;justify-content:center;font-size:13px}
+ #panel.toc .longLabel{display:none}
+ .lessons{max-height:60svh}
 }
 #panel.reading{width:735px}
 .readingbar{display:flex;gap:5px;position:sticky;top:0;background:var(--paper);padding:7px 0;z-index:1}
@@ -308,7 +330,12 @@ body{background:#c78343 var(--speck) repeat;
 .trace b{color:var(--rust)}.trace span{flex:1}
 .trace:hover{background:#fffdf5}.trace code,.trace small{display:block;color:#14635c;margin-top:4px}
 .trace code{font-size:.94em;color:#925126;overflow-wrap:anywhere}
-@media(min-width:941px){h1.long{font-size:2.67cqw}.toc #content{grid-template-columns:39% 1fr}#panel.toc{width:960px}}
+@media(min-width:941px){h1.long{font-size:2.67cqw}.toc #content{grid-template-columns:39% minmax(0,1fr);min-height:0;grid-template-rows:minmax(0,1fr)}
+ #panel.toc[open]{display:grid;width:960px;grid-template-rows:auto minmax(0,1fr)}
+ #panel.toc .subjects{min-height:0;max-height:none;padding:4px;scrollbar-gutter:stable}
+ #panel.toc .lessons{max-height:none}
+ #panel.toc .subjects{scroll-padding-top:60px}
+ #panel.toc .subjects button{flex-shrink:0}}
 @media(max-width:480px){.readingbar button{font-size:13px;padding:0 5px}.reading article{font-size:15px}}
 #labCode,#labTitle{display:none}
 #labDetails,#viewPad:not([hidden]){display:contents}
@@ -430,7 +457,7 @@ dialog{overscroll-behavior:contain}
 .lexicon h3{font:700 20px var(--serif);color:var(--teal)}
 .lexicon dt{font-weight:700;color:var(--rust)}
 .lexicon dd{margin:.25em 0 1em}
-.lexicon input.search{position:sticky;top:0}
+.lexicon input.search{position:sticky;top:0;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--rule);background:#fffdf4}
 .reading .netTrial{padding:16px 18px;background:#e5ecdc;border-radius:12px;margin:6px 0 18px}
 .reading .netTrial h4{margin-top:0}
 .reading .netTrial small{display:block;margin-top:.8em;color:#3c5354}

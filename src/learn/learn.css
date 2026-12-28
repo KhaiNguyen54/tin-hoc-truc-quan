@@ -9,7 +9,6 @@
  #tabs{gap:.8cqw}
  #tabs button{width:9.2cqw;font-size:3.85cqw;padding-inline:0}
  #content .subjects{grid-template-columns:repeat(4,minmax(0,1fr))}
- #content .subjects .search{grid-column:1/-1}
 }
 #lab.flat #cam>button:not(#readScene){display:none}
 #lab.flat #graphic{background:#fffdf694;border-radius:10px;border:1px solid #c7b891;width:100%;overflow:hidden}

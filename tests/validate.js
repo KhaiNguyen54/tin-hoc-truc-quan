@@ -24,7 +24,9 @@ function checkWeb(){
     throw Error('Incomplete sorting benchmark in '+file)
   }
   for(const [id,l] of catalog.entries())if(l?.pack===file){
-   if(l.title!==loaded.lessons[id].title||!loaded.lessons[id].sim||!loaded.models[id]||
+   const lesson=loaded.lessons[id]
+   if(l.title!==lesson.title||(l.alias||'')!==(lesson.alias||'')||!!l.flat!==!!lesson.flat||
+      !lesson.sim||!loaded.models[id]||
       l.reading||l.review||!loaded.lessons[id].reading?.trim()||!loaded.lessons[id].review?.solution)
     throw Error('Incomplete web module '+file+' for lesson '+id)
    const {params,sim,review}=loaded.lessons[id]

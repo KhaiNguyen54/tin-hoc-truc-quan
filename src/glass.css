@@ -87,3 +87,9 @@ body.opaque{
  button:disabled{outline-color:GrayText}
  nav #progress u{background:Highlight;forced-color-adjust:none}
 }
+
+#panel .subjects .tocBtn[aria-current=true],#panel .lessons .tocBtn[aria-current=true]{
+ background:var(--shine),var(--mint);color:#124e48;
+ box-shadow:inset 0 0 0 1px #8fb7ab;
+}
+#panel .subjects :is(.topicShortcut,.routeShortcut){background-image:var(--shine);box-shadow:var(--shadow)}

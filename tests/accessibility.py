@@ -62,6 +62,12 @@ def check(p, size):
     scan('explanation')
     ev("$('menu').click()")
     scan('catalog')
+    p.fill('.search','nhị phân')
+    scan('search')
+    p.fill('.search','zzzxzz')
+    scan('no-match')
+    ev("panel.close();$('prefs').click()")
+    scan('preferences')
     ev('panel.close()')
     for slug,ready in [('toan','mathChart'),('nlp','query'),('cloud','writeNode'),('an-toan','signMessage'),('sql','execute'),('anh','photoResult')]:
         ev("s=>{location.hash='phong-'+s}",slug)
