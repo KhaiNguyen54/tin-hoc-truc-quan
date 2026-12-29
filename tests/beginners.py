@@ -25,6 +25,9 @@ def follow(page):
         for i, lesson in enumerate(route):
             wait('id=>index===id&&!panel.open', arg=lesson)
             assert ev("c=>quickCourse===c && document.body.scrollWidth<=innerWidth+1", c)
+            assert ev("([a,b])=>(studyNext(-1)??null)===a && (studyNext(1)??null)===b",
+                      [route[i-1] if i else None, route[i+1] if i+1<len(route) else None])
+            assert 'Nhập môn' in page.inner_text('#progress')
             if not i:
                 tap('#jump')
                 assert ev('document.activeElement===studio.canvas')

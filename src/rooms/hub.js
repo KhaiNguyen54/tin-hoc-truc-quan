@@ -14,7 +14,8 @@ function leaveRoom(){
  const body=$('roomBody'),empty=document.createElement('div')
  empty.id='roomBody'
  body.replaceWith(empty)
- if(L)document.title=L.title+' · Tin học trực quan'
+ if(!$('startBook').hidden)document.title='Tin học trực quan · Sách tương tác'
+ else if(L)document.title=L.title+' · Tin học trực quan'
 }
 function exitRoom(){
  if(!visit)return
@@ -83,7 +84,7 @@ function followRoomLink(event){
  if(!link||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return
  const room=tracks.find(t=>roomHash(t)===link.hash)
  if(!room)return
- const from=isStudyLink(location.hash)?location.hash:lessonHash(index,activeTrack)
+ const from=isStudyLink(location.hash)?location.hash:$('startBook').hidden?lessonHash(index,activeTrack):'#chuyen-de'
  try{history.pushState({fromRoom:from},'',link.hash)}catch{return}
  event.preventDefault()
  openRoute()

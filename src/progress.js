@@ -1,6 +1,6 @@
 // Keep the existing browser key so bookmarked lessons survive upgrades.
 function bookPreferences(raw){
- const result={marks:[],passed:[],recent:[],last:null,voice:false,reduced:false,opaque:false,large:false,words:false,resume:true,quality:'auto',scrollScene:false}
+ const result={marks:[],passed:[],recent:[],last:null,lastPath:null,voice:false,reduced:false,opaque:false,large:false,words:false,resume:true,quality:'auto',scrollScene:false}
  try{
   const saved=JSON.parse(raw||'{}')
   for(const key of ['marks','passed'])if(Array.isArray(saved?.[key]))
@@ -8,7 +8,11 @@ function bookPreferences(raw){
   for(const key of ['voice','reduced','opaque','large','words','scrollScene'])result[key]=saved?.[key]===true
   result.resume=saved?.resume!==false
   if(['light','detail'].includes(saved?.quality))result.quality=saved.quality
-  if(order.includes(saved?.last))result.last=saved.last
+  if(order.includes(saved?.last)){
+   result.last=saved.last
+   if(saved.lastPath==='intro'&&guides[chapterOf[saved.last]].path.some(([id])=>id===saved.last)||
+      trackBySlug(saved.lastPath)?.ids.includes(saved.last))result.lastPath=saved.lastPath
+  }
   if(Array.isArray(saved?.recent))result.recent=courses.map((ids,i)=>ids.includes(saved.recent[i])?saved.recent[i]:null)
  }catch{}
  return result
@@ -30,7 +34,13 @@ function syncPreferences(){
  }
  for(let i=0;i<courses.length;i++)if((previous.recent[i]??null)===(prefs.recent[i]??null))
   prefs.recent[i]=incoming.recent[i]??null
- for(const k of ['last','voice','reduced','opaque','large','words','resume','quality','scrollScene'])
+ // The chosen path only describes this particular lesson. Merge them as
+ // one change when another tab saves its own visit.
+ if(previous.last===prefs.last&&previous.lastPath===prefs.lastPath){
+  prefs.last=incoming.last
+  prefs.lastPath=incoming.lastPath
+ }
+ for(const k of ['voice','reduced','opaque','large','words','resume','quality','scrollScene'])
   if(previous[k]===prefs[k])prefs[k]=incoming[k]
  savedText=raw
  updateMark();setPrefs()

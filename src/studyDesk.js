@@ -1,5 +1,11 @@
 // The front cover is a real destination. Merely visiting it must never count
 // as opening a lesson, or cause a lesson pack or the 3D library to download.
+function continueLearning(){
+ const {last,lastPath}=prefs
+ if(!lessons[last])return
+ quickCourse=lastPath==='intro'?chapterOf[last]:-1
+ go(last,true,trackBySlug(lastPath)||null)
+}
 function fillStart(){
  const first=guides[0].path[0][0],last=prefs.last
  const returning=!!lessons[last]
@@ -7,13 +13,22 @@ function fillStart(){
  update('welcome',returning?'Học tiếp từ đâu?':'Bắt đầu học')
  update('startHint',returning?'Mở lại bài gần nhất hoặc chọn một bài mới.':'Dự đoán kết quả, chạy mô phỏng từng bước rồi thử đổi dữ liệu.')
  $('continueBook').hidden=!returning
- update('lastLabel',returning?lessons[last].title+' · Mã bài '+last:'')
- update('beginLabel','7 bài nhập môn · '+lessons[first].title)
- $('continueBook').onclick=()=>{quickCourse=-1;go(last)}
+ const path=prefs.lastPath==='intro'?'Nhập môn':trackBySlug(prefs.lastPath)?.short
+ update('lastLabel',returning?[path,lessons[last].title,'Mã bài '+last].filter(Boolean).join(' · '):'')
+ update('beginLabel',guides[0].path.length+' bài nhập môn · '+lessons[first].title)
+ $('continueBook').onclick=continueLearning
  $('beginBook').onclick=()=>{quickCourse=0;go(first)}
- $('findLesson').onclick=()=>{toc(0);content.querySelector('.search').focus()}
- $('startPaths').onclick=()=>showRoadmap(-1,false)
- $('startTopics').onclick=()=>showTracks(false)
+ // A learner may change their mind while a cold lesson is downloading.
+ // Opening a menu on the cover also cancels that pending navigation.
+ function menu(show){
+  request++
+  quickCourse=-1
+  update('tip','')
+  show()
+ }
+ $('findLesson').onclick=()=>menu(()=>{toc(0);content.querySelector('.search').focus()})
+ $('startPaths').onclick=()=>menu(()=>showRoadmap(-1,false))
+ $('startTopics').onclick=()=>menu(()=>showTracks(false))
 }
 function showStart(){
  request++

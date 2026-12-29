@@ -1,8 +1,9 @@
-// Course order stays untouched. Only explicit topic URLs and steps along
-// that route use its own previous/next buttons, keyboard shortcuts and swipes.
+// The printed order and shared lesson IDs stay fixed. An explicit topic
+// or introduction also governs the previous/next buttons, keys and swipes.
 let activeTrack=null,studyBack=[]
 const studyStates=new Map()
 function routeState(){
+ if(quickCourse>=0)return {introLesson:index,...(studyBack.length?{bookBack:studyBack}:{})}
  return studyBack.length?{bookBack:studyBack}:null
 }
 function readBack(){
@@ -45,8 +46,16 @@ function takeStudyState(){
   }
  }catch{}
 }
+function studySequence(){
+ if(activeTrack)return activeTrack.ids
+ if(quickCourse===chapter){
+  const ids=guides[chapter].path.map(([id])=>id)
+  if(ids.includes(index))return ids
+ }
+ return order
+}
 function studyNext(dir){
- const sequence=activeTrack?.ids||order
+ const sequence=studySequence()
  return sequence[sequence.indexOf(index)+dir]
 }
 function turnLesson(dir){
@@ -78,17 +87,17 @@ function trackQuiz(){
  content.lastChild.onclick=()=>{if(!next)return showTrack(activeTrack);panel.close();turnLesson(1)}
 }
 function updateJourney(){
- const t=activeTrack,sequence=t?.ids||order,i=sequence.indexOf(index)
- const caption=t?t.short+' · '+(i+1)+' / '+sequence.length:'Bài '+pad(i+1)+' / '+total
- const action=t?'Mở chuyên đề '+t.name:'Mở mục lục'
+ const t=activeTrack,sequence=studySequence(),i=sequence.indexOf(index),intro=!t&&sequence!==order
+ const caption=t||intro?(t?.short||'Nhập môn')+' · '+(i+1)+' / '+sequence.length:'Bài '+pad(i+1)+' / '+total
+ const action=t?'Mở chuyên đề '+t.name:intro?'Mở lộ trình nhập môn':'Mở mục lục'
  const code='Mã bài '+index
  $('progress').innerHTML='<b>'+esc(caption)+'<span> · '+code+'</span></b><i><u style="width:'+(i+1)/sequence.length*100+'%"></u></i>'+icon(t?'topics':'book')
  label($('progress'),caption+' · '+code+' · '+action)
- $('progress').onclick=()=>t?showTrack(t):toc()
+ $('progress').onclick=()=>t?showTrack(t):intro?studyPath():toc()
  for(const [id,dir] of [['prev',-1],['forward',1]]){
   const btn=$(id),next=studyNext(dir)
   btn.disabled=!next
-  label(btn,(dir<0?'Bài trước':'Bài sau')+(t&&next?' · '+lessons[next].title:''))
+  label(btn,(dir<0?'Bài trước':'Bài sau')+((t||intro)&&next?' · '+lessons[next].title:''))
  }
  const quick=$('chapter').querySelector('.routeOpen')
  if(quick){
@@ -122,20 +131,21 @@ function showTracks(link=true){
 function showTrack(t,link=true){
  if(link)studyLink(trackHash(t))
  const done=ids=>ids.filter(id=>prefs.passed.includes(id)).length
- const next=t.ids.includes(index)?index:t.ids.find(id=>!prefs.passed.includes(id))||t.ids[0]
+ const current=$('startBook').hidden?index:prefs.last
+ const next=t.ids.includes(current)?current:t.ids.find(id=>!prefs.passed.includes(id))||t.ids[0]
  const slot=id=>t.ids.indexOf(id)+1
  const lines=([name,list])=>`<details class="topicGroup"${list.includes(next)?' open':''}>
   <summary><span>${name}</span><small>${done(list)} / ${list.length}</small></summary>
-  ${list.map(id=>`<button class="roadLesson" data-lesson="${id}" aria-current="${id===index}"><b>${pad(slot(id))}</b><span>${esc(lessons[id].title)}</span>
+  ${list.map(id=>`<button class="roadLesson" data-lesson="${id}" aria-current="${id===current}"><b>${pad(slot(id))}</b><span>${esc(lessons[id].title)}</span>
   ${prefs.passed.includes(id)?'<i aria-label="Đã trả lời đúng">'+icon('check')+'</i>':icon('right')}</button>`).join('')}
  </details>`
  dialog(t.name,`<div class="roadTools"><button class="allTopics">${icon('left')} Sáu chuyên đề</button>
-  ${activeTrack?'<button class="leaveTrack">Về thứ tự sách '+icon('book')+'</button>':''}</div>
+  ${activeTrack&&$('startBook').hidden?'<button class="leaveTrack">Về thứ tự sách '+icon('book')+'</button>':''}</div>
   <div class="roadHero">
    <strong>${t.intro}</strong>
    <div><progress value="${done(t.ids)}" max="${t.ids.length}" aria-label="Số bài đã trả lời đúng"></progress>
     <small>${done(t.ids)} / ${t.ids.length} bài</small></div>
-   <button data-lesson="${next}">${icon('play')}<span>${index===next?'Trở lại':'Học'} · ${esc(lessons[next].title)}</span></button>
+   <button data-lesson="${next}">${icon('play')}<span>${current===next?'Trở lại':'Học'} · ${esc(lessons[next].title)}</span></button>
   </div>
   <div class="roomActions"><a class="roomLink" href="${roomHash(t)}">${icon('flask')} ${t.room} ${icon('right')}</a>
   ${t.slug==='cloud'?'<button data-lesson="691" class="roomLink">'+icon('cube')+' Bầu trưởng Raft 3D '+icon('right')+'</button>':''}</div>

@@ -1,5 +1,5 @@
 /* Front cover. The illustration, type, grain and icons ship with the book. */
-.shell[inert],#startBook[hidden],.usingLab #startBook,body:has(#startBook:not([hidden])) #opening,
+body:has(#startBook:not([hidden])) .shell[inert],#startBook[hidden],.usingLab #startBook,body:has(#startBook:not([hidden])) #opening,
 #continueBook[hidden],.mobileSubject,#chapter .chapterId,#activeLine{display:none}
 .brand{text-decoration:none}
 #name:focus,#bookTitle:focus{outline:none}
@@ -114,6 +114,7 @@
  }
  .spread #labDetails :is(button,input,select){scroll-margin-bottom:calc(70px + env(safe-area-inset-bottom))}
  #graphic{scroll-margin-top:8px}
+ .spread #graphic{contain:layout paint}
  #big #activeLine{margin-block:4px}
  #big #instruction{white-space:pre;overflow-x:auto}
 }
@@ -143,29 +144,43 @@
  .shell .heading,#chapter{height:auto;min-height:36px}
  .shell .heading{margin-right:max(39px,3.1cqw)}
  .shell .eyebrow{font-size:max(13px,1cqw);letter-spacing:.055em}
- #chapter{gap:.52em;letter-spacing:.02em}
- #chapter .chapterName{flex:0 1 auto;line-height:1.25}
+ #chapter{gap:.52em;letter-spacing:.02em;white-space:nowrap}
+ #chapter .chapterName{flex:0 1 auto;line-height:1.25;white-space:normal}
  #chapter .routeOpen,#more,#challenge,#counter{font-size:max(13px,1.1cqw)}
  #chapter .routeOpen{gap:.1em;padding:.26em .68em}
  .shell :is(button,select,input,.paperBtn),.shell #chapter .routeOpen,.shell #choices button,.shell #cam button,.shell #params :is(button,input,select),.shell #playback button{
   min-width:36px;min-height:36px
  }
- .shell .leaf .term{
-  display:inline-block;vertical-align:baseline;margin-block:-9px;max-width:100%;text-align:left;
-  background:transparent;line-height:inherit
+ .shell .code button[data-line]{min-height:36px}
+ .shell .leaf .term,.shell .shortWord{vertical-align:middle;display:inline-flex;align-items:center}
+ .shell .leaf .term{max-width:100%;text-align:left;background:transparent;line-height:inherit}
+ /* Keep a short word next to its punctuation while centering its larger
+    button over the word. Adjacent links need a little space of their own. */
+ .shell .shortWord{position:relative;min-height:36px}
+ .shell .shortWord:has(+ :is(.term,.shortWord)),.shell .shortWord + .shortWord{min-width:31px}
+ .shell .shortWord::before{content:attr(data-word);visibility:hidden}
+ .shell .shortWord .term{
+  display:flex;position:absolute;top:50%;left:50%;translate:-50% -50%;
+  width:100%;white-space:nowrap;margin:0
  }
  .shell .brand,.shell #challenge,.shell #more,.shell #counter{min-height:36px}
- .shell #lesson .code:has(+ #editRV:not([hidden])){max-height:11.85cqw}
+ .shell #steps li:has(.term):before{top:8px}
+ body:not(.large) .shell #lesson{padding-inline:2.95cqw 3.25cqw;padding-bottom:4.2cqw}
+ body:not(.large) .shell #lesson #intro{font-size:max(15.5px,1.45cqw)}
+ body:not(.large) .shell #lesson #intro:has(.term){margin-block:-6px}
+ body:not(.large) .shell #lesson .code:has(+ #editRV:not([hidden])){max-height:9.25cqw}
+ body:not(.large) .shell #lesson .code{padding-block:.32cqw}
+ body:not(.large) .shell #lesson .lineHead{margin:.32cqw 0 .18cqw}
  .shell #lab:has(#params label+label) #graphic{width:89%;margin-right:auto}
  .shell #mark{min-width:36px;min-height:46px;right:3.7cqw}
  .shell #name{margin:.4cqw 0 .55cqw}
  body:not(.large) .shell .dense #intro{line-height:1.36}
- body:not(.large) .shell .dense #steps{font-size:max(13px,1.205cqw);margin-bottom:.6cqw}
+ body:not(.large) .shell .dense #steps{font-size:max(13px,1.205cqw)}
  body:not(.large) .shell .dense #steps li{margin-block:.17cqw}
- body:not(.large) .shell .dense .code div{line-height:1.43}
+ body:not(.large) .shell #lesson.dense .code div{line-height:1.36}
  body:not(.large) .shell .dense #test{margin-top:.68cqw;padding-top:.55cqw}
  .shell .lineHead{margin:.5cqw 0 .25cqw}
- body:not(.large) .shell #steps{font-size:max(13px,1.24cqw);line-height:1.44}
+ body:not(.large) .shell #steps{font-size:max(13px,1.24cqw);line-height:1.42;margin-bottom:.62cqw}
  .shell #steps li:before{font-size:max(13px,1cqw);width:max(18px,1.48cqw);height:max(18px,1.48cqw);line-height:max(18px,1.48cqw)}
  body:not(.large) .shell .code div{font-size:max(13px,1.16cqw);line-height:1.5}
  .shell .code div:before{color:#745f44}

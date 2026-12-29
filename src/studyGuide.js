@@ -68,7 +68,9 @@ function guidedText(formula=false){
   const term=lookup.get(word)
   if(seen.has(term)||!termFits(term,text,offset+prefix.length,offset+match.length,formula))return match
   seen.add(term)
-  return prefix+'<button class="term" aria-label="Giải thích '+word+'">'+word+'</button>'
+  const button='<button class="term" aria-label="Giải thích '+word+'">'+word+'</button>'
+  // Short linked words keep their natural spacing next to punctuation.
+  return prefix+(!formula&&word.length<=4?'<span class="shortWord" data-word="'+word+'">'+button+'</span>':button)
  })
 }
 function linkFormulaTerms(article){

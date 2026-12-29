@@ -129,7 +129,7 @@ function showRoadmap(at=-1,link=true){
    '<button class="trackJump">'+icon('topics')+'<span><strong>6 chuyên đề và phòng thực hành</strong><small>Toán, ảnh, ngôn ngữ, SQL, Cloud và an toàn thông tin</small></span>'+icon('right')+'</button>'+
    '<div class="roadSubjects">'+courseRoutes.map(item).join('')+entry+'</div>','roadmap')
   content.querySelector('.trackJump').onclick=()=>showTracks()
-  content.querySelector('.roadResume').onclick=()=>{if(!last)return studyPath(0);quickCourse=-1;panel.close();go(last)}
+  content.querySelector('.roadResume').onclick=()=>{if(!last)return studyPath(0);panel.close();continueLearning()}
   all('.roadSubject',content).forEach((b,i)=>b.onclick=()=>showRoadmap(i))
   return
  }

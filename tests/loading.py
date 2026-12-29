@@ -51,6 +51,27 @@ def delayed(page):
     print(engine,'inert cover, first paint, 2D assets, dictionary retry OK',flush=True)
 
 
+def cover_navigation(page):
+    pending=[]
+    page.route('**/three-*.js',lambda r:pending.append(r))
+    page.goto(url)
+    page.click('#beginBook')
+    page.wait_for_function('!!fetching.size')
+    page.click('#findLesson')
+    page.fill('.search','sap xep noi bot')
+    page.wait_for_selector('[data-open="17"]')
+    assert pending
+    for route in pending:
+        route.continue_()
+    page.wait_for_function('!!globalThis.THREE && !fetching.size')
+    assert page.evaluate("!L && !prefs.last && !$('startBook').hidden && panel.open")
+    page.click('[data-open="17"]')
+    page.wait_for_function("!!L && index===17 && !panel.open && prefs.last===17")
+    assert page.evaluate("quickCourse===-1 && !prefs.lastPath")
+    page.context.close()
+    print(engine,'a pending first lesson did not take over search on the cover',flush=True)
+
+
 def cancelled(page):
     pending=[]
     page.route('**/room-toan-*.js',lambda r:pending.append(r))
@@ -75,6 +96,7 @@ with sync_playwright() as pw:
     settings=dict(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-webgl']) if engine=='chromium' else {}
     with getattr(pw,engine).launch(**settings) as browser:
         delayed(mobile(browser))
+        cover_navigation(mobile(browser))
         cancelled(mobile(browser))
         page=mobile(browser,False)
         page.goto(url)

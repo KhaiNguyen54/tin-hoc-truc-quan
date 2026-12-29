@@ -52,6 +52,11 @@ def start_and_resume(browser):
     wait("!!L && index===guides[0].path[0][0] && quickCourse===0 && !!studio")
     assert ev("location.hash==='#bai-'+index && prefs.last===index")
     assert ev("document.activeElement===$('name')")
+    assert ev("$('prev').disabled && studyNext(1)===guides[0].path[1][0]")
+    click('#forward')
+    wait('index===guides[0].path[1][0]')
+    page.keyboard.press('ArrowLeft')
+    wait('index===guides[0].path[0][0]')
     ev("$('choices').children[L.quiz[2]].click()")
     assert 'Nhập môn' in page.inner_text('#content .continueNet')
     click('#content .continueNet')
@@ -65,6 +70,10 @@ def start_and_resume(browser):
     assert ev('[index,pos,prefs.last]') == before
     click('#continueBook')
     wait("$('startBook').hidden && location.hash==='#bai-'+prefs.last")
+    assert ev("quickCourse===0 && prefs.lastPath==='intro'")
+    page.reload()
+    wait("!!L && !!studio && index===prefs.last")
+    assert ev("quickCourse===0 && prefs.lastPath==='intro'")
     page.go_back()
     page.wait_for_selector('#continueBook')
     click('#findLesson')
@@ -122,6 +131,43 @@ def start_and_resume(browser):
     click('#arrows')
     page.close()
     print(engine, 'first visit, keyboard, quick course, resume, search, units and desktop targets OK')
+
+
+def start_shortcuts(browser):
+    page = open_page(browser, 390, 664)
+    ev, wait, tap = page.evaluate, page.wait_for_function, page.tap
+    page.goto(url)
+    page.wait_for_selector('#startTopics')
+    # Going directly to a room and back should not create a lesson visit.
+    tap('#startTopics')
+    tap('.topicHub a[href="#phong-toan"]')
+    page.wait_for_selector('#mathChart')
+    tap('#exitRoom')
+    page.wait_for_selector('.topicHub .topicOpen')
+    assert ev("!L && !prefs.last && !studio && !$('startBook').hidden")
+    tap('#close')
+    wait("!panel.open && !location.hash")
+    tap('#startPaths')
+    tap('.roadSubject')
+    tap('.quickPath')
+    tap('.routeItem')
+    wait("!!L && index===guides[0].path[0][0] && !panel.open")
+    tap('.mobileSubject a')
+    page.wait_for_selector('#continueBook')
+    tap('#startTopics')
+    tap('[data-topic="nlp"]')
+    tap('.roadHero [data-lesson]')
+    wait("!!L && activeTrack?.slug==='nlp' && !panel.open")
+    link = ev("location.hash")
+    page.goto(url)
+    page.reload()
+    page.wait_for_selector('#continueBook')
+    assert ev("prefs.lastPath==='nlp' && !L")
+    tap('#continueBook')
+    wait("!!L && !!activeTrack && index===prefs.last")
+    assert ev("location.hash") == link
+    page.close()
+    print(engine, 'cover to room, paths and cross-chapter resume OK')
 
 
 def handheld(browser, width, height):
@@ -247,6 +293,7 @@ with sync_playwright() as p:
         config = dict(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-webgl'])
     with kind.launch(**config) as browser:
         start_and_resume(browser)
+        start_shortcuts(browser)
         for size in [(390,664),(320,568)]:
             handheld(browser,*size)
         model_consent(browser)

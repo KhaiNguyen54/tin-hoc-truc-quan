@@ -137,7 +137,6 @@ function matchesFor(q){
  return exact.concat(related)
 }
 function toc(at=chapter,selected=false){
- quickCourse=-1
  const saved=at===subjects.length
  const ids=saved?order.filter(id=>prefs.marks.includes(id)):courses[at]
  const prompt='Tìm trong '+total+' bài'
@@ -215,7 +214,7 @@ function toc(at=chapter,selected=false){
   else if(b.hasAttribute('data-review')){
    const hash='#thu-suc-'+b.dataset.open
    if(location.hash===hash)openRoute();else location.hash=hash
-  }else{panel.close();go(Number(b.dataset.open))}
+  }else{quickCourse=-1;panel.close();go(Number(b.dataset.open))}
  }
  search.oninput=render
  clear.onclick=()=>{search.value='';render();search.focus()}
@@ -240,7 +239,9 @@ $('menu').onclick=()=>toc()
 $('topics').onclick=()=>showTracks()
 $('paths').onclick=()=>showRoadmap()
 function rememberLesson(){
- if(!L||prefs.last===index&&prefs.recent[chapter]===index)return
+ const path=activeTrack?.slug??(quickCourse===chapter?'intro':null)
+ if(!L||prefs.last===index&&prefs.recent[chapter]===index&&prefs.lastPath===path)return
+ prefs.lastPath=path
  prefs.recent[chapter]=prefs.last=index;save()
 }
 function isStudyLink(hash){
@@ -694,6 +695,11 @@ async function go(n,hash=true,track=null,back=[]){
    spatialStudio??=makeStudio()
    await yieldToBrowser()
    if(ticket!==request)return
+   if(!spatialStudio.renderer&&models[n].stand){
+    spatialStudio.prepare(n)
+    await yieldToBrowser()
+    if(ticket!==request)return
+   }
   }
   if($('tip').textContent.startsWith('Đang tải'))update('tip','')
  }
@@ -706,7 +712,7 @@ async function go(n,hash=true,track=null,back=[]){
   updateJourney()
   if(hash){
    const link=lessonHash(index,activeTrack)
-   if(location.hash!==link)try{history[fromStart?'pushState':'replaceState'](routeState(),'',link)}catch{}
+   if(location.hash!==link||!!history.state?.introLesson!==(quickCourse>=0))try{history[fromStart?'pushState':'replaceState'](routeState(),'',link)}catch{}
    rememberLesson()
   }else if(route()===index)rememberLesson()
   if(fromStart){focusLesson();studio.resize()}
@@ -775,8 +781,9 @@ async function openRoute(){
    if(labOpened){aiLab?.leave();labOpened=false}
    dialog('Chưa mở được Phòng AI','<p>Kiểm tra kết nối rồi thử lại. Bạn vẫn có thể đọc sách.</p><button class="primary">Thử lại</button> <button class="toBook">Về sách</button>')
    content.querySelector('.primary').onclick=()=>openRoute()
-   content.querySelector('.toBook').onclick=()=>location.hash='bai-'+(L?index:17)
-   panel.onclose=()=>{panel.onclose=null;if(!labOpened&&!labLoading&&location.hash.startsWith('#phong-ai'))location.hash='bai-'+(L?index:17)}
+   const back=$('startBook').hidden?lessonHash(L?index:17,activeTrack):'#'
+   content.querySelector('.toBook').onclick=()=>location.hash=back
+   panel.onclose=()=>{panel.onclose=null;if(!labOpened&&!labLoading&&location.hash.match(/^#(?:phong-ai|lab-ai)/))location.hash=back}
   }finally{clearTimeout(wait);if($('tip').textContent==='Đang mở Phòng AI…')update('tip','')}
   return
  }
@@ -799,18 +806,21 @@ async function openRoute(){
  const tagged=parseTrack(hash)
  if(tagged?.id)return go(tagged.id,false,tagged.track,readBack())
  if(hash==='#chuyen-de'||tagged){
+  if(!$('startBook').hidden)return tagged?showTrack(tagged.track,false):showTracks(false)
   const dest=L?index:tagged?.track.ids[0]||577
   await go(dest,false,activeTrack,studyBack)
   if(L&&location.hash===hash)tagged?showTrack(tagged.track,false):showTracks(false)
   return
  }
  if(hash==='#lo-trinh'||at>=0){
+  if(!$('startBook').hidden)return showRoadmap(at,false)
   const dest=L?index:at<0?17:prefs.recent[at]||courses[at][0]
   await go(dest,false,activeTrack,studyBack)
   if(L&&hash===location.hash)showRoadmap(at,false)
   return
  }
  const guide=Object.values(guides).find(g=>g.hash===hash),n=route()
+ if(lessons[n])quickCourse=history.state?.introLesson===n&&guides[chapterOf[n]].path.some(([id])=>id===n)?chapterOf[n]:-1
  await go(guide?guide.path[0][0]:lessons[n]?n:17,false,null,readBack())
  if(guide&&index===guide.path[0][0]&&L&&location.hash===guide.hash)studyPath()
  if(L&&index===n&&hash==='#thu-suc-'+n&&location.hash===hash)openReview()
