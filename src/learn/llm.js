@@ -32,7 +32,7 @@ teach(668,'GloVe và số lần đồng hiện',
   const target=Math.log(x),f=Math.min(1,(x/16)**.75),r=(y-target)**2
   return [
    ['Mục tiêu = ln X',`Cặp xuất hiện ${x} lần, mục tiêu ln(${x}) ≈ ${value(target)}. Điểm dự đoán đang là ${y}.`,bars(['ln X','s'],[target,y]),target],
-   ['f = min(1, (X/16)³ᐟ⁴)',`Với X = ${x}, trọng số bằng ${value(f)}. Từ ngưỡng 16 trở đi giá trị giữ nguyên ở 1.`,plot([steps(24,i=>[i+1,Math.min(1,((i+1)/16)**.75)])],[[x,f,'f']]),f],
+   ['f = min(1, (X/16)³ᐟ⁴)',`Với X = ${x}, trọng số bằng ${value(f)}. Từ ngưỡng 16 trở đi giá trị giữ nguyên ở 1.`,plot([steps(24,i=>[i+1,Math.min(1,((i+1)/16)**.75)])],[[x,f,'f']],{axes:['Số lần gặp X','Trọng số f']}),f],
    ['Jᵢⱼ = f × (s − ln X)²',`Bình phương phần dư xấp xỉ ${value(r)}. Nhân trọng số trước khi làm tròn cho mất mát ${value(f*r)}.`,bars(['Sai số²','Có trọng số'],[r,r*f],1),r*f]
   ]
  },{results:['Mục tiêu logarit','Trọng số cặp từ','Mất mát của cặp'],

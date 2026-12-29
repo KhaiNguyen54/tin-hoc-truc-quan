@@ -241,7 +241,7 @@ teach(689,'Độ trễ đuôi khi hỏi nhiều mảnh',
   const p=y/100,ok=(1-p)**x,f=t=>value(100*t)+'%'
   return [
    ['q = 1 − p',`Mỗi máy có ${y}% khả năng trễ, nên xác suất kịp hạn là ${100-y}%. Có ${x} mảnh phải chờ.`,bars(['Kịp','Trễ'],[100-y,y],0),f(1-p)],
-   ['P(kịp hết) = qⁿ',`Giả sử độc lập, xác suất cả ${x} máy kịp là (${value(1-p)})^${x} ≈ ${f(ok)}.`,plot([steps(16,i=>[i+1,(1-p)**(i+1)])],[[x,ok,'Kịp']]),f(ok)],
+   ['P(kịp hết) = qⁿ',`Giả sử độc lập, xác suất cả ${x} máy kịp là (${value(1-p)})^${x} ≈ ${f(ok)}.`,plot([steps(16,i=>[i+1,(1-p)**(i+1)])],[[x,ok,'Kịp']],{axes:['Số mảnh','Xác suất kịp']}),f(ok)],
    ['P(trễ) = 1 − qⁿ',`Phần bù của sự kiện tất cả cùng kịp cho xác suất trang trễ xấp xỉ ${f(1-ok)}.`,bars(['Máy','Trang'],[y,100*(1-ok)],1),f(1-ok)]
   ]
  },{results:['Một mảnh kịp hạn','Mọi mảnh kịp hạn','Xác suất trễ hạn'],

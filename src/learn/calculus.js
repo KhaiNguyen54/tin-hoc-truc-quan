@@ -11,7 +11,7 @@ teach(601,'Giới hạn tại một điểm khuyết',
  ['Gán f(1) = 5 có đổi giới hạn tại 1?','Không|Có, thành 5|Không còn giới hạn','Các giá trị ở hai phía vẫn bằng x + 1.'],
  ['Lấp lỗ bằng một giá trị khác',{x:3,y:1},'Với f(1) = 5 và f(x) = x + 1 ở các điểm còn lại, giới hạn khi x tiến về 1 là bao nhiêu?','2|5|Không tồn tại'],
  ({x,y})=>{
-  const h=10**-x,f=n=>fmt(n,6),g=k=>plot([[[0,1],[2,3]]],[[1-h,2-h,'L'],[1+h,2+h,'R'],[1,2,'○'],...(y?[[1,5,'f(1)']]:[])],{open:[1,2],focus:k})
+  const h=10**-x,f=n=>fmt(n,6),g=k=>plot([[[0,1],[2,3]]],[[1-h,2-h,'L'],[1+h,2+h,'R'],[1,2,'○'],...(y?[[1,5,'f(1)']]:[])],{open:[1,2],focus:k,axes:['Đầu vào x','Giá trị f(x)']})
   return [
    ['h = 10^−'+x,`Đặt h = ${f(h)}. Điểm 1 ${y?'được gán 5':'bị khuyết'}, nhưng hai điểm cách nó h đều hợp lệ.`,g(0),f(h)],
    ['f(1 ± h) = 2 ± h',`Sau rút gọn, bên trái nhận ${f(2-h)}, bên phải nhận ${f(2+h)}.`,table([['x','f(x)'],[f(1-h),f(2-h)],[1,y?'5':'Khuyết'],[f(1+h),f(2+h)]]),f(2+h)],
@@ -30,7 +30,7 @@ teach(602,'Từ cát tuyến tới đạo hàm',
  ['Đạo hàm của x² tại 0 bằng bao nhiêu?','0|1|Không xác định','Hệ số góc cát tuyến khi đó bằng h và tiến về 0.'],
  ['Đạo hàm tại điểm âm',{x:-2,y:.5},'Đạo hàm của x² tại a = −2 là bao nhiêu?','−4|−3,5|4'],
  ({x:a,y:h})=>{
-  const graph=k=>plot([curve(square),...(k?[curve(t=>a*a+(2*a+(k===1?h:0))*(t-a),a-.9,a+.9,2)]:[])],[[a,a*a,'A'],[a+h,(a+h)**2,'B']])
+  const graph=k=>plot([curve(square),...(k?[curve(t=>a*a+(2*a+(k===1?h:0))*(t-a),a-.9,a+.9,2)]:[])],[[a,a*a,'A'],[a+h,(a+h)**2,'B']],{axes:['Đầu vào x','Giá trị y']})
   return [
    ['Δy = (a+h)² − a²',`Từ a = ${a} sang ${value(a+h)}, hàm tăng có dấu ${value((a+h)**2)} − ${a*a} = ${value(2*a*h+h*h)}.`,graph(0),2*a*h+h*h],
    ['Δy / h = 2a + h',`Chia độ tăng cho ${value(h)} được dốc cát tuyến ${value(2*a+h)}.`,graph(1),2*a+h],
@@ -52,8 +52,8 @@ teach(603,'Đạo hàm riêng theo từng trục',
   const f=(a,b)=>a*a+2*b*b,g=t=>axis?f(x,t):f(t,y),a=axis?y:x,d=axis?4*y:2*x
   return [
    ['f = x² + 2y²',`Tại ${pair(x,y)}, giá trị là ${x*x} + ${2*y*y} = ${f(x,y)}. Ô sáng hơn có giá trị lớn hơn.`,pixels(steps(7,i=>steps(7,j=>f(j-3,3-i))),(3-y)*7+x+3,27),f(x,y)],
-   [axis?'g(t) = x² + 2t²':'g(t) = t² + 2y²',`Giữ ${axis?'x = '+x:'y = '+y} và cho ${axis?'y':'x'} chạy. Điểm xét trên lát cắt có t = ${a}.`,plot([curve(g)],[[a,g(a),'P']]),a],
-   [axis?'g′ = 4y':'g′ = 2x',`Đạo hàm của hằng bằng 0. Dốc theo ${axis?'y':'x'} là ${axis?4:2} × (${a}) = ${d}.`,plot([curve(g),curve(t=>g(a)+d*(t-a),a-1,a+1,2)],[[a,g(a),'P']]),d]
+   [axis?'g(t) = x² + 2t²':'g(t) = t² + 2y²',`Giữ ${axis?'x = '+x:'y = '+y} và cho ${axis?'y':'x'} chạy. Điểm xét trên lát cắt có t = ${a}.`,plot([curve(g)],[[a,g(a),'P']],{axes:['Vị trí t','Giá trị g(t)']}),a],
+   [axis?'g′ = 4y':'g′ = 2x',`Đạo hàm của hằng bằng 0. Dốc theo ${axis?'y':'x'} là ${axis?4:2} × (${a}) = ${d}.`,plot([curve(g),curve(t=>g(a)+d*(t-a),a-1,a+1,2)],[[a,g(a),'P']],{axes:['Vị trí t','Giá trị g(t)']}),d]
   ]
  },{results:['Giá trị hàm số','Giá trị t trên lát cắt','Đạo hàm riêng'],
     needs:[602],alias:'partial derivative multivariable'})
@@ -108,7 +108,7 @@ teach(606,'Hessian và điểm dừng',
  ['Phân loại điểm dừng',{x:-1,y:2},'Tại gốc, f = −x² + 2y² có loại điểm dừng nào?','Yên ngựa|Cực tiểu|Cực đại'],
  ({x,y})=>{
   const shape=x*y<0?'Yên ngựa':!x||!y?'Có trục phẳng':x>0?'Cực tiểu':'Cực đại'
-  const g=plot([curve(t=>x*t*t),curve(t=>y*t*t)],[[0,0,'O']])
+  const g=plot([curve(t=>x*t*t),curve(t=>y*t*t)],[[0,0,'O']],{axes:['Vị trí t','Giá trị hàm']})
   return [
    ['∇f(0,0) = (0,0)',`Lát x có hệ số ${x}, lát y có hệ số ${y}. Cả hai dốc tại 0 đều bằng 0.`,g,0],
    ['H = diag(2a, 2b)',`Đạo hàm thêm một lần. Hai trị riêng của ma trận chéo là ${2*x} và ${2*y}.`,table([[2*x,0],[0,2*y]]),pair(2*x,2*y)],
@@ -170,7 +170,7 @@ teach(608,'Tối ưu có ràng buộc',
   const a=s*y/100,f=t=>t*t+(s-t)**2,m=s/2
   return [
    ['y = s − x',`Chia ${s} theo tỉ lệ ${y}% cho x được ${pair(a,s-a)}. Chi phí thử bằng ${value(f(a))}.`,plot([[[0,s],[s,0]]],[[a,s-a,'P']]),f(a)],
-   ['4x − 2s = 0',`Dốc bằng 0 tại x = ${s}/2 = ${value(m)}. Phần còn lại cũng bằng ${value(m)}.`,plot([curve(f,0,s)],[[m,f(m),'Min']]),m],
+   ['4x − 2s = 0',`Dốc bằng 0 tại x = ${s}/2 = ${value(m)}. Phần còn lại cũng bằng ${value(m)}.`,plot([curve(f,0,s)],[[m,f(m),'Min']],{axes:['Phần x','Chi phí']}),m],
    ['L* = s²/2',`Cách chia đều đạt ${value(f(m))}. Cách thử tốn thêm ${value(f(a)-f(m))} đơn vị chi phí.`,bars(['Thử','Tối ưu'],[f(a),f(m)],1),f(m)]
   ]
  },{results:['Chi phí thử','Giá trị x tối ưu','Chi phí nhỏ nhất'],
@@ -188,7 +188,7 @@ teach(609,'Diện tích và tổng Riemann',
  ['Tám hình chữ nhật',8,'Dùng 8 khoảng bằng nhau, lấy đầu trái cho v(t) = 2t trên [0, 1]. Tổng gần đúng là bao nhiêu?','0,875|1|1,125'],
  ({x:n,side})=>{
   const heights=steps(n,i=>2*(i+side/2)/n),s=sum(heights)/n
-  const g=k=>plot([[[0,0],[1,2]]],[],{rectangles:heights.slice(0,k).map((h,i)=>[i/n,(i+1)/n,h])})
+  const g=k=>plot([[[0,0],[1,2]]],[],{axes:['Vị trí t','Chiều cao v(t)'],rectangles:heights.slice(0,k).map((h,i)=>[i/n,(i+1)/n,h])})
   return [
    ['Δt = 1/'+n,`Chia đoạn dài 1 thành ${n} khoảng. Độ rộng mỗi đáy xấp xỉ ${value(1/n)}.`,g(1),1/n],
    ['Sᵢ = v(tᵢ) Δt',`Tổng các chiều cao là ${value(sum(heights))}. Mỗi chiều cao được nhân cùng độ rộng 1/${n}.`,g(n),sum(heights)],
@@ -208,11 +208,11 @@ teach(610,'Xấp xỉ Taylor quanh một điểm',
  ['Dự báo bằng độ cong',1,'Dùng đa thức Taylor bậc hai của exp(h) quanh 0 để ước lượng exp(1). Kết quả bằng bao nhiêu?','2,5|2|2,7183'],
  ({x})=>{
   const lin=t=>1+t,f=t=>1+t+t*t/2,a=Math.exp(x)
-  const g=fn=>plot([curve(Math.exp,-1,1),curve(fn,-1,1)],[[x,fn(x),'T']])
+  const g=fn=>plot([curve(Math.exp,-1,1),curve(fn,-1,1)],[[x,fn(x),'T']],{axes:['Đầu vào h','Giá trị hàm']})
   return [
    ['T₁ = 1 + h',`Tại h = ${value(x)}, tiếp tuyến cho 1 + (${value(x)}) = ${value(lin(x))}.`,g(lin),lin(x)],
    ['T₂ = T₁ + h²/2',`Thêm ${value(x*x/2)} cho độ cong. Đa thức bậc hai nhận giá trị ${value(f(x))}.`,g(f),f(x)],
-   ['|exp(h) − T₂|',`So với exp(${value(x)}) ≈ ${value(a)}, xấp xỉ ${value(f(x))} có sai số tuyệt đối khoảng ${value(Math.abs(a-f(x)))}.`,bars(['Bậc 1','Bậc 2'],[Math.abs(lin(x)-a),Math.abs(f(x)-a)],1),f(x)]
+   ['|exp(h) − T₂|',`So với exp(${value(x)}) ≈ ${value(a)}, xấp xỉ ${value(f(x))} có sai số tuyệt đối khoảng ${value(Math.abs(a-f(x)))}.`,bars(['Sai số bậc 1','Sai số bậc 2'],[Math.abs(lin(x)-a),Math.abs(f(x)-a)],1),f(x)]
   ]
  },{results:['Xấp xỉ bậc một','Xấp xỉ bậc hai','Giá trị xấp xỉ'],
     needs:[602,606],alias:'Taylor approximation exponential'})

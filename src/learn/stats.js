@@ -4,7 +4,7 @@ const mass=(p,n,k)=>{
  for(let i=1;i<=k;i++)c*= (n-i+1)/i
  return c*p**k*(1-p)**(n-k)
 }
-const bell=(a,b)=>plot([steps(121,i=>{const x=(i-60)/15;return [x,density(x)]})],[],{shade:[a,b]})
+const bell=(a,b)=>plot([steps(121,i=>{const x=(i-60)/15;return [x,density(x)]})],[],{shade:[a,b],axes:['Điểm chuẩn Z','Mật độ']})
 
 teach(611,'Xác suất có điều kiện',
  'Trong 20 lượt ghé thư viện, 8 lượt có mượn sách. Biết người ghé ngồi ở phòng A, ta phải tính trên bao nhiêu lượt?',
@@ -92,7 +92,7 @@ teach(615,'Mật độ khác xác suất',
  ['Xác suất chờ đúng một thời điểm trong phân phối đều liên tục là bao nhiêu?','0|1/b|1','Một điểm không có bề rộng để tạo diện tích.'],
  ['Hình chữ nhật cao hơn một',{x:.5,y:40},'T phân phối đều trên [0; 0,5]. Tính P(T ≤ 0,2).','40%|20%|200%'],
  ({x,y})=>{
-  const h=1/x,c=x*y/100,g=b=>plot([[[0,h],[x,h]]],[],{rectangles:[[0,b,h]]})
+  const h=1/x,c=x*y/100,g=b=>plot([[[0,h],[x,h]]],[],{rectangles:[[0,b,h]],axes:['Giá trị X','Mật độ']})
   return [
    ['f = 1/b',`Tổng diện tích là 1. Với đáy ${value(x)}, mật độ phải là 1/${value(x)} ≈ ${value(h)}.`,g(x),h],
    ['c = b × '+y+'%',`Đoạn đầu chiếm ${y}% miền nên bề rộng là ${value(x)} × ${value(y/100)} = ${value(c)}.`,g(c),c],
@@ -142,7 +142,7 @@ teach(617,'Luật số lớn qua tung đồng xu',
   return [
    ['Xᵢ = 1 nếu uᵢ < 0,5',`Chuỗi ${y} bắt đầu bằng ${flips.slice(0,8).join(' ')}. Giữ nguyên tiền tố này khi đổi n = ${n}.`,table([['Lượt',1,2,3,4],['Ngửa',...flips.slice(0,4)]]),n],
    ['p̂ = số ngửa / n',`Trong ${n} lần có ${h} ngửa, ${n-h} sấp. Tần suất ngửa là ${pct(h/n)}.`,bars(['Ngửa','Sấp'],[h,n-h],0),pct(h/n)],
-   ['|p̂ − 0,5|',`Đường tần suất kết thúc ở ${h}/${n}. So với 0,5, sai số tuyệt đối là ${value(Math.abs(h/n-.5))}.`,plot([track,[[1,.5],[n,.5]]],[[n,h/n,'n']]),h,{flips}]
+   ['|p̂ − 0,5|',`Đường tần suất kết thúc ở ${h}/${n}. So với 0,5, sai số tuyệt đối là ${value(Math.abs(h/n-.5))}.`,plot([track,[[1,.5],[n,.5]]],[[n,h/n,'n']],{axes:['Số lần tung','Tỉ lệ ngửa']}),h,{flips,measurement:{label:'Số lần ngửa',display:h+' / '+n}}]
   ]
  },{results:['Số lần tung','Tỉ lệ ngửa','Số lần ngửa'],
     needs:[612,614],alias:'law of large numbers LLN',hint:'Ghi lại tỉ lệ ở 20 lần rồi tăng dần. Có đoạn nào đi xa 0,5 hơn không?'})
@@ -161,7 +161,7 @@ teach(618,'Định lý giới hạn trung tâm',
   return [
    ['σ = √(0,5 × 0,5)',`Một lượt nhận 0 hoặc 1 với xác suất bằng nhau. Ta gộp ${n} lượt độc lập, mỗi lượt có σ = 0,5.`,bars(['0','1'],[.5,.5]),.5],
    ['P(X̄ = k/n) = P(X = k)',`Có ${n+1} trung bình có thể nhận. Mỗi cột là xác suất ứng với số ngửa k từ 0 đến ${n}.`,bars(range(n+1),a,Math.floor(n/2)),n+1],
-   ['SE = 0,5/√'+n,`Chia 0,5 cho căn của ${n} cho sai số chuẩn ${value(se)}. Đường thứ hai là mật độ chuẩn nhân bề rộng ô sau chuẩn hóa.`,plot([a.map((p,i)=>[(i/n-.5)/se,p]),steps(61,i=>[(i-30)/10,density((i-30)/10)/(n*se)])]),se,{se}]
+   ['SE = 0,5/√'+n,`Chia 0,5 cho căn của ${n} cho sai số chuẩn ${value(se)}. Đường thứ hai là mật độ chuẩn nhân bề rộng ô sau chuẩn hóa.`,plot([a.map((p,i)=>[(i/n-.5)/se,p]),steps(61,i=>[(i-30)/10,density((i-30)/10)/(n*se)])],[],{axes:['Điểm chuẩn Z','Xác suất']}),se,{se}]
   ]
  },{results:['Độ lệch chuẩn mỗi lần','Số giá trị có thể có','Sai số chuẩn'],
     needs:[614,616,617],alias:'CLT central limit theorem standard error'})
@@ -239,7 +239,7 @@ teach(622,'Entropy của một nguồn tin',
   return [
    ['P(1) = 1 − P(0)',`Ký hiệu 1 có xác suất ${x}%, ký hiệu 0 có xác suất ${100-x}%.`,bars(['0','1'],[1-p,p]),pct(p)],
    ['Iᵢ = −pᵢ log₂ pᵢ',`Hai đóng góp cho 0 và 1 lần lượt là ${value(b)} và ${value(a)} bit. Bỏ qua ký hiệu có xác suất 0.`,bars(['0','1'],[b,a]),a],
-   ['H = I₀ + I₁',`Tại p = ${value(p)}, cộng hai đóng góp được ${value(a+b)} bit cho mỗi ký hiệu trung bình.`,plot([steps(101,i=>[i/100,info(i/100)+info(1-i/100)])],[[p,a+b,'H']]),a+b]
+   ['H = I₀ + I₁',`Tại p = ${value(p)}, cộng hai đóng góp được ${value(a+b)} bit cho mỗi ký hiệu trung bình.`,plot([steps(101,i=>[i/100,info(i/100)+info(1-i/100)])],[[p,a+b,'H']],{axes:['Xác suất ra 1','Entropy (bit)']}),a+b]
   ]
  },{results:['Xác suất ra 1',['Đóng góp của ký hiệu 1','bit'],['Entropy','bit']],
     needs:[612,66],alias:'Shannon lý thuyết thông tin information'})

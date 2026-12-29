@@ -129,8 +129,8 @@ teach(631,'Kéo giãn tương phản',
  ({x})=>{
   const t=between((x-50)/150,0,1),r=gray(255*t)
   return [
-   ['rộng = 200 − 50',`Mức ${x} cách mốc đen ${x-50} đơn vị có dấu. Hai mốc cách nhau 150.`,pixels([[50,x,200]],1),x-50],
-   ['t = clip((v−50)/150)',`Chia ${x-50} cho 150 và chặn trong [0, 1], được t ≈ ${value(t)}.`,plot([[[0,0],[50,0],[200,1],[255,1]]],[[x,t,'t']]),t],
+   ['Δ = v − 50',`Mức ${x} cách mốc đen ${x-50} đơn vị có dấu. Hai mốc cách nhau 150.`,pixels([[50,x,200]],1),x-50],
+   ['t = clip((v−50)/150)',`Chia ${x-50} cho 150 và chặn trong [0, 1], được t ≈ ${value(t)}.`,plot([[[0,0],[50,0],[200,1],[255,1]]],[[x,t,'t']],{axes:['Mức xám vào','Tỉ lệ t']}),t],
    ['v′ = round(255t)',`Từ mức ${x}, thu được ${value(255*t)} trước làm tròn và ${r} khi ghi ảnh 8 bit.`,pixels([[x,r]],1),r]
   ]
  },{results:['Độ lệch so với mốc đen','Tỉ lệ sau khi chặn','Mức xám mới'],
@@ -205,7 +205,7 @@ teach(635,'Lọc trung vị và nhiễu xung',
  ({x})=>{
   const order=[4,0,8,2,6,1,7,3,5],a=patch((i,j)=>order.indexOf(3*i+j)<x?255:30),b=a.flat().sort((u,v)=>u-v)
   return [
-   ['N = 9',`Trong cửa sổ có ${x} đốm 255 và ${9-x} điểm nền mức 30.`,pixels(a),x],
+   ['Đếm điểm có mức 255',`Trong cửa sổ có ${x} đốm 255 và ${9-x} điểm nền mức 30.`,pixels(a),x],
    ['Sắp tăng dần',`Xếp ${9-x} số 30 trước ${x} số 255. Đánh dấu vị trí thứ năm trong dãy.`,pixels([b],4),5],
    ['m = a[4]',`Phần tử thứ năm là ${b[4]}, nên trung vị ${x>=5?'đã thành màu trắng':'vẫn giữ nền'}.`,pixels([[b[4]]]),b[4]]
   ]

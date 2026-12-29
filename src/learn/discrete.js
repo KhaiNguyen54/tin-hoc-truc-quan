@@ -183,7 +183,7 @@ teach(586,'Nguyên lý Dirichlet',
    ['r = '+r,`Còn ${r} tệp. Tăng tải thêm một tệp ở ${r} ổ khác nhau.`,bars(labels,loads,r-1),r],
    [`⌈${x}/${y}⌉`,`Chia cân nhất được [${loads.join(', ')}]. Nếu giới hạn ở ${Math.ceil(x/y)-1} mỗi ổ thì không đủ chỗ.`,bars(labels,loads,0),Math.ceil(x/y)]
   ]
- },{results:['Thương nguyên','Số tệp dư',['Tải lớn nhất tối thiểu','tệp']],
+ },{results:['Thương nguyên','Số tệp dư',['Ổ đầy nhất khi chia đều','tệp']],
     alias:'pigeonhole principle nguyên lý chuồng bồ câu',hint:'Tăng số tệp thêm một sau khi vừa chia hết. Quan sát tải lớn nhất.'})
 
 teach(587,'Đếm hành trình bằng ma trận kề',

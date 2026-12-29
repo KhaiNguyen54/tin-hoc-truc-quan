@@ -89,6 +89,10 @@ module.exports=({assert,lessons,order,courses,courseRoutes,guides,focusTerms,not
  assert.equal(answer(650,{x:0,y:1}),'0')
  assert.equal(answer(653,{x:3}),'4')
  assert.equal(answer(655,{x:1,y:0}),'học')
+ for(const y of [0,1])for(const x of [0,1,2]){
+  const step=lessons[655].sim({x,y})[1]
+  assert.equal(step.measurement.display,x===0?'0':'1','Only entries beginning with học')
+ }
  assert.equal(answer(661,{x:0,y:2}),'0')
  assert.equal(answer(661,{x:0,y:0}),'Không xác định')
  assert.equal(answer(664,{x:0,y:1}),'Sai số gốc')

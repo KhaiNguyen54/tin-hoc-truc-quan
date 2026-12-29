@@ -37,7 +37,7 @@ teach(654,'Chuẩn hóa dấu tiếng Việt',
    ['normalize("'+form+'")',`So trực tiếp cho hai chuỗi khác nhau. Chọn ${form}, mỗi bản chuyển về dãy ${out.join(' + ')}.`,table([['Bản',form],['A',out.join(' ')],['B',out.join(' ')]]),form],
    ['Đếm theo điểm mã',`Sau ${form} hai bản của “${a}” bằng nhau. Mỗi bản gồm ${out.length} mã mà vẫn hiển thị thành một chữ.`,bars(['A','B'],[out.length,out.length]),out.length]
   ]
- },{results:['Điểm mã ở bản tách','Dạng chuẩn đã chọn','Điểm mã sau chuẩn hóa'],
+ },{results:['Số điểm mã ở bản tách','Dạng chuẩn đã chọn','Số điểm mã sau chuẩn hóa'],
     needs:[653],alias:'NFC NFD canonical equivalence dấu thanh'})
 
 teach(655,'Từ tiếng đến từ ghép',
@@ -51,13 +51,13 @@ teach(655,'Từ tiếng đến từ ghép',
  ['Hai mục từ chồng lấn',{x:2,y:1},'Tách “Em học máy tính” từ trái sang phải, mỗi bước chọn cụm dài nhất trong từ điển gồm “học máy” và “máy tính”. Nếu không khớp, lấy một tiếng. Đơn vị thứ hai là gì?','học_máy|học|máy_tính'],
  ({x,y})=>{
   const s=y?'Em học máy tính':'Em học tin học',d=['tin học','học máy','học máy, máy tính'][x]
-  const a=tokenize(s),index=dictionary(d),b=tokenize(s,index)
+  const a=tokenize(s),index=dictionary(d),b=tokenize(s,index),matches=index.get(a[1])?.length||0
   return [
    ['Tách theo khoảng trắng',`Hạ chữ hoa và tách “${s}” thành ${a.length} tiếng. Tiếng đầu “em” đứng riêng.`,flow(a,0),a.length],
-   ['Tra nhóm bắt đầu bằng học',`Tại tiếng “học” có ${index.get('học')?.length||0} mục cùng tiền tố trong từ điển “${d}”. Cần khớp cả cụm.`,flow(a,1),index.size],
+   ['Tra nhóm bắt đầu bằng học',`Tại tiếng “học” có ${matches} mục cùng tiền tố trong từ điển “${d}”. Cần khớp cả cụm.`,flow(a,1),matches],
    ['Nhận cụm rồi tăng i',`Kết quả ${b.join(' · ')} có ${b.length} đơn vị. Đơn vị thứ hai là “${b[1]}”.`,flow(b,1),b[1]]
   ]
- },{results:['Số tiếng','Số tiền tố trong từ điển','Từ đã tách ở vị trí xét'],
+ },{results:['Số tiếng','Mục bắt đầu bằng “học”','Đơn vị thứ hai'],
     needs:[654],alias:'word segmentation Vietnamese tokenization longest matching'})
 
 

@@ -316,7 +316,7 @@ teach(650,'Đo độ khớp của hai mặt nạ',
  ({x,y})=>{
   const a=steps(8,i=>+(i>=2&&i<6)),b=steps(8,i=>+(i>=x&&i<x+y)),both=a.map((v,i)=>v*b[i]),n=sum(both),d=2*n/(4+y)
   return [
-   ['|A| = 4',`Hàng trên có 4 ô chuẩn, hàng dưới dự đoán ${y} ô từ cột ${x}. Tổng kích thước bằng ${4+y}.`,pixels([a,b],-1,1),4+y],
+   ['|A| + |B| = 4 + '+y,`Hàng trên có 4 ô chuẩn, hàng dưới dự đoán ${y} ô từ cột ${x}. Tổng kích thước bằng ${4+y}.`,pixels([a,b],-1,1),4+y],
    ['Giao = A AND B',`Có ${n} cột cùng nhận giá trị 1 ở hai hàng. Đó là ${n} ô dự đoán đúng tiền cảnh.`,strip(both),n],
    ['Dice = 2 × giao / tổng',`Nhân đôi phần giao được ${2*n}, chia cho ${4+y} thu được Dice = ${value(d)}.`,bars(['Chuẩn','Đoán','Trùng'],[4,y,n],2),d]
   ]
@@ -354,7 +354,7 @@ teach(652,'Chiếu điểm qua camera lỗ kim',
  ['Vị trí trên cảm biến',{x:200,y:150},'Tâm ảnh ở cột 160, X = 20 cm, Z = 200 cm, f = 150 px. Điểm chiếu ở cột nào?','175|15|190'],
  ({x,y})=>{
   const slope=20/x,u=160+y*slope
-  const scene=plot([[[0,0],[x,20],[x,0]],[[40,0],[40,40*slope]]],[[x,20,'P'],[40,40*slope,'Q']],{equal:true})
+  const scene=plot([[[0,0],[x,20],[x,0]],[[40,0],[40,40*slope]]],[[x,20,'P'],[40,40*slope,'Q']],{equal:true,axes:['Độ sâu Z (cm)','Độ lệch X (cm)']})
   return [
    ['P = (Z, X)',`Mặt cắt có P ở độ sâu ${x} cm và lệch 20 cm. Tia từ tâm máy qua P cắt đường Z = 40 tại Q.`,scene,x],
    ['X/Z = X tại Q / 40',`Tỷ lệ 20 / ${x} = ${value(slope)}. Tại Q, độ lệch bằng 40 nhân tỷ lệ này, xấp xỉ ${value(40*slope)} cm.`,scene,slope],

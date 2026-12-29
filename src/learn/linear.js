@@ -55,7 +55,7 @@ teach(591,'Chuẩn và khoảng cách',
    ['√(x² + y²)',`Định lý Pythagore cho độ dài thẳng √(${x*x} + ${y*y}) ≈ ${value(d)}. Theo phố dài ${a+b}.`,plot([g,[[0,0],[x,y]]],[[x,y,'P']]),d],
    [metric?'a + b':'√(a² + b²)',`Chọn cách ${metric?'đi theo ô phố':'đi thẳng'} nên khoảng cách cần báo là ${value(metric?a+b:d)}.`,bars(['Thẳng','Ô phố'],[d,a+b],metric),metric?a+b:d]
   ]
- },{results:['Độ dài hai cạnh','Đường thẳng','Khoảng cách đã chọn'],
+ },{results:['Độ dài hai cạnh','Độ dài đường thẳng','Khoảng cách đã chọn'],
     needs:[589],alias:'Euclid L1 L2 norm Manhattan'})
 
 teach(592,'Hình chiếu trực giao',

@@ -1,10 +1,12 @@
 // Canvas coordinates are CSS pixels, including the pointer hit regions.
 // The same diagram object feeds both paint and the text reader.
+function diagramAxes(g){return g.axes||['Hoành độ x','Tung độ y']}
 function diagramText(g){
+ const axes=()=>diagramAxes(g).map((name,i)=>(i?'Trục dọc · ':'Trục ngang · ')+name)
  const list=a=>a.map(lessonKit.value).join(', ')
  switch(g.kind){
-  case 'vectors':return g.arrows.map(([x,y,a,b,s])=>s+' từ '+lessonKit.pair(x,y)+' đến '+lessonKit.pair(a,b))
-  case 'plot':return [...g.points.map(([x,y,s])=>s+' '+lessonKit.pair(x,y)),...g.lines.map((line,i)=>{
+  case 'vectors':return axes().concat(g.arrows.map(([x,y,a,b,s])=>s+' từ '+lessonKit.pair(x,y)+' đến '+lessonKit.pair(a,b)))
+  case 'plot':return [...axes(),...(g.shade?['Miền tô từ '+lessonKit.value(g.shade[0])+' đến '+lessonKit.value(g.shade[1])]:[]),...g.points.map(([x,y,s])=>s+' '+lessonKit.pair(x,y)),...g.lines.map((line,i)=>{
    const ys=line.map(p=>p[1])
    return 'Đường '+(i+1)+' từ '+lessonKit.pair(...line[0])+' đến '+lessonKit.pair(...line.at(-1))+
     ', y trong khoảng '+list([Math.min(...ys),Math.max(...ys)])
@@ -93,6 +95,13 @@ function paintDiagram(ctx,g,w,h){
    }
   }
  }else if(g.kind==='plot'||g.kind==='vectors'){
+  // Leave the point labels and tick values their own space, even on a phone.
+  const [horizontal,vertical]=diagramAxes(g),title=1.95*font
+  text('→ '+horizontal,pad,title/2,ink,font,w/2-1.5*pad,'left')
+  text('↑ '+vertical,w-pad,title/2,ink,font,w/2-1.5*pad,'right')
+  ctx.save()
+  ctx.translate(0,title)
+  h-=title
   const vectors=g.kind==='vectors',arrows=g.arrows||[]
   const segments=vectors?g.segments||[]:g.lines
   const points=vectors?arrows.map(a=>a.slice(2)):g.points
@@ -101,17 +110,19 @@ function paintDiagram(ctx,g,w,h){
   let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys)
   if(x0===x1){x0-=1;x1+=1}
   if(y0===y1){y0-=1;y1+=1}
-  const pw=w-font*4.8,ph=h-font*3.4
+  // Reserve enough room for Vietnamese decimal commas and a minus sign.
+  const left=font*Math.max(2.4,.92+.59*Math.max(value(y0).length,value(y1).length))
+  const pw=w-left-font*2.4,ph=h-font*3.4
   const unit=Math.min(pw/(x1-x0),ph/(y1-y0))
   const same=vectors||g.equal
-  const X=x=>w/2+(x-(x0+x1)/2)*(same?unit:pw/(x1-x0))
+  const X=x=>left+pw/2+(x-(x0+x1)/2)*(same?unit:pw/(x1-x0))
   const Y=y=>h/2-(y-(y0+y1)/2)*(same?unit:ph/(y1-y0))
   const xy=([x,y])=>[X(x),Y(y)]
   const origin=[X(0),Y(0)]
   for(let i=0;i<=4;i++){
-   const a=font*2.4+i*pw/4,b=font*1.7+i*ph/4
+   const a=left+i*pw/4,b=font*1.7+i*ph/4
    line([[a,1.5*font],[a,h-1.5*font]],'#d8dace',.8,[3,3])
-   line([[1.8*font,b],[w-1.8*font,b]],'#d8dace',.8,[3,3])
+   line([[left-.6*font,b],[w-1.8*font,b]],'#d8dace',.8,[3,3])
   }
   if(g.rectangles)for(const [a,b,z] of g.rectangles)
    box(X(a),Y(z),Math.max(0,X(b)-X(a)-1),Math.max(0,Y(0)-Y(z)),'#e6ad5866',1)
@@ -121,14 +132,26 @@ function paintDiagram(ctx,g,w,h){
    ctx.closePath();ctx.fillStyle='#17897d30';ctx.fill()
   }
   if(g.shade){
-   const [a,b]=g.shade,part=g.lines[0].filter(([x])=>x>=a&&x<=b)
-   if(part.length)fill([[X(a),Y(0)],...part.map(xy),[X(b),Y(0)]])
+   // Intersect the sampled density with its exact bounds (e.g. ±1.96).
+   const [a,b]=g.shade,curve=g.lines[0]
+   const onCurve=x=>{
+    const i=curve.findIndex(p=>p[0]>=x)
+    if(i<=0)return curve[i===0?0:curve.length-1]
+    const [u,v]=curve[i-1],[r,s]=curve[i]
+    return [x,v+(s-v)*(x-u)/(r-u)]
+   }
+   const part=[onCurve(a),...curve.filter(([x])=>x>a&&x<b),onCurve(b)]
+   fill([[X(a),Y(0)],...part.map(xy),[X(b),Y(0)]])
+   for(const x of [a,b]){
+    line([[X(x),Y(0)],xy(onCurve(x))],sea,1.5,[3,2])
+    text(value(x),X(x),h-font*.62,sea,font*.86,3.5*font)
+   }
   }
   if(g.fill)fill(g.lines[0].map(xy))
-  arrow([1.5*font,origin[1]],[w-font,origin[1]],'#7e8a7e',1)
+  arrow([left-.9*font,origin[1]],[w-font,origin[1]],'#7e8a7e',1)
   arrow([origin[0],h-font],[origin[0],font*.62],'#7e8a7e',1)
   for(const x of [x0,x1])text(value(x),X(x),h-font*.62,ink,font*.84,4.4*font)
-  for(const y of [y0,y1])if(y)text(value(y),font*1.12,Y(y),ink,font*.84,2.1*font)
+  for(const y of [y0,y1])if(y)text(value(y),left/2,Y(y),ink,font*.95,left-.7*font)
   segments.forEach((path,i)=>line(path.map(xy),vectors?'#806b59':lineColors[i%4],vectors?1.6:2.35,vectors?[5,4]:[]))
   dot(...origin,2.6,ink)
   arrows.forEach(([x,y,a,b],i)=>arrow([X(x),Y(y)],[X(a),Y(b)],lineColors[i%4],3))
@@ -139,11 +162,12 @@ function paintDiagram(ctx,g,w,h){
    dot(a,b,4,open?'#fffdf3':c,open?c:'#fffdf3')
    if(!s||open)return
    const offsets=[[0,-1],[1,0],[0,1],[-1,0],[1,1],[-1,-1]]
-   const options=offsets.map(([dx,dy])=>[between(a+dx*font*1.4,font*1.3,w-font*1.3),between(b+dy*font*1.15,font*.62,h-font*.8)])
+   const options=offsets.map(([dx,dy])=>[between(a+dx*font*1.4,left-.25*font,w-font*1.3),between(b+dy*font*1.15,font*.62,h-font*.8)])
    const [tx,ty]=options.find(([u,v])=>!tags.some(([l,t])=>Math.abs(l-u)<2*font&&Math.abs(v-t)<font*1.08))||options[0]
    tags.push([tx,ty])
    text(s,tx,ty,c,font,3.7*font)
   })
+  ctx.restore()
  }else if(g.kind==='pixels'){
   const {grid,scale,at}=g,n=grid[0].length
   const size=Math.min((h-10)/grid.length,(w-2*pad)/n),gap=size<10?0:1.4

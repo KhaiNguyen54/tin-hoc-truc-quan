@@ -246,7 +246,7 @@ teach(707,'Theo dõi trôi phân phối đầu vào',
    ['L₁ = Σ |P − Q|',`Hai nhóm cùng lệch ${delta} điểm phần trăm nhưng ngược chiều khi có thay đổi. Tổng trị tuyệt đối bằng ${2*delta}.`,bars(['ΔA','ΔB'],[x-70,70-x]),2*delta],
    ['TV = L₁ / 2',`Chia ${2*delta} cho 2 được TV = ${delta}%, ${delta>=y?'đạt ngưỡng cần điều tra':'chưa tới ngưỡng báo'} ${y}%.`,bars(['TV','Ngưỡng'],[delta,y],0),delta+'%']
   ]
- },{results:['Tỉ lệ hai nhóm mới',['Tổng chênh lệch','điểm phần trăm'],'Khoảng cách biến thiên toàn phần'],
+ },{results:['Tỉ lệ nhóm A và B (%)',['Tổng chênh lệch','điểm phần trăm'],'Khoảng cách biến thiên toàn phần'],
     needs:[706,564],alias:'data drift distribution shift total variation monitoring'})
 
 teach(708,'Triển khai thử một phần lưu lượng',

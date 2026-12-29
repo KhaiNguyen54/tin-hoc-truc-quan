@@ -52,7 +52,7 @@ teach(759,'Vai trò và tập quyền RBAC',
    ['Bổ sung vai trò',`Thêm ${b.length} mục từ vai trò thứ hai. Nếu cộng độ dài hai danh sách sẽ được ${a.length+b.length} mục trước khi gộp.`,table([['Nhóm','Số mục'],['Lớp',a.length],['Thêm',b.length]]),b.length],
    ['Lấy hợp',`Hợp quyền gồm ${out.join(', ')}. Tính mỗi mục một lần, được ${out.length} quyền hiệu lực.`,flow(out,0,[]),out.length]
   ]
- },{results:['Quyền theo vai trò lớp','Quyền theo vai trò bổ sung','Số quyền khác nhau'],
+ },{results:['Số quyền từ vai trò lớp','Số quyền bổ sung','Số quyền khác nhau'],
     needs:[757,579],alias:'role based access control RBAC permission union'})
 
 teach(760,'Chính sách theo thuộc tính ABAC',
