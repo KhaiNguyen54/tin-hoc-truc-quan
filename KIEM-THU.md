@@ -15,6 +15,7 @@ node tests/parameters.cjs
 Bốn lệnh đầu khớp với [quy trình Pages](.github/workflows/pages.yml). Python gọi Node khi dựng mục lục trong bộ nhớ. Bản web nằm trong `public/` và bản ngoại tuyến là `Mo-phong.html`. Dùng thư mục nguồn sạch nếu cần đếm tệp hoặc đóng gói, vì các lần dựng kế tiếp có thể để lại tài nguyên cũ mang tên băm.
 
 - `validate.js` nạp từng nhóm bài web riêng, sau đó chạy kiểm tra trên sách HTML. Nó kiểm tra mục lục, ID, tên cũ, đường dẫn cũ, công thức, mốc giải, dữ liệu, điều khiển và hình vẽ. Hai bộ dữ liệu đối chiếu nằm ở [catalog-576.json](tests/fixtures/catalog-576.json) và [answers-extended.json](tests/fixtures/answers-extended.json).
+- [startup.cjs](tests/startup.cjs) kiểm tra gợi ý tải trước cho từng bài, đề, chuyên đề, phòng thực hành, Phòng AI và tuyến nhập môn trên đường dẫn thường lẫn `cpu/`. Các đường dẫn sai và lộ trình phụ thuộc tiến độ không được đoán bài để tải. Phép thử cũng kiểm tra 10 từ điển và 192 thuật ngữ trọng tâm.
 - [expansion.cjs](tests/expansion.cjs) kiểm tra các tình huống như nửa khoảng hiệu lực của phiên bản, quét lá B+, bầu trưởng, độ trễ, lỗi phản hồi và phép đếm trong NLP. [filters.cjs](tests/filters.cjs) đối chiếu giá trị pixel, vùng không vuông và bộ lọc.
 - `parameters.cjs` kiểm tra riêng phép làm tròn Y′, Cb, Cr trên 256³ màu. Với 191 bài còn lại của phần mở rộng, nó duyệt mọi tổ hợp giá trị cho phép, kiểm tra bước, chỉ số dòng, số hữu hạn và loại hình vẽ. Kiểm tra này bổ sung cho việc đối chiếu đáp án và đánh giá chuyên môn của giảng viên.
 - `lab.cjs` và `lab-runtime.cjs` kiểm tra mẫu Phòng AI, bộ nhớ đệm, hủy tác vụ và chuyển chế độ. Chúng không tải mô hình.
@@ -31,6 +32,9 @@ Trong cửa sổ thứ hai, đặt `BOOK_URL` trỏ đến địa chỉ kết th
 
 ```sh
 export BOOK_URL=http://127.0.0.1:3000/
+python3 tests/controls.py
+python3 tests/contents.py
+python3 tests/loading.py
 python3 tests/screens.py
 python3 tests/beginners.py
 python3 tests/pathways.py
@@ -45,6 +49,10 @@ WIDTH=480 HEIGHT=320 EXPANDED=1 python3 tests/challenge.py
 BROWSER=webkit WIDTH=320 HEIGHT=568 python3 tests/challenge.py
 ```
 
+- `controls.py` kiểm tra vùng chạm và tiêu điểm ở bảy kích thước, trạng thái bật, tắt và vô hiệu hóa, tùy chọn nền đặc và giảm chuyển động. Trên Chromium, phép thử còn mô phỏng tùy chọn hệ điều hành.
+- `contents.py` thử nhập tiếng Việt, từ khóa không dấu, mã bài, đường dẫn đề, kết quả trống, điều hướng bằng phím, đổi chương và nhóm. Trình duyệt không cần tải thêm gói bài khi chỉ tìm kiếm.
+- `loading.py` giữ lại mã khởi động để thử màn hình chờ, ngắt từ điển và đóng phòng đang tải. Kết quả mong đợi là giữ nguyên bước cũ, tải lại riêng tệp bị lỗi và bỏ qua nội dung của phòng đã thoát.
+
 `lesson_links.py` mở thẳng từng đề mới với chữ lớn và phần đọc công thức mở sẵn, chuyển qua từ điển, áp dụng dữ liệu thử rồi khôi phục sau khi xem lời giải. `detours.py` mở lần lượt các liên kết kiến thức nền từ 192 bài mới, thử trở về đúng bước khi đã tắt ghi nhớ, rồi tải lại để kiểm tra dữ liệu đã trở về mẫu. `challenge.py` đi qua tất cả bài cũ lẫn mới. Có thể đặt `LESSONS=607,648,691,729` khi cần khoanh vùng một lỗi.
 
 ```sh
@@ -56,6 +64,9 @@ done
 
 for browser in webkit firefox
 do
+  BROWSER="$browser" python3 tests/controls.py || exit 1
+  BROWSER="$browser" python3 tests/contents.py || exit 1
+  BROWSER="$browser" python3 tests/loading.py || exit 1
   BROWSER="$browser" python3 tests/tracks.py || exit 1
   BROWSER="$browser" python3 tests/rooms.py || exit 1
 done
@@ -113,6 +124,22 @@ python3 tests/endurance.py --light --mixed
 ```
 
 Khi so hiệu năng, giữ nguyên trình duyệt, kích thước 390 × 844, tỉ lệ điểm ảnh 3, bước và 14 cảnh của bài đo. Hai lượt chạy dài luân phiên dọc và ngang, mỗi vòng 28 bài. Giới hạn 128 MiB áp dụng cho vùng bộ nhớ cũ của V8. Muốn kết luận về pin, nhiệt, bộ nhớ toàn máy, đọc tiếng Việt và độ mượt khi chạm, cần [thử trên điện thoại thật](VIEC-CAN-TIEP-TUC.md).
+
+## Thời gian mở sách
+
+Để so với phiên bản đã phát hành, dựng hai thư mục `public/` riêng bằng cùng phiên bản Python và Node.js. Lệnh dưới dùng thư mục hiện tại và một bản nền 768 bài, ví dụ từ `9a2cb5e`. Nên dừng các phép đo khác để giảm nhiễu do tải CPU.
+
+```sh
+python3 tests/first_load.py --baseline ../ban-nen-768/public --repeats 7
+```
+
+Phép thử tự mở máy chủ cục bộ, nén gzip mức 6 và dùng Chromium mô phỏng 390 × 844, 3,2 Mb/s, độ trễ 140 ms, tắt WebGL. Mỗi lượt dùng hồ sơ mới, đảo thứ tự hai bản sau từng vòng. Các dòng `MEDIAN` là trung vị của từng đường dẫn.
+
+- `ready_ms` đo đến khung hình kế tiếp sau khi có hình và bộ đếm bước của bài, biểu đồ Toán hoặc hình của Phòng AI.
+- `bytes` là tổng kích thước nội dung phản hồi sau nén, không tính tiêu đề HTTP.
+- `shift` cộng độ dịch chuyển bố cục ngoài thao tác người dùng trong cửa sổ thử, kết thúc sau khi phông chữ và trang tải xong thêm 150 ms.
+
+Các số này phục vụ so sánh hai bản trên cùng máy. Muốn đánh giá trải nghiệm thực tế, cần đo thêm trên thiết bị và đường truyền của người học.
 
 ## Địa chỉ phát hành
 

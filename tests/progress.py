@@ -49,6 +49,15 @@ with sync_playwright() as pw:
     b.click("#prefs")
     b.check("#readWords")
     a.wait_for_function("prefs.words")
+    # Tune glass on one tab and keep an already-open settings dialog in sync.
+    a.click("#prefs")
+    b.check("#opaque")
+    a.wait_for_function("prefs.opaque && $('opaque').checked && document.body.classList.contains('opaque')")
+    a.uncheck("#opaque")
+    b.wait_for_function("!prefs.opaque && !$('opaque').checked && !document.body.classList.contains('opaque')")
+    a.click("#close")
+    b.check("#opaque")
+    a.wait_for_function("prefs.opaque")
     b.click(".progressTools summary")
     assert b.evaluate("panel.scrollWidth<=panel.clientWidth+1")
     with b.expect_download() as info:
@@ -77,7 +86,7 @@ with sync_playwright() as pw:
     assert "2 câu đúng" in page.inner_text("#progressNotice")
     page.click("#combineProgress")
     assert "Đã gộp" in page.inner_text("#progressNotice")
-    assert page.evaluate("!prefs.words && prefs.last===17")
+    assert page.evaluate("!prefs.words && !prefs.opaque && prefs.last===17")
     assert set(page.evaluate("prefs.passed")) == {17, 468, 571}
     assert set(page.evaluate("prefs.marks")) == {17, 468}
     choose(page, payload)
