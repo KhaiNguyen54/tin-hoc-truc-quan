@@ -8,6 +8,8 @@ with sync_playwright() as p:
  page.goto(os.environ.get('BOOK_URL','http://127.0.0.1:3000/'))
  ev=page.evaluate
  c=page.click
+ c('#sampleLesson')
+ page.wait_for_function("!!L && index===17 && !!studio")
  assert ev('!!studio.renderer')
  assert ev('index')==17
  c('#next');assert ev('pos')==1
@@ -18,7 +20,7 @@ with sync_playwright() as p:
  page.fill('.search','random forest');c('.lessons button');page.wait_for_timeout(900)
  assert ev('index')==68
  c('#forward');page.wait_for_timeout(850);assert ev('index')==69
- page.reload();assert ev('index')==69
+ page.reload();page.wait_for_function('!!L && index===69');assert ev('index')==69
  c('#prev');page.wait_for_timeout(850)
  page.set_viewport_size(dict(width=390,height=844))
  c('#jump');c('#zoom');c('#plus');c('#homeView');c('#zoom');page.wait_for_timeout(60)

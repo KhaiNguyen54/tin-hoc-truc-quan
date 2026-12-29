@@ -81,8 +81,9 @@ function updateJourney(){
  const t=activeTrack,sequence=t?.ids||order,i=sequence.indexOf(index)
  const caption=t?t.short+' · '+(i+1)+' / '+sequence.length:'Bài '+pad(i+1)+' / '+total
  const action=t?'Mở chuyên đề '+t.name:'Mở mục lục'
- $('progress').innerHTML='<b>'+esc(caption)+'</b><i><u style="width:'+(i+1)/sequence.length*100+'%"></u></i>'+icon(t?'topics':'book')
- label($('progress'),caption+' · '+action)
+ const code='Mã bài '+index
+ $('progress').innerHTML='<b>'+esc(caption)+'<span> · '+code+'</span></b><i><u style="width:'+(i+1)/sequence.length*100+'%"></u></i>'+icon(t?'topics':'book')
+ label($('progress'),caption+' · '+code+' · '+action)
  $('progress').onclick=()=>t?showTrack(t):toc()
  for(const [id,dir] of [['prev',-1],['forward',1]]){
   const btn=$(id),next=studyNext(dir)

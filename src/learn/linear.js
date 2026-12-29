@@ -18,7 +18,8 @@ teach(589,'Cộng véc-tơ trên lưới',
    ['v = (2; −1)',`Đặt đuôi v tại ${pair(x,y)}. Bước sang phải 2 ô đưa hoành độ tới ${x+2}.`,vectors([u,v]),x+2],
    ['w = u + v',`Tung độ thành ${y} − 1 = ${y-1}. Nối gốc với ${pair(x+2,y-1)} để thấy tổng.`,vectors([u,v,arrow(x+2,y-1,'w')]),pair(x+2,y-1)]
   ]
- },{alias:'vector addition tọa độ không gian vector',hint:'Đổi x thành −1 rồi thử u đối của v. Mũi tên tổng có độ dài bao nhiêu?'})
+ },{results:['Véc-tơ ban đầu','Hoành độ đích','Véc-tơ tổng'],
+    alias:'vector addition tọa độ không gian vector',hint:'Đổi x thành −1 rồi thử u đối của v. Mũi tên tổng có độ dài bao nhiêu?'})
 
 teach(590,'Tích vô hướng và góc',
  'So sánh hướng của u với v = (2; 1). Có thể biết góc nhọn hay tù mà chưa cần đo góc không?',
@@ -35,7 +36,8 @@ teach(590,'Tích vô hướng và góc',
    [`${y} × 1`,`Phần dọc đóng góp ${y} × 1 = ${y}. Hai tích có thể triệt tiêu nhau.`,bars(['Ngang','Dọc'],[2*x,y],1),y],
    ['2x + y',`Tổng bằng ${d}. ${!x&&!y?'Không xác định góc với u bằng 0.':!d?'Hai véc-tơ vuông góc.':d>0?'Góc nhỏ hơn 90 độ.':'Góc lớn hơn 90 độ.'}`,vectors([a,b]),d]
   ]
- },{needs:[589],alias:'dot product inner product trực giao'})
+ },{results:['Tích hai hoành độ','Tích hai tung độ','Tích vô hướng'],
+    needs:[589],alias:'dot product inner product trực giao'})
 
 teach(591,'Chuẩn và khoảng cách',
  'Từ điểm P về gốc, đi thẳng hay đi theo đường phố vuông góc sẽ ngắn hơn?',
@@ -53,7 +55,8 @@ teach(591,'Chuẩn và khoảng cách',
    ['√(x² + y²)',`Định lý Pythagore cho độ dài thẳng √(${x*x} + ${y*y}) ≈ ${value(d)}. Theo phố dài ${a+b}.`,plot([g,[[0,0],[x,y]]],[[x,y,'P']]),d],
    [metric?'a + b':'√(a² + b²)',`Chọn cách ${metric?'đi theo ô phố':'đi thẳng'} nên khoảng cách cần báo là ${value(metric?a+b:d)}.`,bars(['Thẳng','Ô phố'],[d,a+b],metric),metric?a+b:d]
   ]
- },{needs:[589],alias:'Euclid L1 L2 norm Manhattan'})
+ },{results:['Độ dài hai cạnh','Đường thẳng','Khoảng cách đã chọn'],
+    needs:[589],alias:'Euclid L1 L2 norm Manhattan'})
 
 teach(592,'Hình chiếu trực giao',
  'Tìm điểm trên đường thẳng theo hướng u = (2; 1) gần v nhất. Phần bị bỏ đi có hướng nào?',
@@ -70,7 +73,8 @@ teach(592,'Hình chiếu trực giao',
    [`t = ${d}/5`,`Hệ số chiếu t bằng ${value(t)}. Đi t lần theo hướng (2; 1).`,vectors([a,b],[axis]),t],
    ['p = (2t; t)',`Chân chiếu là ${pair(2*t,t)}. Dư ${pair(x-2*t,y-t)} nhân vô hướng với (2; 1) bằng 0.`,vectors([a,b],[axis,[[x,y],[2*t,t]]]),pair(2*t,t)]
   ]
- },{needs:[590,591],alias:'projection orthogonal'})
+ },{results:['Tích vô hướng','Hệ số chiếu','Tọa độ hình chiếu'],
+    needs:[590,591],alias:'projection orthogonal'})
 
 const transforms=[[[0,-1],[1,0]],[[1,1],[0,1]],[[1,0],[0,0]],[[2,0],[0,-1]]]
 teach(593,'Ma trận biến đổi mặt phẳng',
@@ -89,7 +93,8 @@ teach(593,'Ma trận biến đổi mặt phẳng',
    [`${y} × c₁`,`Nhân cột đầu với ${y} được ${pair(a*y,c*y)}. Tung độ 1 giữ nguyên cột thứ hai.`,vectors([arrow(a*y,c*y,'u'),arrow(r,s,'c₂',a*y,c*y)]),pair(a*y,c*y)],
    ['u + c₂',`Cộng hai cột đã nhân. Điểm ${pair(y,1)} được đưa tới ${pair(r,s)}.`,vectors([arrow(y,1,'v'),arrow(r,s,'Av')]),pair(r,s)]
   ]
- },{alias:'linear transformation xoay vector',needs:[589]})
+ },{results:['Cột thứ nhất','Cột thứ nhất đã nhân','Tọa độ sau biến đổi'],
+    alias:'linear transformation xoay vector',needs:[589]})
 
 teach(594,'Định thức và diện tích',
  'Hai cạnh (2; 1) và (x; y) tạo hình bình hành. Tính diện tích và kiểm tra chiều định hướng.',
@@ -106,7 +111,8 @@ teach(594,'Định thức và diện tích',
    [`${2*y} − (${x})`,`Tích còn lại là ${x} × 1. Định thức bằng ${2*y} − (${x}) = ${d}.`,vectors([arrow(2,1,'u'),arrow(x,y,'v')]),d],
    [`S = |${d}|`,`Lấy độ lớn được ${Math.abs(d)} đơn vị diện tích. ${!d?'Hai cạnh cùng phương.':d>0?'Chiều được giữ.':'Chiều bị đảo.'}`,plot([g],[[2,1,'u'],[x,y,'v']],{fill:true}),Math.abs(d)]
   ]
- },{needs:[593],alias:'determinant orientation'})
+ },{results:['Tích đường chéo chính','Định thức','Diện tích hình bình hành'],
+    needs:[593],alias:'determinant orientation'})
 
 teach(595,'Cơ sở và tọa độ mới',
  'Điểm P có tọa độ (x; y) trên lưới vuông. Nếu hai trục mới là u = (1; 0), v = (1; 1) thì cần đi mấy bước mỗi hướng?',
@@ -120,7 +126,8 @@ teach(595,'Cơ sở và tọa độ mới',
   [`P = ${pair(x,y)}`,`Hai cột (1; 0) và (1; 1) độc lập. Ta cần ghép lại thành ${pair(x,y)}.`,vectors([arrow(1,0,'u'),arrow(1,1,'v'),arrow(x,y,'P')]),pair(x,y)],
   [`b = ${y}`,`Chỉ v có tung độ khác 0 nên b = ${y}. Bước đầu tới ${pair(y,y)}.`,vectors([arrow(y,y,'bv')]),y],
   [`a = ${x} − (${y})`,`Thêm ${x-y} lần u để đến P. Tọa độ mới là ${pair(x-y,y)} vì ${x-y} + (${y}) = ${x}.`,vectors([arrow(y,y,'bv'),arrow(x,y,'au',y,y),arrow(x,y,'P')]),pair(x-y,y)]
- ],{needs:[589,594],alias:'basis linear span không gian vector'})
+ ],{results:['Tọa độ ban đầu','Hệ số b','Tọa độ trong cơ sở mới'],
+    needs:[589,594],alias:'basis linear span không gian vector'})
 
 teach(596,'Hạng và không gian nhân',
  'Một phép biến đổi ép mặt phẳng lên trục. Có mấy chiều thông tin bị mất?',
@@ -138,7 +145,8 @@ teach(596,'Hạng và không gian nhân',
    ['rank = '+r,`Có ${r} cột khác không. Với ma trận chéo, đó cũng là số cột độc lập.`,vectors([arrow(y,0,'c₁'),arrow(0,x,'c₂')]),r],
    ['dim ker = 2 − '+r,`Từ hai chiều ban đầu trừ hạng ${r} còn ${2-r} chiều bị đưa về gốc.`,bars(['Còn lại','Mất'],[r,2-r],1),2-r]
   ]
- },{needs:[594,595],alias:'rank nullity kernel ma trận suy biến'})
+ },{results:['Phần tử trên đường chéo','Hạng của ma trận','Số chiều không gian nhân'],
+    needs:[594,595],alias:'rank nullity kernel ma trận suy biến'})
 
 function cubeScene(b,p,k,s){
  const {d,line,ball,group,label,go,tip}=b
@@ -166,7 +174,8 @@ teach(597,'Biến đổi khối trong không gian',
   ['V₀ = 1',`Khối đơn vị có ba cạnh dài 1. Hệ số chiều sâu đang chọn là ${x}.`,null,1,{w:1,h:1,z:1}],
   ['S = a × b',`Mặt trước có kích thước ${y} × ${h}. Với chiều sâu tạm bằng 1, thể tích bằng ${y*h}.`,null,y*h,{w:y,h,z:1}],
   ['V = S × c',`Nhân diện tích ${y*h} với chiều sâu ${x} được ${x*y*h}. ${x?'Hai mặt cách nhau '+x+' đơn vị.':'Khối bị ép phẳng.'}`,null,x*y*h,{w:y,h,z:x}]
- ],{needs:[594,596],scene:cubeScene,alias:'3D scaling volume'})
+ ],{results:['Thể tích ban đầu','Diện tích đáy','Thể tích sau biến đổi'],
+    needs:[594,596],scene:cubeScene,alias:'3D scaling volume'})
 
 teach(598,'Giải hệ bằng khử Gauss',
  'Biết tổng x + y và hiệu x − y, làm sao tìm hai ẩn mà không thử từng cặp?',
@@ -184,7 +193,8 @@ teach(598,'Giải hệ bằng khử Gauss',
    ['H₂ ← H₁ − H₂',`Hàng mới cho 2y = ${s} − (${d}) = ${s-d}, suy ra y = ${value(y)}.`,table([['x','y','Vế phải'],[1,1,s],[0,2,s-d]],2),y],
    ['x = s − y',`Thế lại được x = ${s} − (${value(y)}) = ${value(x)}. Kiểm tra hiệu bằng ${d}, nghiệm là ${pair(x,y)}.`,table([['x','y','Vế phải'],[1,0,x],[0,1,y]]),pair(x,y)]
   ]
- },{needs:[594],alias:'Gaussian elimination linear system'})
+ },{results:['Vế phải hai phương trình','Nghiệm y','Cặp nghiệm (x, y)'],
+    needs:[594],alias:'Gaussian elimination linear system'})
 
 teach(599,'Trị riêng và véc-tơ riêng',
  'Cho A nhân hoành độ với 2, tung độ với 3. Những hướng nào không bị lệch khi biến đổi?',
@@ -203,7 +213,8 @@ teach(599,'Trị riêng và véc-tơ riêng',
    ['Av = '+pair(2*a,y*b),`Ảnh là ${pair(2*a,y*b)}. Chỉ lấy tỉ số ở các tọa độ đầu vào khác 0.`,g,pair(2*a,y*b)],
    ['Av = λv',x===3?'Véc-tơ chọn bằng 0 nên bị loại theo định nghĩa.':x===0&&y!==2?`Hai tỉ số 2 và ${y} không bằng nhau. Véc-tơ đã chọn không phải véc-tơ riêng.`:`Một hệ số duy nhất λ = ${r} cho đúng cả hai tọa độ của Av.`,g,r]
   ]
- },{needs:[593,596],alias:'eigenvalue eigenvector giá trị riêng'})
+ },{results:['Véc-tơ đầu vào','Véc-tơ sau biến đổi','Trị riêng ứng với véc-tơ'],
+    needs:[593,596],alias:'eigenvalue eigenvector giá trị riêng'})
 
 teach(600,'Bình phương tối thiểu và phần dư',
  'Hai cảm biến đo cùng một nhiệt độ. Nếu chỉ được báo một số, chọn số nào để tổng bình phương sai số nhỏ nhất?',
@@ -221,4 +232,5 @@ teach(600,'Bình phương tối thiểu và phần dư',
    ['2t = a + b',`Cộng hai phần dư và đặt bằng 0 được 2t = ${x+y}. Trung bình là ${value(t)}.`,plot([[[0,0],[10,10]],[[x,y],[t,t]]],[[x,y,'P'],[t,t,'H']]),t],
    ['L(t + 1) = L(t) + 2',`Ở t = ${value(t)}, lỗi là ${value(loss(t))}. Dịch sang trái hay phải một đơn vị đều cho ${value(loss(t+1))}.`,bars(['t − 1','t','t + 1'],[loss(t-1),loss(t),loss(t+1)],1),t]
   ]
- },{needs:[592,27],alias:'OLS least squares projection'})
+ },{results:['Cặp số đo','Trung bình hai số đo','Dự báo tối ưu'],
+    needs:[592,27],alias:'OLS least squares projection'})

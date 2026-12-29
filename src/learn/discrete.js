@@ -15,7 +15,8 @@ teach(577,'Khi nào phép kéo theo sai?',
    ['Q = '+truth(q),`Bạn này ${q?'được':'không được'} chấm. Ghép với P, ta ở dòng ${1+2*x+y} của bảng.`,grid(1),truth(q)],
    ['¬P ∨ Q',`Phủ định P là “${truth(!p)}”. Lấy HOẶC với “${truth(q)}” được “${truth(r)}”.`,grid(3),truth(r)]
   ]
- },{alias:'logic mệnh đề bảng chân trị implication',needs:[438],hint:'Đổi việc nộp bài, rồi tắt cả hai lựa chọn. Lời hứa có bị vi phạm không?'})
+ },{results:['Tiền đề P','Kết luận Q','Giá trị của P ⇒ Q'],
+    alias:'logic mệnh đề bảng chân trị implication',needs:[438],hint:'Đổi việc nộp bài, rồi tắt cả hai lựa chọn. Lời hứa có bị vi phạm không?'})
 
 teach(578,'Với mọi hay tồn tại?',
  'Một phép thử đạt nếu số đo ít nhất bằng ngưỡng. Cần bao nhiêu phép thử đạt để nói “mọi phép thử đều đạt”?',
@@ -33,7 +34,8 @@ teach(578,'Với mọi hay tồn tại?',
    [`t ≥ ${x}`,`Các số đạt gồm ${b.join(', ')||'tập rỗng'}. Đếm được ${n} trong 4 số.`,table([['t',...a],['Đạt',...a.map(t=>t>=x?'✓':'×')]],1),n],
    [y?'đếm ≥ 1':'đếm = 4',`Kiểm tra ${n} ${y?'≥ 1 cho lượng từ tồn tại':'= 4 cho lượng từ với mọi'}. Kết luận “${truth(ok)}”.`,bars(['Đạt','Thiếu'],[n,4-n],y?0:1),truth(ok)]
   ]
- },{needs:[577],hint:'Đẩy ngưỡng lên 7 rồi so hai lượng từ trên cùng một dãy.'})
+ },{results:['Số phần tử trong miền D','Số phần tử thỏa điều kiện','Mệnh đề đã chọn'],
+    needs:[577],hint:'Đẩy ngưỡng lên 7 rồi so hai lượng từ trên cùng một dãy.'})
 
 teach(579,'Phép toán trên tập hợp',
  'Bạn đọc cả hai sách có tên trong danh sách nào? Thử lọc theo giao, hợp hoặc hiệu.',
@@ -52,7 +54,8 @@ teach(579,'Phép toán trên tập hợp',
    ['B = {'+b+'}',`Vùng chung có ${5-u.length} mã. Hai vòng có tất cả ${u.length} mã khác nhau.`,diag(1),u.length],
    [['A ∩ B','A ∪ B','A ∖ B'][x],`Giữ ${['vùng chung','cả hai vòng','phần riêng của A'][x]}, được {${z.join(', ')}}. Số mã là ${z.length}.`,diag(2),z.length]
   ]
- },{alias:'set union intersection Venn',hint:'Thử phép hiệu rồi dịch mã đầu của B từ 1 tới 3.'})
+ },{results:['Số mã trong A','Số mã khác nhau trong hai tập','Số mã được giữ'],
+    alias:'set union intersection Venn',hint:'Thử phép hiệu rồi dịch mã đầu của B từ 1 tới 3.'})
 
 teach(580,'Đếm không trùng bằng bao hàm – loại trừ',
  'Có 8 bạn học Python và 6 bạn học SQL. Biết số học cả hai, tính số bạn học ít nhất một môn.',
@@ -66,7 +69,8 @@ teach(580,'Đếm không trùng bằng bao hàm – loại trừ',
   ['8 + 6 = 14',`Cộng 8 với 6 được 14 lượt đăng ký, trong đó ${x} người học cả hai.`,bars(['Python','SQL'],[8,6]),14],
   [`8 − ${x} ; 6 − ${x}`,`Có ${8-x} người chỉ học Python và ${6-x} người chỉ học SQL. Còn ${x} người nằm trong cả hai danh sách.`,bars(['Riêng A','Chung','Riêng B'],[8-x,x,6-x],1),x],
   ['14 − '+x,`Bớt ${x} lượt bị lặp. Tổng số người là 14 − ${x} = ${14-x}, cũng bằng ${8-x} + ${x} + ${6-x}.`,bars(['Lượt','Người'],[14,14-x],1),14-x]
- ],{needs:[579]})
+ ],{results:['Lượt đăng ký',['Học cả hai môn','người'],['Học ít nhất một môn','người']],
+    needs:[579]})
 
 teach(581,'Ánh xạ và ảnh của một tập',
  'Ba máy gửi bản ghi vào ba kho. Khi nào từ kho đích có thể lần ngược duy nhất đến máy gửi?',
@@ -85,7 +89,8 @@ teach(581,'Ánh xạ và ảnh của một tập',
    ['f(C)='+a[2],`C đến kho ${a[2]} nên ${x?'trùng với '+(x===1?'B':'A'):'có kho riêng'}.`,g(2),a[2]],
    ['ảnh = {'+[...new Set(a)]+'}',`Có ${n} kho nhận dữ liệu. Ánh xạ ${x?'không đơn ánh và để trống kho 3':'là song ánh vì từng kho có đúng một nguồn'}.`,g(-1),n]
   ]
- },{needs:[579],alias:'hàm số đơn ánh toàn ánh song ánh function bijection'})
+ },{results:['Số kho của A và B','Kho nhận dữ liệu từ C','Số kho được dùng'],
+    needs:[579],alias:'hàm số đơn ánh toàn ánh song ánh function bijection'})
 
 teach(582,'Quan hệ tương đương và lớp dư',
  'Nhóm các số từ 0 đến 8 theo số dư khi chia. Vì sao mỗi số thuộc đúng một nhóm?',
@@ -104,7 +109,8 @@ teach(582,'Quan hệ tương đương và lớp dư',
    ['a ∼ b ⇔ dư bằng nhau',`Có ${x} lớp. Mỗi số từ 0 đến 8 xuất hiện một lần, lớp dư ${r} là {${g[r].join(', ')}}.`,table(rows,r+1),x],
    ['Số phần tử của lớp',`Đếm các số cách nhau ${x} đơn vị trong lớp của ${y}, được ${g[r].length} số.`,bars(g.map((_,i)=>'Dư '+i),g.map(a=>a.length),r),g[r].length]
   ]
- },{needs:[581],alias:'equivalence partition modulo'})
+ },{results:['Số dư cần tìm','Số lớp dư','Số phần tử cùng lớp'],
+    needs:[581],alias:'equivalence partition modulo'})
 
 teach(583,'Quy tắc nhân và cây lựa chọn',
  'Một biểu tượng có màu và hình. Có bao nhiêu thiết kế nếu mọi cặp màu và hình đều dùng được?',
@@ -121,7 +127,8 @@ teach(583,'Quy tắc nhân và cây lựa chọn',
    ['h = '+y,`Với một màu cụ thể có ${y} lựa chọn hình, tương ứng ${y} cột.`,grid(x),y],
    [`${x} × ${y}`,`Các ô không trùng nhau. Có ${x} × ${y} = ${x*y} thiết kế khác nhau.`,grid(-1),x*y]
   ]
- },{needs:[579],alias:'tổ hợp đếm product rule'})
+ },{results:['Số màu','Số hình mỗi màu','Số cặp màu và hình'],
+    needs:[579],alias:'tổ hợp đếm product rule'})
 
 const product=(n,k)=>range(k).reduce((a,i)=>a*(n-i),1)
 teach(584,'Chọn nhóm bằng tổ hợp',
@@ -140,7 +147,8 @@ teach(584,'Chọn nhóm bằng tổ hợp',
    [`${y}! = ${b}`,`Mỗi nhóm xuất hiện theo ${y}! = ${b} thứ tự khác nhau. Chẳng hạn đổi chỗ hai thành viên vẫn giữ nguyên nhóm nếu có ít nhất hai người.`,bars(['Số dãy','Lần lặp'],[a,b],1),b],
    [`${a} / ${b}`,`Chia số dãy cho số lần lặp. C(${x}, ${y}) = ${a}/${b} = ${a/b} nhóm.`,bars(['Có thứ tự','Nhóm'],[a,a/b],1),a/b]
   ]
- },{needs:[583],alias:'combination binomial coefficient'})
+ },{results:['Số dãy có thứ tự','Số lần đếm mỗi nhóm','Số nhóm khác nhau'],
+    needs:[583],alias:'combination binomial coefficient'})
 
 teach(585,'Chỉnh hợp và hoán vị',
  'Chọn trưởng nhóm, thư ký và các vai khác nhau cho một đội. Khi nào phải giữ thứ tự chọn?',
@@ -157,7 +165,8 @@ teach(585,'Chỉnh hợp và hoán vị',
    [`n − k + 1 = ${x-y+1}`,`Trước vai cuối đã dùng ${y-1} người nên còn ${x-y+1} lựa chọn.`,bars(labels,a,y-1),x-y+1],
    [a.join(' × '),`Tích số cách theo từng vai là ${a.join(' × ')} = ${b.at(-1)}. Không chia cho số thứ tự.`,bars(labels,b,y-1),b.at(-1)]
   ]
- },{needs:[583,584],alias:'permutation arrangement'})
+ },{results:['Ứng viên cho vai đầu','Lựa chọn cho vai cuối','Số cách phân vai'],
+    needs:[583,584],alias:'permutation arrangement'})
 
 teach(586,'Nguyên lý Dirichlet',
  'Phân các tệp vào ba ổ. Dù chia khéo tới đâu, ít nhất một ổ phải chứa bao nhiêu tệp?',
@@ -174,7 +183,8 @@ teach(586,'Nguyên lý Dirichlet',
    ['r = '+r,`Còn ${r} tệp. Tăng tải thêm một tệp ở ${r} ổ khác nhau.`,bars(labels,loads,r-1),r],
    [`⌈${x}/${y}⌉`,`Chia cân nhất được [${loads.join(', ')}]. Nếu giới hạn ở ${Math.ceil(x/y)-1} mỗi ổ thì không đủ chỗ.`,bars(labels,loads,0),Math.ceil(x/y)]
   ]
- },{alias:'pigeonhole principle nguyên lý chuồng bồ câu',hint:'Tăng số tệp thêm một sau khi vừa chia hết. Quan sát tải lớn nhất.'})
+ },{results:['Thương nguyên','Số tệp dư',['Tải lớn nhất tối thiểu','tệp']],
+    alias:'pigeonhole principle nguyên lý chuồng bồ câu',hint:'Tăng số tệp thêm một sau khi vừa chia hết. Quan sát tải lớn nhất.'})
 
 teach(587,'Đếm hành trình bằng ma trận kề',
  'Một thông điệp phải qua đúng hai cạnh từ A đến C. Có mấy cách đi nếu cho phép lặp đỉnh?',
@@ -193,7 +203,8 @@ teach(587,'Đếm hành trình bằng ma trận kề',
    ['M[A,v] × M[v,C]',`Cột C là [${m.map(r=>r[2])}]. Các tích theo A, B, C, D là [${products}].`,table([['Qua',...v],['Tới',...m[0]],['Đi',...m.map(a=>a[2])],['Tích',...products]],3),products.join(' · ')],
    [products.join(' + '),`Qua ${v.filter((_,i)=>products[i]).join(' và ')} có tổng cộng ${n} hành trình dài hai cạnh.`,bars(v,products),n]
   ]
- },{needs:[583,22],alias:'đồ thị adjacency matrix walk'})
+ },{results:['Số cạnh đi từ A','Đóng góp từng đỉnh','Số hành trình'],
+    needs:[583,22],alias:'đồ thị adjacency matrix walk'})
 
 teach(588,'Quy nạp và tổng các số lẻ',
  'Xếp thêm hai cạnh của một hình vuông chấm tròn. Vì sao tổng n số lẻ đầu tiên là n bình phương?',
@@ -210,4 +221,5 @@ teach(588,'Quy nạp và tổng các số lẻ',
    [`2 × ${x} + 1`,`Hai dải cạnh thêm ${2*x} ô. Tính cả ô góc được số lẻ kế tiếp ${2*x+1}.`,grid(1),2*x+1],
    [`${x*x} + ${2*x+1} = ${x+1}²`,`Hình cạnh ${x+1} có ${(x+1)**2} ô. Cách thêm viền này áp dụng cho mọi cạnh nguyên dương.`,grid(2),(x+1)**2]
   ]
- },{needs:[583],alias:'induction quy nạp toán học'})
+ },{results:['Tổng trước khi thêm','Số lẻ kế tiếp','Tổng sau khi thêm'],
+    needs:[583],alias:'induction quy nạp toán học'})

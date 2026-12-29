@@ -20,7 +20,7 @@ leaves = template.split('<div class="spread">')[1].split('</section></div>')[0]
 leaf_ids = re.findall(r'id="(\w+)"', leaves)
 css = re.sub(r'#('+'|'.join(leaf_ids)+r')\b', r':is(#\1,[data-copy="\1"])',
              "\n".join((src/path).read_text() for path in
-                       ("book.css", "pathways.css", "learn/learn.css", "rooms/rooms.css", "glass.css")))
+                       ("book.css", "pathways.css", "learn/learn.css", "rooms/rooms.css", "glass.css", "studyDesk.css")))
 licenses = "\n".join(f.read_text() for f in sorted(src.glob("*LICENSE*")))
 
 def read(names):
@@ -122,7 +122,7 @@ scene_core, studio_body = read("engine").split("function makeStudio()", 1)
 engine = "\n;\n".join([scene_core, read("algoArray"), kit, read("learn/kit")])
 shared = read("mlNotebook dlCourse aiCourse algoCourse netCourse osCourse arch/course learningGuides syllabus pathways learn/topics studyGuide course learn/tracks learn/sources")
 definitions = read("arch/terms osTerms netTerms guideTerms learn/topicTerms learn/terms")
-app = read("reader resume progress questions review learn/diagrams learn/studio learn/routes rooms/hub app")
+app = read("reader resume progress questions review learn/diagrams learn/studio learn/routes rooms/hub studyDesk app")
 # Restrict the lab bundle to our own local sources. Neither build loads any AI weights.
 lab_files = "python domain arrays math trees grid network paths scatter optimizer intent plan scene story downloads model cache threads study assistant ui".split()
 lab_source = read(" ".join("lab/"+name for name in lab_files))

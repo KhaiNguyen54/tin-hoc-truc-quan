@@ -22,7 +22,8 @@ teach(611,'Xác suất có điều kiện',
    ['P(A) = 10/20',`Khoanh hàng A. Mẫu số mới gồm ${x} + ${10-x} = 10 lượt.`,g(1),10],
    [`P(M | A) = ${x}/10`,`Chia ${x}/20 cho 10/20 được ${x}/10 = ${pct(x/10)}. Không chia cho tổng số lượt mượn.`,bars(['A','B','Chung'],[x/10,(8-x)/10,.4],0),pct(x/10)]
   ]
- },{needs:[579,584],alias:'conditional probability độc lập',hint:'Tìm trường hợp biết phòng vẫn không làm đổi tỉ lệ mượn so với toàn thư viện.'})
+ },{results:['Số lượt mượn tại A','Số lượt ở phòng A','Xác suất mượn khi ở A'],
+    needs:[579,584],alias:'conditional probability độc lập',hint:'Tìm trường hợp biết phòng vẫn không làm đổi tỉ lệ mượn so với toàn thư viện.'})
 
 teach(612,'Kỳ vọng của biến ngẫu nhiên',
  'Một công việc tốn 2 ms nếu đã có bộ đệm, 12 ms nếu phải đọc đĩa. Thời gian trung bình dài hạn là bao nhiêu?',
@@ -37,10 +38,11 @@ teach(612,'Kỳ vọng của biến ngẫu nhiên',
   const p=x/100,a=2*p,b=12*(1-p)
   return [
    ['P(trượt) = 1 − p',`Xác suất trúng là ${x}%, còn trượt là ${100-x}%. Tổng bằng 100%.`,bars(['Trúng','Trượt'],[x,100-x]),pct(1-p)],
-   ['2p và 12(1−p)',`Hai đóng góp trung bình là 2 × ${value(p)} = ${value(a)} và 12 × ${value(1-p)} = ${value(b)} ms.`,bars(['Trúng','Trượt'],[a,b]),value(a)+' + '+value(b)],
-   ['E[T] = 2p + 12(1−p)',`Cộng hai đóng góp được ${value(a+b)} ms. Đây là giá trị trung bình theo xác suất trúng ${x}%.`,bars(['Nhỏ','Kỳ vọng','Lớn'],[2,a+b,12],1),a+b]
+   ['2p và 12(1−p)',`Hai đóng góp trung bình là 2 × ${value(p)} = ${value(a)} và 12 × ${value(1-p)} = ${value(b)} ms.`,bars(['Trúng','Trượt'],[a,b],-1,'ms'),value(a)+' + '+value(b)],
+   ['E[T] = 2p + 12(1−p)',`Cộng hai đóng góp được ${value(a+b)} ms. Đây là giá trị trung bình theo xác suất trúng ${x}%.`,bars(['Thấp nhất','Kỳ vọng','Cao nhất'],[2,a+b,12],1,'ms'),a+b]
   ]
- },{needs:[611],alias:'expected value mean'})
+ },{results:['Xác suất trượt đệm',['Hai thành phần độ trễ','ms'],['Độ trễ kỳ vọng','ms']],
+    needs:[611],alias:'expected value mean'})
 
 teach(613,'Phương sai và độ lệch chuẩn',
  'Ba phép đo cùng tâm 5, hai phép đo ngoài cách tâm một đoạn d. Mức phân tán thay đổi ra sao khi d tăng?',
@@ -58,7 +60,8 @@ teach(613,'Phương sai và độ lệch chuẩn',
    ['Σ(xᵢ − 5)²',`Bình phương các độ lệch −${x}, 0, ${x} cho tổng ${x*x} + 0 + ${x*x} = ${2*x*x}.`,bars(['A','B','C'],[x*x,0,x*x]),2*x*x],
    [`${2*x*x}/${3-y}`,`Chia cho ${3-y} được phương sai ${value(v)}. Độ lệch chuẩn xấp xỉ ${value(Math.sqrt(v))}.`,bars(['Phương sai','Độ lệch'],[v,Math.sqrt(v)],0),v]
   ]
- },{needs:[612],alias:'variance standard deviation'})
+ },{results:['Trung bình','Tổng bình phương độ lệch','Phương sai'],
+    needs:[612],alias:'variance standard deviation'})
 
 teach(614,'Phân phối nhị thức',
  'Bốn gói được gửi độc lập. Nếu mỗi gói đến với xác suất p, xác suất đúng hai gói đến bằng bao nhiêu?',
@@ -76,7 +79,8 @@ teach(614,'Phân phối nhị thức',
    ['pᵏ(1−p)⁴⁻ᵏ',`Một thứ tự có xác suất ${value(p)} mũ ${k} nhân ${value(1-p)} mũ ${4-k}, xấp xỉ ${value(a[k]/counts[k])}.`,bars(['Đúng','Sai'],[p,1-p]),a[k]/counts[k]],
    ['P = số cách × xác suất',`Cộng ${counts[k]} trường hợp rời nhau cho xác suất P(X = ${k}) = ${pct(a[k])}.`,bars(range(5),a,k),pct(a[k])]
   ]
- },{needs:[584,612],alias:'Bernoulli binomial distribution'})
+ },{results:['Số cách chọn','Xác suất mỗi cách','Xác suất cần tìm'],
+    needs:[584,612],alias:'Bernoulli binomial distribution'})
 
 teach(615,'Mật độ khác xác suất',
  'Thời gian chờ phân bố đều từ 0 tới b giây. Mật độ có thể lớn hơn 1 mà xác suất vẫn hợp lệ không?',
@@ -94,7 +98,8 @@ teach(615,'Mật độ khác xác suất',
    ['c = b × '+y+'%',`Đoạn đầu chiếm ${y}% miền nên bề rộng là ${value(x)} × ${value(y/100)} = ${value(c)}.`,g(c),c],
    ['P = c × f',`Diện tích đoạn đã chọn là ${value(c)} / ${value(x)} = ${y}%. Chiều cao là mật độ, không phải xác suất.`,g(c),pct(y/100)]
   ]
- },{needs:[609],alias:'uniform probability density PDF liên tục',hint:'Thu hẹp b xuống 0,5 rồi so chiều cao với xác suất trên nửa miền.'})
+ },{results:['Mật độ','Bề rộng đã chọn','Xác suất trong khoảng'],
+    needs:[609],alias:'uniform probability density PDF liên tục',hint:'Thu hẹp b xuống 0,5 rồi so chiều cao với xác suất trên nửa miền.'})
 
 
 teach(616,'Diện tích dưới đường chuẩn',
@@ -113,7 +118,8 @@ teach(616,'Diện tích dưới đường chuẩn',
    ['Z = (X − 10)/'+s,`Đổi về chuẩn tắc đưa hai mốc đến −${value(z)} và ${value(z)}. Hình vẽ dùng trục Z.`,bell(-z,z),pair(-z,z)],
    ['Φ(z) − Φ(−z)',`Diện tích từ 0 tới ${value(z)} xấp xỉ ${value(v/2)}. Nhân hai theo đối xứng, được khoảng ${r}.`,bell(-z,z),r,{probability:v}]
   ]
- },{alias:'Gaussian normal distribution CDF z-score',needs:[613,615]})
+ },{results:['Khoảng trên trục X','Khoảng đã chuẩn hóa','Xác suất trong khoảng'],
+    alias:'Gaussian normal distribution CDF z-score',needs:[613,615]})
 
 // An illustrative, reproducible stream. Every larger n keeps the same prefix.
 function stream(n,seed){
@@ -138,7 +144,8 @@ teach(617,'Luật số lớn qua tung đồng xu',
    ['p̂ = số ngửa / n',`Trong ${n} lần có ${h} ngửa, ${n-h} sấp. Tần suất ngửa là ${pct(h/n)}.`,bars(['Ngửa','Sấp'],[h,n-h],0),pct(h/n)],
    ['|p̂ − 0,5|',`Đường tần suất kết thúc ở ${h}/${n}. So với 0,5, sai số tuyệt đối là ${value(Math.abs(h/n-.5))}.`,plot([track,[[1,.5],[n,.5]]],[[n,h/n,'n']]),h,{flips}]
   ]
- },{needs:[612,614],alias:'law of large numbers LLN',hint:'Ghi lại tỉ lệ ở 20 lần rồi tăng dần. Có đoạn nào đi xa 0,5 hơn không?'})
+ },{results:['Số lần tung','Tỉ lệ ngửa','Số lần ngửa'],
+    needs:[612,614],alias:'law of large numbers LLN',hint:'Ghi lại tỉ lệ ở 20 lần rồi tăng dần. Có đoạn nào đi xa 0,5 hơn không?'})
 
 teach(618,'Định lý giới hạn trung tâm',
  'Mỗi lần lấy trung bình n lần tung xu. Nếu lặp lại thí nghiệm nhiều lần, độ phân tán của các trung bình sẽ thay đổi thế nào?',
@@ -156,7 +163,8 @@ teach(618,'Định lý giới hạn trung tâm',
    ['P(X̄ = k/n) = P(X = k)',`Có ${n+1} trung bình có thể nhận. Mỗi cột là xác suất ứng với số ngửa k từ 0 đến ${n}.`,bars(range(n+1),a,Math.floor(n/2)),n+1],
    ['SE = 0,5/√'+n,`Chia 0,5 cho căn của ${n} cho sai số chuẩn ${value(se)}. Đường thứ hai là mật độ chuẩn nhân bề rộng ô sau chuẩn hóa.`,plot([a.map((p,i)=>[(i/n-.5)/se,p]),steps(61,i=>[(i-30)/10,density((i-30)/10)/(n*se)])]),se,{se}]
   ]
- },{needs:[614,616,617],alias:'CLT central limit theorem standard error'})
+ },{results:['Độ lệch chuẩn mỗi lần','Số giá trị có thể có','Sai số chuẩn'],
+    needs:[614,616,617],alias:'CLT central limit theorem standard error'})
 
 teach(619,'Khoảng tin cậy cho trung bình',
  'Biết độ lệch chuẩn tổng thể là 10. Nếu tăng số quan sát, khoảng tin cậy 95% cho trung bình hẹp đi bao nhiêu?',
@@ -174,7 +182,8 @@ teach(619,'Khoảng tin cậy cho trung bình',
    ['e = 1,96 × SE',`Biên sai số là ${value(b)} về mỗi phía của trung bình mẫu ${m}.`,bell(-1.96,1.96),b],
    ['rộng = 2e',`Hai đầu là ${value(m-b)} và ${value(m+b)}. Độ rộng bằng hai lần biên, khoảng ${value(2*b)}.`,table([['Trái','Tâm','Phải'],[m-b,m,m+b]]),2*b]
   ]
- },{needs:[616,618],alias:'confidence interval estimation margin of error'})
+ },{results:['Sai số chuẩn','Biên sai số','Độ rộng khoảng tin cậy'],
+    needs:[616,618],alias:'confidence interval estimation margin of error'})
 
 
 teach(620,'Kiểm định và giá trị p',
@@ -193,7 +202,8 @@ teach(620,'Kiểm định và giá trị p',
    [`Σ P(X=j), j ≥ ${k}`,`Cộng các cột từ ${k} tới 10 được ${Math.round(p*1024)}/1024 ≈ ${pct(p)}.`,bars(range(11),a.map((t,i)=>i>=k?t:0)),pct(p)],
    ['p ≤ α ?',`So ${pct(p)} với ${y}%. ${r} theo tiêu chuẩn một phía đã chọn.`,bars(['Giá trị p','Mức α'],[p,y/100]),r,{probability:p}]
   ]
- },{needs:[614],alias:'hypothesis test significance p-value'})
+ },{results:['Xác suất đúng số ngửa đã chọn','Giá trị p một phía','Quyết định với H₀'],
+    needs:[614],alias:'hypothesis test significance p-value'})
 
 teach(621,'Sai lầm loại I và loại II',
  'Một quy tắc báo động khi có ít nhất k mặt ngửa trong 10 lần tung. Đổi k tác động ra sao tới báo nhầm và bỏ sót?',
@@ -211,7 +221,8 @@ teach(621,'Sai lầm loại I và loại II',
    ['α = đuôi phải H₀',`Cộng vùng báo khi xu cân đối cho xác suất sai loại I khoảng ${pct(alpha)}.`,bars(range(11),a.map((t,i)=>i>=k?t:0)),pct(alpha)],
    ['β = đuôi trái H₁',`Khi p = 0,8, xác suất báo là ${pct(1-beta)}. Phần còn lại dưới ${k} ngửa là ${fmt(100*beta,2)}% bỏ sót.`,bars(range(11),b.map((t,i)=>i<k?t:0)),fmt(100*beta,2)+'%',{alpha,beta}]
   ]
- },{needs:[620,86],alias:'type I II error power'})
+ },{results:['Ngưỡng báo động','Xác suất sai loại I','Xác suất sai loại II'],
+    needs:[620,86],alias:'type I II error power'})
 
 const info=p=>p>0?-p*Math.log2(p):0
 teach(622,'Entropy của một nguồn tin',
@@ -226,11 +237,12 @@ teach(622,'Entropy của một nguồn tin',
  ({x})=>{
   const p=x/100,a=info(p),b=info(1-p)
   return [
-   ['P(0) = 1 − P(1)',`Ký hiệu 1 có xác suất ${x}%, ký hiệu 0 có xác suất ${100-x}%.`,bars(['0','1'],[1-p,p]),pct(p)],
+   ['P(1) = 1 − P(0)',`Ký hiệu 1 có xác suất ${x}%, ký hiệu 0 có xác suất ${100-x}%.`,bars(['0','1'],[1-p,p]),pct(p)],
    ['Iᵢ = −pᵢ log₂ pᵢ',`Hai đóng góp cho 0 và 1 lần lượt là ${value(b)} và ${value(a)} bit. Bỏ qua ký hiệu có xác suất 0.`,bars(['0','1'],[b,a]),a],
    ['H = I₀ + I₁',`Tại p = ${value(p)}, cộng hai đóng góp được ${value(a+b)} bit cho mỗi ký hiệu trung bình.`,plot([steps(101,i=>[i/100,info(i/100)+info(1-i/100)])],[[p,a+b,'H']]),a+b]
   ]
- },{needs:[612,66],alias:'Shannon lý thuyết thông tin information'})
+ },{results:['Xác suất ra 1',['Đóng góp của ký hiệu 1','bit'],['Entropy','bit']],
+    needs:[612,66],alias:'Shannon lý thuyết thông tin information'})
 
 teach(623,'Độ phân kỳ KL',
  'Nguồn thật phát 1 với xác suất p nhưng mô hình dự đoán q. Dùng mô hình này tốn thêm trung bình bao nhiêu bit?',
@@ -248,7 +260,8 @@ teach(623,'Độ phân kỳ KL',
    ['H(P,Q) = −Σ pᵢ log₂ qᵢ',`Dùng q = ${value(q)} để tính độ dài nhưng vẫn lấy trung bình theo p. Kết quả ${value(c)} bit.`,table([['Ký hiệu','P','Q'],['0',1-p,1-q],['1',p,q]]),c],
    ['D = H(P,Q) − H(P)',`Chi phí tăng thêm cho p = ${x}% và q = ${y}% là ${value(c)} − ${value(h)} ≈ ${value(d)} bit.`,bars(['H(P)','H(P,Q)','KL'],[h,c,d],2),d]
   ]
- },{needs:[622,164],alias:'Kullback Leibler divergence entropy chéo'})
+ },{results:[['Entropy của P','bit'],['Entropy chéo','bit'],['Độ phân kỳ KL','bit']],
+    needs:[622,164],alias:'Kullback Leibler divergence entropy chéo'})
 
 teach(624,'Thông tin tương hỗ',
  'Một bit cân đối đi qua kênh đảo bit với xác suất e. Biết đầu ra giúp giảm bao nhiêu bất định về đầu vào?',
@@ -266,4 +279,5 @@ teach(624,'Thông tin tương hỗ',
    ['H(X|Y) = H₂(e)',`Biết đầu ra, đầu vào trùng nó với xác suất ${100-x}%. Bất định còn ${value(h)} bit.`,table([['X / Y','0','1'],['0',(1-e)/2,e/2],['1',e/2,(1-e)/2]]),h],
    ['I = 1 − H₂(e)',`Trừ phần chưa biết, kênh đảo ${x}% cung cấp 1 − ${value(h)} ≈ ${value(1-h)} bit.`,bars(['Ban đầu','Còn lại','Đã biết'],[1,h,1-h],2),1-h]
   ]
- },{needs:[611,622],alias:'mutual information binary symmetric channel'})
+ },{results:[['Entropy của X','bit'],['Entropy của X khi biết Y','bit'],['Thông tin tương hỗ','bit']],
+    needs:[611,622],alias:'mutual information binary symmetric channel'})

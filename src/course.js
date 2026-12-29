@@ -98,7 +98,7 @@ function study(initial=0){
  let compare='',first=-1
  if(changed){
  const sample=L.sim(Object.fromEntries(L.params.map(p=>[p.name,p.value])))
- const row=(title,seq)=>'<div><b>'+title+'</b><span>'+seq.at(-1).stats.map(esc).join(' · ')+'</span></div>'
+ const row=(title,seq)=>'<div><b>'+title+'</b><span>'+visibleStats(seq.at(-1)).map(esc).join(' · ')+'</span></div>'
  compare='<h4>Kết quả ở bước cuối</h4><div class="compare">'+row('Mẫu ban đầu',sample)+row('Đang chọn',frames)+'</div>'
  first=firstTraceChange(L,sample,frames)
  if(first>=0)compare+='<button class="firstDiff">Xem khác biệt đầu tiên · Bước '+first+icon('right')+'</button>'
@@ -106,7 +106,7 @@ function study(initial=0){
  }
  article.innerHTML='<h3>Dữ liệu hiện tại</h3><p>'+args.join(' · ')+'</p>'+compare+
  '<button class="readObjects">'+(L.flat?'Đọc hình và đổi dữ liệu ':'Đọc mô hình và chọn vật thể ')+icon('book')+'</button>'+
- '<p>Chọn một bước để mở mô hình tại thời điểm đó.</p>'+frames.map((f,i)=>'<button class="trace" aria-current="'+(pos===i)+'"><b>'+i+'</b><span>'+esc(f.msg)+'<code>'+esc(currentCode()[f.line]||'')+'</code><small>'+f.stats.map(esc).join(' · ')+'</small></span></button>').join('')
+ '<p>Chọn một bước để mở mô hình tại thời điểm đó.</p>'+frames.map((f,i)=>'<button class="trace" aria-current="'+(pos===i)+'"><b>'+i+'</b><span>'+esc(f.msg)+'<code>'+esc(currentCode()[f.line]||'')+'</code><small>'+visibleStats(f).map(esc).join(' · ')+'</small></span></button>').join('')
  article.querySelector('.readObjects').onclick=openSceneReader
  if(chapter===0||chapter===1)addLessonComparison(article,article.querySelector('.trace').previousElementSibling)
  const openFrame=i=>{panel.close();studio.tools.jump(i);if(small.matches&&!big.open)$('lab').scrollIntoView()}

@@ -19,8 +19,8 @@ def check(p, size):
     ev = p.evaluate
     p.on('pageerror',lambda exc:errors.append(str(exc)))
     p.set_default_timeout(20000)
-    p.goto(url+'#bai-577')
-    p.wait_for_function("!!L && index===577")
+    p.goto(url)
+    p.wait_for_selector('#beginBook')
     ev('document.fonts.ready')
     p.add_script_tag(path=str(path))
 
@@ -40,6 +40,12 @@ def check(p, size):
                     print('FAIL',size,name,rule,element,why,flush=True)
                 problems.setdefault(key,[]).append([size,name])
 
+    scan('start')
+    p.click('#findLesson')
+    scan('first search')
+    p.click('#close')
+    ev("location.hash='bai-577'")
+    p.wait_for_function("!!L && index===577")
     scan('2D')
     ev("$('readScene').click()")
     scan('reader')
@@ -94,8 +100,17 @@ def check(p, size):
     ev("panel.close();location.hash='phong-ai'")
     p.wait_for_selector('#alSurface canvas')
     scan('AI')
+    p.click('#alModel')
+    p.wait_for_selector('[data-model=small]')
+    scan('AI options')
+    p.click('[data-model=small]')
+    scan('AI confirmation')
+    p.click('#alClose')
     p.click('#alAll')
     scan('AI gallery')
+    ev("location.hash=''")
+    p.wait_for_selector('#continueBook')
+    scan('continue')
     print(size,'axe',ev('axe.version'),states,'states so far,',len(problems),'distinct issues',flush=True)
 
 

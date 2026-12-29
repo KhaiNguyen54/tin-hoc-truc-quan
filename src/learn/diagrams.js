@@ -10,7 +10,7 @@ function diagramText(g){
     ', y trong khoảng '+list([Math.min(...ys),Math.max(...ys)])
   })]
   case 'table':return g.rows.map(r=>r.join(' · '))
-  case 'bars':return g.data.map((x,i)=>g.names[i]+' = '+lessonKit.value(x))
+  case 'bars':return g.data.map((x,i)=>g.names[i]+' = '+lessonKit.value(x)+(g.unit?' '+g.unit:''))
   case 'pixels':return g.grid.map((r,i)=>'Hàng '+(i+1)+' · '+r.map(x=>Array.isArray(x)?x.join('/'):lessonKit.value(x)).join(', '))
   case 'flow':return g.items.map((s,i)=>(i===g.active?'Đang xét · ':'')+s)
   case 'map':return g.left.map((s,i)=>s+' → '+g.right[g.links[i]])
@@ -89,7 +89,7 @@ function paintDiagram(ctx,g,w,h){
    if(selected||i%stride===0&&(active<0||Math.abs(i-active)>=stride)){
     const labelWidth=Math.max(gap*stride-2,8)
     text(names[i],center,h-font*.8,selected?coral:ink,font*.9,labelWidth)
-    text(value(v),center,top+(v<0?1:-1)*font*.88,selected?coral:ink,font,labelWidth)
+    text(value(v)+(g.unit?' '+g.unit:''),center,top+(v<0?1:-1)*font*.88,selected?coral:ink,font,labelWidth)
    }
   }
  }else if(g.kind==='plot'||g.kind==='vectors'){

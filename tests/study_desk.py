@@ -1,0 +1,253 @@
+"""First visit, resume, code alongside the model, and an explicit AI download.
+
+Run against the web book or Mo-phong.html. The AI test deliberately blocks
+every external request, including the mock download after confirmation.
+"""
+import os
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+
+url = os.getenv('BOOK_URL', 'http://127.0.0.1:3000/')
+engine = os.getenv('BROWSER', 'chromium')
+offline = url.endswith('.html')
+shots = os.getenv('DESK_SHOTS')
+
+
+def screenshot(page, name):
+    if shots:
+        page.evaluate('document.fonts.ready')
+        page.wait_for_timeout(120)
+        page.screenshot(path=str(Path(shots) / (name+'.png')))
+
+
+def open_page(browser, width, height):
+    mobile = width < 941
+    page = browser.new_page(viewport=dict(width=width, height=height), reduced_motion='reduce',
+                            is_mobile=mobile and engine != 'firefox', has_touch=mobile)
+    page.set_default_timeout(20000)
+    page.on('pageerror', lambda exc: errors.append(str(exc)))
+    return page
+
+
+def start_and_resume(browser):
+    page = open_page(browser, 1366, 768)
+    assets = []
+    page.on('request', lambda r: assets.append(r.url.rsplit('/', 1)[-1]) if r.resource_type == 'script' else None)
+    ev, wait, click = page.evaluate, page.wait_for_function, page.click
+    page.goto(url)
+    page.wait_for_selector('#beginBook')
+    assert ev("!L && !prefs.last && $('continueBook').hidden && !studio && !$('opening').offsetWidth")
+    if not offline:
+        assert len(assets) == 1 and assets[0].startswith('book-'), assets
+    else:
+        assert not assets
+        page.context.set_offline(True)
+    screenshot(page, 'start')
+    page.keyboard.press('Tab')
+    assert ev("document.activeElement===$('beginBook')")
+    page.keyboard.press('Enter')
+    wait("!!L && index===guides[0].path[0][0] && quickCourse===0 && !!studio")
+    assert ev("location.hash==='#bai-'+index && prefs.last===index")
+    assert ev("document.activeElement===$('name')")
+    ev("$('choices').children[L.quiz[2]].click()")
+    assert 'Nhập môn' in page.inner_text('#content .continueNet')
+    click('#content .continueNet')
+    wait("index===guides[0].path[1][0] && !panel.open")
+    click('.brand')
+    page.wait_for_selector('#continueBook')
+    assert ev("$('lastLabel').textContent.includes(lessons[prefs.last].title)")
+    # Hidden controls must not intercept keys left over from the open book.
+    before = ev('[index,pos,prefs.last]')
+    page.keyboard.press('ArrowRight')
+    assert ev('[index,pos,prefs.last]') == before
+    click('#continueBook')
+    wait("$('startBook').hidden && location.hash==='#bai-'+prefs.last")
+    page.go_back()
+    page.wait_for_selector('#continueBook')
+    click('#findLesson')
+    assert ev("document.activeElement.matches('.search')")
+    page.fill('.search', 'sap xep noi bot')
+    assert page.locator('#tocResults [data-open="17"]').count() == 1
+    page.fill('.search', '#bai-673')
+    assert 'Mã bài 673' in page.inner_text('#tocResults')
+    page.keyboard.press('Enter')
+    wait("index===673 && !!L && L.flat && !panel.open")
+    assert ev("location.hash==='#bai-673' && number(index)!==index")
+    assert 'Mã bài 673' in page.inner_text('#progress')
+    assert ev("visibleStats(frames[0])[0].includes('416 token')")
+    assert ev("diagramText(frames[0].state.visual).includes('Còn lại = 416 token')")
+    click('#readScene')
+    assert '416 token' in page.inner_text('#content')
+    click('#close')
+    click('#next')
+    assert '288 token' in page.inner_text('#stats')
+    click('#next')
+    assert '3 đoạn' in page.inner_text('#stats')
+    ev('studio.tools.set({x:256,y:256});studio.tools.jump(2)')
+    assert 'Vượt giới hạn' in page.inner_text('#stats') and '96 token' in page.inner_text('#stats')
+    # Simulate a clean reload at the root. No speculative visit to lesson 17.
+    page.goto(url)
+    page.reload()
+    page.wait_for_selector('#continueBook')
+    assert ev("!L && prefs.last===673 && $('lastLabel').textContent.includes('Mã bài 673')")
+    screenshot(page, 'returning')
+    click('#continueBook')
+    wait("!!L && index===673 && !panel.open")
+    page.goto(url+'#bai-17')
+    wait("index===17 && !!studio && !!L && studio.canvas.width>1")
+    ev('document.fonts.ready')
+    # Check the actual rendered text nodes and targets in the two-page view.
+    issues = ev("""()=>{
+      const bad=[]
+      for(const el of all('.shell *')){
+       const r=el.getBoundingClientRect()
+       if(!r.width||!r.height||el.closest('.srOnly'))continue
+       if(el.matches('button,a,input,select')){
+        if(Math.min(r.width,r.height)<35.9)bad.push([el.id,'size',r.width,r.height])
+        if(!el.textContent.trim()&&!el.title)bad.push([el.id,'hint'])
+       }
+       if(parseFloat(getComputedStyle(el).fontSize)<12.99&&
+          [...el.childNodes].some(t=>t.nodeType===3&&t.nodeValue.trim()))bad.push([el.id,'font'])
+      }
+      return bad
+    }""")
+    assert not issues, issues
+    assert ev("['.spread','#graphic canvas'].every(s=>getComputedStyle(document.querySelector(s)).filter==='none')")
+    assert ev("all('#tabs button').every(b=>b.title===b.getAttribute('aria-label'))")
+    click('#arrows')
+    assert ev("all('#viewPad button').every(b=>b.title)")
+    click('#arrows')
+    page.close()
+    print(engine, 'first visit, keyboard, quick course, resume, search, units and desktop targets OK')
+
+
+def handheld(browser, width, height):
+    page = open_page(browser, width, height)
+    ev, wait, tap = page.evaluate, page.wait_for_function, page.tap
+    page.goto(url)
+    page.wait_for_selector('#sampleLesson')
+    assert ev('document.documentElement.scrollWidth<=innerWidth')
+    screenshot(page, f'cover-{width}')
+    tap('#sampleLesson')
+    wait("!!L && index===17 && studio.canvas.width>1")
+    ev("document.fonts.ready")
+    assert page.inner_text('#subjectName') == ev('subjects[chapter]')
+    tap('#jump')
+    together = """()=>{
+      const [canvas,line,play]=[studio.canvas,$('activeLine'),$('playback')].map(x=>x.getBoundingClientRect())
+      return canvas.height>=100&&line.height>=24&&play.height>=42&&canvas.top>=-1&&
+       canvas.bottom<=line.top+1&&line.bottom<=play.top+1&&play.bottom<=innerHeight+1&&
+       $('instruction').textContent===currentCode()[frames[pos].line].trim()&&
+       $('lineNumber').textContent==='Dòng '+(frames[pos].line+1)&&
+       document.documentElement.scrollWidth<=innerWidth+1
+    }"""
+    wait(together)
+    tap('#play')
+    wait("run && $('play').textContent==='Dừng'")
+    assert ev(together)
+    screenshot(page, f'play-{width}')
+    tap('#play')
+    assert not ev('run')
+    tap('#next')
+    assert ev(together)
+    tap('#back')
+    tap('#reset')
+    assert ev('pos===0') and ev(together)
+    # The sticky bar follows the viewport but cannot cover the camera buttons.
+    ev("$('lab').scrollIntoView({behavior:'instant'});scrollBy(0,60)")
+    wait(together)
+    tap('#zoom')
+    wait('big.open')
+    tap('#next')
+    wait(together)
+    assert ev("$('labCode').querySelector('.lit').textContent.trim()===$('instruction').textContent")
+    tap('#zoom')
+    page.goto(url+'#bai-673')
+    wait('!!L && index===673 && L.flat')
+    tap('#jump')
+    wait(together)
+    assert 'mã bài 673' in page.inner_text('#chapter').lower()
+    screenshot(page, f'tokens-{width}')
+    tap('#next')
+    assert ev(together)
+    page.goto(url+'#bai-468')
+    wait("!!L && index===468 && !!L.edit")
+    tap('#jump')
+    wait(together)
+    tap('#next')
+    assert ev(together)
+    page.close()
+    print(engine, width, height, 'running, paused, stepped, expanded, 2D and editable listing OK')
+
+
+def model_consent(browser):
+    page = open_page(browser, 390, 664)
+    calls = []
+    def intercept(route):
+        if urlsplit(route.request.url).netloc == urlsplit(url).netloc:
+            route.continue_()
+        else:
+            calls.append(route.request.url)
+            route.abort()
+    page.route('**/*', intercept)
+    page.add_init_script("""window.nativeStarts=0
+      Object.defineProperty(window,'LanguageModel',{configurable:true,value:{
+       availability:async()=>'downloadable',
+       create:async()=>{window.nativeStarts++;throw Error('Mock download blocked')}
+      }})""")
+    ev, wait, click = page.evaluate, page.wait_for_function, page.click
+    page.goto(url)
+    click('#startBook a[href="#phong-ai"]')
+    page.wait_for_selector('#alSurface canvas')
+    click('#alModel')
+    page.wait_for_selector('[data-model=small]')
+    screenshot(page, 'ai-options')
+    assert ev("!$('alAdvanced').open")
+    click('#alAdvanced summary')
+    page.select_option('#alDevice','cpu')
+    for key, name, amount in [('large','Tốt hơn','1,13 GB'),('small','Nhẹ','502 MB'),
+                              ('native','AI của trình duyệt','chưa cho biết dung lượng')]:
+        option = '[data-model='+key+']'
+        assert name in page.inner_text(option)
+        click(option)
+        assert amount in page.inner_text('#alDownloadSize')
+        assert not calls and ev('nativeStarts===0')
+        assert ev("document.activeElement===$('alCancelDownload')")
+        if key == 'large':
+            screenshot(page, 'ai-confirm')
+        click('#alCancelDownload')
+        page.wait_for_selector(option)
+        assert ev("document.activeElement.dataset.model") == key
+        assert page.input_value('#alDevice') == 'cpu'
+    click('[data-model=native]')
+    click('#alConfirmDownload')
+    wait('nativeStarts===1')
+    click('#alAbort')
+    click('[data-model=small]')
+    assert not calls
+    click('#alConfirmDownload')
+    wait("!!$('alJobStatus') && $('alJobStatus').textContent.includes('Chưa hoàn thành')")
+    assert calls and all(link.startswith('https://cdn.jsdelivr.net/') for link in calls), calls
+    click('#alClose')
+    click('#alBook')
+    page.wait_for_selector('#startBook')
+    assert ev('!prefs.last && !L')
+    page.close()
+    print(engine,'AI sizes, cancel, options, native consent and blocked external transfer OK')
+
+
+errors = []
+with sync_playwright() as p:
+    kind = getattr(p,engine)
+    config = {}
+    if engine == 'chromium':
+        config = dict(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-webgl'])
+    with kind.launch(**config) as browser:
+        start_and_resume(browser)
+        for size in [(390,664),(320,568)]:
+            handheld(browser,*size)
+        model_consent(browser)
+assert not errors,errors

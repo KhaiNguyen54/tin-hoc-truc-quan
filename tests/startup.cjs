@@ -48,7 +48,7 @@ module.exports=function checkStartup(core,main){
    check('#bai-'+id,forLesson(id))
    check('#thu-suc-'+id,forLesson(id))
   }
-  check('',forLesson(17))
+  check('',[])
   check('#lo-trinh',forLesson(17))
   check('#chuyen-de',forLesson(577))
   for(const {hash,path} of Object.values(guides))check(hash,forLesson(path[0][0]))

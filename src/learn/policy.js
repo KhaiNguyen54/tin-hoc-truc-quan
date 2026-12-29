@@ -14,7 +14,8 @@ teach(757,'Xác thực danh tính và phân quyền',
    ['Bước 2 · quyền với lớp',x?'Do bước 1 chưa đạt, không áp dụng thông tin quyền giả định cho người chưa xác thực.':`Kiểm tra thao tác sửa trên đúng lớp. Chính sách ${y?'có cấp':'chưa cấp'} quyền sửa cho danh tính đã xác nhận.`,table([['Điều kiện','Trạng thái'],['Danh tính',x?'Thiếu':'Đạt'],['Quyền',x?'Chưa xét':y?'Đạt':'Thiếu']],2),x?'Chưa xét':y],
    ['Quyết định trước khi sửa',`Kết quả là “${status}”. Có ${+(!x&&!!y)} thao tác sửa được phép thực hiện trong tình huống này.`,flow(['Yêu cầu',status],1),status]
   ]
- },{needs:[745,423],alias:'authentication authorization access control phân biệt xác thực phân quyền'})
+ },{results:[['Đã xác thực','flag'],['Có quyền với lớp','flag'],'Quyết định'],
+    needs:[745,423],alias:'authentication authorization access control phân biệt xác thực phân quyền'})
 
 teach(758,'Xác thực nhiều yếu tố',
  'Hai cách xác thực có nhất thiết thuộc hai yếu tố độc lập? Phân loại theo điều biết, vật sở hữu và đặc điểm vốn có.',
@@ -32,7 +33,8 @@ teach(758,'Xác thực nhiều yếu tố',
    ['Phân loại bước 2',`Bước thứ hai thuộc “${groups[y]}”, ${x===y?'cùng nhóm với':'khác nhóm so với'} bước đầu tiên.`,table([['Bước','Nhóm'],[1,groups[x]],[2,groups[y]]],2),groups[y]],
    ['Đếm nhóm duy nhất',`Hai bước tương ứng ${n} loại yếu tố. ${n===1?'Chưa tạo thành hai yếu tố khác loại.':'Còn phải kiểm tra tính độc lập và cách triển khai.'}`,bars(['Bước','Loại'],[2,n],1),n]
   ]
- },{needs:[757,579],alias:'MFA multifactor authentication verification factor'})
+ },{results:['Nhóm yếu tố thứ nhất','Nhóm yếu tố thứ hai','Số nhóm khác nhau'],
+    needs:[757,579],alias:'MFA multifactor authentication verification factor'})
 
 teach(759,'Vai trò và tập quyền RBAC',
  'Một người kiêm hai vai trò cùng có quyền xem. Tổng số quyền có bằng tổng số ô đã đánh dấu trong hai hàng không?',
@@ -50,7 +52,8 @@ teach(759,'Vai trò và tập quyền RBAC',
    ['Bổ sung vai trò',`Thêm ${b.length} mục từ vai trò thứ hai. Nếu cộng độ dài hai danh sách sẽ được ${a.length+b.length} mục trước khi gộp.`,table([['Nhóm','Số mục'],['Lớp',a.length],['Thêm',b.length]]),b.length],
    ['Lấy hợp',`Hợp quyền gồm ${out.join(', ')}. Tính mỗi mục một lần, được ${out.length} quyền hiệu lực.`,flow(out,0,[]),out.length]
   ]
- },{needs:[757,579],alias:'role based access control RBAC permission union'})
+ },{results:['Quyền theo vai trò lớp','Quyền theo vai trò bổ sung','Số quyền khác nhau'],
+    needs:[757,579],alias:'role based access control RBAC permission union'})
 
 teach(760,'Chính sách theo thuộc tính ABAC',
  'Một bản thảo chỉ được đọc bởi người cùng nhóm trong thời gian mở. Điều gì xảy ra ở đúng thời điểm đóng?',
@@ -68,7 +71,8 @@ teach(760,'Chính sách theo thuộc tính ABAC',
    ['8 ≤ giờ < 17',`Yêu cầu lúc ${x} giờ ${open?'nằm trong':'nằm ngoài'} khoảng từ 8 giờ tới trước 17 giờ.`,bars(['Mở','Đọc','Đóng'],[8,x,17],1),+open],
    ['Nhóm AND giờ',`Có ${1-y+Number(open)} trong 2 điều kiện thỏa. Quyết định cho lần đọc này là “${v}”.`,bars(['Nhóm','Giờ','Được đọc'],[1-y,+open,+ok],2),v]
   ]
- },{needs:[757,577],alias:'ABAC attribute based access control policy deny by default'})
+ },{results:[['Cùng nhóm','flag'],['Trong giờ cho phép','flag'],'Quyết định'],
+    needs:[757,577],alias:'ABAC attribute based access control policy deny by default'})
 
 
 teach(761,'Rà soát đặc quyền tối thiểu',
@@ -89,7 +93,8 @@ teach(761,'Rà soát đặc quyền tối thiểu',
    ['Thực cấp',`Kiểm kê thấy ${given.length} quyền đã cấp gồm ${list(given)}. Đối chiếu từng quyền với danh sách cần.`,table([['Quyền','Cần','Đã cấp'],...names.map((s,i)=>[s,+needed.includes(i),+given.includes(i)])]),given.length],
    ['Hai phép hiệu',`Quyền dư gồm ${list(extra)}. Quyền thiếu gồm ${list(miss)}. Cặp số lượng là ${pair(extra.length,miss.length)}.`,bars(['Dư','Thiếu'],[extra.length,miss.length]),pair(extra.length,miss.length)]
   ]
- },{needs:[759,713],alias:'least privilege permission review entitlement'})
+ },{results:['Số quyền cần có','Số quyền đã cấp','Quyền dư và quyền thiếu'],
+    needs:[759,713],alias:'least privilege permission review entitlement'})
 
 teach(762,'Tách người lập và người duyệt',
  'Một đề nghị chuyển điểm cần người duyệt khác người lập. Có quyền duyệt chung đã đủ để tự phê duyệt chưa?',
@@ -107,7 +112,8 @@ teach(762,'Tách người lập và người duyệt',
    ['So hai mã người',`Đề nghị do ${people[x]} lập, người xét là ${people[j]}. Hai định danh ${other?'khác nhau':'trùng nhau'}.`,table([['Lập','Xét'],[people[x],people[j]]]),+other],
    ['Quyền AND độc lập',`Đạt ${+can + +other} trong 2 điều kiện. Kết quả cho đề nghị này là “${out}”.`,bars(['Vai trò','Độc lập'],[+can,+other]),out]
   ]
- },{needs:[757,759],alias:'separation of duties four eyes approval workflow'})
+ },{results:[['Có vai trò duyệt','flag'],['Hai người khác nhau','flag'],'Quyết định'],
+    needs:[757,759],alias:'separation of duties four eyes approval workflow'})
 
 teach(763,'Kiểm tra dữ liệu ở biên ứng dụng',
  'Dịch vụ đăng ký chỗ nhận một chuỗi số. Nếu chỗ trống thay đổi, một số đúng định dạng còn chắc đặt được không?',
@@ -123,10 +129,11 @@ teach(763,'Kiểm tra dữ liệu ở biên ứng dụng',
   const inRange=syntax&&n>0&&n<=5,out=!syntax?'Sai cú pháp':!inRange?'Ngoài miền':n>y?'Thiếu chỗ':'Có thể nhận'
   return [
    ['Đọc toàn chuỗi',`Giá trị “${raw}” ${syntax?'đúng':'không đúng'} dạng số nguyên đã quy định. Không tự cắt bỏ ký tự.`,flow([raw,syntax?'Số':'Dừng'],1),+syntax],
-   ['1 ≤ n ≤ 5',syntax?`Giá trị ${n} ${inRange?'nằm trong':'nằm ngoài'} khoảng 1…5 của một lượt đặt.`:'Không chuyển kiểu vì cú pháp đã sai ở bước 1. Chưa xét số lượng 1…5.',table([['Số','Trong miền'],[n??'–',inRange?'Có':syntax?'Không':'Chưa xét']]),+inRange],
+   ['1 ≤ n ≤ 5',syntax?`Giá trị ${n} ${inRange?'nằm trong':'nằm ngoài'} khoảng 1…5 của một lượt đặt.`:'Không chuyển kiểu vì cú pháp đã sai ở bước 1. Chưa xét số lượng 1…5.',table([['Số','Trong miền'],[n??'–',inRange?'Có':syntax?'Không':'Chưa xét']]),syntax?+inRange:'Chưa xét'],
    ['So số chỗ khi ghi',`Còn ${y} chỗ. Kết luận “${out}” cho chuỗi “${raw}”. ${inRange?'Đây là kết quả tại thời điểm kiểm tra.':'Điều kiện trước chưa đạt.'}`,flow(['Cú pháp','Miền',out],2),out]
   ]
- },{needs:[577,733,744],alias:'input validation schema allowlist tính hợp lệ'})
+ },{results:[['Đúng dạng số nguyên','flag'],['Trong khoảng cho phép','flag'],'Kết quả kiểm tra'],
+    needs:[577,733,744],alias:'input validation schema allowlist tính hợp lệ'})
 
 teach(764,'Hiển thị văn bản đúng ngữ cảnh',
  'Tên một môn trên trang chứa ký hiệu & hoặc dấu nhỏ hơn. Khi muốn hiển thị nguyên văn, nên đặt dữ liệu vào đâu?',
@@ -144,7 +151,8 @@ teach(764,'Hiển thị văn bản đúng ngữ cảnh',
    ['Dạng HTML minh họa',`Nếu viết dạng đánh dấu “${encoded}”, ta cần ${encoded.length} ký tự mã nguồn. Không đặt chuỗi đã thay thế này vào textContent.`,table([['HTML minh họa'],[encoded]]),encoded.length],
    ['node.textContent = s',`Nút hiển thị “${s}” gồm ${s.length} ký tự. Độ dài mã HTML và độ dài văn bản có thể khác nhau.`,bars(['Mã HTML','Văn bản'],[encoded.length,s.length],1),s.length]
   ]
- },{needs:[653,763],alias:'DOM textContent HTML escaping output encoding an toàn giao diện'})
+ },{results:[['Độ dài chuỗi gốc','ký tự'],['Độ dài mã HTML','ký tự'],['Độ dài hiển thị','ký tự']],
+    needs:[653,763],alias:'DOM textContent HTML escaping output encoding an toàn giao diện'})
 
 
 teach(765,'Tách tham số khỏi câu lệnh SQL',
@@ -164,7 +172,8 @@ teach(765,'Tách tham số khỏi câu lệnh SQL',
    ['Bind(1, tên), Bind(2, kỳ)',`Tham số 1 nhận “${names[x]}”. Tham số 2 nhận số ${y}, thứ tự hai vị trí không đổi.`,table([['Vị trí','Giá trị'],[1,names[x]],[2,y]]),y],
    ['So hai điều kiện',`Có ${match.length} hàng đúng đồng thời tên và kỳ ${y}. ${match.length?'Mã kết quả là '+match[0][0]+'.':'Không có dòng thỏa mãn.'}`,bars(['Đúng tên','Cả hai'],[a.filter(r=>r[1]===x).length,match.length],1),match.length]
   ]
- },{needs:[711,763],alias:'parameterized query prepared statement binding truy vấn tham số'})
+ },{results:['Số tham số','Học kỳ được chọn','Số hàng khớp'],
+    needs:[711,763],alias:'parameterized query prepared statement binding truy vấn tham số'})
 
 teach(766,'Nhật ký kiểm toán đủ dùng',
  'Cần biết một lần duyệt có thành công mà không giữ nội dung hồ sơ trong log. Phải ghi những trường nào?',
@@ -183,7 +192,8 @@ teach(766,'Nhật ký kiểm toán đủ dùng',
    ['Kiểm tra từng trường',`Mỗi sự kiện hiện có ${a.length} trường, thiếu ${miss} trường bắt buộc và thừa ${extra} trường nội dung.`,table([['Trường','Có ghi'],...fields.map(s=>[s,a.includes(s)?'Có':'Không'])]),a.length],
    ['Số ô = sự kiện × trường',`Nhật ký có ${y} × ${a.length} = ${n} ô. ${x===1?'Đủ theo chính sách mẫu.':extra?'Cần bỏ phần nội dung.':'Chưa đủ thông tin truy vết.'}`,bars(['Cần','Đã ghi'],[4*y,n],1),n]
   ]
- },{needs:[747,748,762],alias:'audit logging accountability privacy by design'})
+ },{results:['Số trường cần có','Số trường mỗi sự kiện','Tổng số ô nhật ký'],
+    needs:[747,748,762],alias:'audit logging accountability privacy by design'})
 
 teach(767,'Mục tiêu khôi phục dữ liệu và dịch vụ',
  'Bản sao gần nhất cách lúc xảy ra sự cố 12 phút, hệ thống chạy lại sau 40 phút. Đây là một hay hai chỉ tiêu khác nhau?',
@@ -201,7 +211,8 @@ teach(767,'Mục tiêu khôi phục dữ liệu và dịch vụ',
    ['RTO mục tiêu = 60 phút',`Từ lúc dừng tới lúc phục vụ trở lại là ${y} phút. So với giới hạn 60 phút thì ${b?'đạt':'chưa đạt'}.`,bars(['Thực tế','RTO'],[y,60]),y],
    ['Chấm từng mục tiêu',`Đạt ${n}/2 mục tiêu. Khoảng dữ liệu chưa có bản lưu và thời gian khôi phục nằm ở hai phía của mốc sự cố.`,table([['Mục tiêu','Phút','Đạt'],['RPO',x,a?'Có':'Không'],['RTO',y,b?'Có':'Không']]),n]
   ]
- },{needs:[745,735],alias:'RPO recovery point objective RTO recovery time disaster recovery'})
+ },{results:[['Khoảng mất dữ liệu','phút'],['Thời gian khôi phục','phút'],'Số mục tiêu đạt'],
+    needs:[745,735],alias:'RPO recovery point objective RTO recovery time disaster recovery'})
 
 teach(768,'Diễn tập khôi phục bản sao',
  'Đã có ba bản lưu nhưng cần chọn mốc gần nhất thực sự khôi phục được. Một tệp kiểm tra đúng dấu băm đã đủ chưa?',
@@ -220,4 +231,5 @@ teach(768,'Diễn tập khôi phục bản sao',
    ['Kiểm tra khôi phục thử',`Trong nhóm bản kê khớp, có ${tested.filter(Boolean).length} bản phục hồi thử đạt. Bản 45 phút luôn có đủ bằng chứng.`,table([['Tuổi','Bản kê','Thử'],...rows]),tested.filter(Boolean).length],
    ['min(tuổi bản đạt)',`Chọn bản ${ages[idx]} phút, gần nhất trong số bản đủ điều kiện. Với RPO 15 phút, mốc này ${ages[idx]<=15?'đạt':'chưa đạt'} mục tiêu.`,table([['Tuổi','Bản kê','Thử'],...rows],idx+1),ages[idx]]
   ]
- },{needs:[767,749,735],alias:'backup restore disaster recovery test continuity diễn tập khôi phục'})
+ },{results:['Bản khớp bản kê','Bản thử khôi phục đạt',['Tuổi bản đạt mới nhất','phút']],
+    needs:[767,749,735],alias:'backup restore disaster recovery test continuity diễn tập khôi phục'})

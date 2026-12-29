@@ -48,7 +48,7 @@ main{position:relative;isolation:isolate;padding:.4cqw 1.3cqw 1.95cqw}
 .cover:before{inset:.45cqw;border:1px solid #ad9058;border-radius:.8cqw}
 .sheets{inset:.94cqw .89cqw 1cqw;border-radius:.85cqw;background:repeating-linear-gradient(#f7e5be 0 1px,#bea17a 1px 2px,#eddcb8 2px 3px);box-shadow:0 .22cqw .13cqw #130d08ad,inset .25cqw -.14cqw .15cqw #a8875b,inset -.25cqw 0 .15cqw #b5946b}
 .sheets:before{inset:0;background:linear-gradient(90deg,transparent 42%,#83643640 49%,#5b4126 50%,#83643640 51%,transparent 58%)}
-.spread{display:grid;grid-template-columns:1fr 1fr;position:relative;filter:drop-shadow(0 .16cqw .1cqw #6a49288f)}
+.spread{display:grid;grid-template-columns:1fr 1fr;position:relative}
 .leaf{min-width:0;position:relative;background-color:var(--paper);font:1.365cqw/1.46 var(--sans);padding:2.85cqw 4.2cqw 4.5cqw 3.25cqw;min-height:56cqw}
 .left{clip-path:url(#leftLeaf);background-image:var(--speck),linear-gradient(90deg,#b791531c,transparent 4%,#fffdf552 75%,#ad87460e 90%,#70451734 98%,#69462277)}
 .right{clip-path:url(#rightLeaf);padding:2.85cqw 3cqw 4.5cqw 4cqw;background-image:var(--speck),linear-gradient(90deg,#4c301875,#7c522f30 2.8%,#caa1560d 9%,#fffdf555 25%,transparent 92%,#d4ab711f);display:flex;flex-direction:column;justify-content:space-between}
@@ -286,7 +286,7 @@ body{background:#c78343 var(--speck) repeat;
 }
 #stage3{position:relative;width:100%;display:flex;justify-content:center}
 #graphic,#big #graphic{width:100%;margin:0;aspect-ratio:14/8.35;overflow:hidden;position:relative}
-#graphic canvas{width:100%;height:100%;cursor:grab;display:block;touch-action:none;outline-offset:-3px;filter:drop-shadow(0 .4cqw .33cqw #482e102c)}
+#graphic canvas{width:100%;height:100%;cursor:grab;display:block;touch-action:none;outline-offset:-3px}
 #cam{position:absolute;right:-1.6cqw;top:8%;display:grid;gap:.35cqw}
 #cam button{font:600 1.45cqw var(--sans);width:max(24px,2.4cqw);height:max(24px,2.4cqw);border:1px solid}
 #cam .ico{width:1.1em;height:1.1em}
@@ -632,7 +632,7 @@ dialog{overscroll-behavior:contain}
  .spread .solving{margin:0 0 .4em}
  .spread .solving #reviewWalk{padding:.45em .7em}
  .spread .solving .reviewNote{line-height:1.38;margin-top:.3em}
- .spread .solving ~ #caption{min-height:3.5cqw;margin:.5cqw 0;padding:.5cqw .8cqw}
+ .spread .right:has(.solving) #caption{min-height:3.5cqw;margin:.5cqw 0;padding:.5cqw .8cqw}
 }
 .solving :is(#modelHint,#help3){display:none}
 #reviewWalk{color:#194f48;padding:.55em .85em;background:#dfebdc;border:1px solid #a8c6af;border-radius:.75em;font-size:1.1em}
@@ -655,7 +655,6 @@ dialog{overscroll-behavior:contain}
 @media(max-width:940px),(pointer:coarse) and (max-height:550px){
  #stage3,#big #stage3{flex-direction:column;align-items:center}
  .spread #stage3{gap:8px}
- #graphic canvas{filter:none}
  #cam,#big #cam{display:flex;align-self:center;position:static;gap:clamp(3px,1.65vw,8px);justify-content:center}
  #cam button,#big #cam button{height:44px;width:44px;font-size:20px}
  #cam #panView,#big #cam #panView{font-size:13px}

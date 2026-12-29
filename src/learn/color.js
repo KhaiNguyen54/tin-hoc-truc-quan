@@ -17,7 +17,8 @@ teach(625,'Từ tọa độ đến điểm ảnh',
    ['base = 5 × y',`Bỏ qua ${y} hàng với 5 điểm mỗi hàng, được địa chỉ tương đối ${5*y}.`,pixels(grid,steps(5,c=>5*y+c)),5*y],
    ['i = base + x',`Cộng thêm ${x} được chỉ số ${i}. Mức xám ở ô viền cam là 12 × ${i} = ${12*i}.`,pixels(grid,i),i]
   ]
- },{needs:[430],alias:'pixel image raster tọa độ RGB grayscale'})
+ },{results:[['Kích thước ảnh','điểm ảnh'],'Chỉ số đầu hàng','Chỉ số trong mảng'],
+    needs:[430],alias:'pixel image raster tọa độ RGB grayscale'})
 
 teach(626,'Lấy mẫu và hiện tượng răng cưa',
  'Một dải ảnh xen kẽ sọc sáng tối từng cột. Nếu chỉ giữ mỗi cột thứ hai thì chuyện gì xảy ra?',
@@ -35,7 +36,8 @@ teach(626,'Lấy mẫu và hiện tượng răng cưa',
    ['i = '+y+' + k × '+x,`Các cột ${cols.join(', ')} được giữ lại. Có ${b.length} mẫu.`,pixels([a],cols),b.length],
    ['Δ = max − min',`Sau lấy mẫu, độ chênh là ${Math.max(...b)} − ${Math.min(...b)} = ${d}. ${d?'Vẫn phân biệt được sáng tối.':'Các sọc đã biến mất.'}`,pixels([b,b,b]),d]
   ]
- },{alias:'sampling aliasing Nyquist downsample',needs:[625,293]})
+ },{results:['Độ chênh ban đầu','Số mẫu được lấy','Độ chênh sau lấy mẫu'],
+    alias:'sampling aliasing Nyquist downsample',needs:[625,293]})
 
 teach(627,'Lượng tử hóa mức xám',
  'Giảm số bit lưu một điểm ảnh làm mất bao nhiêu sắc độ? Theo dõi phép làm tròn về mức gần nhất.',
@@ -53,7 +55,8 @@ teach(627,'Lượng tử hóa mức xám',
    ['k = round(v(L−1)/255)',`Nhân ${y} với ${n-1}/255 rồi làm tròn được mã ${k}.`,table([['Nguồn','Mã','Cực đại'],[y,k,n-1]]),k],
    ['v′ = round(255k/(L−1))',`Đổi mã ${k} ra mức xám ${r}. Sai lệch tuyệt đối so với ${y} là ${Math.abs(y-r)}.`,pixels([[y,r]],1),r]
   ]
- },{needs:[625,1],alias:'quantization levels banding'})
+ },{results:['Số mức xám','Chỉ số mức gần nhất','Mức xám khôi phục'],
+    needs:[625,1],alias:'quantization levels banding'})
 
 const rgb=[number('Đỏ R′',120,0,255),second('Lục G′',80,0,255),num('b','Lam B′',40,0,255)]
 teach(628,'Tách kênh RGB và chuyển xám',
@@ -71,7 +74,8 @@ teach(628,'Tách kênh RGB và chuyển xám',
    ['Y′ = wR R′ + wG G′ + wB B′',`Các đóng góp ${value(.299*x)}, ${value(.587*y)} và ${value(.114*b)} có tổng ${value(v)}.`,bars(['R′','G′','B′'],[.299*x,.587*y,.114*b]),v],
    ['Gán RGB = (Y′, Y′, Y′)',`Làm tròn ${value(v)} được mức ${out}. Đặt ba kênh bằng nhau để ảnh ra chỉ còn sắc xám.`,pixels([[a,out]]),out]
   ]
- },{needs:[625],alias:'color grayscale luma BT.601'})
+ },{results:['Ba kênh đỏ, lục, lam','Độ chói trước làm tròn','Mức xám 8 bit'],
+    needs:[625],alias:'color grayscale luma BT.601'})
 
 teach(629,'Chênh màu trong Y′CbCr',
  'Vì sao xám trung tính cho hai kênh màu ở giữa thang? Thử một điểm có nhiều lam hơn đỏ.',
@@ -89,7 +93,8 @@ teach(629,'Chênh màu trong Y′CbCr',
    ['B′ − Y′, R′ − Y′',`Chênh lam là ${value(x-l)}, chênh đỏ là ${value(y-l)}. Cả hai có thể mang dấu âm.`,bars(['Lam','Đỏ'],[x-l,y-l]),pair(x-l,y-l)],
    ['Cb, Cr ← chặn và làm tròn',`Chia cho 1,772 và 1,402 rồi cộng 128. Cặp mã sau làm tròn và chặn về 0…255 là ${pair(cb,cr)}.`,bars(['Y′','Cb','Cr'],[gray(l),cb,cr]),pair(cb,cr)]
   ]
- },{needs:[628],alias:'chroma YCbCr JPEG'})
+ },{results:['Độ chói','Chênh xanh lam và đỏ','Cặp giá trị Cb, Cr'],
+    needs:[628],alias:'chroma YCbCr JPEG'})
 
 
 teach(630,'Histogram và tần suất mức xám',
@@ -109,7 +114,8 @@ teach(630,'Histogram và tần suất mức xám',
    ['h[j] ← h[j] + 1',`Cộng đủ 9 phiếu, bốn cột lần lượt có ${h.join(', ')} điểm.`,bars(range(4),h),sum(h)],
    ['Đọc h['+y+']',`Cột ${y} chứa ${h[y]} điểm từ ${64*y} tới ${64*y+63}, chiếm khoảng ${fmt(100*h[y]/9,1)}% ảnh.`,bars(range(4),h,y),h[y]]
   ]
- },{needs:[625],alias:'biểu đồ tần số bin'})
+ },{results:['Chỉ số nhóm','Tổng số điểm ảnh','Số điểm trong nhóm'],
+    needs:[625],alias:'biểu đồ tần số bin'})
 
 teach(631,'Kéo giãn tương phản',
  'Ảnh chỉ có các mức 50 tới 200. Làm sao dùng hết dải hiển thị mà giữ được thứ tự sáng tối?',
@@ -127,7 +133,8 @@ teach(631,'Kéo giãn tương phản',
    ['t = clip((v−50)/150)',`Chia ${x-50} cho 150 và chặn trong [0, 1], được t ≈ ${value(t)}.`,plot([[[0,0],[50,0],[200,1],[255,1]]],[[x,t,'t']]),t],
    ['v′ = round(255t)',`Từ mức ${x}, thu được ${value(255*t)} trước làm tròn và ${r} khi ghi ảnh 8 bit.`,pixels([[x,r]],1),r]
   ]
- },{alias:'contrast stretching',needs:[627,630]})
+ },{results:['Độ lệch so với mốc đen','Tỉ lệ sau khi chặn','Mức xám mới'],
+    alias:'contrast stretching',needs:[627,630]})
 
 teach(632,'Cân bằng histogram',
  'Nhiều điểm tụ ở vài mức tối. Ánh xạ theo số điểm tích lũy khác gì kéo giãn tuyến tính?',
@@ -145,7 +152,8 @@ teach(632,'Cân bằng histogram',
    ['C ← tổng tiền tố',`Đến mức ${levels[i]}, có ${c[i]} điểm. Số tích lũy dương đầu tiên là ${x}.`,bars(levels,c,i),c[i]],
    ['round(255(C − x)/4)',`Lấy 255 × (${c[i]} − ${x})/4 và làm tròn, được mức ${r}.`,pixels([levels,[0,128,255]],3+i),r]
   ]
- },{needs:[630,631],alias:'equalization cumulative distribution CDF'})
+ },{results:['Số điểm ảnh','Số điểm cộng dồn','Mức xám sau cân bằng'],
+    needs:[630,631],alias:'equalization cumulative distribution CDF'})
 
 teach(633,'Lọc trung bình trên cửa sổ',
  'Một điểm sáng bất thường nằm giữa tám điểm mức 20. Sau khi lấy trung bình chín điểm, ô tâm sẽ nhận mức nào?',
@@ -163,7 +171,8 @@ teach(633,'Lọc trung bình trên cửa sổ',
    ['S = 8 × 20 + v',`Tám ô ngoài góp 160, cộng ô giữa được ${160+x}.`,bars(['Vành','Tâm'],[160,x]),160+x],
    ['g = round(S/9)',`Lấy ${160+x} chia 9, làm tròn thành ${v}. So ô tâm trước và sau lọc.`,pixels([[x,v]],1),v]
   ]
- },{needs:[625],alias:'box filter mean blur kernel'})
+ },{results:[['Cửa sổ','điểm ảnh'],'Tổng mức xám','Trung bình làm tròn'],
+    needs:[625],alias:'box filter mean blur kernel'})
 
 teach(634,'Làm mờ Gaussian tách hai lượt',
  'Vì sao điểm giữa có ảnh hưởng gấp bốn điểm góc trong mặt nạ Gaussian gần đúng 3 × 3?',
@@ -181,7 +190,8 @@ teach(634,'Làm mờ Gaussian tách hai lượt',
    ['K = aᵀa',`Tích hai trọng số tại vị trí này là ${w}. Nhân mức ${x} được ${w*x}.`,table([[1,2,1],[2,4,2],[1,2,1]],Math.floor(i/3),i%3),w*x],
    ['g = round(vK/16)',`Lấy ${w*x} chia 16 rồi làm tròn. Ô tâm nhận mức ${v}.`,pixels([[x,v]],1),v]
   ]
- },{needs:[633],alias:'Gaussian blur separable kernel'})
+ },{results:['Mức xám đầu vào','Tổng có trọng số','Mức xám ô tâm'],
+    needs:[633],alias:'Gaussian blur separable kernel'})
 
 teach(635,'Lọc trung vị và nhiễu xung',
  'Trong một vùng màu phẳng, bao nhiêu đốm trắng đủ làm trung vị của chín điểm đổi màu?',
@@ -199,4 +209,5 @@ teach(635,'Lọc trung vị và nhiễu xung',
    ['Sắp tăng dần',`Xếp ${9-x} số 30 trước ${x} số 255. Đánh dấu vị trí thứ năm trong dãy.`,pixels([b],4),5],
    ['m = a[4]',`Phần tử thứ năm là ${b[4]}, nên trung vị ${x>=5?'đã thành màu trắng':'vẫn giữ nền'}.`,pixels([[b[4]]]),b[4]]
   ]
- },{needs:[633],alias:'median salt pepper muối tiêu'})
+ },{results:['Số đốm nhiễu','Vị trí giữa dãy','Mức xám trung vị'],
+    needs:[633],alias:'median salt pepper muối tiêu'})

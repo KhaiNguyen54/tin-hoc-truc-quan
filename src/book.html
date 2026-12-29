@@ -11,14 +11,15 @@
 </defs></svg>
 <div class="shell" inert>
 <header>
-<div class="bookLinks"><button id="menu" class="paperBtn" data-i="book">Mục lục</button>
+<div class="bookLinks"><button id="menu" class="paperBtn" data-i="book" title="Mục lục và tìm bài" aria-haspopup="dialog">Mục lục</button>
 <a class="paperBtn labLink" href="#phong-ai" aria-label="Phòng AI · Thí nghiệm thuật toán" title="Phòng thí nghiệm AI"><span data-i="flask"></span>Phòng AI</a>
 <button class="paperBtn" id="topics" data-i="topics" title="Sáu chuyên đề và phòng thực hành" aria-haspopup="dialog"><span>Chuyên đề</span></button></div>
-<div class="brand"><i></i>Tin học trực quan<i></i></div>
+<a class="brand" href="#" title="Về trang đầu"><i></i>Tin học trực quan<i></i></a>
 <div class="tools">
 <button id="paths" class="paperBtn" data-i="route" title="Lộ trình học và chuyên đề">Lộ trình</button>
 <button data-i="muted" id="sound" title="Bật âm thanh"></button><button id="expand" data-i="expand" title="Toàn màn hình"></button><button data-i="settings" id="prefs" title="Tùy chỉnh"></button>
 </div></header>
+<div class="mobileSubject"><a href="#" title="Về trang đầu" data-i="book">Trang đầu</a><strong id="subjectName"></strong></div>
 <main>
 <div id="tabs"></div>
 <div class="cover"></div><div class="sheets"></div>
@@ -26,7 +27,7 @@
 <section class="leaf left" id="lesson">
 <div class="eyebrow" id="chapter"></div>
 <button id="backToStudy" hidden type="button"></button>
-<h1 id="name">Tin học trực quan</h1>
+<h1 id="name" tabindex="-1">Tin học trực quan</h1>
 <div id="intro"></div>
 <div class="lineHead"><h2>Ý tưởng</h2><button id="jump" data-i="cube">Mô phỏng</button><button id="more">Đọc sâu hơn <span data-i="right"></span></button></div>
 <ol id="steps"></ol>
@@ -43,6 +44,7 @@
 <h2 id="labTitle"></h2>
 <div id="stage3">
 <div id="graphic"></div>
+<div id="activeLine" hidden><b id="lineNumber"></b><code id="instruction"></code></div>
 <div id="cam" role="group" aria-label="Điều khiển góc nhìn">
 <button id="plus" title="Phóng gần">+</button><button id="minus" title="Thu xa">−</button>
 <button id="homeView" data-i="cube" title="Góc nhìn ban đầu"></button>
@@ -58,10 +60,11 @@
 </div>
 <span class="srOnly" id="viewStatus" role="status"></span>
 </div>
-<div id="labDetails">
 <div class="gestures"><button id="help3" data-i="info" title="Cách xoay và điều khiển mô hình">Cách xoay</button><span id="modelHint"></span><div id="reviewWalk" hidden></div></div>
+<div class="consoleArea">
+<div id="labDetails">
 <div id="stats"></div>
-<div id="caption" aria-live="polite" aria-atomic="true"></div>
+<div id="caption" data-i="info" aria-live="polite" aria-atomic="true"><span><span id="spokenStep" class="srOnly"></span><span id="explanation"></span></span></div>
 <form id="params"></form>
 <div class="code" id="labCode"></div>
 </div>
@@ -71,6 +74,7 @@
 <button id="play"></button>
 <button id="next" data-i="next" title="Từng bước · Tiến một bước">Từng bước</button>
 <button id="speed" title="Thay đổi tốc độ" aria-label="1× · Thay đổi tốc độ">1×</button>
+</div>
 </div>
 <div class="foot"><span id="figure"></span><i></i><button id="preset" title="Khôi phục dữ liệu mẫu">Dữ liệu mẫu</button><b id="num2"></b></div>
 </section></div>
@@ -84,6 +88,43 @@
 <svg viewBox="0 0 32 28" aria-hidden="true"><path d="M16 7Q10 3 2 5V23Q10 21 16 25Q22 21 30 23V5Q22 3 16 7V25"/></svg>
 <strong>Tin học<br>trực quan</strong>
 <span>Đang mở sách…</span></div>
+<div id="startBook" role="main" aria-labelledby="bookTitle" hidden>
+ <div class="frontCover">
+  <span class="edition">Sách tương tác</span>
+  <h1 id="bookTitle" tabindex="-1">Tin học<br>trực quan</h1>
+  <svg viewBox="0 0 300 182" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+   <g opacity=".55">
+    <path d="M22 101 150 168 278 101M22 86l128 67 128-67M91 140l-39 20M209 140l39 20M70 129l-35 18M230 129l35 18M109 151l-29 15M191 151l29 15"/>
+    <path d="M30 75V48h20V28h33M270 75V48h-20V28h-33M55 75V56h26M245 75V56h-26M73 86V70h22M227 86V70h-22"/>
+    <g fill="currentColor"><circle cx="83" cy="28" r="3"/><circle cx="217" cy="28" r="3"/><circle cx="81" cy="56" r="3"/><circle cx="219" cy="56" r="3"/><circle cx="52" cy="160" r="3"/><circle cx="248" cy="160" r="3"/></g>
+   </g>
+   <path d="M35 90q51-27 115 4 64-31 115-4l-58 31q-27-1-57 19-30-20-57-19z" fill="#154a49"/>
+   <path d="M35 98l58 31q27-1 57 19 30-20 57-19l58-31M150 94v46M55 90l43 23q19 0 39 11M245 90l-43 23q-19 0-39 11"/>
+   <g stroke-width="2">
+    <path d="M150 9 195 33 150 57 105 33Z" fill="#f2d89b" fill-opacity=".42"/>
+    <path d="M105 33v50l45 24V57zm45 24 45-24v50l-45 24z" fill="#0e504f"/>
+    <path d="M105 33v50l45 24V57z" fill="#f8da8f" fill-opacity=".17"/>
+    <path d="m127 21 46 24v50m-46 0V45l46-24m22 37-45 24-45-24" opacity=".8"/>
+   </g>
+  </svg>
+  <span id="bookSize"></span>
+ </div>
+ <div class="firstPage">
+  <h2 id="welcome"></h2>
+  <p id="startHint"></p>
+  <div class="startActions">
+   <button type="button" id="continueBook" hidden><span data-i="book"></span><span>Học tiếp<small id="lastLabel"></small></span><span data-i="right"></span></button>
+   <button type="button" id="beginBook"><span data-i="route"></span><span>Học từ đầu<small id="beginLabel"></small></span><span data-i="right"></span></button>
+   <button type="button" id="findLesson" aria-haspopup="dialog"><span data-i="search"></span><span>Tìm bài<small>Theo tên, chủ đề hoặc mã bài</small></span><span data-i="right"></span></button>
+  </div>
+  <a id="sampleLesson" href="#bai-17"><span data-i="play"></span>Thử ngay · Sắp xếp nổi bọt</a>
+  <div class="startLinks">
+   <button id="startPaths" data-i="route" aria-haspopup="dialog">Lộ trình</button>
+   <button id="startTopics" data-i="topics" aria-haspopup="dialog">Chuyên đề</button>
+   <a href="#phong-ai" data-i="flask">Phòng AI</a>
+  </div>
+ </div>
+</div>
 <noscript><p id="noScripts">Cần bật JavaScript để mở sách và mô phỏng.</p></noscript>
 <div id="tip" role="status"></div>
 <dialog id="panel" aria-labelledby="panelTitle"><div class="dialogHeader"><h2 id="panelTitle"></h2><button id="close" data-i="close" title="Đóng"></button></div><div id="content"></div></dialog>

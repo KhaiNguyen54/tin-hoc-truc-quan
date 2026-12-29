@@ -7,7 +7,8 @@ with sync_playwright() as p:
  page.set_default_timeout(4000)
  errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto(os.environ.get('BOOK_URL','http://127.0.0.1:3000/'))
+ page.goto(os.environ.get('BOOK_URL','http://127.0.0.1:3000/')+'#bai-17')
+ page.wait_for_function('!!L && !!studio')
  ev=page.evaluate
  ev('document.fonts.ready')
  print(ev("courses.map(arr=>arr.length)"),flush=True)

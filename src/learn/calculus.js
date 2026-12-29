@@ -17,7 +17,8 @@ teach(601,'Giới hạn tại một điểm khuyết',
    ['f(1 ± h) = 2 ± h',`Sau rút gọn, bên trái nhận ${f(2-h)}, bên phải nhận ${f(2+h)}.`,table([['x','f(x)'],[f(1-h),f(2-h)],[1,y?'5':'Khuyết'],[f(1+h),f(2+h)]]),f(2+h)],
    ['|f(x) − 2| = |x − 1|',`Hai giá trị cách 2 đúng ${f(h)}. Cho h tiến tới 0, giới hạn chung là 2.`,g(2),2]
   ]
- },{alias:'limit liên tục',hint:'Giảm h xuống một phần nghìn, rồi gán giá trị ở điểm khuyết.'})
+ },{results:['Khoảng cách đến điểm khuyết','Giá trị ở bên phải','Giới hạn'],
+    alias:'limit liên tục',hint:'Giảm h xuống một phần nghìn, rồi gán giá trị ở điểm khuyết.'})
 
 teach(602,'Từ cát tuyến tới đạo hàm',
  'Thu nhỏ khoảng đo trên đường y = x². Độ dốc nào mô tả biến thiên ngay tại điểm đang xét?',
@@ -35,7 +36,8 @@ teach(602,'Từ cát tuyến tới đạo hàm',
    ['Δy / h = 2a + h',`Chia độ tăng cho ${value(h)} được dốc cát tuyến ${value(2*a+h)}.`,graph(1),2*a+h],
    ['f′(a) = 2a',`Khi h tiến về 0, chỉ còn 2 × (${a}) = ${2*a}. Đó là độ dốc tiếp tuyến tại A.`,graph(2),2*a]
   ]
- },{needs:[601],alias:'derivative tangent sai phân'})
+ },{results:['Độ thay đổi của y','Hệ số góc cát tuyến','Đạo hàm tại a'],
+    needs:[601],alias:'derivative tangent sai phân'})
 
 teach(603,'Đạo hàm riêng theo từng trục',
  'Độ nóng của một tấm kim loại được mô hình hóa bởi x² + 2y². Nếu chỉ đi theo một trục, số đo thay đổi với tốc độ nào?',
@@ -53,7 +55,8 @@ teach(603,'Đạo hàm riêng theo từng trục',
    [axis?'g(t) = x² + 2t²':'g(t) = t² + 2y²',`Giữ ${axis?'x = '+x:'y = '+y} và cho ${axis?'y':'x'} chạy. Điểm xét trên lát cắt có t = ${a}.`,plot([curve(g)],[[a,g(a),'P']]),a],
    [axis?'g′ = 4y':'g′ = 2x',`Đạo hàm của hằng bằng 0. Dốc theo ${axis?'y':'x'} là ${axis?4:2} × (${a}) = ${d}.`,plot([curve(g),curve(t=>g(a)+d*(t-a),a-1,a+1,2)],[[a,g(a),'P']]),d]
   ]
- },{needs:[602],alias:'partial derivative multivariable'})
+ },{results:['Giá trị hàm số','Giá trị t trên lát cắt','Đạo hàm riêng'],
+    needs:[602],alias:'partial derivative multivariable'})
 
 teach(604,'Quy tắc dây chuyền',
  'Một tín hiệu đi qua hai khâu u = 3x + 1 và z = u². Đầu ra nhạy với x đến mức nào?',
@@ -70,7 +73,8 @@ teach(604,'Quy tắc dây chuyền',
    ['dz/du = 2u',`Khâu bình phương có dốc 2 × (${u}) = ${2*u}. Khâu trước có dốc 3.`,flow(['z','× '+2*u,'u'],1),2*u],
    ['dz/dx = 2u × 3',`Truyền ngược qua cả hai khâu được ${2*u} × 3 = ${6*u} cho đạo hàm theo x.`,flow(['× '+2*u,'× 3',''+6*u],2),6*u]
   ]
- },{needs:[602,34],alias:'chain rule backpropagation'})
+ },{results:['Biến trung gian u','Đạo hàm theo u','Đạo hàm theo x'],
+    needs:[602,34],alias:'chain rule backpropagation'})
 
 teach(605,'Gradient và đạo hàm theo hướng',
  'Bạn đứng trên bản đồ f = x² + y². Đi một bước rất nhỏ theo hướng đã chọn sẽ lên hay xuống?',
@@ -89,7 +93,8 @@ teach(605,'Gradient và đạo hàm theo hướng',
    ['‖u‖ = 1',`Hướng đơn vị là ${pair(a,b)}. Độ dài 1 giúp so sánh công bằng các hướng.`,{kind:'vectors',arrows:[v,u]},pair(a,b)],
    ['D = 2x u₁ + 2y u₂',`Hai đóng góp ${value(2*x*a)} và ${value(2*y*b)} cho tổng ${value(d)}. ${Math.abs(d)<1e-8?'Không đổi ở bậc nhất.':d>0?'Sườn đi lên.':'Sườn đi xuống.'}`,bars(['Theo x','Theo y','Tổng'],[2*x*a,2*y*b,d],2),d]
   ]
- },{needs:[590,603],alias:'directional derivative nabla'})
+ },{results:['Véc-tơ gradient','Hướng đơn vị','Đạo hàm theo hướng'],
+    needs:[590,603],alias:'directional derivative nabla'})
 
 
 teach(606,'Hessian và điểm dừng',
@@ -109,7 +114,8 @@ teach(606,'Hessian và điểm dừng',
    ['H = diag(2a, 2b)',`Đạo hàm thêm một lần. Hai trị riêng của ma trận chéo là ${2*x} và ${2*y}.`,table([[2*x,0],[0,2*y]]),pair(2*x,2*y)],
    ['det H = '+4*x*y,`Tích hai trị riêng bằng ${4*x*y}. Phân loại tại gốc theo cả hai dấu được “${shape}”.`,bars(['2a','2b'],[2*x,2*y]),shape]
   ]
- },{needs:[599,603],alias:'saddle curvature convex Hessian'})
+ },{results:['Độ lớn gradient tại gốc','Đường chéo Hessian','Loại điểm dừng'],
+    needs:[599,603],alias:'saddle curvature convex Hessian'})
 
 function bowlScene(b,p,k,s){
  const {d,go,ball,group,label,line,tip}=b
@@ -148,7 +154,8 @@ teach(607,'Đi xuống mặt mất mát',
    const loss=a*a+2*b*b
    return [`L${i} = ${value(loss)}`,i?`Lần ${i} nhân x với ${value(1-2*rate)}, y với ${value(1-4*rate)}. Tới ${pair(a,b)}, L ≈ ${value(loss)}.`:`Điểm đầu ${pair(a,b)} có L = ${value(loss)} và gradient ${pair(2*a,4*b)}.`,null,loss,{path,a,b,loss}]
   })
- },{needs:[605,606,28],scene:bowlScene,alias:'gradient descent optimization 3D learning rate'})
+ },{results:['Mất mát ban đầu','Mất mát sau một bước','Mất mát sau hai bước'],
+    needs:[605,606,28],scene:bowlScene,alias:'gradient descent optimization 3D learning rate'})
 
 teach(608,'Tối ưu có ràng buộc',
  'Chia ngân sách s cho hai công việc không âm sao cho x² + y² nhỏ nhất. Phải chia đều hay dồn về một phía?',
@@ -166,7 +173,8 @@ teach(608,'Tối ưu có ràng buộc',
    ['4x − 2s = 0',`Dốc bằng 0 tại x = ${s}/2 = ${value(m)}. Phần còn lại cũng bằng ${value(m)}.`,plot([curve(f,0,s)],[[m,f(m),'Min']]),m],
    ['L* = s²/2',`Cách chia đều đạt ${value(f(m))}. Cách thử tốn thêm ${value(f(a)-f(m))} đơn vị chi phí.`,bars(['Thử','Tối ưu'],[f(a),f(m)],1),f(m)]
   ]
- },{needs:[602,606],alias:'constrained optimization convex'})
+ },{results:['Chi phí thử','Giá trị x tối ưu','Chi phí nhỏ nhất'],
+    needs:[602,606],alias:'constrained optimization convex'})
 
 
 teach(609,'Diện tích và tổng Riemann',
@@ -186,7 +194,8 @@ teach(609,'Diện tích và tổng Riemann',
    ['Sᵢ = v(tᵢ) Δt',`Tổng các chiều cao là ${value(sum(heights))}. Mỗi chiều cao được nhân cùng độ rộng 1/${n}.`,g(n),sum(heights)],
    ['S = '+value(sum(heights))+'/'+n,`Diện tích ước tính là ${value(s)}. Tam giác có diện tích 1 × 2 / 2 = 1 nên sai lệch có dấu là ${value(s-1)}.`,bars(['Tổng','Đúng'],[s,1],0),s]
   ]
- },{needs:[601],alias:'integral numerical integration'})
+ },{results:['Độ rộng mỗi đáy','Tổng các chiều cao','Diện tích xấp xỉ'],
+    needs:[601],alias:'integral numerical integration'})
 
 teach(610,'Xấp xỉ Taylor quanh một điểm',
  'Muốn ước lượng e mũ h khi h nhỏ, giữ thêm hạng bậc hai có giúp giảm sai số không?',
@@ -205,4 +214,5 @@ teach(610,'Xấp xỉ Taylor quanh một điểm',
    ['T₂ = T₁ + h²/2',`Thêm ${value(x*x/2)} cho độ cong. Đa thức bậc hai nhận giá trị ${value(f(x))}.`,g(f),f(x)],
    ['|exp(h) − T₂|',`So với exp(${value(x)}) ≈ ${value(a)}, xấp xỉ ${value(f(x))} có sai số tuyệt đối khoảng ${value(Math.abs(a-f(x)))}.`,bars(['Bậc 1','Bậc 2'],[Math.abs(lin(x)-a),Math.abs(f(x)-a)],1),f(x)]
   ]
- },{needs:[602,606],alias:'Taylor approximation exponential'})
+ },{results:['Xấp xỉ bậc một','Xấp xỉ bậc hai','Giá trị xấp xỉ'],
+    needs:[602,606],alias:'Taylor approximation exponential'})

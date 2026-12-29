@@ -34,6 +34,7 @@ function syncPreferences(){
   if(previous[k]===prefs[k])prefs[k]=incoming[k]
  savedText=raw
  updateMark();setPrefs()
+ if(!$('startBook').hidden)fillStart()
  for(const input of all('#panel[open] input[data-pref]'))input.checked=prefs[input.dataset.pref]
  const label=$('progressCounts')
  if(label)label.textContent=progressCounts()

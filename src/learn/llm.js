@@ -16,7 +16,8 @@ teach(667,'fastText và mảnh ký tự',
    ['Tra véc-tơ mảnh',`Có ${sum(v)} mảnh ở biên và ${a.length-sum(v)} mảnh bên trong. Mảnh đầu là “${a[0]}”.`,table([['Mảnh','x','y'],...a.map((s,i)=>[s,v[i],1-v[i]])]),sum(v)],
    ['Cộng theo tọa độ',`Mục từ góp thêm ${pair(y,y)}. Tổng véc-tơ mảnh và mục từ bằng ${pair(u,w)}.`,bars(['x','y'],[u,w]),pair(u,w)]
   ]
- },{needs:[148,657,654],alias:'fastText subword embedding OOV từ ngoài từ vựng'})
+ },{results:['Số mảnh ký tự','Số mảnh chạm biên','Véc-tơ tổng'],
+    needs:[148,657,654],alias:'fastText subword embedding OOV từ ngoài từ vựng'})
 
 teach(668,'GloVe và số lần đồng hiện',
  'Nếu hai từ chỉ gặp nhau một lần thì sai số của cặp đó nên được tính như cặp xuất hiện nhiều lần không?',
@@ -34,7 +35,8 @@ teach(668,'GloVe và số lần đồng hiện',
    ['f = min(1, (X/16)³ᐟ⁴)',`Với X = ${x}, trọng số bằng ${value(f)}. Từ ngưỡng 16 trở đi giá trị giữ nguyên ở 1.`,plot([steps(24,i=>[i+1,Math.min(1,((i+1)/16)**.75)])],[[x,f,'f']]),f],
    ['Jᵢⱼ = f × (s − ln X)²',`Bình phương phần dư xấp xỉ ${value(r)}. Nhân trọng số trước khi làm tròn cho mất mát ${value(f*r)}.`,bars(['Sai số²','Có trọng số'],[r,r*f],1),r*f]
   ]
- },{needs:[148,590,662],alias:'GloVe global vectors co-occurrence word embedding'})
+ },{results:['Mục tiêu logarit','Trọng số cặp từ','Mất mát của cặp'],
+    needs:[148,590,662],alias:'GloVe global vectors co-occurrence word embedding'})
 
 teach(669,'CRF và chuẩn hóa theo cả chuỗi',
  'Với hai vị trí và hai nhãn N, V, tăng ưu tiên cho một chuyển tiếp sẽ làm xác suất cả dãy thay đổi thế nào?',
@@ -52,7 +54,8 @@ teach(669,'CRF và chuẩn hóa theo cả chuỗi',
    ['Z = Σ w',`Cộng theo cả bốn đường, Z = 1 + ${x} + ${y} + 1 = ${z}. Không chỉ cộng hàng bắt đầu bằng N.`,bars(names,w,1),z],
    ['P(NV|x) = w(NV) / Z',`Xác suất dãy NV bằng ${x}/${z} ≈ ${value(x/z)}. Thay trọng số VN cũng làm mẫu của NV thay đổi.`,bars(names,w.map(v=>v/z),1),x/z]
   ]
- },{needs:[663,666,117],alias:'conditional random field partition function sequence labeling'})
+ },{results:['Số chuỗi nhãn','Tổng trọng số','Xác suất chuỗi NV'],
+    needs:[663,666,117],alias:'conditional random field partition function sequence labeling'})
 
 teach(670,'Căn chỉnh từ trong dịch máy',
  'Dịch “áo đỏ” thành “red shirt” cần đổi vị trí hai từ. Làm sao đo lỗi của các liên kết nguồn và đích?',
@@ -71,7 +74,8 @@ teach(670,'Căn chỉnh từ trong dịch máy',
    ['Đếm ô 1 ở đường chéo phụ',`Bảng dự đoán có ${n} liên kết. Hai ô áo–shirt và đỏ–red đóng góp ${hit} cặp đúng.`,table([['','red','shirt'],['áo',...a[0]],['đỏ',...a[1]]]),hit],
    ['AER = 1 − 2 × đúng / tổng',`Tổng hai tập là ${n} + 2 = ${n+2}. Lỗi căn chỉnh bằng 1 − ${2*hit}/${n+2} ≈ ${value(r)}.`,bars(['Khớp','Lỗi'],[1-r,r],1),r]
   ]
- },{needs:[147,650],alias:'machine translation alignment AER dịch máy'})
+ },{results:['Số liên kết chuẩn','Số liên kết đúng','Tỉ lệ lỗi căn chỉnh'],
+    needs:[147,650],alias:'machine translation alignment AER dịch máy'})
 
 
 teach(671,'Dịch nhãn khi huấn luyện decoder',
@@ -93,7 +97,8 @@ teach(671,'Dịch nhãn khi huấn luyện decoder',
    ['y = từ + [KT]',`Sau khi dịch, nhãn KT nằm ở cột thời gian ${n}. Vị trí ${x} ứng với “${rows[at][2]}”.`,view(2),n],
    ['m = 1 nếu còn nhãn thật',`Có ${n} vị trí tính mất mát. Tại ${x}, mặt nạ bằng ${rows[at][3]} và nhãn là “${rows[at][2]}”.`,view(3),rows[at][2]]
   ]
- },{needs:[147,152],alias:'teacher forcing decoder training labels padding mask nhân quả'})
+ },{results:['Đầu vào ở bước xét','Vị trí nhãn kết thúc','Nhãn đích ở bước xét'],
+    needs:[147,152],alias:'teacher forcing decoder training labels padding mask nhân quả'})
 
 teach(672,'So sánh độ dài khi chấm câu dịch',
  'Hai câu dịch có số từ khác nhau. Vì sao cộng log xác suất và lấy trung bình theo độ dài có thể cho hai lựa chọn khác nhau?',
@@ -111,25 +116,27 @@ teach(672,'So sánh độ dài khi chấm câu dịch',
    ['C = tổng / Tᵅ',`A tốn 4/${2**x} = ${a}. B tốn ${y}/${4**x} = ${value(b)}. Ta cần chi phí nhỏ hơn.`,bars(['A','B'],[a,b]),pair(a,b)],
    ['Chọn min(C)',`Với α = ${x}, ${a===b?'hai chi phí hòa, ưu tiên A':'giá trị nhỏ nhất là '+value(Math.min(a,b))}. Chọn câu ${chosen}.`,bars(['A','B'],[a,b],+(b<a)),chosen]
   ]
- },{needs:[659,180],alias:'length normalization translation decoding'})
+ },{results:['Chi phí gốc của A và B','Chi phí đã chuẩn hóa','Câu dịch được chọn'],
+    needs:[659,180],alias:'length normalization translation decoding'})
 
 teach(673,'Cửa sổ ngữ cảnh của LLM',
- 'Sau khi dành chỗ cho câu trả lời và câu hỏi, còn đủ ô để đưa bao nhiêu đoạn tài liệu vào mô hình?',
- [number('Giới hạn token',512,256,1024,128),second('Dự trữ sinh',128,64,256,64)],
- 'Tính chi phí cố định của chỉ dẫn và câu hỏi.|Trừ số ô dự trữ cho từ sinh.|Xếp nguyên từng đoạn vào phần còn lại.',
- 'k = ⌊(W − P − G)/D⌋ nếu P + G ≤ W',
- 'Lấy cỡ cửa sổ trừ phần đầu vào cố định và phần dự trữ sinh, rồi chia lấy phần nguyên theo độ dài mỗi đoạn.',
+ 'Mô hình đọc và viết trong cùng một giới hạn. Mỗi token là một mẩu văn bản. Còn chỗ cho bao nhiêu đoạn tài liệu?',
+ [number('Giới hạn W',512,256,1024,128),second('Dự trữ G',128,64,256,64)],
+ 'Từ giới hạn W, trừ P = 96 token cho chỉ dẫn và câu hỏi.|Chừa G token để trả lời. Phần còn lại cho tài liệu là R.|Mỗi đoạn cần D = 80 token. Tính số đoạn nguyên k.',
+ 'R = W − P − G     k = ⌊R / D⌋ nếu R ≥ 0',
+ 'Lấy giới hạn W trừ P token cố định và G token dành cho câu trả lời. Nếu số dư R không âm, chia R cho độ dài D của một đoạn, lấy phần nguyên để được số đoạn k.',
  'Tokenizer ánh xạ văn bản sang token. Mỗi token có thể là một mảnh từ. Giả sử mô hình tự hồi quy dùng chung giới hạn cho đầu vào và phần sinh. Có sẵn 96 token gồm chỉ dẫn, câu hỏi và định dạng, mỗi đoạn kể cả dấu ngăn tốn 80 token.|Số token thực tế phụ thuộc tokenizer và mẫu hội thoại. Nếu riêng phần cố định và dự trữ đã vượt giới hạn, phải giảm một trong hai. Đủ chỗ không bảo đảm mô hình tận dụng đúng nguồn.',
  ['Có thể dùng số ký tự thay thẳng cho số token không?','Không, cần bộ tách của mô hình|Có với mọi tiếng Việt|Có nếu câu dài','Cùng văn bản có thể được hai bộ từ vựng mã hóa khác nhau.'],
  ['Ngân sách tài liệu sau truy hồi',{x:384,y:128},'Cửa sổ 384 token, phần cố định 96, dự trữ sinh 128. Mỗi đoạn cần 80 token. Đưa được mấy đoạn nguyên?','2|3|4'],
  ({x,y})=>{
   const free=x-y-96,k=Math.floor(free/80),result=free<0?'Vượt mức':k
   return [
-   ['W − P',`Giới hạn ${x} token. Trừ 96 cho chỉ dẫn và câu hỏi còn ${x-96} ô trước khi dự trữ trả lời.`,bars(['W','P','Còn'],[x,96,x-96],2),x-96],
-   ['R = W − 96 − G',`Dự trữ ${y} token sinh. Số dư là ${x} − 96 − ${y} = ${value(free)} token.`,bars(['Đầu','Sinh','Dư'],[96,y,free],2),free],
-   ['k = floor(R/80)',free<0?`Phần bắt buộc đã vượt ${ -free} token. Chưa thể đóng gói truy vấn dù bỏ hết các đoạn truy hồi.`:`Có ${free} ô cho tài liệu. Xếp được ${k} đoạn 80 token và còn trống ${free%80} ô.`,bars(['Đầu','Trích','Sinh'],[96,Math.max(0,k)*80,y],1),result]
+   ['W − P',`Từ giới hạn ${x} token, trừ 96 token cho chỉ dẫn và câu hỏi. Còn ${x-96} token cho cả tài liệu và câu trả lời.`,bars(['Giới hạn','Cố định','Còn lại'],[x,96,x-96],2,'token'),x-96],
+   ['R = W − P − G',`Chừa ${y} token để trả lời. ${x} − 96 − ${y} = ${value(free)} token. ${free<0?'Hãy giảm phần dự trữ hoặc tăng giới hạn.':'Đây là số token còn cho tài liệu.'}`,bars(['Cố định','Trả lời',free<0?'Số dư':'Tài liệu'],[96,y,free],2,'token'),free,free<0?{measurement:{label:'Còn thiếu',display:(-free)+' token'}}:{}],
+   [free<0?'R < 0 → vượt giới hạn':'k = floor(R / D)',free<0?`Ngay cả khi bỏ hết tài liệu, chỉ dẫn và phần trả lời vẫn vượt giới hạn ${-free} token.`:`Chia ${free} cho 80, lấy phần nguyên. Xếp được ${k} đoạn tài liệu, còn dư ${free%80} token.`,bars(['Cố định','Tài liệu','Trả lời'],[96,Math.max(0,k)*80,y],1,'token'),result,free<0?{measurement:{label:'Vượt giới hạn',display:(-free)+' token'}}:{}]
   ]
- },{needs:[570,47,151,152,558,571],alias:'LLM context window token budget prompt RAG'})
+ },{results:[['Còn sau phần cố định','token'],['Phần dành cho tài liệu','token'],['Xếp được','đoạn']],
+    needs:[570,47,151,152,558,571],alias:'LLM context window token budget prompt RAG'})
 
 teach(674,'BLEU và n-gram trùng có giới hạn',
  'Ứng viên lặp lại đúng một từ nhiều lần có được điểm cao? So với câu chuẩn “trời mưa rất to”.',
@@ -148,7 +155,8 @@ teach(674,'BLEU và n-gram trùng có giới hạn',
    ['Trung bình nhân p₁…pₙ',`${y?'Bigram khớp '+parts[1].hit+'/'+parts[1].total+'.':'Chỉ dùng unigram.'} Trung bình nhân cho bậc ${n} ≈ ${value(gm)}.`,table([['n','Đúng','Tổng','p'],...parts.map((v,i)=>[i+1,v.hit,v.total,v.p])],n),gm],
    ['BLEU = BP × trung bình nhân',`r = 4 và c = ${a.length} cho BP ≈ ${value(bp)}. Nhân trước khi làm tròn được BLEU-${n} ≈ ${value(score)}.`,bars(['BP','Trung bình','BLEU'],[bp,gm,score],2),score]
   ]
- },{needs:[657,670],alias:'BLEU clipped precision brevity penalty đánh giá dịch'})
+ },{results:['Tỉ lệ tiếng khớp','Trung bình nhân','Điểm BLEU'],
+    needs:[657,670],alias:'BLEU clipped precision brevity penalty đánh giá dịch'})
 
 
 const reference='em đi học về'
@@ -171,7 +179,8 @@ teach(675,'ROUGE-L và thứ tự từ',
    ['L = LCS(chuẩn, đầu ra)',`Độ dài LCS khi lần lượt thêm từng tiếng đầu ra là ${lengths.join(', ')}. Cuối cùng L = ${v.common}.`,bars(b,lengths,b.length-1),v.common],
    ['F₁ = 2L / (r + c)',`Dùng hai lần độ dài dãy chung, ROUGE-L = ${2*v.common}/${4+b.length} ≈ ${value(v.rouge)}. Điểm 1 mới là trùng hoàn toàn.`,bars(['P','R','F₁'],[v.precision,v.recall,v.rouge],2),v.rouge]
   ]
- },{needs:[262,655],alias:'ROUGE-L long common subsequence recall summary tóm tắt'})
+ },{results:['Tổng độ dài hai câu','Độ dài dãy con chung','Điểm ROUGE-L'],
+    needs:[262,655],alias:'ROUGE-L long common subsequence recall summary tóm tắt'})
 
 const opName={'=':'Khớp',S:'Thay',I:'Chèn',D:'Xóa'}
 const alignment=ops=>table([['Chuẩn','Đầu ra','Phép'],...ops.map(([k,s,t])=>[s||'–',t||'–',opName[k]])],1+ops.findIndex(([k])=>k!=='='))
@@ -192,7 +201,8 @@ teach(676,'Căn hàng và đường sửa ngắn nhất',
    ['D[4,j] theo độ dài tiền tố',`So đủ 4 tiếng chuẩn với các tiền tố đầu ra, hàng cuối là ${row.join(', ')}. Ô cuối cho chi phí ${v.edits}.`,bars(range(row.length),row,b.length),v.edits],
    ['Truy từ D[4,c] về D[0,0]',`Căn thành ${v.ops.length} cột. Các phép theo thứ tự là ${v.ops.map(o=>o[0]).join(' ')}. Có ${v.edits} phép tốn 1.`,alignment(v.ops),v.edits]
   ]
- },{needs:[263,655],alias:'alignment insertion deletion substitution edit distance'})
+ },{results:['Chi phí khởi tạo','Khoảng cách chỉnh sửa','Số phép sửa tối thiểu'],
+    needs:[263,655],alias:'alignment insertion deletion substitution edit distance'})
 
 teach(677,'WER của bản chép lời',
  'Máy chép lời bỏ sót một từ trong bốn từ chuẩn. Tỷ lệ lỗi dựa trên độ dài câu nào?',
@@ -211,7 +221,8 @@ teach(677,'WER của bản chép lời',
    ['Lỗi = S + D + I',`Đếm được ${c[0]} thay, ${c[1]} xóa và ${c[2]} chèn. Tổng số lỗi nhỏ nhất là ${v.edits}.`,bars(['S','D','I'],c),v.edits],
    ['WER (%) = 100 × lỗi / N',`Lấy ${v.edits} lỗi chia 4 từ chuẩn, được WER = ${pct}. ${v.wer>1?'Nhiều từ thừa khiến WER vượt 100%.':'Độ dài đầu ra không thay mẫu số.'}`,bars(['Lỗi','N'],[v.edits,4],0),pct]
   ]
- },{needs:[676],alias:'word error rate ASR speech recognition tỷ lệ lỗi từ'})
+ },{results:['Số từ trong câu chuẩn','Tổng số lỗi','Tỉ lệ lỗi từ'],
+    needs:[676],alias:'word error rate ASR speech recognition tỷ lệ lỗi từ'})
 
 teach(678,'Đánh giá theo nhóm dữ liệu',
  'Mô hình chép tốt nhóm câu phổ biến nhưng kém ở nhóm hiếm. Một điểm trung bình cho toàn bộ có che khuất khác biệt này?',
@@ -229,4 +240,5 @@ teach(678,'Đánh giá theo nhóm dữ liệu',
    ['Gộp E và N trước',`Trên cả hai nhóm có ${x/10+y} lỗi trong ${x+10} từ. WER gộp xấp xỉ ${value(micro)}%.`,bars(['A (%)','B (%)','Gộp'],[10,y*10,micro],2),value(micro)+'%'],
    ['Chia đều giữa hai nhóm',`Cho hai nhóm cùng trọng số, (10% + ${10*y}%) / 2 = ${macro}%. Chênh với cách gộp ${value(Math.abs(macro-micro))} điểm phần trăm.`,bars(['Gộp','Đều'],[micro,macro],1),macro+'%']
   ]
- },{needs:[677,619],alias:'macro micro average đánh giá mô hình fairness phân nhóm'})
+ },{results:['Tỉ lệ lỗi nhóm A','Tỉ lệ lỗi gộp','Trung bình hai nhóm'],
+    needs:[677,619],alias:'macro micro average đánh giá mô hình fairness phân nhóm'})

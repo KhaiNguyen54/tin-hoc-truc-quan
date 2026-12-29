@@ -15,7 +15,8 @@ teach(722,'Kiểm tra phụ thuộc hàm',
    ['Lọc cặp có X giống nhau',`Ba hàng có 3 cặp cần xét. Còn ${pairs.length} cặp trùng mã, chỉ những cặp đó cần so số tín chỉ.`,table([['Mã','Bên 1','Bên 2'],...pairs.map(([i,j])=>[rows[i][0],rows[i][1],rows[j][1]])]),pairs.length],
    ['Đếm cặp có Y khác nhau',`Có ${bad.length} cặp vi phạm. ${bad.length?'Cùng mã '+rows[2][0]+' nhưng tín chỉ khác nhau.':'Mẫu này chưa có phản ví dụ.'}`,bars(['Trùng mã','Vi phạm'],[pairs.length,bad.length],1),bad.length]
   ]
- },{needs:[709,577],alias:'functional dependency FD determinant toàn vẹn'})
+ },{results:['Số hàng','Số cặp trùng vế trái','Số cặp vi phạm'],
+    needs:[709,577],alias:'functional dependency FD determinant toàn vẹn'})
 
 teach(723,'Bao đóng thuộc tính và khóa ứng viên',
  'Biết A suy ra B, B suy ra C và CD suy ra E. Bắt đầu từ tập nào thì có thể xác định toàn bộ năm thuộc tính?',
@@ -44,7 +45,8 @@ teach(723,'Bao đóng thuộc tính và khóa ứng viên',
    ['Lặp A → B, B → C, CD → E',`Dãy bao đóng là ${path.join(' → ')}. Kết thúc ở ${last} vì không còn luật làm tập tăng.`,flow(path,path.length-1),last],
    ['Thử bỏ từng thuộc tính',`${start} suy ra ${last.length}/5 thuộc tính. ${last.length<5?'Còn thiếu cột.':minimal?'Bỏ bất kỳ cột nào cũng thiếu.':'Bỏ B vẫn đủ.'} Kết luận “${verdict}”.`,bars(['Có','Cần'],[last.length,5]),verdict]
   ]
- },{needs:[722,579],alias:'attribute closure candidate key superkey Armstrong'})
+ },{results:['Số thuộc tính ban đầu','Bao đóng','Kết luận về khóa'],
+    needs:[722,579],alias:'attribute closure candidate key superkey Armstrong'})
 
 teach(724,'Tách nhóm lặp về dạng chuẩn một',
  'Mỗi hàng sinh viên có một ô liệt kê nhiều mã môn. Cần bao nhiêu hàng đăng ký khi chuyển sang mỗi hàng một môn?',
@@ -62,7 +64,8 @@ teach(724,'Tách nhóm lặp về dạng chuẩn một',
    ['Sinh cặp (SV, môn)',`Từ danh sách của mã 1 sinh ${x} cặp. Từ danh sách mã 2 sinh ${y} cặp, không tạo mã môn giả.`,table([['Mã SV','Mã môn'],...pairs]),pairs.length],
    ['Đếm số hàng con',`Giữ 2 hàng sinh viên và ${x} + ${y} = ${pairs.length} hàng đăng ký. Hai số đếm thuộc hai bảng riêng.`,bars(['Sinh viên','Đăng ký'],[2,pairs.length],1),pairs.length]
   ]
- },{needs:[709,710],alias:'1NF first normal form atomic values repeating group'})
+ },{results:['Số hồ sơ gốc','Số cặp sinh viên và môn','Số hàng con'],
+    needs:[709,710],alias:'1NF first normal form atomic values repeating group'})
 
 teach(725,'Phụ thuộc bộ phận và dạng chuẩn hai',
  'Khóa đăng ký gồm sinh viên và môn, nhưng tên môn chỉ phụ thuộc vào mã môn. Nếu đổi tên một môn, cần sửa bao nhiêu bản sao?',
@@ -80,7 +83,8 @@ teach(725,'Phụ thuộc bộ phận và dạng chuẩn hai',
    ['Môn → TênMôn',`Không cần biết sinh viên nào để tra tên A. Nếu để trong đăng ký, tên ấy lặp ${x} lần.`,flow(['Mã môn A','Tên môn'],1),x],
    ['Đếm ô phải sửa',`${y?'Đã tách bảng Môn':'Tên còn nằm trong từng đăng ký'}, vì vậy phải sửa ${n} ô tên, vẫn giữ ${x} lượt học.`,bars(['Đăng ký','Ô sửa'],[x,n],1),n]
   ]
- },{needs:[722,723,724],alias:'2NF second normal form partial dependency update anomaly'})
+ },{results:['Số cặp khóa','Số lần tên môn lặp','Số ô cần sửa'],
+    needs:[722,723,724],alias:'2NF second normal form partial dependency update anomaly'})
 
 
 teach(726,'Phụ thuộc bắc cầu và dạng chuẩn ba',
@@ -99,7 +103,8 @@ teach(726,'Phụ thuộc bắc cầu và dạng chuẩn ba',
    [y?'Khoa(K, TênKhoa)':'SV(id, K, TênKhoa)',`Lưu tên trong ${y?'bảng Khoa riêng':'từng hồ sơ'} nên trước khi xóa có ${before} bản của tên khoa K.`,bars(['Sinh viên','Bản tên'],[x,before],1),before],
    ['Xóa 1 hồ sơ',`Sau khi bỏ một sinh viên, còn ${x-1} người và ${after} bản tên K. ${after?'Vẫn tra được tên khoa.':'Thông tin về tên khoa đã mất.'}`,bars(['Trước','Sau'],[before,after],1),after]
   ]
- },{needs:[725,710],alias:'3NF third normal form transitive dependency deletion anomaly'})
+ },{results:['Số sinh viên cùng khoa','Số bản tên khoa trước xóa','Số bản tên khoa còn lại'],
+    needs:[725,710],alias:'3NF third normal form transitive dependency deletion anomaly'})
 
 teach(727,'BCNF và phép tách không mất mát',
  'Với R(A,B,C), biết AB → C và C → B. Vì sao đưa cặp (C,B) sang bảng riêng vẫn nối lại đúng R?',
@@ -122,7 +127,8 @@ teach(727,'BCNF và phép tách không mất mát',
    ['Chiếu AC và '+field+'B',`Cột chung là ${field}. ${x?'Không có luật A → B hay A → C.':'C → B xác định trọn bảng CB.'} Mỗi bảng trong mẫu có 2 hàng.`,table([['A','C',field,'B'],...ac.map((r,i)=>[...r,...other[i]])]),field],
    ['JOIN theo '+field,`Nối được ${joined.length} bộ từ 2 bộ ban đầu. Có ${fake} bộ giả trong trường hợp này. ${x?'Phép tách không được bảo đảm.':'C xác định BC nên không mất mát.'}`,table([['A','B','C'],...joined]),fake]
   ]
- },{needs:[723,726,714],alias:'Boyce Codd normal form BCNF lossless join dependency preservation'})
+ },{results:['Bao đóng của C','Thuộc tính chung','Số hàng thừa sau nối'],
+    needs:[723,726,714],alias:'Boyce Codd normal form BCNF lossless join dependency preservation'})
 
 teach(728,'Quét bảng hay tra chỉ mục?',
  'Một bảng có 100 trang dữ liệu. Nếu nhiều hàng khớp nằm rải rác, khi nào tra chỉ mục mất nhiều lần đọc trang hơn quét bảng?',
@@ -140,7 +146,8 @@ teach(728,'Quét bảng hay tra chỉ mục?',
    ['C tra = I + D',`Kế hoạch tra đọc ${y} trang chỉ mục và ${x} trang dữ liệu khác nhau, cộng lại là ${total} trang.`,bars(['Chỉ mục','Dữ liệu','Tổng'],[y,x,total],2),total],
    ['min(100, I + D)',`So 100 và ${total} lượt đọc. ${total===100?'Bằng nhau, ưu tiên quét.':'Chênh '+Math.abs(100-total)+' lượt.'} Kế hoạch chọn “${which}”.`,bars(['Quét','Tra'],[100,total],Number(total<100)),which]
   ]
- },{needs:[398,491],alias:'query plan optimizer scan index selectivity I/O cost EXPLAIN'})
+ },{results:[['Quét bảng','trang'],['Tra chỉ mục','trang'],'Cách truy cập được chọn'],
+    needs:[398,491],alias:'query plan optimizer scan index selectivity I/O cost EXPLAIN'})
 
 
 const leaves=[[2,4,6],[9,12,14],[17,18,20],[24,28,32]]
@@ -195,7 +202,8 @@ teach(729,'Quét khoảng trên cây B+',
    ['Theo liên kết lá',`Đi ngang ${end-start} lần, xét tới lá số ${end+1}. Không lấy khóa vượt cận trên ${upper}.`,null,end-start+1,state],
    ['Đếm các khóa nằm trong đoạn',`Đã xét ${end-start+1} lá. ${keys.length?'Giữ '+keys.join(', ')+'.':'Không có khóa trong đoạn.'} Tổng cộng ${keys.length} khóa dữ liệu.`,null,keys.length,state]
   ]
- },{needs:[728,714],alias:'B+ Tree B-tree index range scan linked leaves',scene:treeScene})
+ },{results:['Khóa của nút con','Chỉ số lá đầu','Số thứ tự lá đang xét','Số lá đã đọc','Số khóa trong khoảng'],
+    needs:[728,714],alias:'B+ Tree B-tree index range scan linked leaves',scene:treeScene})
 
 
 teach(730,'Tách lá đầy khi chèn khóa',
@@ -214,7 +222,8 @@ teach(730,'Tách lá đầy khi chèn khóa',
    ['Chia tại chỉ số 2',`Hai khóa ${a[0]}, ${a[1]} ở lá trái. Hai khóa ${a[2]}, ${a[3]} ở lá phải. Nối lá trái tới lá phải.`,view,2],
    ['Sao min(lá phải)',`Khóa nhỏ nhất bên phải là ${a[2]}. Sao ${a[2]} lên cha và vẫn giữ bản dữ liệu tại lá.`,table([['Nút','Khóa'],['Cha',a[2]],['Trái',a.slice(0,2).join(', ')],['Phải',a.slice(2).join(', ')]],1),a[2]]
   ]
- },{needs:[729],alias:'B+Tree page split insertion separator key'})
+ },{results:['Số khóa sau chèn','Số khóa ở lá trái','Khóa sao lên nút cha'],
+    needs:[729],alias:'B+Tree page split insertion separator key'})
 
 teach(731,'Thứ tự cột trong chỉ mục ghép',
  'Chỉ mục (môn, điểm) được sắp theo thứ tự từ điển. Nếu chỉ lọc điểm, các bản ghi cần tìm còn nằm trong một đoạn liền không?',
@@ -233,7 +242,8 @@ teach(731,'Thứ tự cột trong chỉ mục ghép',
    ['Đánh dấu các khóa khớp',`Có ${sum(v)} khóa đạt. Bảng đánh dấu 1 cho kết quả và 0 cho khóa bị loại.`,table([names,v],1),sum(v)],
    ['Đếm chuyển từ 0 sang 1',`${starts.length?'Đầu mỗi đoạn là '+starts.map(i=>names[i]).join(', ')+'.':'Không khóa nào khớp.'} Tổng số đoạn liên tiếp là ${starts.length}.`,pixels([v],starts,1),starts.length]
   ]
- },{needs:[729,711],alias:'composite index leftmost prefix Btree ORDER BY'})
+ },{results:['Số khóa trong chỉ mục','Số khóa khớp','Số đoạn liên tiếp'],
+    needs:[729,711],alias:'composite index leftmost prefix Btree ORDER BY'})
 
 teach(732,'Đọc kế hoạch nối hai bảng',
  'Một kế hoạch lặp qua từng cặp, kế hoạch khác dựng bảng băm rồi dò. Cắt giảm bảng ngoài ảnh hưởng thế nào tới công việc?',
@@ -251,4 +261,5 @@ teach(732,'Đọc kế hoạch nối hai bảng',
    ['Nested loop = M × N',`Với mỗi hàng trái, so đủ ${y} hàng phải. Cần ${x} × ${y} = ${nested} phép so khóa.`,flow([x+' hàng',y+' so mỗi hàng',nested+' lần'],2),nested],
    ['Hash join = N + M',`Dựng từ ${y} hàng, dò ${x} lần, tổng ${hash} lượt. So sánh này chưa tính kích thước kết quả hay chi phí mỗi thao tác.`,bars(['Lồng','Băm'],[nested,hash],1),hash]
   ]
- },{needs:[714,728],alias:'query execution EXPLAIN QUERY PLAN nested loop hash join cost optimizer'})
+ },{results:['Số hàng ở hai bảng','Số cặp so sánh','Lượt dựng và dò'],
+    needs:[714,728],alias:'query execution EXPLAIN QUERY PLAN nested loop hash join cost optimizer'})

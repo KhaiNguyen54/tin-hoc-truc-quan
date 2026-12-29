@@ -225,12 +225,13 @@ function makeStudio(){
  inputs();calc(keep?(groupsByChapter[chapter]&&pos===frames.length-1?Infinity:pos):0);ping()
  }
  const jump=i=>{if(host)return host.jump(i);stopPlayback();pos=clamp(Math.round(i),0,frames.length-1);draw();ping()}
- const hint=s=>{if(host)host.hint(s);else update('modelHint',s);canvas.title=s}
+ let message
+ const hint=s=>{message=s}
  const tools={box,ball,cyl,line,tag,group,base,view,set,jump,hint,
   get lastStep(){return frames.length-1},get params(){return L.params}}
  // Bound the drawing buffer even on high-DPI displays and large projectors.
  let prevWidth,prevHeight,moving=false
- function resize(redraw=true){
+ function resize(redraw=true,defer=false){
  const {clientWidth:cw,clientHeight:ch}=canvas
  if(!canvas.isConnected||!cw||!ch||!home)return
  const surface=fallback||canvas
@@ -245,9 +246,12 @@ function makeStudio(){
  if(renderer&&!fallback)renderer.setSize(w,h,false);else{surface.width=w;surface.height=h}
  redraw=true
  }
- if(redraw&&!document.hidden)paint()
+ if(redraw&&!document.hidden){
+  if(defer)requestPaint()
+  else paint()
  }
- if(window.ResizeObserver)new ResizeObserver(()=>resize(false)).observe(canvas)
+ }
+ if(window.ResizeObserver)new ResizeObserver(()=>resize(false,!prevWidth&&!renderer&&!host)).observe(canvas)
  else window.addEventListener('resize',()=>resize(false))
  function watchSoftware(surface){
   surface.addEventListener('contextlost',()=>{
@@ -398,6 +402,30 @@ function makeStudio(){
   }
   warnMemory()
  }
+ // Orthographic projection is affine. Visit only the span between the
+ // triangle's two edges at each row. One depth increment replaces three
+ // barycentric tests per pixel, including for very thin rails and wires.
+ function scan(a,b,c,dzdx,dzdy,color,w,h){
+  let t
+  if(a.y>b.y){t=a;a=b;b=t}
+  if(b.y>c.y){t=b;b=c;c=t}
+  if(a.y>b.y){t=a;a=b;b=t}
+  const eps=1e-6
+  const y0=Math.max(0,Math.ceil(a.y-eps)),y1=Math.min(h-1,Math.floor(c.y+eps))
+  if(y0>y1)return
+  const ac=(c.x-a.x)/(c.y-a.y),ab=b.y===a.y?0:(b.x-a.x)/(b.y-a.y)
+  const bc=c.y===b.y?0:(c.x-b.x)/(c.y-b.y)
+  for(let y=y0;y<=y1;y++){
+   const p=a.x+ac*(y-a.y)
+   const q=y<b.y||b.y===c.y?a.x+ab*(y-a.y):b.x+bc*(y-b.y)
+   const start=Math.max(0,Math.ceil(Math.min(p,q)-eps)),end=Math.min(w-1,Math.floor(Math.max(p,q)+eps))
+   let z=a.z+dzdx*(start-a.x)+dzdy*(y-a.y)
+   const right=y*w+end
+   for(let i=y*w+start;i<=right;i++,z+=dzdx){
+    if(z<depth[i]){depth[i]=z;rgba[i]=color}
+   }
+  }
+ }
  function software(surface){
  const ctx=drawingContext(surface),w=surface.width,h=surface.height
  if(!ctx||ctx.isContextLost?.())return unavailable(surface)
@@ -423,31 +451,24 @@ function makeStudio(){
  if(!o.isMesh)return
  const geo=o.geometry,p=geo.attributes.position,idx=geo.index?.array
  meshMatrix.multiplyMatrices(proj,o.matrixWorld)
- for(let i=0;i<p.count;i++){
- const v=vertices[i]??(vertices[i]=vec())
- v.fromBufferAttribute(p,i).applyMatrix4(meshMatrix)
- v.set((1+v.x)*w/2,(1-v.y)*h/2,v.z*w*5)
+ const m=meshMatrix.elements
+ for(let i=0,j=0;i<p.count;i++,j+=p.itemSize){
+  const v=vertices[i]??(vertices[i]=vec())
+  const x=p.array[j],y=p.array[j+1],z=p.array[j+2]
+  v.x=(1+(m[0]*x+m[4]*y+m[8]*z+m[12]))*w/2
+  v.y=(1-(m[1]*x+m[5]*y+m[9]*z+m[13]))*h/2
+  v.z=(m[2]*x+m[6]*y+m[10]*z+m[14])*w*5
  }
  for(let i=0;i<(idx?idx.length:p.count);i+=3){
- const a=vertices[idx?idx[i]:i],b=vertices[idx?idx[i+1]:i+1],c=vertices[idx?idx[i+2]:i+2]
- const n=normal.subVectors(b,a).cross(edge.subVectors(c,a))
- if(n.z>=0)continue
- n.normalize()
- const shade=.63+Math.max(0,-n.x*.4-n.y*.57-n.z*.68)*.55
- const rgb=tint.copy(o.material.color).multiplyScalar(shade).getHex()
- const color=(255<<24)|((rgb&255)<<16)|(rgb&65280)|(rgb>>>16)
- const x0=Math.max(0,Math.floor(Math.min(a.x,b.x,c.x))),x1=Math.min(w-1,Math.ceil(Math.max(a.x,b.x,c.x))),y0=Math.max(0,Math.floor(Math.min(a.y,b.y,c.y))),y1=Math.min(h-1,Math.ceil(Math.max(a.y,b.y,c.y)))
- const ax=a.x-c.x,ay=a.y-c.y,bx=b.x-c.x,by=b.y-c.y,det=ax*by-ay*bx
- if(Math.abs(det)<1e-5)continue
- const dzA=a.z-c.z,dzB=b.z-c.z
- for(let y=y0;y<=y1;y++){
- let u=((x0-c.x)*by-(y-c.y)*bx)/det,v=((y-c.y)*ax-(x0-c.x)*ay)/det
- for(let x=x0;x<=x1;x++,u+=by/det,v-=ay/det){
- if(u<-.00001||v<-.00001||u+v>1.00001)continue
- const z=c.z+u*dzA+v*dzB,ix=y*w+x
- if(z<depth[ix]){depth[ix]=z;rgba[ix]=color}
- }
- }
+  const a=vertices[idx?idx[i]:i],b=vertices[idx?idx[i+1]:i+1],c=vertices[idx?idx[i+2]:i+2]
+  const n=normal.subVectors(b,a).cross(edge.subVectors(c,a))
+  if(n.z>=-1e-5)continue
+  const dx=-n.x/n.z,dy=-n.y/n.z
+  n.normalize()
+  const shade=.63+Math.max(0,-n.x*.4-n.y*.57-n.z*.68)*.55
+  const rgb=tint.copy(o.material.color).multiplyScalar(shade).getHex()
+  const color=(255<<24)|((rgb&255)<<16)|(rgb&65280)|(rgb>>>16)
+  scan(a,b,c,dx,dy,color,w,h)
  }
  })
  ctx.putImageData(pixels,0,0)
@@ -461,6 +482,10 @@ function makeStudio(){
  function build(){
  const id=host?host.id():index
  const surface=host?host.surface:$('graphic')
+ // A layout read here would force the whole book to reflow before the
+ // step's counter and explanation change. The observer will catch resizes.
+ const sameSize=window.ResizeObserver&&!moving&&prevWidth&&canvas.parentElement===surface
+ const firstSoftwareFrame=window.ResizeObserver&&!prevWidth&&!renderer&&!host
  cancelAnimationFrame(raf);raf=0;cancelHover();cancelGesture();objects.length=0;root.clear()
  tags.length=0;tracked.clear();targets.clear();usedSprites.clear()
  if(last!==id)trimSprites(true)
@@ -468,9 +493,11 @@ function makeStudio(){
  if(last!==id)prev.clear()
  if(materials.size>160||last!==id){materials.forEach(m=>m.dispose());materials.clear()}
  if(canvas.parentElement!==surface){surface.replaceChildren(canvas);if(fallback)canvas.after(fallback)}
- tray=false;view();hint('Kéo nền để xoay, cuộn để thu phóng.');track=[]
+ tray=false;view();message='Kéo nền để xoay, cuộn để thu phóng.';track=[]
  if(host)host.render(tools)
  else models[index](tools,{...values},pos,frames[pos])
+ if(host)host.hint(message);else update('modelHint',message)
+ if(canvas.title!==message)canvas.title=message
  trimSprites();batchSolids()
  invalidateShadows()
  if(last!==id){
@@ -485,13 +512,15 @@ function makeStudio(){
  prev=new Map(track.map(a=>[a.key,a.goal]))
  if(!contextLost&&!lightMode&&!reduced()&&moves.length&&!document.hidden){
  for(const {g,start} of moves)g.position.copy(start)
- resize()
+ if(sameSize)paint();else resize()
  let t0=performance.now()
  function slide(t){let q=clamp((t-t0)/415,0,1),f=q*q*(3-2*q)
  for(let {g,goal,start} of moves){g.position.lerpVectors(start,goal,f);if(keyIsRod(g)&&goal.x!==start.x)g.position.z+=Math.sin(Math.PI*f)*(goal.x>start.x?1:-1)}
  invalidateShadows();paint();raf=q<1?requestAnimationFrame(slide):0}
  raf=requestAnimationFrame(slide)
- }else resize()
+ }else if(firstSoftwareFrame)canvas.width=0
+ else if(sameSize)paint()
+ else resize()
  }
  const rc=new T.Raycaster(),touches=new Map()
  rc.layers.enable(1)
@@ -593,7 +622,7 @@ function makeStudio(){
  canvas.style.cursor='grabbing'
  }
  function paintGesture(e){
-  if(!moving&&e.pointerType==='touch'&&(mobile||lightMode)){
+  if(!moving&&(!renderer||fallback||e.pointerType==='touch'&&(mobile||lightMode))){
    moving=true;resize()
   }else requestPaint()
  }

@@ -15,7 +15,8 @@ teach(695,'Các lớp ảnh Docker và bộ nhớ đệm',
    ['Tìm lớp đầu bị đổi',`Bước ${cut+1} “${labels[cut]}” mất đệm trước. Dùng lại được ${cut} bước phía trước.`,flow(labels,cut),cut],
    ['Tính chi phí phần đuôi',`Thời gian dựng lại bằng ${t.slice(cut).join(' + ')} = ${cost} giây, tiết kiệm ${30-cost} giây trong mô hình.`,bars(['Dựng mới','Làm lại'],[30,cost],1),cost]
   ]
- },{needs:[424,491],alias:'Docker build cache layers image Dockerfile container'})
+ },{results:[['Dựng mới','giây'],'Số bước dùng lại',['Dựng lại','giây']],
+    needs:[424,491],alias:'Docker build cache layers image Dockerfile container'})
 
 teach(696,'Lớp ghi của container và volume',
  'Một thư mục lưu báo cáo cần tồn tại sau khi thay container. Dữ liệu nào sống qua thao tác dừng và thao tác xóa?',
@@ -33,7 +34,8 @@ teach(696,'Lớp ghi của container và volume',
    ['Ghi n tệp',`Ghi ${n} tệp vào ${place.toLowerCase()}. Ảnh nền không nhận thêm tệp nào từ lần chạy này.`,bars(['Lớp ghi','Volume'],[x?0:n,x?n:0],x),n],
    [y?'Tạo container khác':'Chạy lại container cũ',`${y?'Xóa và tạo mới':'Dừng rồi chạy lại'} với cấu hình đã chọn. ${place} ${kept?'vẫn được dùng':'cũ đã mất'}, còn thấy ${kept} tệp.`,bars(['Trước','Sau'],[n,kept],1),kept]
   ]
- },{needs:[695,426],alias:'Docker volume storage writable layer persistence'})
+ },{results:['Số tệp ban đầu','Số tệp đã ghi','Số tệp còn thấy'],
+    needs:[695,426],alias:'Docker volume storage writable layer persistence'})
 
 teach(697,'Giới hạn bộ nhớ bằng cgroup',
  'Một container sắp cấp phát bộ nhớ. Nếu nhóm đã sát giới hạn và chỉ phần đệm có thể thu hồi, còn thiếu bao nhiêu MiB?',
@@ -51,7 +53,8 @@ teach(697,'Giới hạn bộ nhớ bằng cgroup',
    ['Thu = min(48, phần vượt)',`Trước thu hồi vượt ${need} MiB. Lấy lại ${got} trong tối đa 48 MiB đệm, nhu cầu còn ${total-got} MiB.`,bars(['Vượt','Thu hồi'],[need,got],1),got],
    ['Thiếu = max(0, T − thu − hạn)',`Sau thu hồi còn thiếu ${deficit} MiB. ${deficit?'Có nguy cơ hết bộ nhớ trong nhóm nếu không thu thêm được.':'Mức cần dùng nằm trong giới hạn mô hình.'}`,bars(['Cần sau thu','Giới hạn'],[total-got,y]),deficit]
   ]
- },{needs:[425,368],alias:'memory.max cgroups v2 container OOM memory limit'})
+ },{results:[['Tổng bộ nhớ yêu cầu','MiB'],['Bộ nhớ thu hồi','MiB'],['Bộ nhớ còn thiếu','MiB']],
+    needs:[425,368],alias:'memory.max cgroups v2 container OOM memory limit'})
 
 teach(698,'Xếp Pod theo tài nguyên yêu cầu',
  'Một nút Kubernetes còn 1500 millicpu và 1024 MiB có thể nhận thêm bao nhiêu Pod giống nhau?',
@@ -69,7 +72,8 @@ teach(698,'Xếp Pod theo tài nguyên yêu cầu',
    ['RAM còn = 1024 MiB',`Theo bộ nhớ có ⌊1024/${y}⌋ = ${mem} chỗ. So với ${cpu} chỗ tính theo CPU.`,bars(['CPU','RAM'],[cpu,mem],1),mem],
    ['K = min(hai cận)',`Chỉ xếp được ${n} Pod. Còn dư ${1500-n*x}m CPU và ${1024-n*y} MiB sau khi trừ requests.`,bars(['CPU','RAM','Chỗ'],[cpu,mem,n],2),n]
   ]
- },{needs:[697,425],alias:'Kubernetes K8s scheduler pod resource requests limits allocatable'})
+ },{results:['Số Pod theo CPU','Số Pod theo RAM','Số Pod xếp được'],
+    needs:[697,425],alias:'Kubernetes K8s scheduler pod resource requests limits allocatable'})
 
 
 teach(699,'Pod sẵn sàng và lưu lượng dịch vụ',
@@ -88,7 +92,8 @@ teach(699,'Pod sẵn sàng và lưu lượng dịch vụ',
    ['Endpoint sẵn sàng = 3 − '+x,`Chỉ còn ${n} đầu cuối. ${n?'Đó là '+['A','B','C'].slice(0,n).join(', ')+'.':'Chưa có đích nào nhận được yêu cầu.'}`,table([['Pod','Ready'],...['A','B','C'].map((v,i)=>[v,i<n?'Có':'Không'])]),n],
    ['Chia lượt từ A',n?`Mỗi đích có ${q} lượt nền, dư ${r} lượt đầu vòng. A nhận ${vals[0]} trong ${y} yêu cầu.`:`Không có đầu cuối để chuyển ${y} lượt. A nhận 0 lượt, toàn bộ yêu cầu chưa được phục vụ.`,bars(['A','B','C'],vals,0),vals[0]]
   ]
- },{needs:[698,690],alias:'Service readiness liveness probe endpoint Kubernetes'})
+ },{results:['Pod chưa sẵn sàng','Số đầu cuối sẵn sàng','Yêu cầu tới A'],
+    needs:[698,690],alias:'Service readiness liveness probe endpoint Kubernetes'})
 
 teach(700,'Tính số bản sao theo HPA',
  'Bốn Pod có mức sử dụng CPU trung bình cao hơn mục tiêu. Bộ co giãn ngang đề xuất bao nhiêu bản sao trước và sau khi áp giới hạn?',
@@ -106,7 +111,8 @@ teach(700,'Tính số bản sao theo HPA',
    ['n thô = ceil(4 × ρ)',`Từ 4 Pod, tính 4 × ${x}/${y} ≈ ${value(4*ratio)}. Làm tròn lên được ${n} bản.`,bars(['Đang có','Đề xuất'],[4,n],1),n],
    ['2 ≤ n′ ≤ 8',`Chặn đề xuất ${n} vào đoạn [2, 8] cho ${out} bản. Chênh lệch so với hiện tại là ${value(out-4)} Pod.`,bars(['Min','Sau chặn','Max'],[2,out,8],1),out]
   ]
- },{needs:[698,699],alias:'Horizontal Pod Autoscaler scaling HPA Kubernetes'})
+ },{results:['Tỉ số tải so với mục tiêu','Số bản sao trước giới hạn','Số bản sao sau giới hạn'],
+    needs:[698,699],alias:'Horizontal Pod Autoscaler scaling HPA Kubernetes'})
 
 teach(701,'Ngân sách gián đoạn Pod',
  'Khi bảo trì một nút, đã có vài Pod không khỏe. Có thể chủ động đưa thêm mấy Pod khỏe ra khỏi dịch vụ?',
@@ -124,7 +130,8 @@ teach(701,'Ngân sách gián đoạn Pod',
    ['desiredHealthy = '+y,`minAvailable yêu cầu ${y} Pod khỏe. Chênh lệch hiện tại bằng ${x} − ${y} = ${value(diff)}.`,bars(['Khỏe','Cần'],[x,y],1),diff],
    ['max(0, khỏe − cần)',`Ngân sách gián đoạn còn ${n} Pod khỏe. ${diff<0?'Đã thiếu '+(-diff)+' Pod ngay từ đầu.':'Dùng hết ngân sách thì còn '+(x-n)+' Pod khỏe.'}`,bars(['Khỏe','Cho phép'],[x,n],1),n]
   ]
- },{needs:[699],alias:'Kubernetes PDB PodDisruptionBudget minAvailable eviction availability'})
+ },{results:['Số Pod khỏe','Chênh lệch so với yêu cầu','Pod được phép gián đoạn'],
+    needs:[699],alias:'Kubernetes PDB PodDisruptionBudget minAvailable eviction availability'})
 
 teach(702,'Cập nhật cuốn chiếu Deployment',
  'Khi đổi phiên bản, có thể tạo bao nhiêu Pod mới trước khi phải chờ Pod khác rời đi? Vẫn cần bao nhiêu bản phục vụ?',
@@ -142,7 +149,8 @@ teach(702,'Cập nhật cuốn chiếu Deployment',
    ['maxSurge = '+y,`Có thể lên tới ${x} + ${y} = ${hi} Pod chưa kết thúc. ${y?'Tạo thêm trước khi giảm số cũ.':'Phải nhường chỗ trước khi tạo.'}`,bars(['Cũ','Thêm','Tổng'],[x,y,hi],2),hi],
    ['maxUnavailable = 1',`Giữ ít nhất ${x} − 1 = ${lo} bản khả dụng. Cặp trần tổng và sàn khả dụng là ${pair(hi,lo)}.`,bars(['Trần','Đích','Sàn'],[hi,x,lo]),pair(hi,lo)]
   ]
- },{needs:[699,701],alias:'rolling update Kubernetes rollout Deployment maxSurge maxUnavailable'})
+ },{results:['Số bản mong muốn','Tổng số Pod tối đa','Tối đa tổng, tối thiểu sẵn sàng'],
+    needs:[699,701],alias:'rolling update Kubernetes rollout Deployment maxSurge maxUnavailable'})
 
 
 teach(703,'Khởi động lạnh của hàm đám mây',
@@ -158,10 +166,11 @@ teach(703,'Khởi động lạnh của hàm đám mây',
   const avg=40+x*y/100
   return [
    ['t ấm = 40 ms',`Khi đã có môi trường, mỗi lần tốn 40 ms. Xác suất dùng lại môi trường là ${100-x}%.`,bars(['Ấm (%)','Lạnh (%)'],[100-x,x]),40],
-   ['t lạnh = t + c',`Lượt lạnh tốn 40 + ${y} = ${40+y} ms. Khoản cộng thêm chỉ áp dụng cho ${x}% số lượt.`,bars(['Ấm','Lạnh'],[40,40+y],1),40+y],
-   ['E[T] = 40 + pc',`Phân bổ phần khởi tạo được ${x*y/100} ms mỗi lượt. Trung bình là 40 + ${x*y/100} = ${avg} ms.`,bars(['Ấm','TB','Lạnh'],[40,avg,40+y],1),avg]
+   ['t lạnh = t + c',`Lượt lạnh tốn 40 + ${y} = ${40+y} ms. Khoản cộng thêm chỉ áp dụng cho ${x}% số lượt.`,bars(['Lượt ấm','Lượt lạnh'],[40,40+y],1,'ms'),40+y],
+   ['E[T] = 40 + pc',`Phân bổ phần khởi tạo được ${x*y/100} ms mỗi lượt. Trung bình là 40 + ${x*y/100} = ${avg} ms.`,bars(['Lượt ấm','Kỳ vọng','Lượt lạnh'],[40,avg,40+y],1,'ms'),avg]
   ]
- },{needs:[612,689],alias:'serverless cold start latency function as a service'})
+ },{results:[['Lượt ấm','ms'],['Lượt lạnh','ms'],['Thời gian kỳ vọng','ms']],
+    needs:[612,689],alias:'serverless cold start latency function as a service'})
 
 teach(704,'CI/CD và điều kiện phát hành',
  'Sau khi dựng xong một bản, hai nhóm kiểm thử chạy song song. Khi nào bản đó được triển khai và khi nào phải dừng?',
@@ -179,7 +188,8 @@ teach(704,'CI/CD và điều kiện phát hành',
    ['Join = max(4, '+x+')',`Hai nhóm cùng chạy từ phút 3. Nhánh cuối xong ở 3 + max(4, ${x}) = ${t} phút.`,bars(['Đơn vị','Tích hợp'],[4,x],x>4?1:0),t],
    ['Chỉ triển khai nếu đạt và duyệt',`${['Đã duyệt, triển khai thêm 2 phút','Kiểm thử tích hợp lỗi, chặn triển khai','Đã thử xong, dừng để chờ duyệt'][y]}. Mốc cuối quan sát được là phút ${end}.`,flow(['Dựng','Kiểm tra',['Đã phát hành','Bị chặn','Chờ duyệt'][y]],2),end]
   ]
- },{needs:[555,702],alias:'continuous integration delivery deployment pipeline CI CD kiểm thử'})
+ },{results:[['Dựng gói','phút'],['Hoàn tất kiểm thử','phút'],['Tổng thời gian','phút']],
+    needs:[555,702],alias:'continuous integration delivery deployment pipeline CI CD kiểm thử'})
 
 
 teach(705,'Ghi vết một lượt huấn luyện',
@@ -198,7 +208,8 @@ teach(705,'Ghi vết một lượt huấn luyện',
    ['δᵢ = 1 khi khác',`Đánh 1 cho trường thay đổi, 0 cho trường khớp. Ba cờ theo thứ tự dữ liệu, mã, seed là ${diff.join(', ')}.`,bars(['Tập','Mã','Seed'],diff),diff.join(' ')],
    ['Đếm cờ khác',`Có ${sum(diff)} trong 3 trường khác nhau. ${sum(diff)?'Cần đối chiếu các thay đổi trước khi giải thích chênh lệch.':'Cấu hình mẫu đã trùng, còn phải kiểm tra tính tất định.'}`,bars(['Khớp','Khác'],[3-sum(diff),sum(diff)],1),sum(diff)]
   ]
- },{needs:[704,560],alias:'MLOps experiment tracking reproducibility lineage versioning'})
+ },{results:['Dữ liệu, mã và hạt giống ban đầu','Cờ khác biệt theo từng mục','Số mục thay đổi'],
+    needs:[704,560],alias:'MLOps experiment tracking reproducibility lineage versioning'})
 
 teach(706,'Lệch tiền xử lý giữa học và phục vụ',
  'Cùng một đầu vào nhưng dịch vụ lại ước lượng trung bình trên lô mới. Điểm chuẩn hóa thay đổi bao nhiêu so với lúc huấn luyện?',
@@ -216,7 +227,8 @@ teach(706,'Lệch tiền xử lý giữa học và phục vụ',
    ['z chạy = (x − μ)/2',`Vẫn đầu vào ${x}, nhưng dịch vụ dùng μ = ${y}. Kết quả lúc chạy là ${value(b)}.`,bars(['Học','Chạy'],[a,b],1),b],
    ['Δ = |z chạy − z học|',`Lấy khoảng cách giữa ${value(b)} và ${value(a)} được ${value(d)}. Trong ví dụ, đổi riêng x không làm đổi độ lệch này.`,bars(['Học','Chạy','Δ'],[a,b,d],2),d]
   ]
- },{needs:[705,125],alias:'skew pipeline standardized features training serving'})
+ },{results:['Giá trị khi học','Giá trị khi phục vụ','Độ lệch tuyệt đối'],
+    needs:[705,125],alias:'skew pipeline standardized features training serving'})
 
 teach(707,'Theo dõi trôi phân phối đầu vào',
  'Ban đầu 70% ảnh đến từ nguồn A, còn lại từ B. Tỷ trọng mới lệch bao nhiêu và đã đủ để cần điều tra chưa?',
@@ -234,7 +246,8 @@ teach(707,'Theo dõi trôi phân phối đầu vào',
    ['L₁ = Σ |P − Q|',`Hai nhóm cùng lệch ${delta} điểm phần trăm nhưng ngược chiều khi có thay đổi. Tổng trị tuyệt đối bằng ${2*delta}.`,bars(['ΔA','ΔB'],[x-70,70-x]),2*delta],
    ['TV = L₁ / 2',`Chia ${2*delta} cho 2 được TV = ${delta}%, ${delta>=y?'đạt ngưỡng cần điều tra':'chưa tới ngưỡng báo'} ${y}%.`,bars(['TV','Ngưỡng'],[delta,y],0),delta+'%']
   ]
- },{needs:[706,564],alias:'data drift distribution shift total variation monitoring'})
+ },{results:['Tỉ lệ hai nhóm mới',['Tổng chênh lệch','điểm phần trăm'],'Khoảng cách biến thiên toàn phần'],
+    needs:[706,564],alias:'data drift distribution shift total variation monitoring'})
 
 teach(708,'Triển khai thử một phần lưu lượng',
  'Bản mô hình mới chỉ nhận một phần nhỏ yêu cầu. Tỷ lệ lỗi toàn hệ thống có thể che lấp lỗi của riêng bản mới không?',
@@ -252,4 +265,5 @@ teach(708,'Triển khai thử một phần lưu lượng',
    ['E = lỗi cũ + lỗi mới',`Bản cũ có ${old} lỗi, bản mới có ${fresh} lỗi. Trên toàn hệ thống có ${old+fresh} lỗi, bằng ${value(global)}%.`,bars(['Cũ %','Mới %','Chung %'],[2,x,global],2),value(global)+'%'],
    ['So riêng bản mới với 3%',`Nhóm thử lỗi ${x}%, ${stop?'cao hơn 3% nên dừng và chuyển lưu lượng về bản cũ':'không vượt 3% nên tiếp tục quan sát'}. Tỷ lệ chung không thay quyết định này.`,bars(['Mới','Giới hạn'],[x,3],0),stop?'Dừng thử':'Quan sát']
   ]
- },{needs:[704,707,619],alias:'MLOps canary release rollback traffic guardrails'})
+ },{results:['Lượt gửi tới bản mới','Tỉ lệ lỗi gộp','Quyết định triển khai'],
+    needs:[704,707,619],alias:'MLOps canary release rollback traffic guardrails'})

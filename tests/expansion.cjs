@@ -25,6 +25,10 @@ module.exports=({assert,lessons,order,courses,courseRoutes,guides,focusTerms,not
   assert.equal(dictionary.lookup.get(word),word,'Term alias '+id)
   const defaults=Object.fromEntries(l.params.map(p=>[p.name,p.value]))
   const sample=l.sim(defaults),[name,value]=l.trial
+  for(const f of [...sample,...l.sim({...defaults,...l.review.inputs})]){
+   assert.ok(f.measurement?.label.trim()&&f.measurement.display.trim(),'Unlabelled measurement '+id)
+   assert.doesNotMatch(f.measurement.display,/undefined|NaN|\[object /,'Unreadable result '+id)
+  }
   assert.ok(Object.hasOwn(defaults,name),'Missing trial parameter '+id)
   assert.notEqual(defaults[name],value,'Trial starts at the default '+id)
   assert.notDeepEqual(l.sim({...defaults,[name]:value}),sample,'Trial changes no step '+id)
@@ -38,6 +42,10 @@ module.exports=({assert,lessons,order,courses,courseRoutes,guides,focusTerms,not
   return l.sim({...Object.fromEntries(l.params.map(q=>[q.name,q.value])),...p}).at(k).state
  }
  const answer=(id,p)=>state(id,p).result
+ const context=(x,y)=>lessons[673].sim({x,y}).map(f=>f.measurement.display)
+ assert.deepEqual(context(512,128),['416 token','288 token','3 đoạn'])
+ assert.deepEqual(context(256,256),['160 token','96 token','96 token'])
+ assert.deepEqual(context(256,128),['160 token','32 token','0 đoạn'])
  const close=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<tol,a+' vs '+b)
  for(const x of [0,1])for(const y of [0,1])
   assert.equal(answer(577,{x,y}),!x&&y?'Sai':'Đúng')

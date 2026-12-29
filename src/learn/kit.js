@@ -7,7 +7,7 @@ const lessonKit=(()=>{
  const value=x=>typeof x==='number'?fmt(x,4).replace('-','−'):String(x)
  const pair=(x,y)=>'('+value(x)+'; '+value(y)+')'
  const table=(rows,row=-1,col=-1)=>({kind:'table',rows:rows.map(r=>r.map(value)),row,col})
- const bars=(names,data,active=-1)=>({kind:'bars',names,data,active})
+ const bars=(names,data,active=-1,unit='')=>({kind:'bars',names,data,active,unit})
  const flow=(items,active,edges)=>({kind:'flow',items:items.map(String),active,edges})
  const plot=(lines,points=[],extra={})=>({kind:'plot',lines,points,...extra})
  const pixels=(grid,at=-1,scale=255)=>({kind:'pixels',grid,at,scale})
@@ -21,6 +21,18 @@ const lessonKit=(()=>{
   values.splice(answer,0,values.shift())
   return [values,answer]
  }
+ // Keep annotated measurements separate from the exact answer, which is
+ // used by exercises and may also be nonnumeric (for example “Vượt mức”).
+ function measurement(spec,result,detail){
+  if(detail.measurement)return detail.measurement
+  const [label,unit]=Array.isArray(spec)?spec:[spec]
+  let display=value(result)
+  if(unit==='flag'){
+   if(['1','true'].includes(display))display='Có'
+   if(['0','false'].includes(display))display='Không'
+  }else if(unit)display+=' '+unit
+  return {label,display}
+ }
  // A phase includes the exact arithmetic, an explanation for the reader,
  // a diagram, and a short result. Inputs are never parsed from the prose.
  function teach(id,title,intro,params,actions,formula,reading,theory,quiz,exercise,calculate,extra={}){
@@ -31,9 +43,11 @@ const lessonKit=(()=>{
   const defaults=Object.fromEntries(params.map(p=>[p.name,p.value]))
   const sim=p=>{
    const rows=calculate(p)
+   if(extra.results.length!==rows.length)throw Error('Missing result label in lesson '+id)
    const listing=rows.map(r=>r[0])
    return rows.map(([code,msg,visual,result,detail={}],i)=>({
-    line:i,msg,stats:[value(result)],state:{...detail,result:value(result),visual},
+    line:i,msg,stats:[value(result)],measurement:measurement(extra.results[i],result,detail),
+    state:{...detail,result:value(result),visual},
     ...(i===0?{listing}:{})
    }))
   }

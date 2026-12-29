@@ -121,7 +121,7 @@ function openSceneReader(){
   const explanation=updateReviewSteps($('readerReview'),move,true)
   status.innerHTML='<span class="srOnly">'+esc(seek.getAttribute('aria-valuetext'))+'. '+
    esc(spokenMath(explanation))+' </span>'+readableMath(frame.msg)+
-   '<ul>'+frame.stats.map(s=>'<li>'+readableMath(s)+'</li>').join('')+'</ul>'
+   '<ul>'+visibleStats(frame).map(s=>'<li>'+readableMath(s)+'</li>').join('')+'</ul>'
   // The status already speaks this note. Keep the exact notation visible once.
   $('readerReview').querySelector('.reviewNote')?.setAttribute('aria-hidden',!!explanation)
   reader.querySelector('.sceneCode').innerHTML='Dòng '+(frame.line+1)+'<code>'+esc(currentCode()[frame.line].trim())+'</code>'

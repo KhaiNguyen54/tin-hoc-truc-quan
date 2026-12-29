@@ -43,7 +43,8 @@ teach(679,'Nhân bản và độ trễ đồng bộ',
    ['B cần 10 ms, C cần 40 ms',`A gửi qua ${links.length} đường đang thông. B ${mask&2?'bị ngắt':'cần 10 ms'}, C ${mask&4?'bị ngắt':'cần 40 ms'}.`,null,links.length,scene([0],'Đang gửi',links)],
    ['Đếm máy đã nhận',`Sau ${x} ms, ${active.map(i=>nodes[i]).join(', ')} có v2. Tổng cộng ${active.length} máy mới, ${3-active.length} máy còn v1.`,null,active.length,scene(active,x+' ms',links.filter(a=>active.includes(a[1])))]
   ]
- },{needs:[336,340],scene:clusterScene,alias:'asynchronous replication replica lag distributed systems'})
+ },{results:['Máy có bản mới lúc đầu','Số đường đang thông','Máy đã có bản mới'],
+    needs:[336,340],scene:clusterScene,alias:'asynchronous replication replica lag distributed systems'})
 
 teach(680,'Đọc bản mới và sửa bản cũ',
  'Ba bản sao có số phiên bản khác nhau. Đọc từ một tập máy rồi chuyển giá trị mới nhất nhìn thấy cho các máy đó có giúp cả cụm đồng bộ?',
@@ -62,7 +63,8 @@ teach(680,'Đọc bản mới và sửa bản cũ',
    ['v* = max bản đã đọc',count?`Từ ${sync.online.map(i=>nodes[i]).join(', ')}, giá trị cao nhất nhìn thấy là v${sync.reply}. Giữ máy ngoài nhóm nguyên trạng.`:'Cả 3 đường đều ngắt, không có phản hồi để chọn giá trị. Tạm ngừng đồng bộ.',clusterRows(a,x,a.findIndex((v,i)=>v===sync.reply&&sync.online.includes(i))),sync.reply??'Chờ'],
    ['Cập nhật bản thấp hơn',`Sau lượt sửa, dãy phiên bản là ${b.join(', ')}. C ${x&4?'vẫn bị ngắt và giữ':'đang có'} v${b[2]}.`,clusterRows(b,x,2),b[2],{versions:b}]
   ]
- },{needs:[679],alias:'read repair consistency eventual phiên bản'})
+ },{results:['Số máy liên lạc được','Phiên bản cao nhất đã đọc','Phiên bản của C sau sửa'],
+    needs:[679],alias:'read repair consistency eventual phiên bản'})
 
 teach(681,'Quorum đọc và ghi có giao nhau?',
  'Khi một lần ghi đã được W máy xác nhận, cần đọc từ bao nhiêu máy để chắc chắn gặp ít nhất một máy trong nhóm ghi?',
@@ -81,7 +83,8 @@ teach(681,'Quorum đọc và ghi có giao nhau?',
    ['Đọc từ cuối dãy',`Lấy ${y} máy đọc gồm ${r.join(', ')}. Bảng đánh dấu 1 nếu máy thuộc nhóm ở cột tương ứng.`,table([['Máy','Ghi','Đọc'],...nodes.map(n=>[n,+w.includes(n),+r.includes(n)])]),y],
    ['max(0, W + R − 3)',`Giao ít nhất có ${both.length} máy vì W + R − N = ${x+y-3}. Trên hình hai tập, máy A, B, C lần lượt mang số 1, 2, 3.`,view,both.length]
   ]
- },{needs:[580,680],alias:'quorum intersection read write replication'})
+ },{results:['Số máy ghi','Số máy đọc','Số máy chung ít nhất'],
+    needs:[580,680],alias:'quorum intersection read write replication'})
 
 
 teach(682,'Phân vùng mạng và lựa chọn CAP',
@@ -101,7 +104,8 @@ teach(682,'Phân vùng mạng và lựa chọn CAP',
    ['So số máy với R',`Chính sách cần ${r} phản hồi, nhìn thấy ${n} máy nên ${ok?'đủ':'chưa đủ'} để đọc.`,bars(['Cần','Thấy'],[r,n],1),r],
    ['Chọn kết quả',ok?`Trả về ${local} ở máy ${y?'A':'C'}. ${y?'Đây là giá trị vừa ghi.':'Bản này cũ hơn giá trị 8 đã được xác nhận.'}`:'Phía C chỉ có 1 máy, không đủ 2 bản. Chờ mạng hồi phục làm mất khả năng trả lời ngay.',view,ok?local:'Chờ']
   ]
- },{needs:[681],alias:'consistency availability partition tolerance linearizability CAP'})
+ },{results:['Số máy cùng phía với C','Số phản hồi cần có','Kết quả đọc tại C'],
+    needs:[681],alias:'consistency availability partition tolerance linearizability CAP'})
 
 teach(683,'Đồng hồ logic Lamport',
  'Hai máy có bộ đếm riêng. Khi thông điệp mang mốc nhỏ hơn đồng hồ bên nhận, sự kiện nhận được gán mốc nào?',
@@ -119,7 +123,8 @@ teach(683,'Đồng hồ logic Lamport',
    ['m ← max(B, t)',`Ở B so mốc cục bộ ${y} với mốc gửi ${t}. Mốc lớn hơn hoặc bằng cả hai là ${m}.`,bars(['B','Tin','m'],[y,t,m],2),m],
    ['B ← m + 1',`Sự kiện nhận lấy ${m} + 1 = ${m+1}. Nó đứng sau mốc gửi ${t} và mốc B cũ ${y}.`,flow(['Gửi '+t,'Nhận '+(m+1)],1),m+1]
   ]
- },{needs:[340],alias:'logical clocks happens before causal order'})
+ },{results:['Đồng hồ A khi gửi','Mốc lớn hơn','Đồng hồ B sau nhận'],
+    needs:[340],alias:'logical clocks happens before causal order'})
 
 teach(684,'Đồng hồ véc-tơ và sự kiện đồng thời',
  'Hai phiên bản mang mốc (2, 1) và (x, y). Làm sao biết bản nào đã thấy toàn bộ lịch sử của bản kia?',
@@ -137,7 +142,8 @@ teach(684,'Đồng hồ véc-tơ và sự kiện đồng thời',
    ['Δ = v − u',`Hiệu theo máy A là ${x} − 2 = ${x-2}, theo B là ${y} − 1 = ${y-1}.`,bars(['A','B'],[x-2,y-1]),pair(x-2,y-1)],
    ['Kiểm tra hai dấu',`Có ${[less,more].filter(Boolean).length} loại dấu khác 0 trong các hiệu. Kết luận về hai mốc là “${v}”.`,table([['u','v','Quan hệ'],['(2, 1)',pair(x,y),v]],1,2),v]
   ]
- },{needs:[683,589],alias:'vector clock partial order concurrent causality'})
+ },{results:['Đồng hồ véc-tơ v','Hiệu v − u','Quan hệ hai sự kiện'],
+    needs:[683,589],alias:'vector clock partial order concurrent causality'})
 
 
 const faults=['before','after','ok']
@@ -158,7 +164,8 @@ teach(685,'Hết thời gian chờ sau khi ghi',
    ['Ghi trước khi trả lời',x?`Máy chủ nhận m1 và ghi v1 lên ${v.used.length} máy trước khi gửi phản hồi. Mỗi phiên bản ứng với một lần tăng.`:'Yêu cầu m1 bị mất trên đường đi. Không máy nào nhận lệnh, bộ đếm nằm ở v0.',clusterRows(s.versions,0),v.used.length],
    ['Đối chiếu hai phía',`Máy khách thấy “${x===2?'đã ghi':'timeout'}”. Bộ đếm thực tế là ${s.latest}. ${x===1?'Chỉ thông điệp trả về bị mất.':x?'Đã nhận xác nhận thành công.':'Lần này thao tác chưa tới nơi.'}`,table([['Khách','Đã lưu'],[x===2?'Thành công':'Timeout',s.latest]],1),s.latest,{reply:v.reply,versions:s.versions}]
   ]
- },{needs:[340,681],alias:'timeout lost response ambiguous commit acknowledgment RPC'})
+ },{results:['Bộ đếm ban đầu','Bộ đếm sau yêu cầu','Bộ đếm thực tế'],
+    needs:[340,681],alias:'timeout lost response ambiguous commit acknowledgment RPC'})
 
 teach(686,'Thử lại và mã thao tác duy nhất',
  'Một lượt tăng đã lưu nhưng máy khách chưa nhận kết quả. Thử lại với cùng mã và với mã mới có gì khác nhau?',
@@ -177,7 +184,8 @@ teach(686,'Thử lại và mã thao tác duy nhất',
    ['Tra mã '+key,`Yêu cầu thứ hai dùng ${key}. Tra bảng ${cached?'thấy kết quả 1, bỏ qua phép tăng':'chưa thấy mã này, nên thực hiện phép tăng'}.`,flow([key,'Tra mã',cached?'Đã có':'Tạo mới'],2),cached?'Có':'Chưa'],
    ['Trả kết quả của '+key,`Sau 2 lần gửi có ${out} lần tăng thực tế. Máy khách nhận ${again.reply} và bộ đếm ở giá trị ${out}.`,bars(['Gửi','Tăng'],[2,out],1),out]
   ]
- },{needs:[685,331],alias:'idempotency key retry deduplication at least once'})
+ },{results:['Lần tăng đã ghi','Mã thao tác đã có','Tổng số lần tăng'],
+    needs:[685,331],alias:'idempotency key retry deduplication at least once'})
 
 
 teach(687,'Chia mảnh dữ liệu theo phần dư',
@@ -196,7 +204,8 @@ teach(687,'Chia mảnh dữ liệu theo phần dư',
    ['mới = k mod '+x,`Chia ${y} cho ${x}, được phần dư ${b[y]}. Với riêng mã này ${changes[y]?'phải đổi':'giữ nguyên'} máy.`,pixels([b.slice(0,6),b.slice(6)],y,x-1),b[y]],
    ['Đếm địa chỉ thay đổi',`Duyệt cả 12 mã. Có ${sum(changes)} ô đánh dấu 1 cần chuyển, ${12-sum(changes)} ô giữ 0 vì vẫn ở máy cũ.`,pixels([changes.slice(0,6),changes.slice(6)],y,1),sum(changes)]
   ]
- },{needs:[679],alias:'sharding horizontal partition modulo phân mảnh'})
+ },{results:['Chỉ số mảnh cũ','Chỉ số mảnh mới','Số khóa đổi mảnh'],
+    needs:[679],alias:'sharding horizontal partition modulo phân mảnh'})
 
 teach(688,'Phân phối khóa trên vòng nhất quán',
  'Trên vòng mười hai vị trí, thêm một máy giữa hai máy cũ. Những khóa nào phải rời máy đang giữ chúng?',
@@ -216,7 +225,8 @@ teach(688,'Phân phối khóa trên vòng nhất quán',
    ['0 → 4 → '+x+' → 8 → 0',`Sau khi chèn D ở ${x}, khóa tại ${y} thuộc máy ${owner(y,true)}. Các mốc A, B, C giữ nguyên.`,band(true),owner(y,true)],
    ['Đếm k với 4 < k ≤ '+x,`Chỉ các vị trí ${moved.join(', ')} chuyển từ C qua D, tổng cộng ${moved.length} khóa trong 12 khóa.`,pixels(steps(2,j=>steps(6,i=>+moved.includes(j*6+i))),moved,1),moved.length]
   ]
- },{needs:[687],alias:'consistent hashing ring virtual nodes'})
+ },{results:['Máy giữ khóa ban đầu','Máy giữ khóa sau khi thêm nút','Số khóa chuyển máy'],
+    needs:[687],alias:'consistent hashing ring virtual nodes'})
 
 teach(689,'Độ trễ đuôi khi hỏi nhiều mảnh',
  'Một trang phải đợi tất cả máy trả lời. Dù từng máy ít khi chậm, xác suất cả trang bị chậm tăng ra sao?',
@@ -234,7 +244,8 @@ teach(689,'Độ trễ đuôi khi hỏi nhiều mảnh',
    ['P(kịp hết) = qⁿ',`Giả sử độc lập, xác suất cả ${x} máy kịp là (${value(1-p)})^${x} ≈ ${f(ok)}.`,plot([steps(16,i=>[i+1,(1-p)**(i+1)])],[[x,ok,'Kịp']]),f(ok)],
    ['P(trễ) = 1 − qⁿ',`Phần bù của sự kiện tất cả cùng kịp cho xác suất trang trễ xấp xỉ ${f(1-ok)}.`,bars(['Máy','Trang'],[y,100*(1-ok)],1),f(1-ok)]
   ]
- },{needs:[614,687],alias:'tail latency fan-out distributed query'})
+ },{results:['Một mảnh kịp hạn','Mọi mảnh kịp hạn','Xác suất trễ hạn'],
+    needs:[614,687],alias:'tail latency fan-out distributed query'})
 
 teach(690,'Cân bằng tải theo số kết nối',
  'Ba máy phục vụ cùng một dịch vụ nhưng có sức chứa khác nhau. Nếu tính cả trọng số năng lực thì đẩy kết nối tiếp theo về đâu?',
@@ -252,7 +263,8 @@ teach(690,'Cân bằng tải theo số kết nối',
    ['s = C / w',`Chia cho trọng số. Ba điểm là 3, ${value(x/y)}, 4. Điểm của B dùng phép chia ${x}/${y}.`,bars(nodes,scores,i),x/y],
    ['Tăng C ở máy được chọn',`Máy ${nodes[i]} đạt cực tiểu ${value(scores[i])} đầu tiên. Sau khi giao, ba máy có ${next.join(', ')} kết nối.`,bars(nodes,next,i),nodes[i]]
   ]
- },{needs:[323,338],alias:'load balancer weighted least connections cân bằng tải'})
+ },{results:['Tổng kết nối','Tải chuẩn hóa nhỏ nhất','Máy nhận kết nối'],
+    needs:[323,338],alias:'load balancer weighted least connections cân bằng tải'})
 
 
 teach(691,'Bầu trưởng nhóm trong Raft',
@@ -282,7 +294,8 @@ teach(691,'Bầu trưởng nhóm trong Raft',
    ['Xét phản hồi từ C',`C ${status(2)}. Sau phản hồi hoặc hết thời gian đợi C, A có ${third.votes} phiếu, ${third.leader===0?'đã là trưởng':'vẫn là ứng viên'}.`,null,third.votes,third],
    ['Đối chiếu với đa số',`A kết thúc lượt với ${out.votes} phiếu trên 3 máy. ${out.leader===0?'Đạt ngưỡng 2, A là trưởng nhóm.':'Không đủ 2, A chưa được bầu.'}`,null,out.votes,out]
   ]
- },{needs:[679,681],scene:clusterScene,alias:'Raft consensus election majority term leader RequestVote đồng thuận'})
+ },{results:['Phiếu tự bầu','Phiếu trước phản hồi','Phiếu sau khi xét B','Phiếu sau khi xét C','Tổng phiếu của A'],
+    needs:[679,681],scene:clusterScene,alias:'Raft consensus election majority term leader RequestVote đồng thuận'})
 
 teach(692,'Cam kết mục nhật ký trong Raft',
  'Trưởng nhóm đã chép mục số 6 tới một đa số. Có được tăng ngay chỉ số cam kết nếu mục đó thuộc nhiệm kỳ cũ?',
@@ -300,7 +313,8 @@ teach(692,'Cam kết mục nhật ký trong Raft',
    ['Đếm matchIndex ≥ 6',`Có ${y} máy khớp đến 6. Điều kiện đa số cần 2 bản, hiện ${y>=2?'đã':'chưa'} đạt.`,bars(['Bản có','Cần'],[y,2],0),y],
    ['So kỳ mục với kỳ trưởng',`Kỳ ${term} ${x?'khác':'trùng'} kỳ 4. ${ok?'Cả hai điều kiện đều đúng':'Chưa đủ cả hai điều kiện'}, nên chỉ số cam kết là ${next}.`,table([['Trước','Mục','Sau'],[5,6,next]],1,2),next]
   ]
- },{needs:[691],alias:'Raft commitIndex matchIndex replicated log term'})
+ },{results:['Nhiệm kỳ của mục số 6','Máy đã chép mục số 6','Chỉ số cam kết'],
+    needs:[691],alias:'Raft commitIndex matchIndex replicated log term'})
 
 teach(693,'Cam kết hai pha và trạng thái chờ',
  'Muốn giữ chỗ và trừ suất ăn trong một giao dịch, bộ điều phối phải làm gì khi một bên từ chối hoặc quyết định chưa tới nơi?',
@@ -318,7 +332,8 @@ teach(693,'Cam kết hai pha và trạng thái chờ',
    ['Pha 2 · lưu quyết định',`Với ${2-x}/2 phiếu YES, bộ điều phối ghi ${v} bền vững trước khi phát thông báo.`,flow(['Chuẩn bị',v,'Thông báo'],1),v],
    ['A xử lý khi đã biết kết quả',`A ${y?'chưa nhận quyết định và còn giữ tài nguyên':'đã nhận '+v+' nên có thể nhả tài nguyên'}. Trạng thái tại A là “${res}”.`,table([['Điều phối','A'],[v,res]],1,1),res]
   ]
- },{needs:[685,733],alias:'two phase commit distributed transactions blocking coordinator'})
+ },{results:['Số phiếu thuận','Quyết định của bộ điều phối','Trạng thái tại A'],
+    needs:[685,733],alias:'two phase commit distributed transactions blocking coordinator'})
 
 teach(694,'Saga và hành động bù',
  'Đơn hàng đi qua ba dịch vụ độc lập. Nếu giao hàng thất bại sau khi đã giữ kho và thu tiền, phải bù theo thứ tự nào?',
@@ -337,4 +352,5 @@ teach(694,'Saga và hành động bù',
    ['Xếp ngược phần cần bù',`Có ${plan.length} hành động bù. ${plan.length?'Thứ tự là '+plan.join(' → ')+'.':'Không có tác động nào cần đảo trong trường hợp này.'}`,flow(plan.length?plan:['Không cần bù'],0),plan.length],
    ['Ghi tiến độ bù',`Đã bù xong ${plan.length-pending} bước, còn ${pending}. ${pending?'Cần thử lại “'+plan[0]+'” an toàn.':'Không còn bước bù đang chờ.'}`,bars(['Cần','Xong','Chờ'],[plan.length,plan.length-pending,pending],2),pending]
   ]
- },{needs:[686,693],alias:'saga compensating transaction bù trừ'})
+ },{results:['Số bước đã xong','Số hành động cần bù','Số bước bù còn lại'],
+    needs:[686,693],alias:'saga compensating transaction bù trừ'})

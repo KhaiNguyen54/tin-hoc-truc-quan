@@ -15,7 +15,8 @@ teach(733,'Giao dịch và bốn tính chất ACID',
    ['A ← A − d',`Bên trong giao dịch, A tạm còn ${100-x}, B vẫn là 40. Tổng tạm bằng ${140-x}, thiếu đúng ${x} điểm.`,balances(100-x,40),100-x],
    [y===1?'ROLLBACK':y?'B ← B + d, ROLLBACK':'B ← B + d, COMMIT',`${['Cộng cho B và cam kết','Lỗi sau lần trừ, hủy giao dịch','Đã cộng nhưng hủy cả hai thay đổi'][y]}. Số dư cuối là ${pair(a,b)}, tổng trở lại 140.`,balances(a,b),pair(a,b)]
   ]
- },{needs:[709],alias:'ACID transaction atomicity consistency isolation durability COMMIT ROLLBACK'})
+ },{results:[['Tổng ban đầu','điểm'],['Số dư tạm của A','điểm'],['Số dư cuối của A và B','điểm']],
+    needs:[709],alias:'ACID transaction atomicity consistency isolation durability COMMIT ROLLBACK'})
 
 teach(734,'Ghi nhật ký trước khi ghi trang',
  'Trang dữ liệu vừa sửa đang trong RAM. Cần đẩy nhật ký đến số thứ tự nào trước khi ghi trang xuống đĩa?',
@@ -33,7 +34,8 @@ teach(734,'Ghi nhật ký trước khi ghi trang',
    ['flushedLSN = '+x,`Đã lưu bền nhật ký đến ${x}. So với pageLSN ${y}, điều kiện ghi trang ${need?'chưa thỏa':'đã thỏa'}.`,bars(['Trang','Nhật ký'],[y,x],1),x],
    ['max(0, pageLSN − flushedLSN)',`Cần tiến thêm max(0, ${y} − ${x}) = ${need} đơn vị trên dòng log. Mốc sau cùng ít nhất là ${Math.max(x,y)}.`,bars(['Trước','Cần thêm','Sau'],[x,need,Math.max(x,y)],1),need]
   ]
- },{needs:[733,386],alias:'WAL write ahead logging log sequence number LSN'})
+ },{results:['Vị trí nhật ký của trang','Vị trí đã lưu bền','Khoảng cần tiến thêm'],
+    needs:[733,386],alias:'WAL write ahead logging log sequence number LSN'})
 
 teach(735,'Phục hồi bằng REDO và UNDO',
  'Sau mất điện, trang có thể đã được ghi trước hoặc sau cam kết. Từ nhật ký đủ ảnh trước và sau, chọn giá trị nào để phục hồi?',
@@ -51,7 +53,8 @@ teach(735,'Phục hồi bằng REDO và UNDO',
    ['Kiểm tra COMMIT',`${x?'Thiếu':'Tìm thấy'} bản ghi COMMIT bền vững. Giá trị cần thấy sau phục hồi là ${target}.`,flow(['Đọc log',x?'Dở dang':'Đã chốt','Đích '+target],1),target],
    ['So đĩa với đích',`So ${disk} trên đĩa và đích ${target}. ${op}${op==='Không cần đổi'?'.':' đưa trang về '+target+'.'} Đây là kết quả ròng của một lần ghi.`,bars(['Đĩa','Đích'],[disk,target],1),op]
   ]
- },{needs:[734],alias:'crash recovery redo undo transaction log steal no force'})
+ },{results:['Giá trị trên đĩa','Giá trị cần phục hồi','Hành động phục hồi'],
+    needs:[734],alias:'crash recovery redo undo transaction log steal no force'})
 
 teach(736,'Đọc bẩn và thay đổi bị hủy',
  'T1 ghi 90 rồi hủy. Giữa hai mốc ấy, T2 đọc được 90 hay vẫn thấy giá trị 60 đã cam kết?',
@@ -69,7 +72,8 @@ teach(736,'Đọc bẩn và thay đổi bị hủy',
    ['T2: READ',`Tại lần đọc, T1 chưa quyết định. T2 thấy ${v}, đây ${x?'là một lần đọc bẩn':'là giá trị cũ hợp lệ'}.`,flow(['T1 ghi 90','T2 đọc '+v,'T1 kết thúc'],1),v],
    [y?'T1: COMMIT':'T1: ROLLBACK',`T1 ${y?'cam kết':'hủy'} nên giá trị cuối là ${end}. Lần đọc trước đó của T2 vẫn là ${v}.`,bars(['T2 đọc','Cuối'],[v,end],0),v]
   ]
- },{needs:[733],alias:'dirty read isolation read uncommitted read committed'})
+ },{results:['Giá trị đã chốt','Giá trị T2 đọc','Giá trị sau khi hủy'],
+    needs:[733],alias:'dirty read isolation read uncommitted read committed'})
 
 
 teach(737,'Đọc lại cùng một hàng',
@@ -88,7 +92,8 @@ teach(737,'Đọc lại cùng một hàng',
    ['T2 ghi và cam kết',`T2 đổi điểm từ 7 thành ${y} và đã chốt. Ảnh chụp mới sau mốc này chứa ${y}.`,bars(['Trước','Sau'],[7,y],1),y],
    ['T1 đọc lần 2',`Với ${x?'mốc đầu':'mốc mới'}, T1 đọc được ${next}. Hai lần đọc ${next===7?'cùng giá trị 7':'khác nhau dù đều dùng bản đã chốt'}.`,bars(['Lần 1','Lần 2'],[7,next],1),next]
   ]
- },{needs:[736],alias:'non-repeatable read repeatable read snapshot isolation'})
+ },{results:['Lần đọc đầu của T1','Giá trị T2 đã chốt','Lần đọc sau của T1'],
+    needs:[736],alias:'non-repeatable read repeatable read snapshot isolation'})
 
 teach(738,'MVCC và ranh giới nhìn thấy phiên bản',
  'Cùng một hàng có nhiều phiên bản. Khi ảnh chụp ở đúng mốc thay thế một bản, bản cũ hay bản mới được nhìn thấy?',
@@ -108,7 +113,8 @@ teach(738,'MVCC và ranh giới nhìn thấy phiên bản',
    ['Lọc begin ≤ t',`Có ${sum(candidates)} bản bắt đầu trước hoặc đúng ${x}. Các cột giá trị 1 đánh dấu ứng viên trước khi xét mốc kết thúc.`,bars(names,candidates),sum(candidates)],
    ['Lọc tiếp t < end',i<0?`Mốc ${x} nằm ${x<2?'trước khi hàng xuất hiện ở 2':'tại hoặc sau khi xóa ở '+y}. Không có hàng trong ảnh chụp.`:`Chỉ ${names[i]} thỏa ${starts[i]} ≤ ${x} < ${ends[i]}. Bản kết thúc đúng mốc đọc bị loại ngay.`,table(rows,i<0?-1:i+1),result,{visible:sum(visible)}]
   ]
- },{needs:[737],alias:'MVCC multiversion concurrency control visibility version timestamps'})
+ },{results:['Thời điểm quan sát','Số phiên bản đã bắt đầu','Phiên bản nhìn thấy'],
+    needs:[737],alias:'MVCC multiversion concurrency control visibility version timestamps'})
 
 teach(739,'Hàng ảo trong truy vấn khoảng',
  'T1 đếm điểm từ 8 trở lên. T2 không sửa các hàng cũ mà thêm một hàng. Vì sao lần đếm tiếp có thể thay đổi?',
@@ -126,7 +132,8 @@ teach(739,'Hàng ảo trong truy vấn khoảng',
    ['T2: INSERT rồi COMMIT',`Bảng mới nhất có 4 hàng. Điểm thêm ${x} ${x>=8?'đạt':'không đạt'} điều kiện từ 8, không sửa điểm cũ.`,bars(['A','B','C','D'],after,3),after.filter(s=>s>=8).length],
    ['T1: lặp lại COUNT',`Ảnh ${y?'cố định':'vừa làm mới'} cho T1 thấy ${read.length} hàng trước lọc. Sau lọc còn ${n}, ${n===2?'số đếm giữ nguyên':'tăng thêm một hàng ảo'}.`,bars(['Trước','Sau'],[2,n],1),n]
   ]
- },{needs:[718,738],alias:'phantom read predicate range isolation'})
+ },{results:['Hàng đạt ở lần đọc đầu','Hàng đạt sau khi chèn','Hàng đạt ở lần đọc sau'],
+    needs:[718,738],alias:'phantom read predicate range isolation'})
 
 teach(740,'Lệch ghi trên hai hàng khác nhau',
  'Hai người cùng trực, phải luôn còn ít nhất một người. Nếu cả hai cùng xin nghỉ sau khi thấy người kia đang trực, điều gì xảy ra?',
@@ -144,7 +151,8 @@ teach(740,'Lệch ghi trên hai hàng khác nhau',
    ['B kiểm tra hàng A',`B nhìn thấy A = ${seen}. Vì thế B ${seen?'cũng ghi nghỉ trên hàng B':'phải ở lại trên hàng B'}.`,table([['Người','Thấy đồng đội','Xin nghỉ'],['A',1,1],['B',seen,seen]],2),seen],
    ['Kiểm tra A + B ≥ 1',`Sau khi cả hai kết thúc, A = 0 và B = ${n}. Còn ${n} người trực, ${n?'giữ được':'vi phạm'} điều kiện chung.`,bars(['A','B','Tổng'],[0,n,n],2),n]
   ]
- },{needs:[738,733],alias:'write skew snapshot isolation invariant serializable'})
+ },{results:['Số người trực ban đầu','Trạng thái A mà B thấy','Số người còn trực'],
+    needs:[738,733],alias:'write skew snapshot isolation invariant serializable'})
 
 
 teach(741,'Đồ thị xung đột của lịch giao dịch',
@@ -164,7 +172,8 @@ teach(741,'Đồ thị xung đột của lịch giao dịch',
    ['Y: W'+b+' trước W'+(3-b),`Trên hàng Y, cạnh là T${b} → T${3-b}. Cạnh này ${cycle?'ngược':'cùng'} chiều với cạnh do X tạo ra.`,table(rows,2),b],
    ['Sắp tô pô',cycle?'Hai cạnh tạo chu trình T1 → T2 → T1. Không có thứ tự tuần tự giữ cả hai xung đột.':`Hai hàng chỉ tạo một hướng ưu tiên. Thứ tự bảo toàn xung đột là ${out}.`,cycle?flow(['T1','T2','T1'],1):flow(['T'+a,'T'+(3-a)],0),out]
   ]
- },{needs:[740,587],alias:'conflict serializability precedence graph schedule topological order'})
+ },{results:['Giao dịch ghi X trước','Giao dịch ghi Y trước','Thứ tự tuần tự tương đương'],
+    needs:[740,587],alias:'conflict serializability precedence graph schedule topological order'})
 
 teach(742,'Khóa chia sẻ, độc quyền và hai pha',
  'T1 đang giữ khóa trên hàng X. T2 muốn đọc hoặc ghi hàng đó. Kiểu yêu cầu nào phải đợi?',
@@ -182,7 +191,8 @@ teach(742,'Khóa chia sẻ, độc quyền và hai pha',
    ['Tra hàng đang giữ, cột xin',`Hàng ${held} giao cột ${want} có giá trị ${ok?1:0}. Số 1 là tương thích, 0 là xung đột.`,table([['Giữ / Xin','S','X'],['S',1,0],['X',0,0]],1+x,y?1:2),+ok],
    ['Cấp khi tương thích',`Hai khóa ${held} và ${want} ${ok?'có thể cùng giữ. T2 đọc được ngay.':'xung đột. T2 phải chờ T1 nhả khóa.'}`,flow(['Yêu cầu',ok?'Cấp ngay':'Chờ T1'],1),ok?'Cấp ngay':'Chờ T1']
   ]
- },{needs:[741,9],alias:'2PL strict two phase locking shared exclusive lock concurrency'})
+ },{results:['Khóa T1 đang giữ',['Hai khóa tương thích','flag'],'Quyết định với T2'],
+    needs:[741,9],alias:'2PL strict two phase locking shared exclusive lock concurrency'})
 
 teach(743,'Bế tắc khi cập nhật hai hàng',
  'Hai giao dịch phải sửa cùng hai hàng theo những thứ tự có thể khác nhau. Khi nào cả hai cùng phải chờ nhau?',
@@ -200,7 +210,8 @@ teach(743,'Bế tắc khi cập nhật hai hàng',
    ['Xét yêu cầu đầu của T2',y?'T1 đã nhả cả A và B. T2 có thể nhận hai khóa theo thứ tự của nó.':x?'T2 không lấy được A nên chưa giữ B. T1 còn đường lấy B để hoàn tất.':'T2 giữ B trước khi T1 xin B. T1 kẹt ở B còn T2 kẹt ở A.',table([['Đợi','Hàng','Bên giữ'],...rows]),n],
    ['Dựng cạnh chờ',`Đồ thị có ${n} cạnh. ${['Không ai phải chờ.','Chỉ có T2 chờ T1, không tạo vòng.','T1 chờ T2 và T2 chờ T1, tạo bế tắc.'][n]}`,flow([['T1 xong','T2 chạy'],['T2','T1'],['T1','T2','T1']][n],0),n]
   ]
- },{needs:[742,385],alias:'deadlock wait for graph transaction retry khóa dòng'})
+ },{results:['Khóa T2 xin trước','Số cạnh chờ','Số cạnh trên đồ thị'],
+    needs:[742,385],alias:'deadlock wait for graph transaction retry khóa dòng'})
 
 teach(744,'Ngăn mất cập nhật bằng cột phiên bản',
  'Hai lần chỉnh tồn kho cùng đọc giá trị 10. Nếu T1 cộng trước 3 và T2 vẫn ghi từ bản cũ, liệu phần cộng của T1 còn không?',
@@ -218,4 +229,5 @@ teach(744,'Ngăn mất cập nhật bằng cột phiên bản',
    ['T1 cam kết (13, v5)',`T1 hoàn tất trước. Giá trị hiện là 13, phiên bản đã từ 4 lên 5. T2 ${x?'có kiểm tra':'bỏ qua'} phiên bản.`,flow(['10 · v4','13 · v5','T2'],1),13],
    ['T2 xử lý kết quả ghi',`${reason} Số lượng cuối bằng ${n}. Nếu cả hai phần cộng đều được giữ, đích là ${13+y}.`,bars(['Ban đầu','Thực tế','Đích'],[10,n,13+y],1),n]
   ]
- },{needs:[737,742],alias:'optimistic concurrency control compare and swap lost update'})
+ },{results:['Tồn kho T2 dự định ghi','Tồn kho sau T1','Tồn kho cuối'],
+    needs:[737,742],alias:'optimistic concurrency control compare and swap lost update'})

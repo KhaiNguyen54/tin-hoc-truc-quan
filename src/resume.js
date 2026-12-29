@@ -64,7 +64,7 @@ function saveResume(){
  saveStudyState()
  try{
   sessionStorage.removeItem(resumeKey)
-  if(!prefs.resume||location.hash&&route()!==index)return
+  if(!prefs.resume||!location.hash||route()!==index)return
   const snap=lessonSnapshot(location.hash)
   if(snap)sessionStorage.setItem(resumeKey,JSON.stringify(snap))
  }catch{}

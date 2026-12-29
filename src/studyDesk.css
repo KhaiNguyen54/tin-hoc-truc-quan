@@ -1,0 +1,202 @@
+/* Front cover. The illustration, type, grain and icons ship with the book. */
+.shell[inert],#startBook[hidden],.usingLab #startBook,body:has(#startBook:not([hidden])) #opening,
+#continueBook[hidden],.mobileSubject,#chapter .chapterId,#activeLine{display:none}
+.brand{text-decoration:none}
+#name:focus,#bookTitle:focus{outline:none}
+#startBook{
+ --gold:#f5da9e;
+ display:grid;grid-template-columns:42% minmax(0,1fr);align-items:stretch;
+ width:min(920px,92vw);margin:28px auto 40px;border:6px solid #123d3e;
+ border-radius:12px 22px 22px 12px;background:#114c4b;
+ box-shadow:0 3px #f6e5ba,0 5px #ad8957,0 7px #f9dfa9,0 10px #0f3437,5px 28px 42px #441c0e96
+}
+.frontCover,.firstPage{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.frontCover{
+ color:var(--gold);text-align:center;align-items:center;padding:46px 16px 42px 30px;
+ background:var(--speck),linear-gradient(92deg,#0a383c,#367774 3%,#0a383c 6%,#155351 9%,#1d635e 50%,#124847 97%,#103a3c);
+ border-radius:7px 0 0 7px;box-shadow:inset 0 1px #ffffff4d
+}
+.frontCover::before{content:"";position:absolute;inset:13px 12px 13px 26px;border:1px solid #e5c8898f;border-radius:3px;pointer-events:none}
+.frontCover .edition{font-size:13px;line-height:1.35;text-transform:uppercase;letter-spacing:.19em;font-weight:650}
+#bookTitle{font-size:clamp(46px,6vw,68px);line-height:1;letter-spacing:-.04em;color:#fff1cc;margin:22px 0 0;text-shadow:0 2px 2px #092e3291}
+.frontCover svg{display:block;width:90%;max-width:290px;margin:30px auto}
+#bookSize{font-size:14px;color:#fff6de;font-weight:500}
+.firstPage{
+ background:var(--speck),linear-gradient(90deg,#9770355e,#e4d3ad59 4%,transparent 10%),var(--paper);
+ padding:36px clamp(30px,5vw,56px) 22px;border-radius:0 16px 16px 0
+}
+#welcome{color:#153f41;font-size:clamp(29px,3.3vw,40px);letter-spacing:-.032em;line-height:1.14}
+#startHint{color:#62503b;margin:9px 0 22px;font-size:16px;line-height:1.5}
+.startActions{display:grid;gap:12px}
+.startActions button{
+ width:100%;justify-content:flex-start;white-space:normal;text-align:left;padding:14px 16px;gap:14px;
+ line-height:1.35;font-size:18px;font-weight:700;color:#134e4b;
+ border-radius:16px;border:1px solid #cbb994;background:linear-gradient(#fffef9,#fbf2dd);
+ box-shadow:inset 0 1px white,0 2px 3px #77562018
+}
+.startActions button span[data-i],#sampleLesson span{display:flex;flex:none;align-items:center}
+.startActions button span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.startActions span:last-child .ico{width:1em}
+.startActions small{margin-top:3px;display:block;font-size:14px;font-weight:450;line-height:1.45;color:#645439}
+.startActions #continueBook,#continueBook[hidden]+#beginBook{
+ color:white;border-color:#0d5756;background:linear-gradient(155deg,#1d726b,#0e514e);
+ box-shadow:inset 0 1px #9cded3b0,0 3px 6px #07484535
+}
+.startActions #continueBook small,#continueBook[hidden]+#beginBook small{color:#e3f7eb}
+#startBook :focus-visible{outline:3px solid #0874a1;outline-offset:3px}
+#sampleLesson,.startLinks,.startLinks>*{display:flex;align-items:center}
+#sampleLesson,.startLinks>*{font-weight:600;font-size:15px;gap:.52em;text-decoration:none;min-height:44px;color:#165953}
+#sampleLesson{align-self:flex-start;margin:10px 0 12px;color:#8f3d1c}
+#sampleLesson .ico{width:1em}
+.startLinks{gap:8px;justify-content:space-between;border-top:1px solid var(--rule);padding-top:10px}
+.startLinks>*{font-size:14px;white-space:nowrap}
+#sampleLesson:hover,.startLinks>*:hover,.brand:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:940px){
+ body:has(#startBook:not([hidden])):not(.usingLab){display:grid;padding-bottom:0}
+ .firstPage{padding:28px}
+ #bookSize{font-size:13px}
+ .startLinks>*{gap:5px;font-size:13px}
+}
+@media(max-width:780px){
+ #startBook{grid-template-columns:minmax(0,1fr);width:min(92vw,480px);margin:18px auto 30px;border-width:4px;border-radius:10px 16px 16px 10px}
+ .frontCover{display:grid;grid-template-columns:1fr 39%;text-align:left;gap:4px 8px;padding:24px 20px 20px 30px;border-radius:6px 12px 0 0}
+ .frontCover::before{inset:7px 7px 7px 15px}
+ .frontCover .edition{font-size:11px;letter-spacing:.14em}
+ .frontCover svg{width:100%;grid-area:1/2/3/3;margin:0}
+ #bookTitle{font-size:clamp(33px,9.8vw,48px);margin:1px 0 5px}
+ #bookSize{grid-column:1/-1}
+ .firstPage{padding:22px 22px 10px;border-radius:0 0 12px 6px;background:var(--speck),linear-gradient(180deg,#9770353b,transparent 18px),var(--paper)}
+ #welcome{font-size:28px}
+ #startHint{font-size:15px;margin:5px 0 14px}
+ .startActions{gap:9px}
+ .startActions button{font-size:16px;gap:10px;padding:10px 12px;border-radius:13px}
+ .startActions small{font-size:13px}
+ #sampleLesson{margin:3px 0 5px;font-size:14px}
+ .startLinks{padding-top:3px}
+}
+@media(max-width:374px),(max-height:630px) and (max-width:780px){
+ #startBook{width:94vw;margin:10px auto 24px}
+ .frontCover{padding:16px 12px 14px 24px}
+ .frontCover .edition,.startLinks .ico{display:none}
+ .frontCover svg{grid-row:1/2}
+ #bookTitle{font-size:31px}
+ #bookSize{font-size:12px}
+ .firstPage{padding:15px 15px 6px}
+ #welcome{font-size:24px}
+ #startHint{font-size:14px;margin:5px 0 10px}
+ .startActions button{gap:8px;padding:8px 10px}
+}
+
+.consoleArea{display:contents}
+/* Keep the learner's place visible on a phone, even in a long model. */
+@media(max-width:940px){
+ .mobileSubject,.mobileSubject a{display:flex;align-items:center}
+ .mobileSubject{justify-content:space-between;gap:8px;color:#fff8e5;background:#174e50;border-radius:12px;margin:2px 0 10px;padding:0 12px;font-size:clamp(13px,3.6vw,16px)}
+ .mobileSubject a{color:#fff4d3;gap:6px;min-height:44px;font-weight:600;white-space:nowrap;text-decoration:none}
+ #subjectName{text-align:right;line-height:1.35;font-weight:600;padding:5px 0}
+ #subjectName:before{content:"";display:inline-block;width:.72em;height:.72em;background:var(--subject);border:1px solid #fff5d4;border-radius:50%;margin-right:.52em}
+ #chapter .chapterName,nav #progress b span{display:none}
+ #chapter .chapterId{display:inline;font-size:1em}
+ #chapter .routeOpen{margin-left:auto}
+ #activeLine:not([hidden]){
+  display:flex;width:100%;min-width:0;align-items:center;gap:.65em;min-height:38px;
+  color:#263d42;background:#ffe7a4;border-radius:0 7px 7px 0;border-left:4px solid #bc6512;
+  padding:5px 9px;font-size:clamp(13px,3.6vw,16px);line-height:1.35
+ }
+ #lineNumber{font-size:13px;white-space:nowrap;color:#764413}
+ #instruction{min-width:0;font-family:'DejaVu Sans Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:4.1em;overflow:auto}
+ .spread .consoleArea{display:flex;flex-direction:column;gap:inherit;min-width:0}
+ .spread #playback{
+  position:sticky;bottom:0;z-index:3;align-self:stretch;
+  margin:2px -3cqw -1cqw;padding:9px 3cqw max(9px,env(safe-area-inset-bottom));
+  background:var(--speck),var(--paper);border-top:1px solid var(--rule);
+  border-radius:14px 14px 0 0;box-shadow:0 -4px 12px #73572119
+ }
+ .spread #labDetails :is(button,input,select){scroll-margin-bottom:calc(70px + env(safe-area-inset-bottom))}
+ #graphic{scroll-margin-top:8px}
+ #big #activeLine{margin-block:4px}
+ #big #instruction{white-space:pre;overflow-x:auto}
+}
+@media(orientation:landscape) and (min-width:480px) and (max-height:550px){
+ #big #stage3{grid-template-rows:minmax(0,1fr) 36px 48px}
+ #big #stage3 #graphic{width:min(100%,calc((100cqh - 84px) * 1.6766))}
+ #big #activeLine:not([hidden]){margin:0;min-height:32px;padding:3px 6px}
+ #big #activeLine[hidden]+#cam{grid-row:3}
+}
+@media(max-width:529px) and (max-height:529px) and (orientation:portrait),(max-width:479px) and (max-height:529px){
+ #big #activeLine:not([hidden]){min-height:30px;margin-block:2px;padding:3px 6px}
+}
+
+@media(max-width:479px) and (min-height:400px) and (max-height:455px){
+ #big #labTitle{display:none}
+ #big #lab{grid-template-rows:auto auto minmax(0,1fr) auto}
+}
+
+/* At laptop size, reserve a readable minimum even when cqw would be smaller.
+   On wide screens retain the original proportional scaling and large type. */
+#chapter span{font-size:inherit}
+@media(min-width:941px){
+ .shell{width:min(87vw,142svh,1500px)}
+ .shell header{height:6.1cqw}
+ .shell nav{height:6.7cqw}
+ .shell .leaf{min-height:54.2cqw;padding-block:2.2cqw 4.7cqw}
+ .shell .heading,#chapter{height:auto;min-height:36px}
+ .shell .heading{margin-right:max(39px,3.1cqw)}
+ .shell .eyebrow{font-size:max(13px,1cqw);letter-spacing:.055em}
+ #chapter{gap:.52em;letter-spacing:.02em}
+ #chapter .chapterName{flex:0 1 auto;line-height:1.25}
+ #chapter .routeOpen,#more,#challenge,#counter{font-size:max(13px,1.1cqw)}
+ #chapter .routeOpen{gap:.1em;padding:.26em .68em}
+ .shell :is(button,select,input,.paperBtn),.shell #chapter .routeOpen,.shell #choices button,.shell #cam button,.shell #params :is(button,input,select),.shell #playback button{
+  min-width:36px;min-height:36px
+ }
+ .shell .leaf .term{
+  display:inline-block;vertical-align:baseline;margin-block:-9px;max-width:100%;text-align:left;
+  background:transparent;line-height:inherit
+ }
+ .shell .brand,.shell #challenge,.shell #more,.shell #counter{min-height:36px}
+ .shell #lesson .code:has(+ #editRV:not([hidden])){max-height:11.85cqw}
+ .shell #lab:has(#params label+label) #graphic{width:89%;margin-right:auto}
+ .shell #mark{min-width:36px;min-height:46px;right:3.7cqw}
+ .shell #name{margin:.4cqw 0 .55cqw}
+ body:not(.large) .shell .dense #intro{line-height:1.36}
+ body:not(.large) .shell .dense #steps{font-size:max(13px,1.205cqw);margin-bottom:.6cqw}
+ body:not(.large) .shell .dense #steps li{margin-block:.17cqw}
+ body:not(.large) .shell .dense .code div{line-height:1.43}
+ body:not(.large) .shell .dense #test{margin-top:.68cqw;padding-top:.55cqw}
+ .shell .lineHead{margin:.5cqw 0 .25cqw}
+ body:not(.large) .shell #steps{font-size:max(13px,1.24cqw);line-height:1.44}
+ .shell #steps li:before{font-size:max(13px,1cqw);width:max(18px,1.48cqw);height:max(18px,1.48cqw);line-height:max(18px,1.48cqw)}
+ body:not(.large) .shell .code div{font-size:max(13px,1.16cqw);line-height:1.5}
+ .shell .code div:before{color:#745f44}
+ .shell #editRV:not([hidden]),.shell #editRV:not([hidden])+.rvHint{font-size:max(13px,1.12cqw)}
+ .shell #test{padding-top:.72cqw;margin-top:.9cqw}
+ body:not(.large) .shell #question{font-size:max(13px,1.24cqw)}
+ body:not(.large) .shell #choices button{font-size:max(13px,1.12cqw);padding:.34cqw .5cqw;line-height:1.3}
+ .shell #choices.stacked{gap:.32cqw}
+ .shell #cam{right:-2cqw;top:3%;gap:4px}
+ .shell #cam #panView{font-size:13px}
+ .shell #lab.flat #cam{right:-1.35cqw}
+ .shell .gestures{font-size:max(13px,1.02cqw);margin-bottom:.3cqw}
+ .shell #stats,.shell #params,.shell #playback{font-size:max(13px,1.15cqw)}
+ body:not(.large) .shell #caption{font-size:max(13px,1.22cqw)}
+ body:not(.large) .shell #caption.long{font-size:max(13px,1.12cqw)}
+ .shell #caption{padding:.65cqw .92cqw;line-height:1.45;margin:.68cqw 0;min-height:5.1cqw}
+ .shell #params{gap:.5cqw .86cqw}
+ .shell #playback{margin:.8cqw 0 0}
+ .shell .foot{font-size:max(13px,1.05cqw);color:#705a3b}
+ .shell .foot b{font-size:max(13px,1.19cqw)}
+ .shell .right .foot{bottom:.95cqw}
+ .shell #preset{font-size:max(13px,.96cqw)}
+ #smallChapter,#figure{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .shell nav #progress{font-size:max(13px,1.22cqw)}
+}
+@media(max-width:940px){
+ .spread #lab{gap:clamp(7px,2vw,12px)}
+ .spread #help3,.spread #speed,#preset{font-size:clamp(13px,3.4vw,17px)}
+ .spread #lab .gestures{margin-block:0;font-size:clamp(13px,3.5vw,17px)}
+ .spread #lab #caption{margin-block:2px}
+ .spread #lab #params{margin-block:0}
+ .spread #preset{min-height:40px}
+ .spread .foot{color:#705a3b;font-size:clamp(12px,3.4vw,18px)}
+}

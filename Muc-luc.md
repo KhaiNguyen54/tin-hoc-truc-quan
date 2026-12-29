@@ -1199,7 +1199,7 @@ So sánh biểu diễn từ, chi phí giải mã, chất lượng đầu ra và 
 - [Bài 652 · Căn chỉnh từ trong dịch máy](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-670) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-670 "Bỏ quên một tính từ") — Dịch “áo đỏ” thành “red shirt” cần đổi vị trí hai từ. Làm sao đo lỗi của các liên kết nguồn và đích?
 - [Bài 653 · Dịch nhãn khi huấn luyện decoder](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-671) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-671 "Dừng đúng sau tiếng cuối") — Muốn dự đoán từ kế tiếp mà không lộ đáp án ở chính vị trí đó, ta xếp đầu vào và nhãn lệch nhau ra sao?
 - [Bài 654 · So sánh độ dài khi chấm câu dịch](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-672) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-672 "So sánh chi phí trên mỗi đơn vị") — Hai câu dịch có số từ khác nhau. Vì sao cộng log xác suất và lấy trung bình theo độ dài có thể cho hai lựa chọn khác nhau?
-- [Bài 655 · Cửa sổ ngữ cảnh của LLM](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-673) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-673 "Ngân sách tài liệu sau truy hồi") — Sau khi dành chỗ cho câu trả lời và câu hỏi, còn đủ ô để đưa bao nhiêu đoạn tài liệu vào mô hình?
+- [Bài 655 · Cửa sổ ngữ cảnh của LLM](https://khainguyen54.github.io/tin-hoc-truc-quan/#bai-673) · [Thử sức](https://khainguyen54.github.io/tin-hoc-truc-quan/#thu-suc-673 "Ngân sách tài liệu sau truy hồi") — Mô hình đọc và viết trong cùng một giới hạn. Mỗi token là một mẩu văn bản. Còn chỗ cho bao nhiêu đoạn tài liệu?
 
 #### Đánh giá văn bản sinh và chép lời
 

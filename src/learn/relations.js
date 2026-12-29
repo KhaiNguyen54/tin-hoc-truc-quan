@@ -21,7 +21,8 @@ teach(709,'Quan hệ, bộ và khóa chính ghép',
    ['So cả hai cột khóa',`Dò cặp (${x}, ${m}) trong bốn hàng, ${i<0?'chưa thấy cặp này':'đã có ở hàng thứ '+(i+1)+' với điểm '+reg[i][2]}.`,regTable(reg,i<0?-1:i+1),i<0?0:1],
    ['INSERT nếu khóa chưa có',`${i<0?'Được thêm vì khóa mới':'Từ chối do lặp khóa'} (${x}, ${m}). Số hàng sau thao tác bằng ${out.length}.`,regTable(out,i<0?out.length:i+1),out.length]
   ]
- },{needs:[579,583],alias:'relation tuple schema primary key composite SQL'})
+ },{results:['Số hàng ban đầu','Số khóa trùng','Số hàng sau khi thử chèn'],
+    needs:[579,583],alias:'relation tuple schema primary key composite SQL'})
 
 teach(710,'Khóa ngoại khi xóa hàng cha',
  'Nếu bỏ hồ sơ một sinh viên, điều gì xảy ra với các đăng ký đang tham chiếu tới người đó?',
@@ -39,7 +40,8 @@ teach(710,'Khóa ngoại khi xóa hàng cha',
    ['Tìm con có SV = '+x,`Trong 4 đăng ký có ${kids.length} hàng tham chiếu mã ${x}. ${kids.length?'Kiểm tra cách xử lý các liên kết này.':'Không có hàng con cần xử lý.'}`,regTable(kids),kids.length],
    ['Kiểm tra khóa ngoại',`${ok?'Xóa được hàng cha':'Xóa bị chặn vì còn tham chiếu'}. Còn ${4-Number(ok)} sinh viên và ${out.length} đăng ký, không có con mồ côi.`,regTable(out),out.length]
   ]
- },{needs:[709],alias:'foreign key referential integrity cascade restrict toàn vẹn tham chiếu'})
+ },{results:['Mã sinh viên cần xóa','Số đăng ký tham chiếu','Số đăng ký còn lại'],
+    needs:[709],alias:'foreign key referential integrity cascade restrict toàn vẹn tham chiếu'})
 
 teach(711,'Phép chọn trong đại số quan hệ',
  'Lọc các đăng ký có điểm đạt một ngưỡng và thuộc một môn. Điều kiện nào quyết định một hàng được giữ lại?',
@@ -57,7 +59,8 @@ teach(711,'Phép chọn trong đại số quan hệ',
    ['WHERE điểm ≥ '+x,`So lần lượt 8, 6, 9, 7 với ${x}. Có ${a.length} hàng còn lại sau điều kiện điểm.`,regTable(a),a.length],
    ['AND môn = '+m,`Trong ${a.length} hàng đó có ${out.length} hàng thuộc môn ${m}. Kết quả vẫn có đủ ba cột gốc.`,regTable(out),out.length]
   ]
- },{needs:[709,577],alias:'selection predicate relational algebra sigma WHERE AND'})
+ },{results:['Số đăng ký ban đầu','Số hàng đạt điều kiện điểm','Số hàng thỏa cả hai điều kiện'],
+    needs:[709,577],alias:'selection predicate relational algebra sigma WHERE AND'})
 
 teach(712,'Phép chiếu và dòng trùng',
  'Chỉ lấy một cột từ bảng đăng ký có bốn hàng. Khi nào phép chiếu cho ít hơn bốn giá trị?',
@@ -75,7 +78,8 @@ teach(712,'Phép chiếu và dòng trùng',
    ['Bỏ cột không cần',`Đọc theo thứ tự mẫu được ${a.join(', ')}. Trước khi xét trùng vẫn có 4 giá trị.`,flow(a,0),4],
    [y?'SELECT '+field:'SELECT DISTINCT '+field,`${y?'Giữ từng lần xuất hiện':'Gộp mỗi giá trị thành một dòng'} cho dãy ${out.join(', ')}. Kết quả có ${out.length} dòng.`,table([[field],...out.map(v=>[v])]),out.length]
   ]
- },{needs:[709,579],alias:'projection DISTINCT set bag multiset pi SQL'})
+ },{results:['Cột được giữ','Số hàng trước khử trùng','Số hàng đầu ra'],
+    needs:[709,579],alias:'projection DISTINCT set bag multiset pi SQL'})
 
 
 teach(713,'Hợp, giao và hiệu của kết quả',
@@ -96,7 +100,8 @@ teach(713,'Hợp, giao và hiệu của kết quả',
    ['Phân vùng hai tập',`Gọi tập đứng trước là A trên hình, tập sau là B. Mã 1 ở cả hai, riêng phía đầu có mã ${left[0]}.`,d,mid.length],
    [mode,`Áp ${mode} theo đúng thứ tự thu được ${answer.length} mã, gồm ${answer.join(', ')}. Mỗi mã chỉ tính một lần.`,{...d,selected:answer},answer.join(', ')]
   ]
- },{needs:[712,579],alias:'UNION ALL EXCEPT INTERSECT set operations'})
+ },{results:['Số sinh viên nhóm đầu','Số mã ở cả hai nhóm','Danh sách mã kết quả'],
+    needs:[712,579],alias:'UNION ALL EXCEPT INTERSECT set operations'})
 
 teach(714,'Từ tích Descartes đến phép nối',
  'Có bốn sinh viên và bốn đăng ký. Khi ghép từng cặp rồi chỉ giữ mã phù hợp, số hàng thay đổi thế nào?',
@@ -114,7 +119,8 @@ teach(714,'Từ tích Descartes đến phép nối',
    ['S × R',`Mỗi sinh viên ghép được với 4 hàng. Trước khi lọc, tích có ${x} × 4 = ${4*x} cặp.`,pixels(steps(x,()=>[1,1,1,1]),-1,1),4*x],
    [y?'CROSS JOIN':'ON S.id = R.sv',`Mỗi ô 1 là một cặp được giữ. ${y?'Không lọc mã':'Chỉ giữ mã trùng nhau'} nên kết quả có ${n} hàng.`,pixels(matches,-1,1),n]
   ]
- },{needs:[711,583],alias:'equi join theta join INNER JOIN CROSS JOIN Cartesian product'})
+ },{results:['Số sinh viên được xét','Số cặp trong tích','Số hàng nối được'],
+    needs:[711,583],alias:'equi join theta join INNER JOIN CROSS JOIN Cartesian product'})
 
 teach(715,'Giữ hàng không khớp với LEFT JOIN',
  'Cần danh sách sinh viên kể cả người chưa học môn A. Đặt điều kiện lọc bên phải trong ON hay trong WHERE tạo khác biệt gì?',
@@ -135,7 +141,8 @@ teach(715,'Giữ hàng không khớp với LEFT JOIN',
    ['Bù NULL cho bên phải thiếu',`Sau bước LEFT JOIN có ${data.length} hàng, gồm ${data.filter(r=>r[1]==='NULL').length} hàng không có môn khớp được bù NULL.`,view(data),data.length],
    [x?'WHERE môn = '+m:'Không lọc thêm',`${x?'WHERE chỉ giữ phép so sánh đúng với môn '+m:'Giữ cả hàng chưa có môn '+m}. Trả về ${out.length} hàng sau cùng.`,view(out),out.length]
   ]
- },{needs:[714],alias:'outer join LEFT JOIN ON WHERE NULL'})
+ },{results:['Số sinh viên ở bảng trái','Số hàng sau nối trái','Số hàng sau lọc'],
+    needs:[714],alias:'outer join LEFT JOIN ON WHERE NULL'})
 
 teach(716,'Tìm người đã học đủ mọi môn',
  'Làm thế nào diễn đạt “đã học tất cả các môn bắt buộc” bằng một phép kiểm tra có thể tính cho từng người?',
@@ -155,7 +162,8 @@ teach(716,'Tìm người đã học đủ mọi môn',
    ['Thiếu = M ∖ đã đăng ký',`Số môn còn thiếu của An, Bình, Chi, Dũng lần lượt là ${missing.map(a=>a.length).join(', ')}.`,table([['Tên','Thiếu'],...missing.map((a,i)=>[people[i],a.join(', ')||'∅'])]),sum(missing.map(a=>a.length))],
    ['NOT EXISTS môn thiếu',`Có ${passed.length} người không thiếu môn nào. ${passed.length?'Danh sách gồm '+passed.join(', ')+'.':'Tất cả còn ít nhất một mục phải học.'}`,bars(people,missing.map(a=>+!a.length)),passed.length]
   ]
- },{needs:[578,713],alias:'relational division NOT EXISTS forall phép chia'})
+ },{results:['Số môn bắt buộc','Số sinh viên được xét','Số người học đủ môn'],
+    needs:[578,713],alias:'relational division NOT EXISTS forall phép chia'})
 
 
 teach(717,'NULL và logic ba giá trị',
@@ -175,7 +183,8 @@ teach(717,'NULL và logic ba giá trị',
    [['NOT (điểm < 5)','điểm IS NULL','điểm ≥ 5 OR điểm IS NULL'][x],`Điều kiện đang xét cho điểm ${y} kết quả ${s(res[0])}, cho NULL kết quả ${s(res[1])}.`,table([['Điểm','Điều kiện'],[y,s(res[0])],['NULL',s(res[1])]]),s(res[1])],
    ['Lọc TRUE',`Chỉ giữ TRUE, nên có ${n} hàng qua WHERE. Hàng NULL ${res[1]?'có mặt':'bị loại'} ở đầu ra.`,bars(['Giữ','Loại'],[n,2-n],0),n]
   ]
- },{needs:[715,577],alias:'three-valued logic SQL UNKNOWN IS NULL missing values'})
+ },{results:['Số hàng ban đầu','Giá trị logic với NULL','Số hàng được giữ'],
+    needs:[715,577],alias:'three-valued logic SQL UNKNOWN IS NULL missing values'})
 
 teach(718,'Lọc hàng rồi lọc nhóm',
  'Một môn chỉ xuất hiện trong báo cáo nếu đủ người đạt điểm sàn. WHERE và HAVING tác động vào hai thời điểm nào?',
@@ -194,7 +203,8 @@ teach(718,'Lọc hàng rồi lọc nhóm',
    ['GROUP BY môn',`Lập được ${groups.length} nhóm có dữ liệu. ${groups.length?groups.map(([m,n])=>'Môn '+m+' có '+n+' dòng').join(', ')+'.':'Không có dòng nào để nhóm.'}`,view(groups),groups.length],
    ['HAVING COUNT(*) ≥ '+y,`So từng số đếm với ${y}. Báo cáo giữ ${out.length} nhóm trong số ${groups.length} nhóm đã lập.`,view(out),out.length]
   ]
- },{needs:[711,714],alias:'SQL aggregate GROUP BY HAVING COUNT WHERE'})
+ },{results:['Số hàng sau lọc','Số nhóm tạo được','Số nhóm đạt điều kiện'],
+    needs:[711,714],alias:'SQL aggregate GROUP BY HAVING COUNT WHERE'})
 
 teach(719,'Đếm hàng và đếm giá trị',
  'Một lớp có năm lượt nộp điểm, có điểm trùng và một ô chưa chấm. Ba cách dùng COUNT khác nhau ở đâu?',
@@ -212,7 +222,8 @@ teach(719,'Đếm hàng và đếm giá trị',
    [x?'Bỏ NULL':'Giữ cả NULL',`Với ${x?'biểu thức cột, bỏ 1 NULL còn 4 giá trị':'dấu sao, đếm cả 5 bản ghi'}. Điểm 8 có thể xuất hiện nhiều lần.`,flow(x?known:vals,1,[]),x?4:5],
    [['COUNT(*)','COUNT(điểm)','COUNT(DISTINCT điểm)'][x],`${x===2?'Gộp mức điểm giống nhau':'Không loại giá trị lặp'}. Đếm trên [${out.join(', ')}] cho kết quả ${out.length}.`,bars(['*','Cột','Phân biệt'],[5,4,unique.length],x),out.length]
   ]
- },{needs:[717,718],alias:'COUNT distinct null aggregation'})
+ },{results:['Số hàng đầu vào','Số hàng được xét','Kết quả đếm'],
+    needs:[717,718],alias:'COUNT distinct null aggregation'})
 
 teach(720,'Cửa sổ SQL và xếp hạng đồng điểm',
  'Bốn sinh viên có thể cùng điểm cao nhất. Tại sao ROW_NUMBER, RANK và DENSE_RANK gán số khác nhau cho cùng một hàng?',
@@ -232,7 +243,8 @@ teach(720,'Cửa sổ SQL và xếp hạng đồng điểm',
    ['Xét tất cả điểm > 8',`Có ${r[3]-1} người cao điểm hơn Chi nhưng chỉ ${r[4]-1} mức điểm cao hơn 8. Hai phép đếm có thể khác nhau.`,bars(['Người','Mức'],[r[3]-1,r[4]-1]),r[4]-1],
    [field+'() OVER (…) ',`Dòng Chi có số thứ tự ${r[2]}, hạng ${r[3]}, hạng đặc ${r[4]}. Chọn ${field} được ${r[2+x]}.`,table([['Tên','Điểm','STT','Hạng','Đặc'],...rows],j+1,2+x),r[2+x]]
   ]
- },{needs:[718],alias:'SQL window functions partition row_number rank dense_rank'})
+ },{results:['Vị trí của Chi','Số mức điểm cao hơn','Giá trị xếp hạng đã chọn'],
+    needs:[718],alias:'SQL window functions partition row_number rank dense_rank'})
 
 
 teach(721,'Lần theo môn tiên quyết bằng CTE đệ quy',
@@ -254,4 +266,5 @@ teach(721,'Lần theo môn tiên quyết bằng CTE đệ quy',
    ['JOIN với kết quả trước',`Sau lượt tìm tiếp, thêm ${Math.max(0,out.length-1)} mã gián tiếp. Đường ngược đang có là ${a.join(' → ')}.`,flow(a,a.length-1),a.length-1],
    ['UNION và dừng khi hết mã mới',`Không tìm thêm tiên quyết ở cuối chuỗi ${a.join(' → ')}. Sau khi bỏ môn xuất phát, còn ${out.length} môn cần học.`,bars(['Trực tiếp','Tất cả'],[Number(!!out.length),out.length],1),out.length]
   ]
- },{needs:[714,713],alias:'WITH RECURSIVE CTE SQL transitive closure'})
+ },{results:['Số môn trực tiếp','Số môn đã tìm thấy','Số môn tiên quyết khác nhau'],
+    needs:[714,713],alias:'WITH RECURSIVE CTE SQL transitive closure'})

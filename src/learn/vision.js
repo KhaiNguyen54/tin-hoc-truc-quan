@@ -15,7 +15,8 @@ teach(636,'Sobel và hướng của biên',
    ['1 + 2 + 1 = 4',`Tổng có trọng số là 4 × (${x-50}) = ${g}. Hai thành phần (Gₓ, Gᵧ) là ${pair(gx,gy)}.`,bars(['Gₓ','Gᵧ'],[gx,gy],y),pair(gx,gy)],
    ['M = hypot(Gₓ, Gᵧ)',`Lấy độ dài véc-tơ được ${m}. ${m?'Biến thiên mạnh nhất theo phương '+(y?'dọc.':'ngang.'):'Không có biên trong cửa sổ.'}`,bars(['Gₓ','Gᵧ','M'],[gx,gy,m],2),m]
   ]
- },{needs:[634,605],alias:'Sobel edge detection gradient magnitude'})
+ },{results:['Chênh lệch hai miền','Cặp đạo hàm Sobel','Độ lớn gradient'],
+    needs:[634,605],alias:'Sobel edge detection gradient magnitude'})
 
 teach(637,'Canny và nối biên yếu',
  'Ba điểm ứng viên nằm dưới nhau. Điểm nào đủ mạnh để kéo cả chuỗi qua bước chọn biên cuối?',
@@ -35,7 +36,8 @@ teach(637,'Canny và nối biên yếu',
    ['Phân lớp theo 30 và '+y,`Được ${codes.filter(v=>v===2).length} điểm mạnh (2) và ${codes.filter(v=>v===1).length} điểm yếu (1). Số 0 đánh dấu chỗ đứt.`,pixels(codes.map(v=>[0,v,0]),-1,2),codes.filter(v=>v===2).length],
    ['Lan từ các điểm mạnh',`Chuỗi có ${n} điểm được giữ. Điểm cuối 35 ${kept[2]?'nối được với':'không nối được với'} biên mạnh.`,pixels(kept.map(v=>[0,+v,0]),-1,1),n]
   ]
- },{needs:[636],alias:'non maximum suppression hysteresis ngưỡng kép'})
+ },{results:['Điểm qua làm mảnh','Số điểm mạnh','Số điểm biên được giữ'],
+    needs:[636],alias:'non maximum suppression hysteresis ngưỡng kép'})
 
 teach(638,'Tách nền bằng ngưỡng Otsu',
  'Ảnh có ba mức xám 0, 50 và 100. Thay số điểm ở hai đầu để xem nên ghép mức giữa vào nhóm nào.',
@@ -57,7 +59,8 @@ teach(638,'Tách nền bằng ngưỡng Otsu',
    ['Tính S ở t = 0 và 50',`Cắt sau 0 cho S = ${value(s[0])}. Cắt sau 50 cho S = ${value(s[1])}. So sánh trước khi làm tròn.`,bars(['t = 0','t = 50'],s,j),value(s[j])],
    ['Chọn t nhỏ nhất đạt cực đại',`Ngưỡng ${50*j} đưa mức 50 vào nhóm ${j?'thấp':'cao'}. Nhóm cao còn ${a.length-x-j} điểm trắng trên mặt nạ.`,pixels([a.map(v=>+(v>50*j))],-1,1),50*j]
   ]
- },{needs:[630,613],alias:'Otsu threshold segmentation'})
+ },{results:['Số điểm ảnh','Điểm phân tách lớn nhất','Ngưỡng đã chọn'],
+    needs:[630,613],alias:'Otsu threshold segmentation'})
 
 // One-dimensional binary morphology isolates the boundary convention.
 const morph=(a,op,r=1)=>a.map((v,i)=>op(...steps(2*r+1,j=>a[i+j-r]??0)))
@@ -78,7 +81,8 @@ teach(639,'Co miền tiền cảnh',
    ['K = 2r + 1',`Tâm đầu tiên có thể vừa là ${y+1}. Cần đủ ${2*y+1} ô sáng tính từ ô 1.`,strip(a,steps(2*y+1,i=>i+1)),2*y+1],
    ['E = min trong cửa sổ',`Lấy giá trị nhỏ nhất từng cửa sổ. Vệt dài max(0, ${x} − ${2*y}) = ${sum(b)} ô.`,strip(b),sum(b)]
   ]
- },{needs:[638],alias:'morphology erosion hình thái học'})
+ },{results:[['Độ dài ban đầu','ô'],['Độ rộng cửa sổ','ô'],['Độ dài sau co','ô']],
+    needs:[638],alias:'morphology erosion hình thái học'})
 
 teach(640,'Giãn miền và lấp khe',
  'Hai điểm sáng cách nhau một dãy ô tối. Bán kính nào giúp chúng nối thành một đoạn?',
@@ -96,7 +100,8 @@ teach(640,'Giãn miền và lấp khe',
    ['Giãn từ bên trái',`Riêng đầu trái lan tới chỉ số ${Math.min(y,x+1)}, phủ ${Math.min(y,x)} ô của khe.`,strip(a.map((v,i)=>+(v||i<=y))),Math.min(x,y)],
    ['D = max trong cửa sổ',`Xét cả hai đầu, còn max(0, ${x} − ${2*y}) = ${gap} ô tối. Hai miền ${gap?'chưa nối được.':'đã nối liền.'}`,strip(d),gap]
   ]
- },{needs:[639],alias:'dilation binary morphology'})
+ },{results:[['Độ rộng khe','ô'],'Số ô lấp từ bên trái',['Khe còn lại','ô']],
+    needs:[639],alias:'dilation binary morphology'})
 
 teach(641,'Mở và đóng ảnh nhị phân',
  'Một vật có lỗ nhỏ cạnh một đốm sáng rời. Cùng một cửa sổ, đổi thứ tự co và giãn sẽ sửa chi tiết nào?',
@@ -114,7 +119,8 @@ teach(641,'Mở và đóng ảnh nhị phân',
    [x?'D = giãn(A)':'E = co(A)',`Sau khi ${x?'giãn':'co'} bán kính 1, có ${sum(b)} ô sáng. Chú ý vị trí lỗ có chỉ số 4.`,strip(b,4),sum(b)],
    [x?'Co lại D':'Giãn lại E',`Bước ${x?'co':'giãn'} để lại ${sum(c)} ô sáng. ${x?'Lỗ đã được lấp, đốm riêng vẫn còn.':'Chỉ còn đoạn ba ô liền nhau.'}`,strip(c),sum(c)]
   ]
- },{needs:[639,640],alias:'opening closing morphology'})
+ },{results:['Số ô sáng ban đầu','Số ô sáng trung gian','Số ô sáng cuối cùng'],
+    needs:[639,640],alias:'opening closing morphology'})
 
 teach(642,'Gán nhãn miền liên thông',
  'Các điểm chỉ chạm ở góc có cùng một nhãn hay thuộc nhiều miền? Thử thêm một cầu nối rồi đổi quy tắc kề.',
@@ -141,7 +147,8 @@ teach(642,'Gán nhãn miền liên thông',
    ['Nhãn 1 ← duyệt từ góc',`Từ ô đầu đi được tới tổng cộng ${first.length} ô kể cả chính nó. Tất cả nhận nhãn 1.`,pixels(grid(a),first,1),first.length],
    ['Đếm nhãn dương',`Sau khi lặp trên phần chưa thăm, có ${n} miền theo ${x?8:4} hướng. Ô tối giữ nhãn 0.`,pixels(grid(id),-1,n),n]
   ]
- },{needs:[638,582],alias:'connected components flood fill BFS'})
+ },{results:['Số ô sáng',['Kích thước miền đầu','ô'],'Số miền liên thông'],
+    needs:[638,582],alias:'connected components flood fill BFS'})
 
 
 const signal=(mu,a)=>steps(8,i=>mu+(i%2?-a:a))
@@ -161,7 +168,8 @@ teach(643,'Phổ Fourier của một hàng ảnh',
    ['F[0] = Σ f / 8',`Cộng tám số có tổng ${sum(a)}, chia 8 được thành phần nền ${mean(a)}.`,bars(['F[0]','Đỉnh','Đáy'],[mean(a),a[0],a[1]],0),mean(a)],
    ['F[4] = Σ (−1)ⁿ f[n] / 8',`Cộng đổi dấu được ${sum(s)}. Chia 8 cho độ lớn ${mean(s)} tại k = 4, ứng với nửa chu kỳ mỗi điểm ảnh.`,bars(range(8),[mean(a),0,0,0,mean(s),0,0,0],4),mean(s)]
   ]
- },{needs:[626,590],alias:'DFT frequency domain spectrum Nyquist'})
+ },{results:['Độ chênh đỉnh đáy','Thành phần nền','Biên độ tần số cao'],
+    needs:[626,590],alias:'DFT frequency domain spectrum Nyquist'})
 
 teach(644,'Lọc trong miền tần số',
  'Muốn hạ độ tương phản của sọc mà vẫn giữ nền, ta nên nhân hệ số nào trên phổ?',
@@ -179,7 +187,8 @@ teach(644,'Lọc trong miền tần số',
    ['G[k] = H[k] F[k]',`Hệ số nền còn 120 × ${y}/100 = ${mu}. Hệ số sọc còn 60 × ${x}/100 = ${a}.`,bars(['F[0]','G[0]','F[4]','G[4]'],[120,mu,60,a],3),a],
    ['Δ = 2 × G[4]',`Tái tạo hai mức ${b[0]} và ${b[1]}. Độ chênh bây giờ là ${b[0]} − ${b[1]} = ${2*a}.`,pixels([b]),2*a]
   ]
- },{needs:[643],alias:'frequency filter Fourier low pass'})
+ },{results:['Thành phần nền','Biên độ sau lọc','Chênh lệch sau lọc'],
+    needs:[643],alias:'frequency filter Fourier low pass'})
 
 teach(645,'DCT và lượng tử hóa trong JPEG',
  'Vì sao một khối xám phẳng có thể đổi màu dù chỉ mang một hệ số khác không?',
@@ -197,7 +206,8 @@ teach(645,'DCT và lượng tử hóa trong JPEG',
    ['K = round(DC / q)',`Chia ${dc} cho ${x} được ${value(dc/x)}. Làm tròn được ${k}, nhân lại bước cho DC mới bằng ${k*x}.`,table([['DC','q','K','K × q'],[dc,x,k,k*x]],1,2),k],
    ['m′ = 128 + Kq/8',`Mức phục hồi là 128 + (${k*x})/8 = ${out}. Mỗi điểm đổi ${value(out-y)} mức so với ${y}.`,block(out),out]
   ]
- },{needs:[627,643],alias:'JPEG discrete cosine transform compression DC quantization'})
+ },{results:['Hệ số DC','Chỉ số lượng tử','Mức xám khôi phục'],
+    needs:[627,643],alias:'JPEG discrete cosine transform compression DC quantization'})
 
 teach(646,'Đối sánh mẫu bằng sai khác tuyệt đối',
  'Tìm trong một dải ảnh nơi giống mẫu ba ô nhất. Ánh sáng thay đổi có làm điểm khớp ban đầu xấu đi?',
@@ -215,7 +225,8 @@ teach(646,'Đối sánh mẫu bằng sai khác tuyệt đối',
    ['S[0] = 20 + |20 − T₁| + |I₂ − 20|',`Vị trí 0 tốn 20 + ${Math.abs(20-y)} + ${Math.abs(x-20)} = ${cost[0]}. Lặp cho ba vị trí kế tiếp.`,bars(range(4),cost,0),cost[0]],
    ['j* = arg min S',`Chi phí nhỏ nhất là ${cost[j]}, đạt lần đầu ở chỉ số ${j}. Cửa sổ được chọn là [${a.slice(j,j+3).join(', ')}].`,pixels([a],[j,j+1,j+2]),j]
   ]
- },{needs:[625],alias:'SAD template matching sliding window'})
+ },{results:['Số vị trí thử','Tổng sai khác tại vị trí 0','Vị trí khớp tốt nhất'],
+    needs:[625],alias:'SAD template matching sliding window'})
 
 teach(647,'Phân biệt góc và cạnh bằng Harris',
  'Một cửa sổ thay đổi mạnh theo một hướng có đủ để gọi là góc? So sánh hai trị riêng của ma trận cấu trúc.',
@@ -233,7 +244,8 @@ teach(647,'Phân biệt góc và cạnh bằng Harris',
    ['Phạt = 0,04 × tr²',`Vết là ${x+y}. Phần phạt bằng 0,04 × ${x+y}² = ${value(penalty)}.`,bars(['Tích','Phạt'],[prod,penalty],1),penalty],
    ['R = det − phạt',`Đáp ứng ${prod} − ${value(penalty)} = ${value(r)}. Điểm này ${r>5?'qua':'chưa qua'} ngưỡng góc R > 5.`,bars(['R','Ngưỡng'],[r,5],0),r]
   ]
- },{needs:[636,599],alias:'Harris corner structure tensor'})
+ },{results:['Định thức','Số hạng phạt','Điểm Harris'],
+    needs:[636,599],alias:'Harris corner structure tensor'})
 
 
 function stereoScene(b,{x,y},k,s){
@@ -268,7 +280,8 @@ teach(648,'Đo chiều sâu bằng hai camera',
   ['B = '+y+' cm',`Đặt hai tâm cách nhau ${y} cm. Camera trái có tiêu cự 200 px và thấy điểm P tại u = ${value(150+x/2)} px.`,null,y],
   ['d = u trái − u phải',`Tìm thấy cùng điểm ở ảnh phải tại u = ${value(150-x/2)} px. Thị sai bằng ${value(150+x/2)} − ${value(150-x/2)} = ${x} px.`,null,x],
   ['Z = 200 × B / d',`Hai tia gặp nhau ở độ sâu 200 × ${y} / ${x} = ${200*y/x} cm. Tỷ số B/Z bằng d/200.`,null,200*y/x]
- ],{needs:[652,646],scene:stereoScene,alias:'stereo disparity triangulation depth thị sai'})
+ ],{results:[['Khoảng cách hai camera','cm'],['Độ lệch ảnh','px'],['Độ sâu','cm']],
+    needs:[652,646],scene:stereoScene,alias:'stereo disparity triangulation depth thị sai'})
 
 teach(649,'Từ ngưỡng sáng đến hộp bao',
  'Một vệt khác lọt qua ngưỡng có thể làm hộp bao rộng thêm bao nhiêu? Thử tìm tất cả điểm sáng trong ảnh nhỏ.',
@@ -288,7 +301,8 @@ teach(649,'Từ ngưỡng sáng đến hộp bao',
    ['min, max theo từng trục',`Các cột chạy từ 1 đến ${right}, các hàng từ ${top} đến 2. Cộng 1 vào mỗi hiệu.`,table([['Trục','Min','Max','Số ô'],['x',1,right,right],['y',top,2,3-top]]),pair(right,3-top)],
    ['S = w × h',`Hộp rộng ${right}, cao ${3-top} nên có ${area} ô, gồm ${area-lit.length} ô dưới ngưỡng. Chưa có nhãn vật thể.`,pixels(a,inside),area]
   ]
- },{needs:[638,642],alias:'bounding box detection threshold object localization'})
+ },{results:['Số điểm đạt ngưỡng',['Chiều rộng và chiều cao','px'],['Diện tích hộp','px²']],
+    needs:[638,642],alias:'bounding box detection threshold object localization'})
 
 teach(650,'Đo độ khớp của hai mặt nạ',
  'Dự đoán đúng rất nhiều điểm nền có đủ để kết luận phân đoạn tốt? Đo trực tiếp phần trùng của vùng cần tìm.',
@@ -306,7 +320,8 @@ teach(650,'Đo độ khớp của hai mặt nạ',
    ['Giao = A AND B',`Có ${n} cột cùng nhận giá trị 1 ở hai hàng. Đó là ${n} ô dự đoán đúng tiền cảnh.`,strip(both),n],
    ['Dice = 2 × giao / tổng',`Nhân đôi phần giao được ${2*n}, chia cho ${4+y} thu được Dice = ${value(d)}.`,bars(['Chuẩn','Đoán','Trùng'],[4,y,n],2),d]
   ]
- },{needs:[579,140],alias:'Dice coefficient F1 mask semantic segmentation'})
+ },{results:[['Tổng diện tích hai mặt nạ','ô'],['Diện tích giao','ô'],'Hệ số Dice'],
+    needs:[579,140],alias:'Dice coefficient F1 mask semantic segmentation'})
 
 teach(651,'Giải thích dự đoán bằng che vùng',
  'Một bộ phân loại chấm ảnh được 0,9. Che từng vùng bằng màu nền làm điểm lớp đang xét đổi ra sao?',
@@ -325,7 +340,8 @@ teach(651,'Giải thích dự đoán bằng che vùng',
    ['Đổi một ô thành nền',`Lần chạy với ô ${names[x]} bị che cho ${y}%. Mỗi cột là một lần thử riêng trên ảnh gốc.`,bars(names,scores,x),y/100],
    ['Δ = 0,90 − s đã che',`Ô ${names[x]} cho Δ = 0,90 − ${value(y/100)} = ${value(diffs[x])}. Chênh lệch lớn nhất trong bảng là ${value(Math.max(...diffs))}.`,bars(names,diffs,x),diffs[x]]
   ]
- },{needs:[35],alias:'XAI occlusion sensitivity explainable AI bản đồ độ nhạy'})
+ },{results:['Điểm ban đầu','Điểm sau khi che','Mức giảm điểm'],
+    needs:[35],alias:'XAI occlusion sensitivity explainable AI bản đồ độ nhạy'})
 
 teach(652,'Chiếu điểm qua camera lỗ kim',
  'Vật đứng lệch trục quang học 20 cm. Nếu đưa vật ra xa gấp đôi, ảnh của nó dịch về tâm bao nhiêu?',
@@ -344,4 +360,5 @@ teach(652,'Chiếu điểm qua camera lỗ kim',
    ['X/Z = X tại Q / 40',`Tỷ lệ 20 / ${x} = ${value(slope)}. Tại Q, độ lệch bằng 40 nhân tỷ lệ này, xấp xỉ ${value(40*slope)} cm.`,scene,slope],
    ['u = 160 + f × X/Z',`Độ lệch theo pixel là ${y} × 20 / ${x} ≈ ${value(y*slope)}. Cộng tâm 160 cho cột ${value(u)}.`,bars(['Tâm','Điểm'],[160,u],1),u]
   ]
- },{needs:[625],alias:'pinhole camera projection perspective focal length'})
+ },{results:[['Độ sâu','cm'],'Tỉ lệ lệch trên độ sâu',['Hoành độ trên ảnh','px']],
+    needs:[625],alias:'pinhole camera projection perspective focal length'})

@@ -15,9 +15,10 @@ teach(653,'Đếm ký tự và byte UTF-8',
   return [
    ['Array.from(s)',`Chuỗi “${s}” có ${codes.length} mã Unicode, lần lượt là ${names.join(', ')}.`,table([['Chữ','Mã'],...Array.from(s,(c,i)=>[c,names[i]])]),codes.length],
    ['s.length',`JavaScript đếm ${s.length} đơn vị UTF-16. Có ${s.length-codes.length} mã cần một cặp đơn vị.`,bars(names,codes.map(v=>v>65535?2:1)),s.length],
-   ['Cộng số byte UTF-8',`Kích thước từng mã trong UTF-8 là ${sizes.join(', ')} byte. Tổng cộng ${sum(sizes)} byte cho “${s}”.`,bars(names,sizes),sum(sizes)]
+   ['Cộng số byte UTF-8',`Kích thước từng mã trong UTF-8 là ${sizes.join(', ')} byte. Tổng cộng ${sum(sizes)} byte cho “${s}”.`,bars(names,sizes,-1,'byte'),sum(sizes)]
   ]
- },{needs:[469],alias:'Unicode code point byte UTF-16 encoding'})
+ },{results:['Số điểm mã Unicode','Số đơn vị mã UTF-16',['Dung lượng UTF-8','byte']],
+    needs:[469],alias:'Unicode code point byte UTF-16 encoding'})
 
 teach(654,'Chuẩn hóa dấu tiếng Việt',
  'Hai chữ nhìn giống hệt nhau có thể bị đếm thành hai từ. Làm sao gom những cách mã hóa tương đương?',
@@ -36,7 +37,8 @@ teach(654,'Chuẩn hóa dấu tiếng Việt',
    ['normalize("'+form+'")',`So trực tiếp cho hai chuỗi khác nhau. Chọn ${form}, mỗi bản chuyển về dãy ${out.join(' + ')}.`,table([['Bản',form],['A',out.join(' ')],['B',out.join(' ')]]),form],
    ['Đếm theo điểm mã',`Sau ${form} hai bản của “${a}” bằng nhau. Mỗi bản gồm ${out.length} mã mà vẫn hiển thị thành một chữ.`,bars(['A','B'],[out.length,out.length]),out.length]
   ]
- },{needs:[653],alias:'NFC NFD canonical equivalence dấu thanh'})
+ },{results:['Điểm mã ở bản tách','Dạng chuẩn đã chọn','Điểm mã sau chuẩn hóa'],
+    needs:[653],alias:'NFC NFD canonical equivalence dấu thanh'})
 
 teach(655,'Từ tiếng đến từ ghép',
  '“Em học tin học” có bốn tiếng viết cách nhau. Nếu từ điển có cụm “tin học”, máy sẽ trả về những đơn vị nào?',
@@ -55,7 +57,8 @@ teach(655,'Từ tiếng đến từ ghép',
    ['Tra nhóm bắt đầu bằng học',`Tại tiếng “học” có ${index.get('học')?.length||0} mục cùng tiền tố trong từ điển “${d}”. Cần khớp cả cụm.`,flow(a,1),index.size],
    ['Nhận cụm rồi tăng i',`Kết quả ${b.join(' · ')} có ${b.length} đơn vị. Đơn vị thứ hai là “${b[1]}”.`,flow(b,1),b[1]]
   ]
- },{needs:[654],alias:'word segmentation Vietnamese tokenization longest matching'})
+ },{results:['Số tiếng','Số tiền tố trong từ điển','Từ đã tách ở vị trí xét'],
+    needs:[654],alias:'word segmentation Vietnamese tokenization longest matching'})
 
 
 teach(656,'Chọn cách tách từ theo toàn câu',
@@ -74,7 +77,8 @@ teach(656,'Chọn cách tách từ theo toàn câu',
    ['D[2] = max(0, s₀₂)',`Kết thúc ở mốc 2, ghép “học_máy” cho ${x} điểm, hơn hai tiếng đơn 0 điểm.`,bars(['D[0]','D[1]','D[2]'],[0,0,x],2),x],
    ['D[3] = max(D[2], D[1] + s₁₃)',`Đến mốc 3, so ${x} + 0 với 0 + ${y}. Chọn “${win?'học_máy · tính':'học · máy_tính'}”, được ${Math.max(x,y)} điểm.`,table(rows,win?1:2),Math.max(x,y)]
   ]
- },{needs:[655,20],alias:'word lattice dynamic programming phân đoạn từ'})
+ },{results:['Số cạnh ứng viên','Điểm tốt nhất sau hai tiếng','Điểm tốt nhất cả câu'],
+    needs:[655,20],alias:'word lattice dynamic programming phân đoạn từ'})
 
 teach(657,'Cửa sổ n-gram và số lần lặp',
  'Câu “mưa rồi mưa rồi tạnh” tạo ra bao nhiêu cụm liên tiếp? Phân biệt số lần xuất hiện và số cụm khác nhau.',
@@ -92,7 +96,8 @@ teach(657,'Cửa sổ n-gram và số lần lặp',
    ['Bước trượt = 1',`Từ chỉ số 0 tới ${n-1} có ${a.length} − ${x} + 1 = ${n} lần lấy cụm.`,flow(a,n-1),n],
    ['Đếm khóa trong bảng',`Gộp các cửa sổ trùng nhau, còn ${h.size} loại trong ${n} lượt. Cụm đầu xuất hiện ${[...h.values()][0]} lần.`,table([['Cụm','Lần'],...h]),h.size]
   ]
- },{needs:[655],alias:'n-gram unigram bigram trigram cửa sổ trượt'})
+ },{results:['Độ dài dãy','Số cửa sổ','Số n-gram khác nhau'],
+    needs:[655],alias:'n-gram unigram bigram trigram cửa sổ trượt'})
 
 teach(658,'Làm trơn xác suất từ kế tiếp',
  'Sau “trời”, ta thấy “mưa” sáu lần và “nắng” hai lần. Một từ khác đã có trong từ vựng nhưng chưa theo sau “trời” có xác suất bao nhiêu?',
@@ -111,7 +116,8 @@ teach(658,'Làm trơn xác suất từ kế tiếp',
    ['C′(h) = 8 + αV',`Cộng ${x} cho từng từ. Tổng khối lượng mới là 8 + ${x} × ${y} = ${n}.`,bars(names,b,2),n],
    ['P(w3|trời) = α / C′(h)',`Từ w3 có xác suất ${x}/${n} ≈ ${value(p[2])}. Tổng trên cả ${y} từ vẫn bằng 1.`,bars(names,p,2),p[2]]
   ]
- },{needs:[657,611],alias:'Laplace smoothing conditional probability language model'})
+ },{results:['Số lượt có ngữ cảnh','Mẫu số sau làm trơn','Xác suất từ chưa gặp'],
+    needs:[657,611],alias:'Laplace smoothing conditional probability language model'})
 
 teach(659,'Độ bối rối của mô hình ngôn ngữ',
  'Cho xác suất mô hình gán cho hai từ đúng kế tiếp. Một từ bất ngờ làm độ bối rối của cả đoạn thay đổi ra sao?',
@@ -129,7 +135,8 @@ teach(659,'Độ bối rối của mô hình ngôn ngữ',
    ['H = (b₁ + b₂) / 2',`Tổng lượng tin là ${x} + ${y} = ${x+y} bit. Chia cho 2 được ${value(h)} bit mỗi từ.`,bars(['b₁','b₂','H'],[x,y,h],2),h],
    ['PP = 2ᴴ',`Lũy thừa cơ số 2 của ${value(h)} cho độ bối rối ${value(2**h)}. Mốc tốt nhất ứng với PP bằng 1.`,bars(['Mốc','PP'],[1,2**h],1),2**h]
   ]
- },{needs:[658,622],alias:'perplexity language modeling log likelihood cross entropy'})
+ },{results:['Xác suất cả chuỗi','Số bit trung bình mỗi từ','Độ bối rối'],
+    needs:[658,622],alias:'perplexity language modeling log likelihood cross entropy'})
 
 teach(660,'Trọng số từ khóa TF–IDF',
  'Hai tài liệu nhắc đến “ảnh” nhiều như nhau. Độ phổ biến của từ này trong cả kho ảnh hưởng gì đến trọng số?',
@@ -147,7 +154,8 @@ teach(660,'Trọng số từ khóa TF–IDF',
    ['IDF = 1 + ln(6 / (df+1))',`Độ hiếm bằng 1 + ln(6/${y+1}) ≈ ${value(d)}. Nếu df tăng, giá trị này giảm.`,bars(range(5).map(i=>'df '+(i+1)),steps(5,i=>idf(5,i+1)),y-1),d],
    ['w = TF × IDF',`Nhân ${x} với IDF chưa làm tròn, trọng số từ “ảnh” trong bài là ${value(x*d)}.`,bars(['TF','IDF','w'],[x,d,x*d],2),x*d]
   ]
- },{needs:[657],alias:'tfidf term frequency inverse document frequency trọng số từ'})
+ },{results:['Số lần xuất hiện','Trọng số nghịch đảo IDF','Trọng số TF–IDF'],
+    needs:[657],alias:'tfidf term frequency inverse document frequency trọng số từ'})
 
 
 teach(661,'Cosine giữa truy vấn và tài liệu',
@@ -167,7 +175,8 @@ teach(661,'Cosine giữa truy vấn và tài liệu',
    ['q·d = x, ‖q‖ = 1',`Tích vô hướng bằng 1 × ${x} + 0 × ${y} = ${x}. Độ dài d là √${x*x+y*y} ≈ ${value(n)}.`,bars(['Tích','‖q‖','‖d‖'],[x,1,n],2),n],
    ['cos = x / ‖d‖',n?`Chia ${x} cho √${x*x+y*y}, được cosine ${value(score)}. Chỉ hướng của d ảnh hưởng tới điểm.`:'Độ dài d bằng 0, phép chia 0/0 không xác định. Cần thêm từ có trọng số.',view,score??'Không xác định']
   ]
- },{needs:[590,591,660],alias:'cosine similarity information retrieval vector space'})
+ },{results:['Véc-tơ tài liệu','Độ dài véc-tơ tài liệu','Độ tương đồng cosine'],
+    needs:[590,591,660],alias:'cosine similarity information retrieval vector space'})
 
 teach(662,'Cặp từ thường đi cùng nhau',
  'Một cặp từ xuất hiện nhiều có thật sự gắn bó? So tần suất quan sát với tần suất dự kiến khi hai vị trí độc lập.',
@@ -185,7 +194,8 @@ teach(662,'Cặp từ thường đi cùng nhau',
    ['E = 8 × C(B) / 64',`Nếu độc lập, dự kiến 8 × ${y} / 64 = ${expected} lần. Thực tế bằng ${value(ratio)} lần mốc đó.`,bars(['Kỳ vọng','Thực tế'],[expected,x],1),expected],
    ['PMI = log₂(C / E)',`Log₂ của ${value(ratio)} cho ${value(pmi)} bit. Cặp gặp ${x===expected?'đúng bằng':x>expected?'nhiều hơn':'ít hơn'} mức dự kiến khi độc lập.`,bars(['Mốc','PMI'],[0,pmi],1),pmi]
   ]
- },{needs:[657,624],alias:'PMI collocation pointwise mutual information'})
+ },{results:['Số lần cùng xuất hiện','Số lần dự kiến khi độc lập',['Thông tin tương hỗ điểm','bit']],
+    needs:[657,624],alias:'PMI collocation pointwise mutual information'})
 
 teach(663,'Gán từ loại theo ngữ cảnh',
  '“Bàn” là danh từ trong “cái bàn” nhưng có thể là động từ trong “đang bàn”. Một bộ gán nhãn kết hợp chứng cứ ra sao?',
@@ -203,7 +213,8 @@ teach(663,'Gán từ loại theo ngữ cảnh',
    ['Cộng 5 theo từ trước',`Trong “${w} bàn”, cộng 5 vào ${x?'V':'N'}. Tổng mới của N bằng ${a}, của V bằng ${b}.`,bars(['N','V'],[a,b],x),pair(a,b)],
    ['arg max s(t)',`So ${a} với ${b}, ${a===b?'phá hòa ưu tiên N':'nhãn cao hơn là '+t}. Từ “bàn” nhận nhãn ${t} trong ví dụ.`,table([['Từ','Nhãn'],['bàn',t]],1),t]
   ]
- },{needs:[655,118],alias:'POS tagging noun verb gán nhãn từ loại'})
+ },{results:['Điểm danh từ và động từ','Điểm sau xét ngữ cảnh','Nhãn từ loại'],
+    needs:[655,118],alias:'POS tagging noun verb gán nhãn từ loại'})
 
 teach(664,'Cây phụ thuộc và nút gốc',
  'Trong “Lan đọc sách”, mỗi từ trỏ về từ chi phối nó. Nếu hai từ cùng trỏ vào nhau thì còn một cây hợp lệ không?',
@@ -226,7 +237,8 @@ teach(664,'Cây phụ thuộc và nút gốc',
    ['Đếm head = 0',`Đếm được ${roots} từ trỏ thẳng đến 0. Cần đúng 1 từ như vậy để giữ quy ước một gốc.`,table(rows,head.indexOf(0,1)),roots],
    ['Lần theo chuỗi cha',`Đi từ Lan được ${[...path,i].join(' → ')}. ${i?'Gặp lại từ '+i:'Đã tới gốc giả'}, kết luận cho cả ba từ là “${verdict}”.`,flow([...path,i].map(j=>names[j]),path.length),verdict]
   ]
- },{needs:[655,663],alias:'dependency parsing head root cycle phân tích cú pháp'})
+ },{results:['Số từ trong câu','Số gốc','Cấu trúc phụ thuộc'],
+    needs:[655,663],alias:'dependency parsing head root cycle phân tích cú pháp'})
 
 
 teach(665,'Ghép cụm từ bằng bảng CKY',
@@ -246,7 +258,8 @@ teach(665,'Ghép cụm từ bằng bảng CKY',
    ['T[1,3] ← VP nếu V N',`Đoạn “đọc sách” có hai nhãn ${tags.slice(1).join(' ')}, nên ${ok?'ghép được':'không ghép được'} VP theo luật đã cho.`,table(rows,2),ok],
    ['T[0,3] ← S nếu N VP',`Chia sau “Lan” cho ${ok} cách tạo S. Chia sau “đọc” không thể cho N ở đoạn đầu dài 2 từ.`,table(rows,3),ok]
   ]
- },{needs:[663,264],alias:'constituency parsing CKY chart CFG ngữ pháp phi ngữ cảnh'})
+ },{results:['Số đoạn đơn','Số cách ghép cụm động từ','Số cách tạo câu'],
+    needs:[663,264],alias:'constituency parsing CKY chart CFG ngữ pháp phi ngữ cảnh'})
 
 teach(666,'Nhận diện thực thể bằng nhãn BIO',
  'Trong câu “An đến Hà Nội”, làm sao giữ trọn tên địa danh và phân biệt nó với tên người?',
@@ -268,4 +281,5 @@ teach(666,'Nhận diện thực thể bằng nhãn BIO',
    ['Tìm vị trí B',`Các vị trí bắt đầu tính từ 1 là ${tags.flatMap((t,i)=>t.startsWith('B')?[i+1]:[]).join(', ')}. Mỗi vị trí tạo đoạn mới.`,flow(tags,3),spans.length],
    ['Nối I cùng loại',`Nhãn cuối ${tags[3]} cho danh sách ${spans.map(a=>a[0]).join(' · ')}. Có tất cả ${spans.length} thực thể.`,table([['Đoạn','Loại'],...spans]),spans.length]
   ]
- },{needs:[655,663],alias:'named entity recognition NER BIO2 span sequence labeling'})
+ },{results:['Số nhãn','Số vị trí bắt đầu','Số thực thể'],
+    needs:[655,663],alias:'named entity recognition NER BIO2 span sequence labeling'})

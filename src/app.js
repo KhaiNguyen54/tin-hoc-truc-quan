@@ -53,7 +53,10 @@ window.addEventListener('storage',e=>{if(e.key===storeKey||e.key===null)syncPref
 window.addEventListener('pageshow',e=>{if(e.persisted)syncPreferences()})
 const small=matchMedia('(max-width:940px)'),reduced=()=>prefs.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches
 let index=17,L,chapter,values,frames,pos=0,run=false,timer,spd=1,toastTimer,ac
-const update=(id,msg)=>$(id).textContent=msg
+function update(id,msg){
+ const el=$(id),text=String(msg)
+ if(el.textContent!==text||el.childElementCount)el.textContent=text
+}
 function toast(msg){clearTimeout(toastTimer);update('tip',msg);toastTimer=setTimeout(()=>update('tip',''),2800)}
 function ping(hz=490){if(!prefs.voice)return
  try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume()
@@ -193,8 +196,8 @@ function toc(at=chapter,selected=false){
    const {family,title}=lessons[id],n=number(id)
    const heading=!q&&family&&family!==lessons[items[i-1]]?.family?'<h4>'+esc(family)+'</h4>':''
    const done=!q&&prefs.passed.includes(id)?'<i title="Đã trả lời đúng">✓</i>':''
-   const pages=q?'':'<small>'+pad(n*2-1)+'–'+pad(n*2)+'</small>'
-   return heading+`<button class="tocBtn" data-open="${id}"${review?' data-review':''} aria-current="${id===index}"><span>${pad(n)}</span>${review?'Thử sức · ':''}${esc(title)}${done}${pages}</button>`
+   const pages=q?'<small>Mã bài '+id+'</small>':'<small>'+pad(n*2-1)+'–'+pad(n*2)+'</small>'
+   return heading+`<button class="tocBtn" data-open="${id}"${review?' data-review':''} aria-current="${$('startBook').hidden&&id===index}"><span>${pad(n)}</span>${review?'Thử sức · ':''}${esc(title)}${done}${pages}</button>`
   }).join('')
   if(!items.length)list.innerHTML=q?
    '<p>Thử một từ khóa ngắn hơn hoặc tìm theo tên thuật toán.</p><button class="tocBtn" data-lab>Thử mô phỏng trong Phòng AI</button>':
@@ -248,14 +251,16 @@ function studyLink(hash){
  try{history[isStudyLink(location.hash)?'replaceState':'pushState'](null,'',hash)}catch{}
 }
 function leaveMap(){
- if(L&&isStudyLink(location.hash)){
+ if(!$('startBook').hidden&&isStudyLink(location.hash)){
+  try{history.replaceState(null,'',location.href.split('#')[0])}catch{}
+ }else if(L&&isStudyLink(location.hash)){
   try{history.replaceState(routeState(),'',lessonHash(index,activeTrack))}catch{}
  }
 }
 panel.addEventListener('close',()=>{
  if(panel.open)return
  leaveMap()
- if(location.hash==='#thu-suc-'+index){
+ if(panel.classList.contains('challengeDialog')&&location.hash==='#thu-suc-'+index){
   try{history.replaceState(routeState(),'',lessonHash(index,activeTrack))}catch{}
  }
  // Object handlers can retain the old frame and its meshes after navigation.
@@ -320,7 +325,9 @@ function renderLesson(){
  $('more').firstChild.textContent=groupsByChapter[chapter]?'Lý thuyết & tính tay ':'Đọc sâu hơn '
  updateMark()
  all('#tabs button').forEach((b,i)=>b.setAttribute('aria-current',i===chapter))
- $('chapter').innerHTML='Chương '+pad(chapter+1)+' <span>◆</span> '+subjects[chapter]
+ update('subjectName',subjects[chapter])
+ $('subjectName').style.setProperty('--subject',color[chapter])
+ $('chapter').innerHTML='Chương '+pad(chapter+1)+' <span>◆</span> <span class="chapterName">'+esc(subjects[chapter])+'</span><span class="chapterId">Mã bài '+index+'</span>'
  $('lesson').classList.toggle('dense',[6,8,9,13,22,23,24,25,35].includes(index)||chapter===0||index>=36);$('lesson').classList.toggle('roomy',[10,11,15,16,17,18,20,21,27,28,32].includes(index));$('name').classList.toggle('long',L.title.length>=26);update('name',L.title);document.title=L.title+' · Tin học trực quan'
  const text=guides[chapter]?guidedText():esc
  if(guides[chapter]){
@@ -351,7 +358,7 @@ function renderLesson(){
  addQuestion(content)
  })
  update('num1',pad(number(index)*2-1));update('num2',pad(number(index)*2))
- update('smallChapter','Bài '+pad(number(index))+'  ·  '+L.title)
+ update('smallChapter','Bài '+pad(number(index))+'  ·  Mã bài '+index+'  ·  '+L.title)
  update('figure','Hình '+(chapter+1)+'.'+(courses[chapter].indexOf(index)+1)+'  ·  '+L.title)
  updateJourney()
  const snapshot=resumeData;resumeData=null
@@ -417,12 +424,16 @@ function draw(){
  const frame=frames[pos]
  const explanation=reviewReturn||!$('reviewWalk').hidden?syncReviewWalk():''
  studio.build()
- $('stats').innerHTML=frame.stats.map(str=>'<span>'+esc(str).replace(/([0-9]+([,.][0-9]+)?(\/[0-9]+)?)$/,'<b>$1</b>')+'</span>').join('')
+ const m=frame.measurement
+ $('stats').innerHTML=m?'<span>'+esc(m.label)+' · <b>'+esc(m.display)+'</b></span>':
+  frame.stats.map(str=>'<span>'+esc(str).replace(/([0-9]+([,.][0-9]+)?(\/[0-9]+)?)$/,'<b>$1</b>')+'</span>').join('')
  $('caption').classList.toggle('long',frame.msg.length>92);update('counter','Bước '+pos+' / '+(frames.length-1))
  label($('counter'),$('counter').textContent+' · Xem phép tính từng bước')
- $('caption').innerHTML=icon('info')+'<span><span class="srOnly">Bước '+pos+'. '+esc(spokenMath(explanation))+' </span>'+readableMath(frame.msg)+'</span>'
+ update('spokenStep','Bước '+pos+'. '+spokenMath(explanation)+' ')
+ $('explanation').innerHTML=readableMath(frame.msg)
  $('back').disabled=!pos;$('next').disabled=pos===frames.length-1
  highlightCode($('code'),frame.line)
+ currentInstruction(frame.line)
  if(big.open){
   highlightCode($('labCode'),frame.line)
   if(run||!$('labDetails').contains(document.activeElement))$('labDetails').scrollTop=0
@@ -445,6 +456,7 @@ function viewPad(open){
  if(open)update('viewStatus',$('panView').getAttribute('aria-pressed')==='true'?'Dùng các mũi tên để dịch.':'Dùng các mũi tên để xoay.')
 }
 $('arrows').onclick=()=>viewPad($('viewPad').hidden)
+for(const b of all('#viewPad button'))b.title=b.getAttribute('aria-label')
 const directions={Left:'sang trái',Right:'sang phải',Up:'lên trên',Down:'xuống dưới'}
 $('panView').onclick=()=>{
  const pan=$('panView').getAttribute('aria-pressed')!=='true'
@@ -489,12 +501,19 @@ $('help3').onclick=()=>{
  content.insertAdjacentHTML('beforeend','<button class="primary">Đọc mô hình và chọn vật thể</button>')
  content.lastChild.onclick=openSceneReader
 }
-function playLabel(){$('play').innerHTML=run?icon('pause')+'Dừng':pos===frames?.length-1?icon('reset')+'Chạy lại':icon('play')+'Chạy'}
+function playLabel(){
+ const again=pos===frames?.length-1
+ const action=run?'Dừng':again?'Chạy lại':'Chạy'
+ if($('play').textContent===action)return
+ $('play').innerHTML=icon(run?'pause':again?'reset':'play')+action
+ $('play').title=action+' mô phỏng'
+}
 function stopPlayback(){if(run){run=false;clearTimeout(timer);playLabel()}}
 function advance(){if(!run)return;if(pos>=frames.length-1||document.hidden)return stopPlayback();pos++;draw();ping(435+pos*4);if(run)timer=setTimeout(advance,1650/spd)}
 $('play').onclick=()=>{
  if(run)return stopPlayback()
  if(!commit()||frames.length<2)return
+ bringModelIntoView()
  if(pos===frames.length-1){pos=0;draw()}
  run=true;advance()
 }
@@ -505,6 +524,9 @@ $('reset').onclick=()=>{stopPlayback();pos=0;inputs();draw();ping(295)}
 $('jump').onclick=()=>{studio.canvas.focus({preventScroll:true});$('lab').scrollIntoView({behavior:reduced()?'instant':'smooth',block:'start'})}
 $('preset').onclick=()=>{defaults();ping()}
 function syncBig(){
+ // In the normal book the sticky bar starts after the camera and its help.
+ // Only the expanded reader has a separate, scrollable explanations region.
+ $('labDetails').prepend($('help3').parentElement)
  $('labTitle').textContent=L.title
  $('labCode').innerHTML=$('code').innerHTML
  if(L.edit)revealLine($('labCode'))
@@ -528,6 +550,7 @@ $('zoom').onclick=()=>{
 function restoreLab(){
  if(big.open||$('lab').parentNode!==big)return
  sceneRegion()
+ $('stage3').after($('help3').parentElement)
  document.querySelector('.spread').append($('lab'));$('zoom').innerHTML=icon('zoom');label($('zoom'),'Phóng to mô phỏng');studio.resize()
  if(!panel.open&&!labOpened)$('zoom').focus({preventScroll:true})
 }
@@ -624,6 +647,11 @@ function loadLesson(n){
   return true
  })
 }
+// Avoid chaining the 3D library's first evaluation, renderer creation and
+// the first lesson into a single long script task on a slower device.
+function yieldToBrowser(){
+ return globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0))
+}
 let mobileTurn,request=0
 async function go(n,hash=true,track=null,back=[]){
  if(!lessons[n]||track&&!track.ids.includes(n))return
@@ -640,7 +668,7 @@ async function go(n,hash=true,track=null,back=[]){
    if(ticket===request){
     dialog(!lessons[n].flat&&!globalThis.THREE?'Chưa tải được thư viện 3D':'Chưa tải được bài','<p>Kiểm tra kết nối để tiếp tục học '+esc(lessons[n].title)+'. Nếu sách vừa cập nhật, hãy tải lại trang.</p><button class="primary">Thử lại</button> <button class="reloadPage">Tải lại trang</button>')
     content.querySelector('.primary').onclick=()=>{
-     if(!L&&!lessons[n].flat&&!globalThis.THREE){location.reload();return}
+     if(!L&&!hash&&!lessons[n].flat&&!globalThis.THREE){location.reload();return}
      panel.close()
      if(hash)go(n,true,track,back);else openRoute()
     }
@@ -650,7 +678,7 @@ async function go(n,hash=true,track=null,back=[]){
      if(hash)try{history.replaceState({bookBack:back},'',lessonHash(n,track))}catch{}
      location.reload()
     }
-    if(!L){
+    if(!L&&$('startBook').hidden){
      update('intro','Chưa tải được mô phỏng. Hãy kiểm tra kết nối rồi thử lại.')
      clearTimeout(toastTimer)
      $('tip').innerHTML='<button id="retryPage">Thử tải lại</button>'
@@ -660,9 +688,16 @@ async function go(n,hash=true,track=null,back=[]){
    return
   }finally{clearTimeout(wait)}
   if(ticket!==request)return
+  if(!L&&!lessons[n].flat&&!spatialStudio){
+   await yieldToBrowser()
+   if(ticket!==request)return
+   spatialStudio??=makeStudio()
+   await yieldToBrowser()
+   if(ticket!==request)return
+  }
   if($('tip').textContent.startsWith('Đang tải'))update('tip','')
  }
- if(!L){document.querySelector('.shell').inert=false;update('tip','')}
+ const firstOpen=!L,fromStart=revealBook()
  const previousTrack=activeTrack
  if(L&&index!==n&&(activeTrack||studyBack.length||back.length))keepStudyState()
  activeTrack=track;studyBack=back
@@ -671,15 +706,16 @@ async function go(n,hash=true,track=null,back=[]){
   updateJourney()
   if(hash){
    const link=lessonHash(index,activeTrack)
-   if(location.hash!==link)try{history.replaceState(routeState(),'',link)}catch{}
+   if(location.hash!==link)try{history[fromStart?'pushState':'replaceState'](routeState(),'',link)}catch{}
    rememberLesson()
-  }
+  }else if(route()===index)rememberLesson()
+  if(fromStart){focusLesson();studio.resize()}
   return
  }
  stopPlayback();document.querySelector('.turn')?.remove();mobileTurn?.cancel()
  if(big.open)big.close()
  restoreLab()
- const animate=!!L&&!reduced(),flip=animate&&!small.matches
+ const animate=!!L&&!fromStart&&!reduced(),flip=animate&&!small.matches
  const rev=activeTrack&&previousTrack===activeTrack?
   activeTrack.ids.indexOf(n)<activeTrack.ids.indexOf(index):number(n)<number(index)
  const clone=el=>{
@@ -702,7 +738,8 @@ async function go(n,hash=true,track=null,back=[]){
  turn.append(fixed,sheet);document.querySelector('main').append(turn)
  turn.addEventListener('animationend',()=>turn.remove(),{once:true});setTimeout(()=>turn.remove(),850)
  }else if(animate){mobileTurn=document.querySelector('.spread').animate([{transform:'perspective(900px) rotateY('+(rev?-48:48)+'deg)',opacity:.25},{transform:'perspective(900px) rotateY(0)',opacity:1}],{duration:410,easing:'ease-out'})}
- if(!resumed)window.scrollTo(0,0)
+ if(fromStart)focusLesson()
+ else if(!resumed&&!firstOpen)window.scrollTo(0,0)
  ping(328)
 }
 $('prev').onclick=()=>turnLesson(-1);$('forward').onclick=()=>turnLesson(1)
@@ -731,7 +768,7 @@ async function openRoute(){
    if(ticket!==request)return
    useStudio(false)
    labOpened=true
-   aiLab.enter(labRoute[1],labQuery,studio,L?index:17,L?lessonHash(index,activeTrack):null)
+   aiLab.enter(labRoute[1],labQuery,studio,L?index:17,!$('startBook').hidden?'#':L?lessonHash(index,activeTrack):null)
    labQuery=''
   }catch(err){
    if(ticket!==request)return
@@ -753,6 +790,7 @@ async function openRoute(){
   }
  }
  const hash=location.hash,at=courseRoutes.findIndex((_,i)=>courseHash(i)===hash)
+ if(!hash)return showStart()
  const room=tracks.find(t=>roomHash(t)===hash)
  if(room){
   const from=history.state?.fromRoom
@@ -779,7 +817,7 @@ async function openRoute(){
 }
 window.onhashchange=openRoute
 document.addEventListener('keydown',e=>{
- if(visit||labOpened||!L||panel.open||e.defaultPrevented||e.target.closest('input,select,[data-set]')||e.ctrlKey||e.metaKey||e.altKey)return
+ if(visit||labOpened||!L||!$('startBook').hidden||panel.open||e.defaultPrevented||e.target.closest('input,select,[data-set]')||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('play').click()}
  if(big.open)return
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turnLesson(e.key==='ArrowLeft'?-1:1)}

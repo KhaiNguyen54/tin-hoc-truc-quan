@@ -40,6 +40,7 @@ for(const id of order){
  for(const input of product(l.params)){
   const sequence=l.sim(input)
   const valid=sequence.length>=3&&sequence.every(f=>f.msg.trim()&&f.stats.length&&
+   f.measurement?.label?.trim()&&f.measurement.display.trim()&&
    !!f.state.visual===l.flat&&sequence[0].listing[f.line]?.trim()&&finite(f))
   if(!valid)throw Error('Invalid trace '+id+' '+JSON.stringify(input))
   if(id===629){

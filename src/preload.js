@@ -24,7 +24,7 @@
  // A chapter roadmap can start at the last visited lesson, so defer those
  // and old aliases to openRoute. Track and beginner links are deterministic.
  function initialLesson(){
-  if(!hash||hash==='#lo-trinh')return 17
+  if(hash==='#lo-trinh')return 17
   if(hash==='#chuyen-de')return 577
   const direct=hash.match(/^#(?:bai|thu-suc)-(\d+)$/)
   if(direct)return Number(direct[1])
