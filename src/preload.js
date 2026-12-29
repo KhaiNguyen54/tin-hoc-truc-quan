@@ -9,13 +9,38 @@
   link.href=href
   document.head.append(link)
  }
+ const three=/*three-url*/null
+ if(/^#(?:phong-ai|lab-ai)(?:\/[a-z0-9-]+)?$/.test(hash)){
+  hint(three)
+  hint(/*lab-url*/null)
+  return
+ }
  const room=hash.match(/^#phong-([a-z-]+)$/)
  if(room){
   const rooms=/*rooms*/{}
   if(Object.hasOwn(rooms,room[1]))hint(rooms[room[1]])
   return
  }
- const id=hash?Number(hash.match(/^#(?:bai|thu-suc)-(\d+)$/)?.[1]):17
+ // A chapter roadmap can start at the last visited lesson, so defer those
+ // and old aliases to openRoute. Track and beginner links are deterministic.
+ function initialLesson(){
+  if(!hash||hash==='#lo-trinh')return 17
+  if(hash==='#chuyen-de')return 577
+  const direct=hash.match(/^#(?:bai|thu-suc)-(\d+)$/)
+  if(direct)return Number(direct[1])
+  const track=hash.match(/^#chuyen-de-([a-z-]+)(?:\/bai-(\d+))?$/)
+  if(track){
+   const tracks=/*tracks*/{}
+   if(!Object.hasOwn(tracks,track[1]))return
+   const ids=tracks[track[1]]
+   if(!track[2])return ids[0]
+   if(ids.includes(Number(track[2])))return Number(track[2])
+   return
+  }
+  const intros=/*intros*/{}
+  return intros[hash]
+ }
+ const id=initialLesson()
  const byId=/*pack-ids*/[]
  if(byId[id]==null)return
  const files=/*packs*/[]
@@ -24,5 +49,5 @@
  const dictionaries=/*term-urls*/[]
  hint(files[byId[id]])
  hint(dictionaries[chapters[id]])
- if(!flat.includes(id))hint(/*three-url*/null)
+ if(!flat.includes(id))hint(three)
 })()

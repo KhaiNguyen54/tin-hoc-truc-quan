@@ -7,8 +7,9 @@ const read=path=>fs.readFileSync('public/'+path,'utf8')
 
 module.exports=function checkStartup(core,main){
  const book=vm.createContext()
- const {lessons,order,chapterOf,termURLs,threeURL,guides,focusTerms}=vm.runInContext(
-  core+'\n;({lessons,order,chapterOf,termURLs,threeURL,guides,focusTerms})',book)
+ const {lessons,order,chapterOf,termURLs,threeURL,guides,focusTerms,tracks,trackHash,lessonHash}=vm.runInContext(
+  core+'\n;({lessons,order,chapterOf,termURLs,threeURL,guides,focusTerms,tracks,trackHash,lessonHash})',book)
+ const labURL=JSON.parse(main.match(/const labURL=(".+?")/)[1])
  const roomFiles=JSON.parse(main.match(/const roomFiles=(\{.*\})/)[1])
  assert.equal(termURLs.length,10)
  assert.equal(new Set(termURLs).size,termURLs.length)
@@ -38,16 +39,28 @@ module.exports=function checkStartup(core,main){
     tag:'link',rel:'preload',as:'script',href:(prefix?'../':'')+file
    })),prefix+hash)
   }
-  for(const id of order){
+  function forLesson(id){
    const item=lessons[id],files=[item.pack,termURLs[chapterOf[id]]]
    if(!item.flat)files.push(threeURL)
-   check('#bai-'+id,files)
-   check('#thu-suc-'+id,files)
-   if(id===17)check('',files)
+   return files
   }
+  for(const id of order){
+   check('#bai-'+id,forLesson(id))
+   check('#thu-suc-'+id,forLesson(id))
+  }
+  check('',forLesson(17))
+  check('#lo-trinh',forLesson(17))
+  check('#chuyen-de',forLesson(577))
+  for(const {hash,path} of Object.values(guides))check(hash,forLesson(path[0][0]))
+  for(const t of tracks){
+   check(trackHash(t),forLesson(t.ids[0]))
+   for(const id of t.ids)check(lessonHash(id,t),forLesson(id))
+   check(lessonHash(order.find(id=>!t.ids.includes(id)),t),[])
+  }
+  for(const path of ['#phong-ai','#lab-ai','#phong-ai/avl','#lab-ai/a-star'])check(path,[threeURL,labURL])
   for(const [slug,file] of Object.entries(roomFiles))check('#phong-'+slug,[file])
-  for(const hash of ['#phong-ai','#phong-unknown','#phong-constructor','#lo-trinh',
-   '#chuyen-de','#bai-0','#bai-769','#bai-1/2','#thu-suc-x','#lesson-24'])check(hash,[])
+  for(const hash of ['#phong-ai/a/b','#phong-unknown','#phong-constructor','#lo-trinh-toan',
+   '#chuyen-de-constructor','#chuyen-de-nlp/bai-0','#bai-0','#bai-769','#bai-1/2','#thu-suc-x','#lesson-24'])check(hash,[])
  }
- console.log('Checked lesson and room preloads, CPU paths and chapter glossaries')
+ console.log('Checked lesson, track, lab and room preloads, CPU paths and chapter glossaries')
 }

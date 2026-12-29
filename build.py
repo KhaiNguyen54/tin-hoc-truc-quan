@@ -198,7 +198,9 @@ Object.values(groupsByChapter).forEach((groups,at)=>{
   }
  }
 })
-process.stdout.write(JSON.stringify({catalog,glossaries}))
+const trackIds=Object.fromEntries(tracks.map(t=>[t.slug,t.ids]))
+const introIds=Object.fromEntries(Object.values(guides).map(g=>[g.hash,g.path[0][0]]))
+process.stdout.write(JSON.stringify({catalog,glossaries,trackIds,introIds}))
 """])
 data = json.loads(subprocess.run(["node","-"], input="\n;\n".join(collect), text=True,
                                  check=True, stdout=subprocess.PIPE).stdout)
@@ -275,6 +277,9 @@ hints = (read("preload").replace("/*packs*/[]",files)
          .replace("/*chapters*/[]",js_json([item and item["chapter"] for item in catalog]))
          .replace("/*term-urls*/[]",js_json(glossary_urls))
          .replace("/*rooms*/{}",js_json(room_urls))
+         .replace("/*tracks*/{}",js_json(data["trackIds"]))
+         .replace("/*intros*/{}",js_json(data["introIds"]))
+         .replace("/*lab-url*/null",js_json(lab_url))
          .replace("/*three-url*/null",js_json(library)))
 web = template.split("<script>/*three*/")[0].replace("/*fonts*/","")
 web = web.replace("<style>", f'<script defer src="{core}"></script>\n<script id="preload">{hints}</script>\n<style>')
