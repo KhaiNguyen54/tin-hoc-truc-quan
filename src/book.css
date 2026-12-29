@@ -784,7 +784,7 @@ dialog{overscroll-behavior:contain}
 #readerReview .reviewPart{width:44px;height:44px;flex:none}
 #readerChallenge{color:var(--teal);border:1px solid #97b1a6;background:#fffdf6;padding:.4em .8em;border-radius:.6em;display:flex;margin:10px 0}
 @media(max-width:940px){
- #panel.reading .readingbar{top:var(--headerHeight,73px)}
+ #panel.reading .readingbar,.lexicon input.search{top:var(--headerHeight,73px)}
  #panel.reading:not(.challengeDialog){scroll-padding-top:calc(var(--headerHeight,73px) + 74px)}
  #panel{scroll-padding-top:calc(var(--headerHeight,73px) + 8px)}
  #panel .dialogHeader h2{min-width:0;overflow-wrap:anywhere}

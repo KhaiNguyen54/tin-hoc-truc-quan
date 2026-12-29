@@ -84,6 +84,18 @@ def check(p, size):
         if slug=='sql':
             p.wait_for_function("$('sqlStatus').dataset.state==='result'")
         scan('action-'+slug)
+    ev("location.hash='bai-17'")
+    p.wait_for_function("!visit && index===17 && !L.flat")
+    scan('3D')
+    ev("prefs.opaque=true;setPrefs()")
+    scan('opaque')
+    ev("prefs.opaque=false;setPrefs();termDialog()")
+    scan('dictionary')
+    ev("panel.close();location.hash='phong-ai'")
+    p.wait_for_selector('#alSurface canvas')
+    scan('AI')
+    p.click('#alAll')
+    scan('AI gallery')
     print(size,'axe',ev('axe.version'),states,'states so far,',len(problems),'distinct issues',flush=True)
 
 

@@ -107,9 +107,10 @@ function guidedTrial(article){
 function termDialog(word=''){
  const {terms,pattern,lookup}=guides[chapter]
  word=lookup.get(word)||''
- dialog('Tra thuật ngữ · '+subjects[chapter],'<input type="search" class="search" placeholder="Tìm tên hoặc ý nghĩa…" aria-label="Tìm thuật ngữ"><dl></dl>','lexicon')
- const list=content.querySelector('dl'),field=content.querySelector('input')
- const words=Object.keys(terms).sort((a,b)=>a.localeCompare(b))
+ dialog('Tra thuật ngữ · '+subjects[chapter],'<input type="search" class="search" placeholder="Tìm tên hoặc ý nghĩa…" aria-label="Tìm thuật ngữ" aria-controls="termResults"><span class="srOnly" id="termCount" role="status"></span><div id="termResults"></div>','lexicon')
+ const list=$('termResults'),field=content.querySelector('input')
+ const words=Object.keys(terms).sort((a,b)=>a.localeCompare(b,'vi'))
+ const glossary=new Map(words.map(t=>[t,normalizeTitle(t+' '+terms[t])]))
  const notes=notebook(index)
  const key=focusTerms[index]
  const local=new Set(key?[key]:[])
@@ -122,14 +123,18 @@ function termDialog(word=''){
  }
  const show=()=>{
   const q=normalizeTitle(field.value)
-  const matched=words.filter(t=>normalizeTitle(t+' '+terms[t]).includes(q))
+  const exact=word&&q===normalizeTitle(word)
+  const matched=exact?[word]:words.filter(t=>glossary.get(t).includes(q))
   if(key&&matched.includes(key)){
    matched.splice(matched.indexOf(key),1)
    matched.unshift(key)
   }
-  if(word&&q===normalizeTitle(word)){list.innerHTML='<dt>'+esc(word)+'</dt><dd>'+esc(terms[word])+'</dd>';return}
-  const group=(title,entries)=>entries.length?'<h3>'+title+'</h3>'+entries.map(t=>'<dt>'+esc(t)+'</dt><dd>'+esc(terms[t])+'</dd>').join(''):''
-  list.innerHTML=group('Trong bài này',matched.filter(t=>local.has(t)))+group('Thuật ngữ khác',matched.filter(t=>!local.has(t)))||'<p>Không tìm thấy thuật ngữ này.</p>'
+  update('termCount',matched.length+' thuật ngữ')
+  const definitions=entries=>'<dl>'+entries.map(t=>'<dt>'+esc(t)+'</dt><dd>'+esc(terms[t])+'</dd>').join('')+'</dl>'
+  const group=(title,entries)=>entries.length?'<h3>'+title+'</h3>'+definitions(entries):''
+  list.innerHTML=exact?definitions(matched):
+   group('Trong bài này',matched.filter(t=>local.has(t)))+group('Thuật ngữ khác',matched.filter(t=>!local.has(t)))||'<p>Không tìm thấy thuật ngữ này.</p>'
+  panel.scrollTop=0
  }
  field.oninput=show;field.value=word;show()
  if(word)field.select()
