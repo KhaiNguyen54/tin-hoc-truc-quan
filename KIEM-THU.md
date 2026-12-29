@@ -51,6 +51,7 @@ BROWSER=webkit WIDTH=320 HEIGHT=568 python3 tests/challenge.py
 
 - `controls.py` kiểm tra vùng chạm và tiêu điểm ở bảy kích thước, trạng thái bật, tắt và vô hiệu hóa, tùy chọn nền đặc và giảm chuyển động. Trên Chromium, phép thử còn mô phỏng tùy chọn hệ điều hành.
 - `contents.py` thử nhập tiếng Việt, từ khóa không dấu, mã bài, đường dẫn đề, kết quả trống, điều hướng bằng phím, đổi chương và nhóm. Trình duyệt không cần tải thêm gói bài khi chỉ tìm kiếm.
+- `tracks.py` đi qua cả sáu chuyên đề bằng chuột ở 1366 × 768 và thao tác chạm ở 320 × 640. Phép thử dùng phím để chỉnh tham số và đổi bài, rồi đối chiếu dấu trang, bước và dữ liệu khi tải lại hoặc đi qua liên kết kiến thức nền.
 - `loading.py` giữ lại mã khởi động để thử màn hình chờ, ngắt từ điển và đóng phòng đang tải. Kết quả mong đợi là giữ nguyên bước cũ, tải lại riêng tệp bị lỗi và bỏ qua nội dung của phòng đã thoát.
 
 `lesson_links.py` mở thẳng từng đề mới với chữ lớn và phần đọc công thức mở sẵn, chuyển qua từ điển, áp dụng dữ liệu thử rồi khôi phục sau khi xem lời giải. `detours.py` mở lần lượt các liên kết kiến thức nền từ 192 bài mới, thử trở về đúng bước khi đã tắt ghi nhớ, rồi tải lại để kiểm tra dữ liệu đã trở về mẫu. `challenge.py` đi qua tất cả bài cũ lẫn mới. Có thể đặt `LESSONS=607,648,691,729` khi cần khoanh vùng một lỗi.
