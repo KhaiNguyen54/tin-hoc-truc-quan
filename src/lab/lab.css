@@ -317,3 +317,11 @@ body.usingLab{display:block;margin:0;min-height:100svh;padding:0 0 8px}
  #aiScreen .alWide #alSurface{width:min(100%,max(150px,calc(168svh - 480px)))}
 }
 .alWide #alDetails:focus-visible{outline-offset:-3px}
+
+#alAdvanced{border-block:1px solid var(--edge);margin:.75em 0}
+#alAdvanced summary{cursor:pointer;color:var(--sea);font-weight:600;line-height:1.45;padding:.8em 0;min-height:44px}
+#alModels button{min-height:62px}
+#alModels button span{overflow-wrap:anywhere}
+#alModels button small{font-size:max(13px,.9em);line-height:1.5}
+#alContent #alDownloadSize{font-size:1.08em;padding:.7em .85em;border-radius:10px;background:var(--soft)}
+#alContent :is(#alConfirmDownload,#alCancelDownload){min-height:44px}

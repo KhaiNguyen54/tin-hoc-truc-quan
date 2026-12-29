@@ -242,15 +242,60 @@ async function job(title,action,then,back){
   }
  }finally{clearTimeout(timer);if(task===controller)task=null;updateModelLabel()}
 }
+// The estimate includes the runtime. A server can ignore a range request,
+// so a resumed transfer is never advertised as a guaranteed smaller size.
+function modelChoices(cache,native){
+ const ready=engineFiles.every(f=>cache.has(f.url))
+ const items=['small','large'].map(key=>{
+  const info=modelFiles[key],part=cache.get(info.url)||0,local=ready&&part===1
+  const size=key==='small'?'502 MB':'1,13 GB'
+  const name=key==='small'?'Nhẹ':'Tốt hơn'
+  const use=key==='small'?'Thử ví dụ ngắn, như giải thích một vòng lặp.':
+   'Viết mã nhiều bước. '+(navigator.deviceMemory<4?'Có thể quá nặng cho máy này.':'Cần nhiều bộ nhớ hơn.')
+  const state=local?'Đã có trên máy':part===1?'Đã lưu mô hình, còn bộ chạy':
+   part?'Đã tải '+Math.floor(part*100)+'%':'Khoảng '+size
+  return {key,name,size,local,part,title:name+' · '+state,use}
+ })
+ if(native!=='unavailable'){
+  const local=native==='available'
+  const option={key:'native',local,name:'AI của trình duyệt',
+   title:local?'Có sẵn trên máy':'AI của trình duyệt · Chưa rõ dung lượng',
+   use:local?'Dùng AI tích hợp của trình duyệt.':'Trình duyệt có thể phải tải thêm mô hình.'}
+  if(local)items.unshift(option)
+  else items.push(option)
+ }
+ return items
+}
+function confirmDownload(option,start,back){
+ const {key,name,size,part}=option,native=key==='native'
+ const heading=native?'AI của trình duyệt':name+' · '+modelFiles[key].name
+ const amount=native?'Trình duyệt có thể tải thêm mô hình. Trình duyệt chưa cho biết dung lượng.':
+  'Gói đầy đủ khoảng '+size+', gồm mô hình và bộ chạy.'
+ const state=!part?'':part===1?'Mô hình đã lưu. Cần kiểm tra và tải phần còn thiếu.':
+  'Đã tải '+Math.floor(part*100)+'% mô hình. Sách sẽ thử tải tiếp. Máy chủ có thể yêu cầu tải lại từ đầu.'
+ const source=native?'Trình duyệt quản lý việc tải và lưu mô hình.':
+  'Mô hình đến từ Hugging Face, bộ chạy từ jsDelivr. Nên dùng Wi-Fi và kiểm tra dung lượng trống.'
+ const valid=modal('Xác nhận tải AI','<h3>'+esc(heading)+'</h3>'+
+  '<p id="alDownloadSize" class="alStatus">'+esc(amount)+'</p>'+(state?'<p>'+esc(state)+'</p>':'')+
+  '<p>'+esc(source)+'</p><p class="alDetail">AI chạy trên máy. Bạn có thể quay lại và dùng các mẫu mà không tải AI.</p>'+
+  '<div class="alActions"><button id="alCancelDownload" class="alOutline">Quay lại</button>'+
+  '<button id="alConfirmDownload" aria-describedby="alDownloadSize" class="alPrimary">'+
+  (native?'Đồng ý tải qua trình duyệt':part?'Cho phép tải lại nếu cần':'Tải khoảng '+size)+'</button></div>')
+ click('CancelDownload',()=>{if(valid())back()})
+ click('ConfirmDownload',()=>{if(valid())start()})
+ el('CancelDownload').focus({preventScroll:true})
+}
 async function modelDialog(next={}){
- const valid=modal('AI trên thiết bị','<p>Dùng mô hình miễn phí để viết mã mẫu hoặc giải thích một bước. Mô hình có thể trả lời sai. Luôn kiểm tra với ví dụ nhỏ.</p>'+
+ const valid=modal('Chọn AI trên máy','<p>AI có thể viết mã mẫu và giải thích từng bước. Hãy kiểm tra lại câu trả lời bằng một ví dụ nhỏ.</p>'+
   '<p id="alModelState" class="alStatus" role="status">Đang kiểm tra thiết bị…</p>'+
+  '<div class="alList" id="alModels"></div>'+
+  '<p class="alDetail">Bạn sẽ được hỏi trước khi tải. Câu hỏi và mã được xử lý trên máy.</p>'+
+  '<div class="alActions"><button id="alManual" class="alOutline">Dùng mã Python</button><button id="alRelease" hidden class="alLink">Tắt AI</button><button id="alClearAI" hidden class="alLink">Xóa bản tải</button></div>'+
+  '<details id="alAdvanced"><summary>Tùy chọn thiết bị</summary>'+
   '<div class="alFormat"><label for="alDevice">Bộ xử lý Qwen</label><select id="alDevice"><option value="auto">Tự động</option><option value="gpu">Ưu tiên WebGPU</option><option value="cpu">Chỉ CPU</option></select></div>'+
-  '<div class="alHardware"><span class="alDetail" id="alHardware"></span><button hidden class="alLink" id="alMulti">Mở CPU đa luồng</button></div><div class="alList" id="alModels"></div>'+
-  '<p class="alNote">Chỉ tải khi bạn chọn. Qwen cần đủ RAM và mạng ổn định để tải bộ chạy từ jsDelivr và mô hình từ Hugging Face. Mã và câu hỏi được xử lý trên máy.</p>'+
+  '<div class="alHardware"><span class="alDetail" id="alHardware"></span><button hidden class="alLink" id="alMulti">Mở CPU đa luồng</button></div></details>'+
   '<div class="alCache"><label><input type="checkbox" id="alRemember"> Dùng lại bản AI đã chạy</label><button class="alLink" id="alClearResults">Xóa kết quả tạm</button></div>'+
-  '<p class="alDetail" id="alCacheStatus" role="status"></p>'+
-  '<div class="alActions"><button id="alManual" class="alOutline">Dùng mã Python</button><button id="alRelease" hidden class="alLink">Tắt AI</button><button id="alClearAI" hidden class="alLink">Xóa bản tải</button></div>')
+  '<p class="alDetail" id="alCacheStatus" role="status"></p>')
  if(next.mode==='story'||next.mode==='plan')put('Manual','Dán JSON')
  offerThreads(next,valid)
  function cacheStatus(){
@@ -275,22 +320,23 @@ async function modelDialog(next={}){
  const info=await Promise.all([localModel.cached(),localModel.nativeStatus()])
  if(!valid())return
  const [cache,native]=info
- put('ModelState',localModel.current()?'Đang dùng '+localModel.current():'Chọn một mô hình để bắt đầu')
- const items=['large','small'].map(key=>{
-  const info=modelFiles[key],part=cache.get(info.url)
-  return [key,info.name,(part===1?'Đã lưu':part?'Đã tải '+Math.floor(part*100)+'%':'Tải khoảng '+(key==='large'?'1,13 GB':'502 MB'))+
-    (key==='large'?navigator.deviceMemory<4?' · có thể quá nặng trên thiết bị này':' · khuyên dùng để viết mã':' · nhẹ hơn, hợp với ví dụ đơn giản')]
- })
- if(native!=='unavailable')items.push(['native','AI tích hợp của trình duyệt',native==='available'?'Đã có sẵn trên máy':'Trình duyệt có thể cần tải thêm mô hình'])
- el('Models').innerHTML=items.map(([k,title,detail])=>itemButton({title},detail,'data-model="'+k+'" aria-current="'+(k===localModel.key())+'"')).join('')
+ put('ModelState',localModel.current()?'Đang dùng '+localModel.current():'Các mẫu có sẵn vẫn chạy khi chưa bật AI.')
+ const options=modelChoices(cache,native)
+ el('Models').innerHTML=options.map(o=>itemButton(o,o.use,
+  'data-model="'+o.key+'" aria-current="'+(o.key===localModel.key())+'"')).join('')
  for(const b of els('[data-model]'))b.onclick=()=>{
-  const id=b.dataset.model
-  job('Khởi động AI',(signal,progress)=>localModel.load(id,signal,progress,device.value),()=>{
+  if(!valid())return
+  const option=options.find(o=>o.key===b.dataset.model),deviceName=device.value
+  const back=()=>modelDialog({...next,device:deviceName,focus:option.key})
+  const start=()=>job('Khởi động AI',(signal,progress)=>localModel.load(option.key,signal,progress,deviceName,!option.local),()=>{
    if(next.query)writeAI(next.query,next.mode)
    else if(next.question)answerAI(next.question)
    else{closeDialog();toast('Đã bật '+localModel.current()+'.')}
-  },()=>modelDialog(next))
+  },back)
+  if(option.local)start()
+  else confirmDownload(option,start,back)
  }
+ if(next.focus)els('[data-model]').find(b=>b.dataset.model===next.focus)?.focus()
  el('Release').hidden=!localModel.current()
  el('ClearAI').hidden=![...cache].length
  click('Release',async()=>{await localModel.release();updateModelLabel();if(valid())modelDialog(next)})

@@ -364,6 +364,7 @@ def check_recovery(browser):
         c("#alNext")
         step=pg.input_value("#alSeek")
         c("#alModel")
+        c("#alAdvanced summary")
         c("#alMulti")
         pg.wait_for_url("**/cpu/#**")
         pg.wait_for_selector("#alModels button")

@@ -108,7 +108,7 @@ const localModel=(()=>{
   }
   return boot(resources,signal,progress,0,1)
  }
- async function load(key,signal,progress,device='auto'){
+ async function load(key,signal,progress,device='auto',allowDownload=false){
   signal.throwIfAborted()
   if(live?.key===key&&!live.broken&&(key==='native'||live.device===device&&!(device==='gpu'&&!live.gpu)))return
   if(loading)fail('Mô hình đang tải. Vui lòng đợi hoặc hủy yêu cầu trước.')
@@ -122,14 +122,16 @@ const localModel=(()=>{
    await stop(old)
    task.throwIfAborted()
    if(key==='native'){
-    if(await nativeStatus()==='unavailable')fail('Thiết bị chưa hỗ trợ mô hình có sẵn trong trình duyệt.')
+    const status=await nativeStatus()
+    if(!allowDownload&&status!=='available')fail('Trình duyệt cần tải thêm. Trở lại để xác nhận trước khi tải.')
+    if(status==='unavailable')fail('Thiết bị chưa hỗ trợ mô hình có sẵn trong trình duyệt.')
     progress('Đang mở AI của trình duyệt…')
     const engine=await LanguageModel.create({signal:task,monitor:m=>m.addEventListener('downloadprogress',e=>progress('Trình duyệt đang tải AI · '+Math.floor(e.loaded*100)+'%'))})
     pending={key,engine,native:true,name:'AI của trình duyệt'}
    }else{
     if(!Object.hasOwn(modelFiles,key)||!globalThis.crypto?.subtle||!globalThis.WebAssembly)fail('Cần HTTPS và WebAssembly để tải mô hình. Bạn vẫn có thể dán mã.')
     const check=device==='cpu'||device==='auto'&&gpuFailed?{}:gpuSupport()
-    const {lib,binary,weights}=await modelStorage.files(modelFiles[key],task,progress)
+    const {lib,binary,weights}=await modelStorage.files(modelFiles[key],task,progress,allowDownload)
     const url=URL.createObjectURL(lib)
     try{
      const {Wllama}=await import(url)

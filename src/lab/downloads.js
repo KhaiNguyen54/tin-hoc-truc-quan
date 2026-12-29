@@ -55,7 +55,12 @@ const modelStorage=(()=>{
   }
   return saved
  }
- async function runtime(info,signal,store){
+ // A copy may be cleared in another tab after the picker opens. A button
+ // promising local use is never consent to start a new network transfer.
+ function requireDownload(allowed){
+  if(!allowed)fail('Bản lưu chưa đủ hoặc đã thay đổi. Trở lại để xem dung lượng và xác nhận trước khi tải.')
+ }
+ async function runtime(info,signal,store,allowDownload){
   // Recheck the digest even for previously stored JS and WebAssembly.
   for(const local of [true,false]){
    let blob
@@ -63,6 +68,7 @@ const modelStorage=(()=>{
     try{blob=await (await store?.match(info.url))?.blob()}catch{}
     if(!blob)continue
    }else{
+    requireDownload(allowDownload)
     const r=await fetch(info.url,fetchOptions(signal))
     if(!r.ok)fail('Không tải được bộ chạy AI ('+r.status+').')
     blob=await r.blob()
@@ -92,7 +98,7 @@ const modelStorage=(()=>{
   if(r.status!==200)fail('Máy chủ tải mô hình trả về lỗi '+r.status+'.')
   return [r,0]
  }
- async function download(info,signal,progress,store){
+ async function download(info,signal,progress,store,allowDownload){
   const dir=await modelDir(true),previous=await diskFile(dir,info)
   signal.throwIfAborted()
   if(previous?.size===info.bytes)return previous
@@ -100,6 +106,7 @@ const modelStorage=(()=>{
   try{hit=await (await store?.match(info.url))?.blob()}catch{}
   if(hit?.size===info.bytes&&await hit.slice(0,4).text()==='GGUF')return hit
   if(hit)await store.delete(info.url).catch(()=>{})
+  requireDownload(allowDownload)
   let writable=!!dir
   try{
    const {usage,quota}=await navigator.storage.estimate()
@@ -151,13 +158,13 @@ const modelStorage=(()=>{
   if(!dir&&store)try{await store.put(info.url,new Response(file))}catch{}
   return file
  }
- async function files(info,signal,progress){
+ async function files(info,signal,progress,allowDownload=false){
   const store=await cache()
   progress('Đang kiểm tra bộ chạy AI…')
-  const [lib,binary]=await Promise.all(engineFiles.map(f=>runtime(f,signal,store)))
+  const [lib,binary]=await Promise.all(engineFiles.map(f=>runtime(f,signal,store,allowDownload)))
   signal.throwIfAborted()
   progress('Đang kiểm tra dữ liệu mô hình…')
-  const read=()=>download(info,signal,progress,store)
+  const read=()=>download(info,signal,progress,store,allowDownload)
   // Two tabs selecting the same model share one disk download.
   const weights=navigator.locks?await navigator.locks.request(aiCache+info.key,{signal},read):await read()
   signal.throwIfAborted()

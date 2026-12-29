@@ -91,8 +91,8 @@ function make(){
  const hash=createHash('sha384').update('runtime').digest('base64')
  for(const file of app.engineFiles)file.hash=hash
  app.modelFiles.large.bytes=data.length
- const weights=()=>app.modelStorage.files(app.modelFiles.large,signal(),noop).then(r=>r.weights.text())
- const load=(device='auto',token=signal())=>app.localModel.load('large',token,noop,device)
+ const weights=(allowed=true)=>app.modelStorage.files(app.modelFiles.large,signal(),noop,allowed).then(r=>r.weights.text())
+ const load=(device='auto',token=signal())=>app.localModel.load('large',token,noop,device,true)
  return Object.assign(state,app,{load,weights,adapter,nav,globals})
 }
 async function devices(){
@@ -177,6 +177,15 @@ async function downloads(){
  invalid.badRuntime=true
  await assert.rejects(invalid.weights(),/phiên bản/)
  assert.ok(!invalid.requests.some(r=>r.url.includes('huggingface')))
+ const fresh=make()
+ await assert.rejects(fresh.weights(false),/xác nhận/)
+ assert.equal(fresh.requests.length,0,'no runtime without consent')
+ await fresh.weights()
+ const count=fresh.requests.length
+ assert.equal(await fresh.weights(false),data)
+ fresh.disk.clear()
+ await assert.rejects(fresh.weights(false),/xác nhận/)
+ assert.equal(fresh.requests.length,count,'missing weights do not trigger a silent download')
  const old=make()
  old.disk.set(old.modelFiles.large.key,new Blob([data]))
  assert.equal(await old.weights(),data)
