@@ -1,0 +1,83 @@
+"""Slow and interrupted loads must leave a usable way out of each route."""
+import os
+from pathlib import PurePosixPath
+from playwright.sync_api import sync_playwright
+
+url = os.environ.get('BOOK_URL','http://127.0.0.1:3000/')
+engine = os.getenv('BROWSER','chromium')
+errors = []
+
+
+def mobile(browser,javascript=True):
+    page=browser.new_page(viewport=dict(width=320,height=568),reduced_motion='reduce',has_touch=True,
+                          is_mobile=engine!='firefox',java_script_enabled=javascript)
+    page.set_default_timeout(20000)
+    page.on('pageerror',lambda err:errors.append(str(err)))
+    return page
+
+
+def delayed(page):
+    # Hold the core while allowing the browser's preloader to work.
+    pending,files=[],[]
+    page.on('request',lambda r:files.append(PurePosixPath(r.url).name) if r.url.endswith('.js') else None)
+    page.route('**/book-*.js',lambda r:pending.append(r))
+    page.goto(url+'#bai-616',wait_until='commit')
+    page.wait_for_selector('#opening')
+    page.wait_for_function('document.readyState!=="loading"')
+    assert pending and page.is_hidden('#menu') and page.locator('.shell').get_attribute('inert') is not None
+    page.keyboard.press('Tab')
+    assert page.evaluate("!document.activeElement.closest('.shell')")
+    pending[0].continue_()
+    wait,ev=page.wait_for_function,page.evaluate
+    wait("!!window.openRoute && !!L && index===616 && !!studio")
+    assert ev("!document.querySelector('.shell').inert && !$('opening').offsetWidth && L.flat")
+    assert not any(f.startswith('three-') for f in files),files
+    assert sum(f.startswith('math-stats-') for f in files)==1,files
+    assert sum(f.startswith('terms-7-') for f in files)==1,files
+    page.click('#next')
+    # Only the new chapter dictionary fails. Keep the old frame and retry
+    # the one missing file after the lesson itself has finished loading.
+    page.route('**/terms-9-*.js',lambda r:r.abort(),times=1)
+    page.evaluate('go(753)')
+    page.wait_for_selector('#panel .reloadPage')
+    wait('!!lessonReady(753) && !fetching.size')
+    assert ev('index===616 && pos===1 && !guides[9].pattern')
+    before=len(files)
+    page.click('#content .primary')
+    wait('index===753 && !panel.open && !!guides[9].pattern')
+    assert len(files)==before+1 and files[-1].startswith('terms-9-'),files
+    assert ev("!!guides[9].terms[focusTerms[753]] && !globalThis.THREE")
+    page.context.close()
+    print(engine,'inert cover, first paint, 2D assets, dictionary retry OK',flush=True)
+
+
+def cancelled(page):
+    pending=[]
+    page.route('**/room-toan-*.js',lambda r:pending.append(r))
+    page.goto(url+'#phong-toan',wait_until='commit')
+    page.wait_for_selector('#workroom[open] #roomBody [role=status]')
+    assert pending and page.is_hidden('#opening')
+    page.keyboard.press('Escape')
+    page.wait_for_function("!visit && !$('workroom').open && location.hash==='#chuyen-de-toan'")
+    for route in pending:
+        route.continue_()
+    page.wait_for_function('!!roomFactories.toan && !fetching.size && !!L && panel.open')
+    assert page.evaluate("!visit && !$('mathChart') && !$('opening').offsetWidth")
+    page.click('a.roomLink[href="#phong-toan"]')
+    page.wait_for_selector('#mathChart')
+    page.click('#exitRoom')
+    page.wait_for_function("!visit && !document.querySelector('.shell').inert && panel.open")
+    page.context.close()
+    print(engine,'cancelled room never took over, reopening OK',flush=True)
+
+
+with sync_playwright() as pw:
+    settings=dict(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-webgl']) if engine=='chromium' else {}
+    with getattr(pw,engine).launch(**settings) as browser:
+        delayed(mobile(browser))
+        cancelled(mobile(browser))
+        page=mobile(browser,False)
+        page.goto(url)
+        assert page.is_visible('#noScripts') and page.is_hidden('#opening') and page.is_hidden('#menu')
+        assert not errors,errors
+        print(engine,'no-script message OK',flush=True)

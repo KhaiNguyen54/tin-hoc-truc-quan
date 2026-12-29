@@ -7,8 +7,10 @@ const vm=require('node:vm')
 function checkWeb(){
  const html=fs.readFileSync('public/index.html','utf8')
  const script=html.match(/src="(assets\/book-[a-f0-9]+\.js)"/)[1]
- const core=fs.readFileSync('public/'+script,'utf8').split('const storeKey=')[0]
+ const main=fs.readFileSync('public/'+script,'utf8')
+ const core=main.split('const storeKey=')[0]
    .replace(/const \$=id=>[\s\S]*?const subjects=/,'const subjects=')
+ require('./startup.cjs')(core,main)
  const catalog=vm.runInNewContext(core+'\nlessons')
  const files=new Set(catalog.filter(Boolean).map(l=>l.pack))
  for(const file of files){
@@ -22,7 +24,9 @@ function checkWeb(){
     throw Error('Incomplete sorting benchmark in '+file)
   }
   for(const [id,l] of catalog.entries())if(l?.pack===file){
-   if(l.title!==loaded.lessons[id].title||!loaded.lessons[id].sim||!loaded.models[id]||
+   const lesson=loaded.lessons[id]
+   if(l.title!==lesson.title||(l.alias||'')!==(lesson.alias||'')||!!l.flat!==!!lesson.flat||
+      !lesson.sim||!loaded.models[id]||
       l.reading||l.review||!loaded.lessons[id].reading?.trim()||!loaded.lessons[id].review?.solution)
     throw Error('Incomplete web module '+file+' for lesson '+id)
    const {params,sim,review}=loaded.lessons[id]

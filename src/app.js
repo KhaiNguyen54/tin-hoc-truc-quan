@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id), all=(selector,root=document)=>[...root.querySelectorAll(selector)]
 const icons={
+ search:'M17 17l4 4M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0',
  topics:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17.5 14v7M14 17.5h7',
  text:'M4 4h16v12H9l-5 4V4zM8 8h8M8 12h5',
  photo:'M3 4h18v16H3zM3 17l5-5 4 4 3-4 6 6M16 8a1.4 1.4 0 1 1-2.8 0A1.4 1.4 0 1 1 16 8',
@@ -35,7 +36,13 @@ const icons={
 function icon(id){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[id]+'" '+(['play','pause'].includes(id)?'style="fill:currentColor"':'')+'/></svg>'}
 const subjects=['Kiến trúc máy tính và hợp ngữ','Hệ điều hành','Mạng máy tính','Thiết kế thuật toán','Trí tuệ nhân tạo','Máy học','Học sâu',...extraChapters.map(c=>c.name)]
 const courses=Object.values(groupsByChapter).map(groups=>groups.flatMap(g=>g[1]).filter(i=>lessons[i]))
-const order=courses.flat(),number=i=>order.indexOf(i)+1,total=order.length
+const order=courses.flat(),total=order.length
+const threeURL=/*three-url*/null
+const termURLs=/*term-urls*/null
+const chapterOf=[],pageOf=[]
+courses.forEach((ids,at)=>ids.forEach(id=>chapterOf[id]=at))
+order.forEach((id,i)=>pageOf[id]=i+1)
+const number=id=>pageOf[id]??0
 let studio
 const symbol=['cpu','pc','net','bars','bot','chart','deep',...extraChapters.map(c=>c.symbol),'mark'],color=['#396b9b','#618d69','#c77d2c','#15726e','#815b97','#c55b44','#3e81a3',...extraChapters.map(c=>c.color),'#a0493a']
 const pad=n=>String(n).padStart(2,'0'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -56,11 +63,14 @@ all('[data-i]').forEach(b=>{b.insertAdjacentHTML('afterbegin',icon(b.dataset.i))
 function setPrefs(){
  document.body.classList.toggle('large',prefs.large)
  document.body.classList.toggle('reduced',prefs.reduced)
+ document.body.classList.toggle('opaque',prefs.opaque)
  document.body.classList.toggle('scrollScene',prefs.scrollScene)
  studio?.quality()
  if($('quality'))updateQuality()
  $('sound').innerHTML=icon(prefs.voice?'audio':'muted')
- label($('sound'),prefs.voice?'Tắt âm thanh':'Bật âm thanh')
+ $('sound').setAttribute('aria-pressed',prefs.voice)
+ $('sound').title=prefs.voice?'Tắt âm thanh':'Bật âm thanh'
+ $('sound').setAttribute('aria-label','Âm thanh khi thao tác')
 }
 $('sound').onclick=()=>{prefs.voice=!prefs.voice;save();setPrefs();ping()}
 $('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Trình duyệt chặn toàn màn hình. Hãy mở tệp HTML trong thẻ riêng.')}}
@@ -90,11 +100,11 @@ function updateQuality(){
   (s.lightMode?'Giảm độ phân giải, bỏ bóng đổ và chuyển động giữa các bước.':'Chọn Nhẹ nếu thao tác bị giật hoặc máy nóng.')):'Chọn Nhẹ nếu thao tác bị giật hoặc máy nóng.')
 }
 $('prefs').onclick=()=>{
- dialog('Tùy chỉnh sách','<label>Chữ lớn hơn<input type="checkbox" id="bigger"></label><label>Giảm chuyển động<input type="checkbox" id="reduce"></label><label>Âm thanh khi thao tác<input type="checkbox" id="listen"></label><hr><p>Nhấn ← hoặc → để lật trang, phím cách để chạy hoặc dừng. Nhấn dải ruy băng để lưu bài vào mục lục.</p><p>Dấu trang và kết quả dự đoán được lưu trên trình duyệt khi thiết bị cho phép.</p>')
+ dialog('Tùy chỉnh sách','<label>Chữ lớn hơn<input type="checkbox" id="bigger"></label><label>Giảm chuyển động<input type="checkbox" id="reduce"></label><label>Giảm độ trong suốt<input type="checkbox" id="opaque"></label><label>Âm thanh khi thao tác<input type="checkbox" id="listen"></label><hr><p>Nhấn ← hoặc → để lật trang, phím cách để chạy hoặc dừng. Nhấn dải ruy băng để lưu bài vào mục lục.</p><p>Dấu trang và kết quả dự đoán được lưu trên trình duyệt khi thiết bị cho phép.</p>')
  content.querySelector('hr').insertAdjacentHTML('beforebegin','<label>Luôn mở phần đọc công thức bằng lời<input type="checkbox" id="readWords"></label><label>Nhớ bước và góc nhìn khi tải lại tab<input type="checkbox" id="resumeStep"></label><label>Cuộn trang khi vuốt trên mô hình<input type="checkbox" id="scrollScene" aria-describedby="scrollHint"></label><p class="settingHint" id="scrollHint">Khi bật, hãy dùng nút bốn mũi tên để xoay và dịch. Bạn vẫn có thể chạm vào vật thể.</p><label>Đồ họa 3D<select id="quality" aria-describedby="qualityHint"><option value="auto">Tự động</option><option value="light">Nhẹ</option><option value="detail">Chi tiết</option></select></label><p class="settingHint" id="qualityHint" role="status"></p>')
  $('quality').onchange=e=>{prefs.quality=e.target.value;save();setPrefs()}
  updateQuality()
- for(let [id,key] of [['bigger','large'],['reduce','reduced'],['listen','voice'],['readWords','words'],['resumeStep','resume'],['scrollScene','scrollScene']]){
+ for(let [id,key] of [['bigger','large'],['reduce','reduced'],['opaque','opaque'],['listen','voice'],['readWords','words'],['resumeStep','resume'],['scrollScene','scrollScene']]){
  $(id).dataset.pref=key;$(id).checked=prefs[key];$(id).onchange=e=>{prefs[key]=e.target.checked;save();setPrefs();if(key==='resume')saveResume();if(key==='large'||key==='reduced')draw();ping()}
  }
  addProgressTools();noteLibrary()
@@ -102,53 +112,126 @@ $('prefs').onclick=()=>{
 $('more').onclick=()=>study()
 $('challenge').onclick=()=>{$('challenge').focus({preventScroll:true});openReview()}
 $('counter').onclick=()=>study(L.complexity?3:groupsByChapter[chapter]?2:1)
-const normalizeTitle=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').trim()
-const searchIndex=new Map(courses.flatMap((ids,chapter)=>ids.map(i=>{
- const {title,family,alias}=lessons[i]
- return [i,normalizeTitle([title,family,subjects[chapter],alias].join(' '))]
-})))
-function toc(at=chapter){
+const normalizeTitle=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').trim().replace(/\s+/g,' ')
+// Most deep links never search. The lab and the contents share one index.
+let normalizedCatalog
+function lessonSearch(){
+ return normalizedCatalog??=new Map(order.map(id=>{
+  const {title,family,alias}=lessons[id]
+  return [id,normalizeTitle([title,family,subjects[chapterOf[id]],alias].join(' '))]
+ }))
+}
+function matchesFor(q){
+ if(q==='os')return courses[1]
+ if(q==='ai')return courses[4]
+ if(q==='sort')return sortIds
+ const catalog=lessonSearch(),words=q.split(' '),exact=[],related=[]
+ for(const id of order){
+  const text=catalog.get(id)
+  if(text.includes(q))exact.push(id)
+  else if(words.length>1&&words.every(w=>text.includes(w)))related.push(id)
+ }
+ return exact.concat(related)
+}
+function toc(at=chapter,selected=false){
  quickCourse=-1
- dialog('Mục lục · '+total+' bài','<div class="subjects"></div><div class="lessons"></div>','toc')
- const buttons=content.firstChild,body=content.lastChild
- buttons.innerHTML=[...subjects,'Đã đánh dấu'].map((s,c)=>'<button class="tocBtn" aria-current="'+(at===c)+'"><i style="background:'+color[c]+'">'+icon(symbol[c])+'</i>'+s+'</button>').join('')
- all('button',buttons).forEach((b,n)=>b.onclick=()=>toc(n))
- const ids=at===subjects.length?order.filter(id=>prefs.marks.includes(id)):courses[at]
- body.innerHTML='<h3>'+(at===subjects.length?'Bài đã lưu':'Chương '+pad(at+1)+' · '+ids.length+' bài')+'</h3>'+ids.map((j,i)=>(lessons[j].family&&lessons[j].family!==lessons[ids[i-1]]?.family?'<h4>'+esc(lessons[j].family)+'</h4>':'')+'<button class="tocBtn" aria-current="'+(j===index)+'"><span>'+pad(number(j))+'</span>'+esc(lessons[j].title)+(prefs.passed.includes(j)?'<i style="color:#156956" title="Đã trả lời đúng">✓</i>':'')+'<small>'+pad(number(j)*2-1)+'–'+pad(number(j)*2)+'</small></button>').join('')+(ids.length?'':'<p>Nhấn dải ruy băng đỏ trên trang sách để lưu bài ở đây.</p>')
- if(ids.includes(index)&&at===chapter)body.scrollTop=Math.max(0,body.querySelector('[aria-current=true]').offsetTop-80)
- const search=document.createElement('input')
- search.type='search';search.placeholder='Tìm bài trong '+subjects.length+' chương…';search.className='search';search.setAttribute('aria-label',search.placeholder);buttons.prepend(search)
+ const saved=at===subjects.length
+ const ids=saved?order.filter(id=>prefs.marks.includes(id)):courses[at]
+ const prompt='Tìm trong '+total+' bài'
+ dialog('Mục lục · '+total+' bài',`<div class="subjects">
+  <div class="bookSearch">${icon('search')}
+   <input type="search" class="search" aria-label="${prompt}" placeholder="Tên bài hoặc #bai-17" maxlength="600" aria-controls="tocResults" enterkeyhint="search">
+   <button id="clearSearch" hidden aria-label="Xóa tìm kiếm" title="Xóa tìm kiếm">${icon('close')}</button>
+  </div>
+ </div><div class="lessons">
+  <h3 id="tocHeading" tabindex="-1" aria-live="polite" aria-atomic="true"></h3>
+  <div id="tocResults" role="region" aria-labelledby="tocHeading"></div>
+ </div>`,'toc')
+ const buttons=content.firstChild,list=$('tocResults')
+ const search=buttons.querySelector('.search'),clear=$('clearSearch')
+ buttons.insertAdjacentHTML('beforeend',[...subjects,'Đã đánh dấu'].map((s,c)=>
+  `<button class="tocBtn" aria-current="${at===c}"><i style="background:${color[c]}">${icon(symbol[c])}</i>${s}</button>`
+ ).join(''))
+ all('.tocBtn',buttons).forEach((b,n)=>b.onclick=()=>toc(n,true))
  if(guides[at]){
   const start=document.createElement('button')
   start.className='routeShortcut'
-  start.textContent='Lộ trình từ cơ bản đến nâng cao'
+  start.innerHTML=icon('route')+'<span>Lộ trình<span class="longLabel"> từ cơ bản đến nâng cao</span></span>'
   start.onclick=()=>showRoadmap(at);buttons.append(start)
  }
  const moreTracks=document.createElement('button')
- moreTracks.textContent='Chuyên đề & thực hành';moreTracks.className='topicShortcut'
+ moreTracks.innerHTML=icon('topics')+'<span>Chuyên đề<span class="longLabel"> & thực hành</span></span>'
+ moreTracks.className='topicShortcut'
  moreTracks.onclick=()=>showTracks();buttons.append(moreTracks)
+ let sel
  if(groupsByChapter[at]){
- const sel=document.createElement('select');sel.className='groupSelect';sel.setAttribute('aria-label','Chuyển nhóm bài học')
- sel.innerHTML='<option value="">Đến nhóm bài học…</option>'+groupsByChapter[at].map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')
- buttons.append(sel)
- sel.onchange=()=>{if(search.value){let ix=sel.value;toc(at);let next=content.querySelector('select');next.value=ix;next.onchange();return}
- const h=all('h4',body)[+sel.value]
- body.scrollTop=sel.value&&h?h.offsetTop-8:0}
+  sel=document.createElement('select')
+  sel.className='groupSelect';sel.setAttribute('aria-label','Chuyển nhóm bài học')
+  sel.innerHTML='<option value="">Đến nhóm bài học…</option>'+groupsByChapter[at].map(([name],i)=>'<option value="'+i+'">'+esc(name)+'</option>').join('')
+  buttons.append(sel)
+  sel.onchange=()=>{
+   if(search.value){search.value='';render()}
+   const h=all('h4',list)[+sel.value]
+   list.scrollTop=sel.value&&h?h.offsetTop-8:0
+   if(small.matches)$('tocHeading').scrollIntoView({block:'start'})
+  }
  }
- search.oninput=()=>{
- const q=normalizeTitle(search.value)
- if(!q){toc(at);content.querySelector('input').focus();return}
- const found=q==='os'?courses[1]:q==='ai'?courses[4]:q==='sort'?sortIds:order.filter(i=>searchIndex.get(i).includes(q))
- body.innerHTML='<h3>'+found.length+' kết quả</h3>'+found.map(j=>'<button class="tocBtn"><span>'+pad(number(j))+'</span>'+esc(lessons[j].title)+'</button>').join('')
- if(!found.length){
-  const link=document.createElement('button')
-  link.className='tocBtn';link.textContent='Thử mô phỏng trong Phòng AI'
-  link.onclick=()=>{const prompt=search.value.slice(0,600);panel.close();labQuery=prompt;location.hash='phong-ai'}
-  body.append(link);return
+ // Keep the input and its keyboard in place. One listener serves all rows,
+ // even when the first character matches almost the entire catalog.
+ function render(){
+  const q=normalizeTitle(search.value)
+  // Stable IDs differ from the printed sequence. Accept the same anchors as
+  // the offline catalog, as well as a pasted link copied from an exercise.
+  const link=q.replace(/^https?:\/\/[^#]*#/,'#').match(/^(#?bai-|#?thu-suc-|#)(\d+)$/)
+  const id=link&&Number(link[2]),review=link?.[1].endsWith('thu-suc-')
+  const items=link?(lessons[id]?[id]:[]):q?matchesFor(q):ids
+  panel.classList.toggle('searching',!!q)
+  if(q&&sel)sel.value=''
+  clear.hidden=!search.value
+  update('tocHeading',q?items.length+' kết quả':saved?'Bài đã lưu':'Chương '+pad(at+1)+' · '+items.length+' bài')
+  list.innerHTML=items.map((id,i)=>{
+   const {family,title}=lessons[id],n=number(id)
+   const heading=!q&&family&&family!==lessons[items[i-1]]?.family?'<h4>'+esc(family)+'</h4>':''
+   const done=!q&&prefs.passed.includes(id)?'<i title="Đã trả lời đúng">✓</i>':''
+   const pages=q?'':'<small>'+pad(n*2-1)+'–'+pad(n*2)+'</small>'
+   return heading+`<button class="tocBtn" data-open="${id}"${review?' data-review':''} aria-current="${id===index}"><span>${pad(n)}</span>${review?'Thử sức · ':''}${esc(title)}${done}${pages}</button>`
+  }).join('')
+  if(!items.length)list.innerHTML=q?
+   '<p>Thử một từ khóa ngắn hơn hoặc tìm theo tên thuật toán.</p><button class="tocBtn" data-lab>Thử mô phỏng trong Phòng AI</button>':
+   '<p>Nhấn dải ruy băng đỏ trên trang sách để lưu bài ở đây.</p>'
+  const current=!q&&at===chapter&&list.querySelector('[aria-current=true]')
+  list.scrollTop=current?Math.max(0,current.offsetTop-48):0
+  if(small.matches)panel.scrollTop=0
  }
- body.scrollTop=0;all('button',body).forEach((b,i)=>b.onclick=()=>{panel.close();go(found[i])})
+ list.onclick=e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  // Let openRoute close the table of contents. Closing it before hashchange
+  // could remove a challenge hash when it points to the current lesson.
+  if(b.hasAttribute('data-lab')){labQuery=search.value.slice(0,600);location.hash='phong-ai'}
+  else if(b.hasAttribute('data-review')){
+   const hash='#thu-suc-'+b.dataset.open
+   if(location.hash===hash)openRoute();else location.hash=hash
+  }else{panel.close();go(Number(b.dataset.open))}
  }
- all('button',body).forEach((b,n)=>b.onclick=()=>{panel.close();go(ids[n])})
+ search.oninput=render
+ clear.onclick=()=>{search.value='';render();search.focus()}
+ search.onkeydown=e=>{
+  if(e.isComposing)return
+  if(e.key==='Escape'&&search.value){e.preventDefault();clear.click()}
+  if(e.key==='ArrowDown'||e.key==='Enter'){
+   e.preventDefault()
+   const first=list.querySelector('button')
+   if(e.key==='Enter'&&list.querySelectorAll('[data-open]').length===1)first.click()
+   else first?.focus()
+  }
+ }
+ render()
+ if(selected){
+  const target=small.matches?$('tocHeading'):buttons.querySelector('[aria-current=true]')
+  target.focus({preventScroll:true})
+  target.scrollIntoView({block:small.matches?'start':'nearest'})
+ }
 }
 $('menu').onclick=()=>toc()
 $('topics').onclick=()=>showTracks()
@@ -233,7 +316,7 @@ function renderLesson(){
  reviewReturn=null
  if(!$('viewPad').hidden)viewPad(false)
  update('viewStatus','')
- L=lessons[index];useStudio(L.flat);chapter=courses.findIndex(c=>c.includes(index))
+ L=lessons[index];useStudio(L.flat);chapter=chapterOf[index]
  $('more').firstChild.textContent=groupsByChapter[chapter]?'Lý thuyết & tính tay ':'Đọc sâu hơn '
  updateMark()
  all('#tabs button').forEach((b,i)=>b.setAttribute('aria-current',i===chapter))
@@ -484,7 +567,10 @@ function route(){
 }
 // Share in-flight requests and ignore stale completions after navigation.
 const fetching=new Map()
-const threeURL=/*three-url*/null
+function loadTerms(at){
+ if(guides[at].pattern)return
+ return loadAsset(termURLs[at],()=>!!guides[at].pattern)
+}
 function loadSpace(){
  if(globalThis.THREE&&typeof makeStudio==='function')return
  return loadAsset(threeURL,()=>globalThis.THREE&&typeof makeStudio==='function')
@@ -547,10 +633,10 @@ async function go(n,hash=true,track=null,back=[]){
   update('name',lessons[n].title)
   update('intro','Đang tải mô phỏng…')
  }
- if(!lessonReady(n)||(!lessons[n].flat&&!globalThis.THREE)){
+ if(!lessonReady(n)||!guides[chapterOf[n]].pattern||(!lessons[n].flat&&!globalThis.THREE)){
   stopPlayback()
   const wait=setTimeout(()=>{if(ticket===request)toast('Đang tải '+lessons[n].title+'…')},450)
-  try{await Promise.all([loadLesson(n),lessons[n].flat?null:loadSpace()])}catch{
+  try{await Promise.all([loadLesson(n),loadTerms(chapterOf[n]),lessons[n].flat?null:loadSpace()])}catch{
    if(ticket===request){
     dialog(!lessons[n].flat&&!globalThis.THREE?'Chưa tải được thư viện 3D':'Chưa tải được bài','<p>Kiểm tra kết nối để tiếp tục học '+esc(lessons[n].title)+'. Nếu sách vừa cập nhật, hãy tải lại trang.</p><button class="primary">Thử lại</button> <button class="reloadPage">Tải lại trang</button>')
     content.querySelector('.primary').onclick=()=>{

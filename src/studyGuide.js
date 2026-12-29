@@ -1,16 +1,20 @@
 // Study paths are shorter than the full course.
 const guides={
- 0:{path:archPath,terms:archTerms,hash:'#kien-truc-may-tinh-nhap-mon',intro:'Khi chạy một vòng lặp, CPU lấy lệnh ở đâu, tính gì và lưu kết quả vào đâu?' },
- 1:{path:osPath,terms:osTerms,hash:'#he-dieu-hanh-nhap-mon',intro:'Từ khi mở ứng dụng đến lúc đọc tệp, máy tính chia việc như thế nào?'},
- 2:{path:netPath,terms:netTerms,hash:'#mang-nhap-mon',intro:'Từ lúc gõ địa chỉ đến khi nhận trang web, một gói tin đi qua những đâu?'},
- 3:{path:algoPath,terms:algoTerms,hash:'#thuat-toan-nhap-mon',intro:'Làm thế nào biết một cách giải đúng và cần bao nhiêu thao tác?'},
- 4:{path:aiPath,terms:aiTerms,hash:'#ai-nhap-mon',intro:'Khi có nhiều lựa chọn và thông tin chưa đầy đủ, tác tử nên quyết định thế nào?'},
- 5:{path:mlPath,terms:mlTerms,hash:'#may-hoc-nhap-mon',intro:'Một dự đoán được học từ đâu và làm thế nào đánh giá trên dữ liệu mới?'},
- 6:{path:dlPath,terms:dlTerms,hash:'#hoc-sau-nhap-mon',intro:'Tín hiệu đi qua mạng thế nào và sai số giúp sửa từng trọng số ra sao?'}
+ 0:{path:archPath,hash:'#kien-truc-may-tinh-nhap-mon',intro:'Khi chạy một vòng lặp, CPU lấy lệnh ở đâu, tính gì và lưu kết quả vào đâu?' },
+ 1:{path:osPath,hash:'#he-dieu-hanh-nhap-mon',intro:'Từ khi mở ứng dụng đến lúc đọc tệp, máy tính chia việc như thế nào?'},
+ 2:{path:netPath,hash:'#mang-nhap-mon',intro:'Từ lúc gõ địa chỉ đến khi nhận trang web, một gói tin đi qua những đâu?'},
+ 3:{path:algoPath,hash:'#thuat-toan-nhap-mon',intro:'Làm thế nào biết một cách giải đúng và cần bao nhiêu thao tác?'},
+ 4:{path:aiPath,hash:'#ai-nhap-mon',intro:'Khi có nhiều lựa chọn và thông tin chưa đầy đủ, tác tử nên quyết định thế nào?'},
+ 5:{path:mlPath,hash:'#may-hoc-nhap-mon',intro:'Một dự đoán được học từ đâu và làm thế nào đánh giá trên dữ liệu mới?'},
+ 6:{path:dlPath,hash:'#hoc-sau-nhap-mon',intro:'Tín hiệu đi qua mạng thế nào và sai số giúp sửa từng trọng số ra sao?'}
 }
 extraChapters.forEach((c,i)=>guides[7+i]=c.guide)
 let quickCourse=-1
-for(const g of Object.values(guides)){
+const focusTerms=Object.create(null)
+function registerTerms(at,terms,focus){
+ const g=guides[at]
+ Object.assign(focusTerms,focus)
+ g.terms=terms
  // Recognize sentence-initial nouns without conflating case-sensitive acronyms.
  const entries=Object.keys(g.terms)
  g.lookup=new Map(entries.map(term=>[term,term]))
@@ -103,9 +107,10 @@ function guidedTrial(article){
 function termDialog(word=''){
  const {terms,pattern,lookup}=guides[chapter]
  word=lookup.get(word)||''
- dialog('Tra thuật ngữ · '+subjects[chapter],'<input type="search" class="search" placeholder="Tìm tên hoặc ý nghĩa…" aria-label="Tìm thuật ngữ"><dl></dl>','lexicon')
- const list=content.querySelector('dl'),field=content.querySelector('input')
- const words=Object.keys(terms).sort((a,b)=>a.localeCompare(b))
+ dialog('Tra thuật ngữ · '+subjects[chapter],'<input type="search" class="search" placeholder="Tìm tên hoặc ý nghĩa…" aria-label="Tìm thuật ngữ" aria-controls="termResults"><span class="srOnly" id="termCount" role="status"></span><div id="termResults"></div>','lexicon')
+ const list=$('termResults'),field=content.querySelector('input')
+ const words=Object.keys(terms).sort((a,b)=>a.localeCompare(b,'vi'))
+ const glossary=new Map(words.map(t=>[t,normalizeTitle(t+' '+terms[t])]))
  const notes=notebook(index)
  const key=focusTerms[index]
  const local=new Set(key?[key]:[])
@@ -118,14 +123,18 @@ function termDialog(word=''){
  }
  const show=()=>{
   const q=normalizeTitle(field.value)
-  const matched=words.filter(t=>normalizeTitle(t+' '+terms[t]).includes(q))
+  const exact=word&&q===normalizeTitle(word)
+  const matched=exact?[word]:words.filter(t=>glossary.get(t).includes(q))
   if(key&&matched.includes(key)){
    matched.splice(matched.indexOf(key),1)
    matched.unshift(key)
   }
-  if(word&&q===normalizeTitle(word)){list.innerHTML='<dt>'+esc(word)+'</dt><dd>'+esc(terms[word])+'</dd>';return}
-  const group=(title,entries)=>entries.length?'<h3>'+title+'</h3>'+entries.map(t=>'<dt>'+esc(t)+'</dt><dd>'+esc(terms[t])+'</dd>').join(''):''
-  list.innerHTML=group('Trong bài này',matched.filter(t=>local.has(t)))+group('Thuật ngữ khác',matched.filter(t=>!local.has(t)))||'<p>Không tìm thấy thuật ngữ này.</p>'
+  update('termCount',matched.length+' thuật ngữ')
+  const definitions=entries=>'<dl>'+entries.map(t=>'<dt>'+esc(t)+'</dt><dd>'+esc(terms[t])+'</dd>').join('')+'</dl>'
+  const group=(title,entries)=>entries.length?'<h3>'+title+'</h3>'+definitions(entries):''
+  list.innerHTML=exact?definitions(matched):
+   group('Trong bài này',matched.filter(t=>local.has(t)))+group('Thuật ngữ khác',matched.filter(t=>!local.has(t)))||'<p>Không tìm thấy thuật ngữ này.</p>'
+  panel.scrollTop=0
  }
  field.oninput=show;field.value=word;show()
  if(word)field.select()

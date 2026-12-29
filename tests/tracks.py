@@ -9,14 +9,25 @@ engine = os.getenv('BROWSER', 'chromium')
 
 def check(browser, width, height):
     errors, files = [], []
+    touch = width < 600
     page = browser.new_page(viewport=dict(width=width, height=height), reduced_motion='reduce',
-                            has_touch=width < 600)
+                            has_touch=touch)
     if url.startswith('file:'):
         page.context.route(re.compile(r'^https?://'), lambda route: route.abort())
     page.on('pageerror', lambda exc: errors.append(str(exc)))
     page.on('request', lambda req: files.append(req.url))
     page.set_default_timeout(9000)
-    ev, click = page.evaluate, page.click
+    ev = page.evaluate
+
+    def click(selector, nth=None):
+        # A touch-capable context still sends mouse events for locator.click().
+        button = page.locator(selector)
+        if nth is not None:
+            button = button.nth(nth)
+        if touch:
+            button.tap()
+        else:
+            button.click()
 
     def wait_lesson(number, topic=None):
         page.wait_for_function("""([n,t])=>index===n&&L===lessons[n]&&!panel.open&&
@@ -50,7 +61,7 @@ def check(browser, width, height):
     page.wait_for_function('!panel.open')
     click('#topics')
     click('[data-topic="nlp"]')
-    page.locator('.topicGroup summary').nth(2).click()
+    click('.topicGroup summary', 2)
     click('[data-lesson="673"]')
     wait_lesson(673, 'nlp')
     click('#mark')
@@ -64,7 +75,7 @@ def check(browser, width, height):
     click('[data-related="151"]')
     wait_lesson(151, 'nlp')
     assert ev('!$("backToStudy").hidden && studyNext(1)===674')
-    page.locator('#choices button').nth(ev('L.quiz[2]')).click()
+    click('#choices button', ev('L.quiz[2]'))
     click('.continueNet')
     wait_lesson(674, 'nlp')
     page.reload()
@@ -100,7 +111,7 @@ def check(browser, width, height):
     assert ev("document.documentElement.scrollWidth<=innerWidth && all('#tabs button').length===10")
     assert not errors, errors
     page.close()
-    print(engine, width, 'six tracks, linked readings, BERT → BLEU → reload → return, history OK', flush=True)
+    print(engine, width, 'touch' if touch else 'mouse', 'six tracks, linked readings, BERT → BLEU → reload → return, history OK', flush=True)
 
 
 with sync_playwright() as p:

@@ -49,10 +49,19 @@ async function enterRoom(t,from){
  $('exitRoom').onclick=exitRoom
  dialog.oncancel=e=>{e.preventDefault();exitRoom()}
  root.innerHTML='<p role="status">Đang mở phòng thực hành…</p>'
- dialog.showModal();dialog.scrollTop=0
+ // A preloaded room can open at its final height on the first paint.
+ // Keep the close action available while waiting on a slow connection.
+ function show(){
+  if(dialog.open||stop.signal.aborted||ticket!==request)return
+  dialog.showModal();dialog.scrollTop=0
+ }
+ let pending
+ if(L)show()
+ else pending=setTimeout(show,250)
  try{
   if(!roomFactories[t.slug])await loadAsset(roomFiles[t.slug],()=>!!roomFactories[t.slug])
   if(stop.signal.aborted||ticket!==request)return
+  show()
   const find=s=>root.querySelector(s)
   roomFactories[t.slug](root,{
    find,signal:stop.signal,lesson:(id,text)=>lessonAnchor(t,id,text),
@@ -61,10 +70,11 @@ async function enterRoom(t,from){
   })
  }catch(error){
   if(stop.signal.aborted||ticket!==request)return
+  show()
   stop.abort()
   root.innerHTML='<p role="alert">Chưa mở được phòng. Kiểm tra kết nối hoặc tải lại sách để lấy bản mới nhất.</p><button class="action">Thử lại</button>'
   root.querySelector('button').onclick=()=>{leaveRoom();enterRoom(t,from)}
- }
+ }finally{clearTimeout(pending)}
 }
 // Preserve the dialog the learner came from without giving a shared URL
 // extra parameters or storing lab data. Other clicks retain native behavior.

@@ -7,7 +7,16 @@ const html=read('public/index.html')
 const main=read('public/'+html.match(/src="(assets\/book-[a-f0-9]+\.js)"/)[1])
 const path=main.match(/const labURL="(assets\/ai-lab-[a-f0-9]+\.js)"/)[1]
 const src=read('public/'+path)
-assert.ok(!html.includes(path)&&!main.includes('function storyTrace('),'lab should be lazy')
+// A direct lab link may hint its own script. Other routes must never do so.
+// Also catch a static <script>, <link> or an embedded copy in the core.
+const preload=html.match(/<script id="preload">([\s\S]*?)<\/script>/)
+assert.ok(!html.replace(preload[0],'').includes(path)&&!main.includes('function storyTrace('),'lab should be lazy')
+for(const hash of ['','#bai-17','#bai-616','#phong-toan','#phong-ai','#phong-ai/avl']){
+ const scripts=[]
+ const document={head:{append:link=>scripts.push(link.href)},createElement:()=>({})}
+ vm.runInNewContext(preload[1],{document,location:{hash}})
+ assert.equal(scripts.filter(url=>url===path).length,hash.startsWith('#phong-ai')?1:0,hash||'book')
+}
 assert.ok(read('Mo-phong.html').includes(src.replaceAll('</script','<\\/script')))
 assert.doesNotMatch(src,/\beval\s*\(|new Function\s*\(/)
 const api='demos,generate,modified,intent,execute,LabError,storySample,splitDraft,draftWarning,inspectRows,scenes,requestOf,programText,resultOf,graphSample,readPlan,planFor,suggestedPlan,traceCache,VM_LIMITS'

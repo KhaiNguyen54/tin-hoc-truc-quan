@@ -1,0 +1,95 @@
+/* Frost the small controls over the desk. Inside the book the paper and
+   animated canvas never have to be sampled to draw a highlight. */
+:root{
+ --frost:#fff5dc;
+ --blur:none;
+ --key:#fffaf0;
+ --mint:#dff1e9;
+ --deep:#095955;
+ --shine:radial-gradient(ellipse 85% 52% at 25% 0%,#fff 0%,#fff9 30%,transparent 82%),
+         linear-gradient(160deg,#ffffff70 10%,transparent 52%,#b6ddcf40 85%,#ffffffe6);
+ --rim:inset 0 1px 1px #fff,inset 0 -1px 1px #ffffffe6,inset 0 -3px 5px #86785426;
+ --shadow:var(--rim),0 1px 2px #4930161c,0 3px 7px -4px #52331066;
+ --sea-glass:radial-gradient(ellipse 68% 42% at 28% 0%,#d3fffa8f,transparent 80%),
+             radial-gradient(ellipse 68% 48% at 82% 107%,#70f1d580,transparent 92%),
+             linear-gradient(158deg,#1b7b73,#085654 60%,#0d6563);
+ --tint:linear-gradient(#fff3,transparent 38%,#0001 85%,#ffffff20);
+ --sea-rim:inset 0 1px 0 #caffef9c,inset 0 -1px 1px #adfff67a,inset 1px 0 3px #b6f6d14a,
+           0 1px 2px #0b332f45,0 5px 10px -5px #12393680;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ :root{--frost:#fff9e1b8;--blur:blur(10px) saturate(125%)}
+}
+.paperBtn,.tools button,nav button{
+ background:var(--shine),var(--frost);
+ -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+ color:#133937;border:1px solid #fffbe7c9;border-radius:999px;
+ box-shadow:var(--rim),0 1px 2px #54270438,0 5px 12px -3px #461b006b;
+ text-shadow:0 1px #fff9;
+}
+.paperBtn.labLink,#playback #play,#cam #readScene,#cam #panView[aria-pressed=true],
+#content .primary,.roadHero button,#panel .openCourseMap,.reviewPart[aria-current=step],
+.stepControl button:not([aria-disabled=true]),.reviewAnswers button[aria-pressed=true]:not(.missed){
+ background:var(--sea-glass),var(--deep);color:white;border-color:#125c58;
+ box-shadow:var(--sea-rim);text-shadow:0 1px 2px #06363166;
+}
+.paperBtn.labLink{border-color:#a7eddeac;-webkit-backdrop-filter:none;backdrop-filter:none}
+#playback button,#cam button,#params button,.dialogHeader button,#exitRoom,#zoom{
+ background:var(--shine),var(--key);color:#164340;border-color:#b5b59d;
+ box-shadow:var(--shadow);
+}
+#playback button,#cam button,#zoom{border-radius:999px}
+#zoom{border:1px solid #aec6b8}
+#choices button,.reviewAnswers button,.roomLink,.trackJump,#readerChallenge,
+#chapter .routeOpen,#challenge,#roomBody button{
+ background-image:var(--shine);
+ box-shadow:var(--shadow);
+}
+#chapter .routeOpen,#challenge,.roomLink,.trackJump{background-color:var(--mint)}
+#choices button,.reviewAnswers button,#roomBody button{border-radius:13px}
+#roomBody button:is(.action,[aria-pressed=true]){
+ background-image:var(--tint);
+ box-shadow:var(--sea-rim);
+}
+#cam #arrows[aria-expanded=true],.tools #sound[aria-pressed=true]{
+ background:var(--sea-glass),var(--deep);color:#fff;border-color:#185e54;
+ box-shadow:var(--sea-rim);text-shadow:none;
+}
+nav #progress i{background:#70512c40;box-shadow:inset 0 1px 2px #61380f69,0 1px 0 #fffa}
+nav #progress u{background:linear-gradient(#21847a,#095550)}
+#cam button:disabled,#playback button:disabled,#playback #play:disabled,nav button:disabled,
+#roomBody button:disabled,#aiScreen .alPlayback button:disabled{
+ color:#646e6d;background:#f5f0df;border-color:#d4cbbb;opacity:1;
+ box-shadow:inset 0 1px 3px #6c502420;
+}
+:is(button,.paperBtn,.roomLink,.trackJump):focus-visible{
+ outline:3px solid #00618b;outline-offset:2px;
+}
+:is(header,nav,.alTop,.alBottom) :is(button,.paperBtn):focus-visible{
+ outline:3px solid #073a44;outline-offset:2px;box-shadow:0 0 0 6px white;
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+ :root{
+  --blur:none;--frost:#fff8e7;--shine:none;--tint:none;--sea-glass:none;
+  --rim:0 0 transparent;--shadow:none;--sea-rim:none;
+ }
+ dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+body.opaque{
+ --blur:none;--frost:#fff8e7;--shine:none;--tint:none;--sea-glass:none;
+ --rim:0 0 transparent;--shadow:none;--sea-rim:none;
+}
+.opaque dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+@media (forced-colors:active){
+ button,.paperBtn,.roomLink,.trackJump{outline:1px solid ButtonText;outline-offset:-1px}
+ :is(button,.paperBtn,.roomLink,.trackJump):focus-visible{outline:3px solid Highlight!important;outline-offset:1px}
+ button:is([aria-pressed=true],[aria-current=true],[aria-current=step],.good,.bad){outline:3px double Highlight}
+ button:disabled{outline-color:GrayText}
+ nav #progress u{background:Highlight;forced-color-adjust:none}
+}
+
+#panel .subjects .tocBtn[aria-current=true],#panel .lessons .tocBtn[aria-current=true]{
+ background:var(--shine),var(--mint);color:#124e48;
+ box-shadow:inset 0 0 0 1px #8fb7ab;
+}
+#panel .subjects :is(.topicShortcut,.routeShortcut){background-image:var(--shine);box-shadow:var(--shadow)}

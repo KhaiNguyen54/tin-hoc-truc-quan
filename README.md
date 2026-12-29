@@ -14,6 +14,12 @@
 4. Chọn **Đọc hình** hoặc **Đọc mô hình** để thao tác bằng chữ. Trong **Thử sức**, trả lời rồi bấm từng mốc lời giải. **Trở về** khôi phục dữ liệu và bước trước khi xem lời giải.
 5. Bấm ruy băng đỏ để đánh dấu bài. Khi đổi máy, vào **Tùy chỉnh → Sao lưu và nhập tiến độ**, chuyển tệp JSON hoặc văn bản, xem trước rồi **Gộp tiến độ**. Tệp chứa dấu trang, bài đã dự đoán đúng và mã bài gần nhất. Tải ghi chú riêng tại **Ghi chú đã lưu**.
 
+## Tìm bài và chỉnh giao diện
+
+- Trong **Mục lục**, gõ tên có dấu hoặc không dấu. Ví dụ, `nhi phan` tìm được “nhị phân”. Khi có nhiều kết quả, các bài khớp cả cụm từ đứng trước. Dùng **↓** để chọn kết quả đầu, **Enter** để mở kết quả duy nhất hoặc **Esc** để xóa từ khóa. Nhấn **Esc** lần nữa để đóng.
+- Dán liên kết bài hoặc đề vào ô tìm kiếm, hoặc gõ `#bai-17` và `#thu-suc-17`. Số 17 là mã cố định của bài sắp xếp nổi bọt. Số thứ tự trên trang sách có thể khác. Việc tìm kiếm diễn ra ngay trên máy.
+- Các nút trên bìa và thanh điều khiển dùng hiệu ứng kính mờ. Vào **Tùy chỉnh → Giảm độ trong suốt** để dùng nền đặc. Sách cũng tôn trọng tùy chọn giảm độ trong suốt hoặc tăng tương phản của hệ điều hành nếu trình duyệt hỗ trợ. **Giảm chuyển động** là tùy chọn riêng.
+
 ## Sáu phòng thực hành
 
 Thêm phần bắt đầu bằng `#` vào sau địa chỉ sách. Ví dụ `Mo-phong.html#phong-anh` mở thẳng Xưởng ảnh. Vào `#chuyen-de` để xem cả sáu tuyến.
@@ -38,7 +44,7 @@ python3 build.py
 python3 -m http.server 3000 --bind 127.0.0.1 --directory public
 ```
 
-- Mở [bản web cục bộ](http://127.0.0.1:3000/) hoặc lưu tệp `Mo-phong.html` để học ngoại tuyến. Bản web tải nhóm bài, Three.js và các phòng khi cần. Bản HTML nhúng các tài nguyên cốt lõi, kể cả SQLite.
+- Mở [bản web cục bộ](http://127.0.0.1:3000/) hoặc lưu tệp `Mo-phong.html` để học ngoại tuyến. Khi mở thẳng một bài, bản web tải song song nhóm bài và từ điển của chương. Bài 2D mở được khi chưa tải Three.js. Mỗi phòng thực hành có tệp riêng. Bản HTML nhúng các tài nguyên cốt lõi, kể cả SQLite.
 - Muốn tra bài khi không có mạng, chạy thêm `node scripts/offline-catalog.cjs`. Đặt `Muc-luc.html` cạnh `Mo-phong.html` rồi mở mục lục bằng trình duyệt. Có thể tìm bằng tên không dấu hoặc mã như `#bai-673` và `#thu-suc-673`.
 - Miễn phí, không cần khóa API. Ảnh, câu nhập, truy vấn và khóa thử được xử lý trong trình duyệt. Dùng dữ liệu mẫu. Phòng SQL dùng một kết nối SQLite trong bộ nhớ qua [sql.js](src/vendor/README.md). Các tình huống giao dịch đồng thời và MVCC có mô phỏng riêng. Web Crypto cần môi trường an toàn như HTTPS hoặc localhost.
 - **Phòng AI** ở `#phong-ai` có mẫu chạy sẵn. Thử `Pancake Sort [6, 2, 8, 3, 5]`, kiểm tra bản nháp rồi chọn **Dựng mô phỏng**. **Qwen2.5 Coder 1.5B** là tùy chọn, ưu tiên WebGPU và cần tải khoảng 1,13 GB lần đầu. Hãy kiểm tra câu trả lời của mô hình.

@@ -1,11 +1,11 @@
 // Keep the existing browser key so bookmarked lessons survive upgrades.
 function bookPreferences(raw){
- const result={marks:[],passed:[],recent:[],last:null,voice:false,reduced:false,large:false,words:false,resume:true,quality:'auto',scrollScene:false}
+ const result={marks:[],passed:[],recent:[],last:null,voice:false,reduced:false,opaque:false,large:false,words:false,resume:true,quality:'auto',scrollScene:false}
  try{
   const saved=JSON.parse(raw||'{}')
   for(const key of ['marks','passed'])if(Array.isArray(saved?.[key]))
    result[key]=[...new Set(saved[key].filter(id=>order.includes(id)))]
-  for(const key of ['voice','reduced','large','words','scrollScene'])result[key]=saved?.[key]===true
+  for(const key of ['voice','reduced','opaque','large','words','scrollScene'])result[key]=saved?.[key]===true
   result.resume=saved?.resume!==false
   if(['light','detail'].includes(saved?.quality))result.quality=saved.quality
   if(order.includes(saved?.last))result.last=saved.last
@@ -30,7 +30,7 @@ function syncPreferences(){
  }
  for(let i=0;i<courses.length;i++)if((previous.recent[i]??null)===(prefs.recent[i]??null))
   prefs.recent[i]=incoming.recent[i]??null
- for(const k of ['last','voice','reduced','large','words','resume','quality','scrollScene'])
+ for(const k of ['last','voice','reduced','opaque','large','words','resume','quality','scrollScene'])
   if(previous[k]===prefs[k])prefs[k]=incoming[k]
  savedText=raw
  updateMark();setPrefs()

@@ -36,11 +36,11 @@ function rank(text){
 }
 let bookIndex
 function bookMatches(q,max=6){
- if(typeof searchIndex==='undefined')return []
+ if(typeof lessonSearch!=='function')return []
  const s=words(q).replace(/\b(mo phong|cho toi|cho minh|thuat toan|tung buoc|3d|tim hieu|giai thich)\b/g,' ').replace(/\s+/g,' ').trim()
  if(s.length<2)return []
  const matches=[]
- bookIndex??=Array.from(searchIndex,([id,entry])=>[id,words(lessons[id].title),words(entry)])
+ bookIndex??=Array.from(lessonSearch(),([id,entry])=>[id,words(lessons[id].title),words(entry)])
  for(const [id,title,entry] of bookIndex){
   const score=title===s?4:(' '+title+' ').includes(' '+s+' ')?3:(' '+entry+' ').includes(' '+s+' ')?2:entry.includes(s)?1:0
   if(score)matches.push({id,score})
