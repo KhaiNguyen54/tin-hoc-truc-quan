@@ -19,6 +19,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--baseline', type=Path, help='public directory of the previous build')
 parser.add_argument('--current', type=Path, default=Path('public'))
 parser.add_argument('--repeats', type=int, default=7)
+parser.add_argument('--include-home', action='store_true', help='Also time a visit to the root without a hash')
 args = parser.parse_args()
 roots = {'after': args.current.resolve()}
 if args.baseline:
@@ -72,7 +73,8 @@ watch = """{
     const canvas=document.querySelector('#graphic canvas')
     const lab=document.querySelector('#alSurface canvas')
     const room=document.querySelector('#mathChart')
-    if(lab||room||(canvas?.width&&document.querySelector('#counter').textContent))
+    const home=document.querySelector('#startBook:not([hidden]) #beginBook')
+    if(home?.offsetWidth||lab||room||(canvas?.width&&document.querySelector('#counter').textContent))
       requestAnimationFrame(()=>window.readyAt=performance.now())
     else requestAnimationFrame(check)
   }
@@ -92,7 +94,7 @@ def visit(browser, url, slug):
         cdp.send('Network.emulateNetworkConditions', dict(offline=False, latency=140,
                  downloadThroughput=400000, uploadThroughput=400000))
         page.add_init_script(watch)
-        page.goto(url + '#' + slug, wait_until='domcontentloaded')
+        page.goto(url if slug=='home' else url+'#'+slug, wait_until='domcontentloaded')
         page.wait_for_function('!!window.readyAt')
         page.evaluate('document.fonts.ready')
         page.wait_for_load_state('load')
@@ -113,6 +115,8 @@ def visit(browser, url, slug):
 
 measurements = defaultdict(list)
 routes = ['bai-616','bai-17','phong-toan','chuyen-de-nlp/bai-673','phong-ai']
+if args.include_home:
+    routes.insert(0,'home')
 with ThreadingHTTPServer(('127.0.0.1',0), Server) as server, sync_playwright() as pw:
     Thread(target=server.serve_forever, daemon=True).start()
     base = 'http://127.0.0.1:' + str(server.server_port) + '/'

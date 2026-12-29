@@ -62,6 +62,7 @@ function makeStudio(){
   if(renderer)renderer.shadowMap.enabled=!lightMode
   if(home){
    trimSprites(true)
+   clearStand()
    geoms.forEach(g=>g.dispose());geoms.clear()
    prev.clear();build()
   }
@@ -393,7 +394,7 @@ function makeStudio(){
  // frames instead of retaining a second copy of every triangle until draw time.
  const vertices=[],normal=vec(),edge=vec(),tint=new T.Color(),meshMatrix=new T.Matrix4()
  function unavailable(surface){
-  pixels=rgba=depth=null
+  pixels=rgba=depth=standImage=null
   const node=surface.parentElement
   if(node&&!node.querySelector('.noDrawing')){
    const note=node.appendChild(document.createElement('p'))
@@ -436,18 +437,18 @@ function makeStudio(){
    pixels=ctx.createImageData(w,h)
    rgba=new Uint32Array(pixels.data.buffer)
    depth=new Float32Array(w*h)
+   standImage=null
   }catch(err){
    if(err instanceof RangeError||err instanceof DOMException)return unavailable(surface)
    throw err
   }
- }else rgba.fill(0)
+ }
  if(memoryWarning){
   surface.parentElement?.querySelector('.noDrawing')?.remove()
   memoryWarning=false
  }
  const proj=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
- depth.fill(Infinity)
- root.traverseVisible(o=>{
+ function drawMesh(o){
  if(!o.isMesh)return
  const geo=o.geometry,p=geo.attributes.position,idx=geo.index?.array
  meshMatrix.multiplyMatrices(proj,o.matrixWorld)
@@ -470,7 +471,30 @@ function makeStudio(){
   const color=(255<<24)|((rgb&255)<<16)|(rgb&65280)|(rgb>>>16)
   scan(a,b,c,dx,dy,color,w,h)
  }
- })
+ }
+ // Reuse both color and depth so a moving part can pass behind the
+ // frame. Cap this optional cache at 2.2 MB and never copy while panning.
+ const cache=stand&&!moving&&!active&&w*h<=270000
+ if(cache&&standImage?.view.equals(proj)){
+  rgba.set(standImage.color)
+  depth.set(standImage.depth)
+ }else{
+  rgba.fill(0)
+  depth.fill(Infinity)
+  if(stand)stand.traverseVisible(drawMesh)
+  if(cache){
+   try{
+    standImage??={color:new Uint32Array(rgba.length),depth:new Float32Array(depth.length)}
+    standImage.color.set(rgba)
+    standImage.depth.set(depth)
+    standImage.view=proj
+   }catch(err){
+    standImage=null
+    if(!(err instanceof RangeError))throw err
+   }
+  }
+ }
+ for(const child of root.children)if(child!==stand)child.traverseVisible(drawMesh)
  ctx.putImageData(pixels,0,0)
  const units=w/(camera.right-camera.left)
  for(const {sprite,point} of tags){
@@ -479,6 +503,21 @@ function makeStudio(){
  }
  }
  function keyIsRod(g){return String(g.userData.id||'').startsWith('rod')}
+ // A stand contains only immutable solids, never labels or hit targets.
+ // Keep just one lesson's stand, with the same lifetime as its materials.
+ let stand,assetId,standImage
+ function clearStand(){stand=null;standImage=null;assetId=null}
+ function prepare(id){
+  if(assetId!==id||geoms.size>230||materials.size>160){
+   clearStand()
+   for(const cache of [geoms,materials]){
+    cache.forEach(item=>item.dispose())
+    cache.clear()
+   }
+   assetId=id
+  }
+  if(!host&&!renderer&&!stand&&models[id]?.stand)stand=models[id].stand(tools)
+ }
  function build(){
  const id=host?host.id():index
  const surface=host?host.surface:$('graphic')
@@ -488,14 +527,16 @@ function makeStudio(){
  const firstSoftwareFrame=window.ResizeObserver&&!prevWidth&&!renderer&&!host
  cancelAnimationFrame(raf);raf=0;cancelHover();cancelGesture();objects.length=0;root.clear()
  tags.length=0;tracked.clear();targets.clear();usedSprites.clear()
- if(last!==id)trimSprites(true)
- if(geoms.size>230||last!==id){geoms.forEach(g=>g.dispose());geoms.clear()}
- if(last!==id)prev.clear()
- if(materials.size>160||last!==id){materials.forEach(m=>m.dispose());materials.clear()}
+ if(last!==id){trimSprites(true);prev.clear()}
+ prepare(id)
  if(canvas.parentElement!==surface){surface.replaceChildren(canvas);if(fallback)canvas.after(fallback)}
- tray=false;view();message='Kéo nền để xoay, cuộn để thu phóng.';track=[]
+ tray=!!stand;view();message='Kéo nền để xoay, cuộn để thu phóng.';track=[]
  if(host)host.render(tools)
- else models[index](tools,{...values},pos,frames[pos])
+ else{
+  if(renderer)models[id].stand?.(tools)
+  else if(stand&&stand.parent!==root)root.add(stand)
+  models[id](tools,{...values},pos,frames[pos])
+ }
  if(host)host.hint(message);else update('modelHint',message)
  if(canvas.title!==message)canvas.title=message
  trimSprites();batchSolids()
@@ -707,6 +748,7 @@ function makeStudio(){
  }
  function release(){
   settle()
+  clearStand()
   last=-1;home=bookView=null
   prev.clear();objects.length=0;root.clear();tags.length=0;targets.clear();tracked.clear()
   track=[];usedSprites.clear();trimSprites(true)
@@ -724,5 +766,5 @@ function makeStudio(){
   else canvas.width=canvas.height=1
   if(fallback)fallback.width=fallback.height=1
  }
- return {build,mount,release,reset,nudge,quality,status,copyFrame,viewState,restoreView,zoom:v=>zoom(mag*v),objects,canvas,camera,paint,resize,renderer,scene,tools,describe}
+ return {build,prepare,mount,release,reset,nudge,quality,status,copyFrame,viewState,restoreView,zoom:v=>zoom(mag*v),objects,canvas,camera,paint,resize,renderer,scene,tools,describe}
 }

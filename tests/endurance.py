@@ -16,7 +16,7 @@ url = os.environ.get("BOOK_URL", "http://127.0.0.1:3000/")
 # One heavier board and one recent workshop per subject.
 lessons = [468, 387, 353, 245, 219, 65, 150, 527, 534, 541, 546, 558, 567, 571]
 if args.mixed:
-    lessons += [577, 597, 605, 607, 637, 648, 673, 679, 685, 691, 738, 729, 753, 151]
+    lessons += [16, 17, 290, 577, 597, 605, 607, 637, 648, 673, 679, 685, 691, 738, 729, 753, 151]
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path="/usr/bin/chromium", args=[

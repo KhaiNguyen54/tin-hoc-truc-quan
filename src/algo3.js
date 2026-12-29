@@ -1,24 +1,28 @@
 ;(()=>{
 const teal='#165965',gold='#efa22c',navy='#153543',cream='#fff4ce',green='#289871',pal=['#ef5330','#16baa8','#387fd0','#985abe','#ffad1a']
 const ar=s=>s.trim().split(/[, ]+/).map(Number),limit=(n,max=4)=>Math.max(0,Math.min(max,Math.round(n)))
+// The tray and guide rail never depend on an input or a step.
+function sortingStand({base,box,cyl,line,ball}){
+ const g=base()
+ box(0,.09,0,11.54,.2,5.65,'#30767b',g)
+ box(0,.22,.3,10.66,.22,3.12,navy,g)
+ box(0,.35,.3,10.56,.08,3.03,'#b87b3d',g)
+ box(0,.41,.3,10.46,.1,2.97,'#ddb16a',g)
+ for(let x of [-5.35,5.35]){
+ box(x,.48,-1.55,.8,.65,1.2,navy,g);cyl(x,2.75,-1.55,.134,4.66,gold,g)
+ for(let y of [1,4.65,5.05])cyl(x,y,-1.55,.215,.32,teal,g)
+ ball(x,5.32,-1.55,.19,gold,g)
+ }
+ for(let y of [4.72,5.08])line([-5.4,y,-1.55],[5.4,y,-1.55],.112,'#d89839',g)
+ for(let i=0;i<36;i++)box((i-17.5)*.28,4.77,-1.445,.023,.067,.025,navy,g)
+ return g
+}
 function bars(d,p,k,f){
- const {box,cyl,group,tag,line,ball,hint,set,view}=d
+ const {box,cyl,group,tag,line,hint,set,view}=d
  const X=j=>(j-2)*2.04
  const pair=f.mode==='pair'||f.mode==='swap'
  view(-10,22,2.01,14.25)
  hint('Kéo cột sang vị trí khác hoặc kéo lên xuống để đổi số.')
- d.base()
- box(0,.09,0,11.54,.2,5.65,'#30767b')
- box(0,.22,.3,10.66,.22,3.12,navy)
- box(0,.35,.3,10.56,.08,3.03,'#b87b3d')
- box(0,.41,.3,10.46,.1,2.97,'#ddb16a')
- for(let x of [-5.35,5.35]){
- box(x,.48,-1.55,.8,.65,1.2,navy);cyl(x,2.75,-1.55,.134,4.66,gold)
- for(let y of [1,4.65,5.05])cyl(x,y,-1.55,.215,.32,teal)
- ball(x,5.32,-1.55,.19,gold)
- }
- for(let y of [4.72,5.08])line([-5.4,y,-1.55],[5.4,y,-1.55],.112,'#d89839')
- for(let i=0;i<36;i++)box((i-17.5)*.28,4.77,-1.445,.023,.067,.025,navy)
  if(f.i>=0){
  const cx=X(f.i)+(pair?1.02:0),g=group(cx,4.87,-1.45,{id:'rail'})
  box(0,0,0,pair?3.74:1.6,.78,.83,navy,g)
@@ -55,6 +59,7 @@ function bars(d,p,k,f){
  }
  })
 }
+bars.stand=sortingStand
 models[16]=models[17]=bars
 models[18]=(d,p,k,f)=>{
  const {box,group,set,tag,line}=d;d.base();d.hint('Kéo một ô lên để tìm giá trị đó hoặc bấm vào ô.')

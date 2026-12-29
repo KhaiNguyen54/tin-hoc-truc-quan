@@ -478,7 +478,13 @@ function checkGeometry(id,p,k,frame){
    assert.equal(g,frame.state.visual)
    assert.equal(params,p)
    assert.equal(step,k)
-   assert.ok(diagramText(g).length>0,'Described diagram '+id)
+   const description=diagramText(g)
+   assert.ok(description.length>0,'Described diagram '+id)
+   if(g.kind==='plot'||g.kind==='vectors'){
+    assert.match(description[0],/^Trục ngang · .+/)
+    assert.match(description[1],/^Trục dọc · .+/)
+    if(g.shade)assert.match(description[2],/^Miền tô từ .+ đến .+/)
+   }
    assert.ok(!/undefined|NaN|Infinity/.test(JSON.stringify(g)),'Invalid visual '+id)
    seen=true
   }},p,k,frame)
@@ -528,6 +534,7 @@ function checkGeometry(id,p,k,frame){
    return shape(x,y,z)
   }
  }
+ models[id].stand?.(scene)
  models[id](scene,p,k,frame)
  for(const {name,click} of buttons){
   action=null;edited=false
