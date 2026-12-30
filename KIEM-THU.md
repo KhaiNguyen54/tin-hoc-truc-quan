@@ -20,6 +20,20 @@ Bốn lệnh đầu khớp với [quy trình Pages](.github/workflows/pages.yml)
 - `parameters.cjs` kiểm tra riêng phép làm tròn Y′, Cb, Cr trên 256³ màu. Với 191 bài còn lại của phần mở rộng, nó duyệt mọi tổ hợp giá trị cho phép, kiểm tra bước, chỉ số dòng, số hữu hạn và loại hình vẽ. Kiểm tra này bổ sung cho việc đối chiếu đáp án và đánh giá chuyên môn của giảng viên.
 - `lab.cjs` và `lab-runtime.cjs` kiểm tra mẫu Phòng AI, bộ nhớ đệm, hủy tác vụ và chuyển chế độ. Chúng không tải mô hình.
 
+### Dựng lại thư viện 3D khi bảo trì
+
+Hai tệp Three.js r160 đã nằm sẵn trong kho. Lệnh `python3 build.py` dùng trực tiếp hai tệp đó. Chỉ khi cập nhật các lớp của Three.js cần dùng mới chạy các lệnh sau từ thư mục gốc.
+
+```sh
+deps=$(mktemp -d)
+npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund --save-exact three@0.160.0 esbuild@0.25.12
+node scripts/three.cjs "$deps"
+python3 build.py
+node tests/validate.js
+```
+
+Bản web dùng lại chính canvas đã kiểm tra WebGL. Nếu không mở được ngữ cảnh, sách chỉ tải `three-cpu-…js`. Tệp này vẫn có phép chiếu 3D, chọn vật thể và dựng hình bằng CPU. Khi có WebGL, gói đầy đủ còn có khả năng phục hồi bằng CPU. Bản ngoại tuyến chỉ nhúng gói đầy đủ. Trang đầu và bài 2D không khởi tạo WebGL. Dùng `tests/loading.py`, `tests/stability.py` và `tests/blended.py` để kiểm tra khi chặn WebGL, mất ngữ cảnh và chuyển loại bài. Giấy phép MIT nằm trong hai tệp và trong [bản gốc](src/three-LICENSE.txt).
+
 ## Bản web trong trình duyệt
 
 Môi trường kiểm tra dùng Linux, Chromium ở `/usr/bin/chromium`, Python với Playwright và các trình duyệt tương ứng. Trên máy thử riêng, có thể cài Playwright và hai trình duyệt bổ sung bằng `python3 -m pip install playwright` rồi `python3 -m playwright install webkit firefox`. Dùng bản Chromium hệ thống cho các phép đo cùng điều kiện. Chạy máy chủ trong một cửa sổ lệnh riêng.
@@ -32,6 +46,7 @@ Trong cửa sổ thứ hai, đặt `BOOK_URL` trỏ đến địa chỉ kết th
 
 ```sh
 export BOOK_URL=http://127.0.0.1:3000/
+python3 tests/study_desk.py
 python3 tests/controls.py
 python3 tests/contents.py
 python3 tests/loading.py
@@ -124,19 +139,40 @@ python3 tests/endurance.py --light --mixed --cpu
 python3 tests/endurance.py --light --mixed
 ```
 
-Khi so hiệu năng, giữ nguyên trình duyệt, kích thước 390 × 844, tỉ lệ điểm ảnh 3, bước và 14 cảnh của bài đo. Hai lượt chạy dài luân phiên dọc và ngang, mỗi vòng 28 bài. Giới hạn 128 MiB áp dụng cho vùng bộ nhớ cũ của V8. Muốn kết luận về pin, nhiệt, bộ nhớ toàn máy, đọc tiếng Việt và độ mượt khi chạm, cần [thử trên điện thoại thật](VIEC-CAN-TIEP-TUC.md).
+Khi so hiệu năng, giữ nguyên trình duyệt, kích thước 390 × 844, tỉ lệ điểm ảnh 3, bước và 14 cảnh của bài đo. Hai lượt chạy dài luân phiên dọc và ngang, mỗi vòng 31 bài. Giới hạn 128 MiB áp dụng cho vùng bộ nhớ cũ của V8. Muốn kết luận về pin, nhiệt, bộ nhớ toàn máy, đọc tiếng Việt và độ mượt khi chạm, cần [thử trên điện thoại thật](VIEC-CAN-TIEP-TUC.md).
+
+## Trang đầu và thanh điều khiển
+
+`tests/study_desk.py` mở sách bằng bàn phím, tiếp tục lộ trình, mở phòng từ bìa, tìm kiếm không dấu, kiểm tra mã bài và đơn vị. Trên điện thoại 390 × 664 và 320 × 568, phép thử đo vị trí của mô hình, dòng mã hiện tại và nút **Dừng** ngay khi đang chạy. Phần AI chặn mọi yêu cầu ra bên ngoài và giả lập API có sẵn của trình duyệt. Dùng `BROWSER=firefox` hoặc `BROWSER=webkit` để đổi trình duyệt. Đặt `DESK_SHOTS` trỏ tới một thư mục để lưu ảnh.
+
+`tests/screens.py` duyệt 768 bài ở 1366 × 768 và 360 × 740. Tại kích thước máy tính, chương trình kiểm tra cỡ chữ, đích bấm, phần bấm của các thuật ngữ, đường tới lời giải và phản hồi cho cả lựa chọn sai lẫn đúng.
+
+## Đo chuyển bước, xoay và lật trang
+
+Dựng bản đối chiếu trong một thư mục khác và phục vụ trên cổng 3001. Chạy riêng, tránh đồng thời chạy các bài thử đồ họa khác. Có thể bỏ `--baseline` để đo một bản.
+
+```sh
+BOOK_URL=http://127.0.0.1:3000/ python3 tests/interaction_performance.py --baseline http://127.0.0.1:3001/ --repeats 3
+```
+
+Chromium mở `#bai-17` trong hồ sơ mới, tắt WebGL và giữ chuyển động. Cửa sổ máy tính là 1366 × 768. Cửa sổ điện thoại là 390 × 664, tỉ lệ điểm ảnh 2 và CPU bị làm chậm 4 lần. Cả hai dùng chuột để bấm **Từng bước** tám lần và xoay mô hình. Phím mũi tên chuyển sang bài kế tiếp rồi quay lại. Thứ tự bản cũ và mới luân phiên giữa các lượt.
+
+- `median` và `p95` là khoảng cách giữa các lần gọi `requestAnimationFrame` trong lúc thao tác, tính bằng mili giây. Dòng `SUMMARY` lấy trung vị của từng chỉ số qua các lượt.
+- `startupMax` là tác vụ dài nhất trước khi bắt đầu thao tác. `maxLongTask` là giá trị lớn nhất trong từng thao tác. `maxTask` là đỉnh của toàn bộ các lượt. `medianMaxTask` là trung vị các đỉnh theo lượt. Giá trị 0 nghĩa là Long Tasks API không ghi nhận tác vụ từ 50 ms trở lên.
+- `--no-shadow` cho phép thử bản cũ khi bỏ hai bóng đổ. `--profile --device phone --repeats 1` giúp tìm phần tốn thời gian. Không dùng các số khi bật trình ghi hồ sơ để so tốc độ.
 
 ## Thời gian mở sách
 
-Để so với phiên bản đã phát hành, dựng hai thư mục `public/` riêng bằng cùng phiên bản Python và Node.js. Lệnh dưới dùng thư mục hiện tại và một bản nền 768 bài, ví dụ từ `9a2cb5e`. Nên dừng các phép đo khác để giảm nhiễu do tải CPU.
+Để so với phiên bản đã phát hành, dựng hai thư mục `public/` riêng bằng cùng phiên bản Python và Node.js. Lệnh dưới dùng thư mục hiện tại và một bản nền 768 bài, ví dụ từ `0e59cda`. Nên dừng các phép đo khác để giảm nhiễu do tải CPU.
 
 ```sh
-python3 tests/first_load.py --baseline ../ban-nen-768/public --repeats 7
+python3 tests/first_load.py --baseline ../ban-nen-768/public --repeats 7 --include-home
 ```
 
 Phép thử tự mở máy chủ cục bộ, nén gzip mức 6 và dùng Chromium mô phỏng 390 × 844, 3,2 Mb/s, độ trễ 140 ms, tắt WebGL. Mỗi lượt dùng hồ sơ mới, đảo thứ tự hai bản sau từng vòng. Các dòng `MEDIAN` là trung vị của từng đường dẫn.
 
-- `ready_ms` đo đến khung hình kế tiếp sau khi có hình và bộ đếm bước của bài, biểu đồ Toán hoặc hình của Phòng AI.
+- `--include-home` đo thêm trang đầu. Với `0e59cda`, đường dẫn trống mở thẳng bài 17. Bản mới hiện các lựa chọn bắt đầu, chưa tải mô hình. Dùng dòng `bai-17` để so thời gian tới cùng một bài.
+- `ready_ms` đo đến khung hình kế tiếp sau khi có nút **Học từ đầu**, hình và bộ đếm bước của bài, biểu đồ Toán hoặc hình của Phòng AI.
 - `bytes` là tổng kích thước nội dung phản hồi sau nén, không tính tiêu đề HTTP.
 - `shift` cộng độ dịch chuyển bố cục ngoài thao tác người dùng trong cửa sổ thử, kết thúc sau khi phông chữ và trang tải xong thêm 150 ms.
 

@@ -37,7 +37,7 @@ function icon(id){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true
 const subjects=['Kiến trúc máy tính và hợp ngữ','Hệ điều hành','Mạng máy tính','Thiết kế thuật toán','Trí tuệ nhân tạo','Máy học','Học sâu',...extraChapters.map(c=>c.name)]
 const courses=Object.values(groupsByChapter).map(groups=>groups.flatMap(g=>g[1]).filter(i=>lessons[i]))
 const order=courses.flat(),total=order.length
-const threeURL=/*three-url*/null
+const graphicsFiles=/*three-url*/null
 const termURLs=/*term-urls*/null
 const chapterOf=[],pageOf=[]
 courses.forEach((ids,at)=>ids.forEach(id=>chapterOf[id]=at))
@@ -597,7 +597,7 @@ function loadTerms(at){
 }
 function loadSpace(){
  if(globalThis.THREE&&typeof makeStudio==='function')return
- return loadAsset(threeURL,()=>globalThis.THREE&&typeof makeStudio==='function')
+ return loadAsset(graphicsFile(graphicsFiles),()=>globalThis.THREE&&typeof makeStudio==='function')
 }
 // The modules replace catalog entries. Keep the original URL and family for
 // retrying an interrupted load and only touch lessons from that one module.

@@ -26,16 +26,12 @@ function makeStudio(){
  // Both renderers use the same world transforms. Update them once per paint
  // and only revisit the label sprites after screen-space layout.
  scene.matrixWorldAutoUpdate=false
- let canvas=document.createElement('canvas'),renderer,root=new T.Group(),last=-1,home,az,el,target,mag,contextLost=false,active,raf=0,paintFrame=0,track=[],prev=new Map()
- const mobile=matchMedia('(max-width: 940px), (pointer: coarse)').matches||navigator.deviceMemory<=4
+ const {canvas:surface,context,contextOptions,mobile}=bookSurface()
+ bookSurface.pending=null
+ let canvas=surface,renderer,root=new T.Group(),last=-1,home,az,el,target,mag,contextLost=false,active,raf=0,paintFrame=0,track=[],prev=new Map()
  let fallback,losses=0,lightMode=false
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),rad=Math.PI/180
- // Only a desktop page turn needs to copy a previous frame. A phone can
- // release its drawing buffer to the compositor between interactions.
- const contextOptions={alpha:true,antialias:true,preserveDrawingBuffer:!mobile,powerPreference:'low-power'}
- try{
- const context=canvas.getContext('webgl2',contextOptions)||canvas.getContext('webgl',contextOptions)
- if(!context)throw Error('Canvas')
+ if(context)try{
  renderer=new T.WebGLRenderer({canvas,context,...contextOptions})
  renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFSoftShadowMap
  }catch{renderer=undefined;canvas=document.createElement('canvas')}

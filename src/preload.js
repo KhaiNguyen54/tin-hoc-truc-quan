@@ -9,9 +9,9 @@
   link.href=href
   document.head.append(link)
  }
- const three=/*three-url*/null
+ const graphics=/*three-url*/null
  if(/^#(?:phong-ai|lab-ai)(?:\/[a-z0-9-]+)?$/.test(hash)){
-  hint(three)
+  hint(graphicsFile(graphics))
   hint(/*lab-url*/null)
   return
  }
@@ -49,5 +49,5 @@
  const dictionaries=/*term-urls*/[]
  hint(files[byId[id]])
  hint(dictionaries[chapters[id]])
- if(!flat.includes(id))hint(three)
+ if(!flat.includes(id))hint(graphicsFile(graphics))
 })()

@@ -165,8 +165,12 @@ web_app = web_app.replace("/*room-urls*/null",json.dumps(room_urls))
 room_sources["sql"] = sql_template.replace("/*sql-assets*/null",json.dumps(sql_local))
 offline_app = offline_app.replace("/*room-embedded*/","\n".join(room_sources.values()).replace("</script",r"<\/script"))
 
-three = read("three.min")+"\n;function makeStudio()"+studio_body
-library = publish("three.js",three)
+# The portable edition contains a single complete renderer. The Pages edition
+# picks one asset, sharing the same studio and upstream Three.js revision.
+studio = "\n;function makeStudio()"+studio_body
+three = read("three.min")+studio
+library = {"gpu":publish("three.js",three),
+           "cpu":publish("three-cpu.js",read("three-cpu.min")+studio)}
 web_app = web_app.replace("/*three-url*/null",json.dumps(library))
 def lesson_pack(name, files):
     if files.startswith("learn/"):
@@ -252,7 +256,7 @@ add_supplements(supplements("practice"), "review", dict)
 # A single offline file uses the same source as the web modules.
 full = "\n;\n".join([engine, *blocks.values(), shared, *glossary_scripts])
 offline = template.replace("/*fonts*/","").replace("/*css*/",style(embed))
-offline = offline.replace("/*three*/",three).replace("/*lessons*/",full).replace("/*app*/",offline_app)
+offline = offline.replace("/*three*/",read("surface")+"\n;"+three).replace("/*lessons*/",full).replace("/*app*/",offline_app)
 Path("Mo-phong.html").write_text(offline+"\n<!-- "+licenses.replace("--","—")+" -->")
 Path("public/Mo-phong.html").write_bytes(Path("Mo-phong.html").read_bytes())
 
@@ -271,7 +275,7 @@ core = publish("book.js",index+engine+"\n;\n"+shared+"\n;\n"+web_app)
 
 # Let the browser fetch the requested pack in parallel with the book, before
 # parsing the inline styles. Never speculate on another lesson or AI weights.
-hints = (read("preload").replace("/*packs*/[]",files)
+hints = (read("surface preload").replace("/*packs*/[]",files)
          .replace("/*pack-ids*/[]",js_json(by_id))
          .replace("/*flat-ids*/[]",js_json(flat))
          .replace("/*chapters*/[]",js_json([item and item["chapter"] for item in catalog]))

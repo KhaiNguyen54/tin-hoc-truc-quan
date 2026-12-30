@@ -121,7 +121,10 @@ def exercise(browser, gpu):
     transition_loop(page,gpu)
     dictionaries=[u for u in requests if '/terms-' in u]
     assert len(dictionaries)==len(set(dictionaries)),dictionaries
-    assert sum('/three-' in u for u in requests) == 1
+    libraries = [u for u in requests if '/three-' in u]
+    assert len(libraries)==1 and ('/three-cpu-' in libraries[0]) == (not gpu), libraries
+    assert ev("!!THREE.WebGLRenderer") == gpu
+    assert ev("!bookSurface.pending")
     assert not any('.wasm' in u for u in requests)
     assert not errors, errors
     page.context.close()

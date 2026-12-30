@@ -92,12 +92,40 @@ def cancelled(page):
     print(engine,'cancelled room never took over, reopening OK',flush=True)
 
 
+def blocked_webgl(page):
+    # Some browsers expose the constructor but block context creation.
+    page.add_init_script("""{
+      const original=HTMLCanvasElement.prototype.getContext
+      window.attempts=0
+      HTMLCanvasElement.prototype.getContext=function(type, ...args){
+        if(type.startsWith('webgl')){
+          window.attempts++
+          window.probedCanvas=this
+          throw new DOMException('Graphics disabled','NotSupportedError')
+        }
+        return original.call(this,type,...args)
+      }
+    }""")
+    files=[]
+    page.on('request',lambda r:files.append(PurePosixPath(r.url).name) if '/three-' in r.url else None)
+    page.goto(url+'#bai-17')
+    page.wait_for_function("!!studio && !!L && studio.canvas.width>1")
+    assert page.evaluate("""attempts===1 && studio.canvas===probedCanvas && !bookSurface.pending &&
+       !studio.renderer && !THREE.WebGLRenderer && THREE.REVISION==='160'""")
+    assert len(files)==1 and files[0].startswith('three-cpu-'),files
+    page.click('#next')
+    assert page.evaluate('pos===1 && attempts===1')
+    page.context.close()
+    print(engine,'one CPU bundle, no duplicate canvas with blocked WebGL',flush=True)
+
+
 with sync_playwright() as pw:
     settings=dict(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-webgl']) if engine=='chromium' else {}
     with getattr(pw,engine).launch(**settings) as browser:
         delayed(mobile(browser))
         cover_navigation(mobile(browser))
         cancelled(mobile(browser))
+        blocked_webgl(mobile(browser))
         page=mobile(browser,False)
         page.goto(url)
         assert page.is_visible('#noScripts') and page.is_hidden('#opening') and page.is_hidden('#menu')
