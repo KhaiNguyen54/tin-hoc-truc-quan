@@ -231,6 +231,29 @@ with sync_playwright() as pw:
             }""")
             assert checks['reused'] > 0 and checks['checked'] > 50, checks
             print("Mobile sorting steps checked against fresh renders",checks,flush=True)
+            phone.emulate_media(reduced_motion='no-preference')
+            for width in [320,390]:
+                phone.set_viewport_size({"width":width,"height":664})
+                phone.evaluate("""async()=>{
+                  for(const id of [18,17]){
+                    $('lab').scrollIntoView({behavior:'instant'})
+                    if(scrollY<1)throw Error('Not at the model')
+                    await go(id,false)
+                    const [motion]=document.querySelector('.spread').getAnimations()
+                    if(!motion||index!==id)throw Error('Skipped mobile turn')
+                    motion.pause()
+                    for(const fraction of [0,.25,.5,.75,1]){
+                      motion.currentTime=motion.effect.getTiming().duration*fraction
+                      if(document.documentElement.scrollWidth>innerWidth+1||scrollY>1)
+                        throw Error('Page beyond viewport at '+fraction)
+                    }
+                    motion.finish()
+                  }
+                }""")
+            phone.emulate_media(reduced_motion='reduce')
+            phone.evaluate('go(18,false)')
+            assert phone.evaluate("!document.querySelector('.spread').getAnimations().length")
+            print('Mobile turns, scroll position and reduced motion OK',flush=True)
             phone.close()
         assert not errors, errors
         print("WebGL recovery passed" if gpu else "Software rendering passed",flush=True)

@@ -7,7 +7,9 @@ with sync_playwright() as p:
  page.set_default_timeout(4000)
  errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto(os.environ.get('BOOK_URL','http://127.0.0.1:3000/')+'#bai-17')
+ # Navigation may also start the browser's font and graphics services.
+ # Only the initial document uses Playwright's normal navigation timeout.
+ page.goto(os.environ.get('BOOK_URL','http://127.0.0.1:3000/')+'#bai-17',timeout=30000)
  page.wait_for_function('!!L && !!studio')
  ev=page.evaluate
  ev('document.fonts.ready')
@@ -17,6 +19,16 @@ with sync_playwright() as p:
   page.set_viewport_size(dict(width=w,height=h))
   for i in ev("order"):
    r=ev("""async i=>{await go(i);let a=[]
+   function checkNumbers(){
+    const wanted=visibleStats(frames[pos]).map(String)
+    const text=all('#stats>span').map(cell=>cell.textContent)
+    if(JSON.stringify(text)!==JSON.stringify(wanted))a.push('incorrect numbers on step '+pos)
+    if(innerWidth<=940)for(const id of ['stats','caption']){
+     const box=$(id)
+     if(box.scrollWidth>box.clientWidth+1)a.push('clipped '+id+' on step '+pos)
+    }
+   }
+   checkNumbers()
    if(document.body.scrollWidth>innerWidth)a.push("wide")
    if(innerWidth>940&&document.body.scrollHeight>innerHeight+6)a.push("tall "+document.body.scrollHeight)
    if(!$('graphic').querySelector('canvas')||!(L.flat?studio.objects.some(o=>o.draggable):studio.objects.some(o=>o.userData.drop)))a.push('no model')
@@ -45,6 +57,7 @@ with sync_playwright() as p:
    $('more').click()
    all('.readingbar button').at(-2).click();if(all('.trace').length!==frames.length)a.push('trace');all('.trace').at(-1).click()
    if(pos!==frames.length-1)a.push('jump')
+   checkNumbers()
    const passed=prefs.passed.includes(i),wrong=$('choices').children[(L.quiz[2]+1)%L.quiz[1].length]
    wrong.click()
    if(!wrong.classList.contains('bad')||!panel.open||!content.textContent.includes(L.quiz[3])||

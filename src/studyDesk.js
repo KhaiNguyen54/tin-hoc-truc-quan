@@ -66,6 +66,27 @@ function visibleStats(frame){
  return m?[m.label+' · '+m.display]:frame.stats
 }
 
+// Keep the cells between steps. Only a changed label or value needs a
+// replacement text node. The chart and the reader still share the units.
+function updateStats(frame){
+ const root=$('stats'),m=frame.measurement
+ const count=m?1:frame.stats.length
+ while(root.childElementCount>count)root.lastElementChild.remove()
+ for(let i=0;i<count;i++){
+  const text=m?'':String(frame.stats[i])
+  const value=m?String(m.display):text.match(/[0-9]+(?:[,.][0-9]+)?(?:\/[0-9]+)?$/)?.[0]||''
+  const label=m?m.label+' · ':text.slice(0,text.length-value.length)
+  let cell=root.children[i]
+  if(!cell){
+   cell=document.createElement('span')
+   cell.append(document.createTextNode(''),document.createElement('b'))
+   root.append(cell)
+  }
+  if(cell.firstChild.data!==label)cell.firstChild.data=label
+  if(cell.lastChild.textContent!==value)cell.lastChild.textContent=value
+ }
+}
+
 // Reuse the exact listing used for stepping, including a learner's edited
 // assembly program. Don't parse code as HTML or announce two live regions.
 function currentInstruction(line){

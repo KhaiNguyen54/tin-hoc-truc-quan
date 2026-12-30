@@ -1,0 +1,51 @@
+"""Compare the live mobile listing, figure and measurements at each default step."""
+import os
+from playwright.sync_api import sync_playwright
+
+url = os.environ.get('BOOK_URL', 'http://127.0.0.1:3000/')
+errors = []
+with sync_playwright() as p, p.chromium.launch(
+        executable_path='/usr/bin/chromium', args=['--no-sandbox','--disable-webgl']) as browser:
+    page = browser.new_page(viewport={'width':390, 'height':664}, is_mobile=True, has_touch=True,
+                            device_scale_factor=2, reduced_motion='reduce')
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto(url+'#bai-17')
+    page.wait_for_function('!!L && !!studio && studio.canvas.width>1')
+    page.evaluate('document.fonts.ready')
+    count = steps = 0
+    for chapter, lessons in enumerate(page.evaluate('courses'),1):
+        for lesson in lessons:
+            results = page.evaluate("""async id=>{
+             await go(id,false)
+             if(index!==id||panel.open)throw Error('Failed to open '+id)
+             $('lab').scrollIntoView({block:'start',behavior:'instant'})
+             const issues=new Set()
+             for(let i=0;i<frames.length;i++){
+              if(i)studio.tools.jump(i)
+              const frame=frames[i],line=currentCode()[frame.line].trim()
+              if(pos!==i||$('activeLine').hidden||$('lineNumber').textContent!=='Dòng '+(frame.line+1)||
+                 $('instruction').textContent!==line||!$('code').children[frame.line]?.classList.contains('lit'))
+               issues.add('instruction '+i)
+              const values=all('#stats>span').map(s=>s.textContent)
+              if(JSON.stringify(values)!==JSON.stringify(visibleStats(frame).map(String)))issues.add('values '+i)
+              const [figure,code,play]=[studio.canvas,$('activeLine'),$('playback')].map(n=>n.getBoundingClientRect())
+              if(figure.top< -1||figure.height<100||figure.bottom>code.top+1||
+                 code.height<24||code.bottom>play.top+1||play.height<42||play.bottom>innerHeight+1)
+               issues.add('model/code/playback '+i)
+              if(document.documentElement.scrollWidth>innerWidth+1)issues.add('horizontal overflow '+i)
+              if($('instruction').scrollHeight>$('instruction').clientHeight+1)issues.add('long line '+i)
+              for(const name of ['stats','caption','instruction']){
+               const node=$(name)
+               if(node.scrollWidth>node.clientWidth+1)issues.add('clipped '+name+' '+i)
+              }
+             }
+             return {count:frames.length,issues:[...issues]}
+            }""",lesson)
+            count += 1
+            steps += results['count']
+            if results['issues']:
+                errors.append((lesson, results['issues']))
+                print(lesson,results['issues'][:5],flush=True)
+        print('Chapter',chapter,'cumulative lessons',count,'steps',steps,flush=True)
+    assert count == 768 and not errors, errors
+    print('Mobile default steps passed',steps,flush=True)

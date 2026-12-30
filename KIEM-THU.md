@@ -47,6 +47,7 @@ Trong cửa sổ thứ hai, đặt `BOOK_URL` trỏ đến địa chỉ kết th
 ```sh
 export BOOK_URL=http://127.0.0.1:3000/
 python3 tests/study_desk.py
+python3 tests/step_text.py
 python3 tests/controls.py
 python3 tests/contents.py
 python3 tests/loading.py
@@ -146,6 +147,10 @@ Khi so hiệu năng, giữ nguyên trình duyệt, kích thước 390 × 844, t�
 `tests/study_desk.py` mở sách bằng bàn phím, tiếp tục lộ trình, mở phòng từ bìa, tìm kiếm không dấu, kiểm tra mã bài và đơn vị. Trên điện thoại 390 × 664 và 320 × 568, phép thử đo vị trí của mô hình, dòng mã hiện tại và nút **Dừng** ngay khi đang chạy. Phần AI chặn mọi yêu cầu ra bên ngoài và giả lập API có sẵn của trình duyệt. Dùng `BROWSER=firefox` hoặc `BROWSER=webkit` để đổi trình duyệt. Đặt `DESK_SHOTS` trỏ tới một thư mục để lưu ảnh.
 
 `tests/screens.py` duyệt 768 bài ở 1366 × 768 và 360 × 740. Tại kích thước máy tính, chương trình kiểm tra cỡ chữ, đích bấm, phần bấm của các thuật ngữ, đường tới lời giải và phản hồi cho cả lựa chọn sai lẫn đúng.
+
+Bài thử cho người mới trong `tests/study_desk.py` dùng thao tác chạm ở 390 × 664. Trình duyệt tìm “sap xep noi bot”, chọn dự đoán sai, xem giải thích, mở mô hình, bật tốc độ 2× rồi để bài tự chạy hết. Phép thử kiểm tra dòng mã, hình và nút điều khiển ở từng bước, kết quả 10 lần so sánh và 4 lần đổi chỗ, trả lời lại và quay về bìa. Đây là kiểm tra chức năng. Việc người mới có tự tìm ra các nút và giải thích được thuật toán hay không cần quan sát trực tiếp.
+
+Ở 390 × 664, `tests/step_text.py` mở từng bài và duyệt tất cả bước với dữ liệu mặc định. Phép thử so số dòng, nội dung dòng mã, vạch tô trong đoạn mã đầy đủ, số liệu dưới hình và vị trí nút điều khiển. Nó cũng phát hiện chữ bị cắt trong khung số liệu và lời giải thích.
 
 ## Đo chuyển bước, xoay và lật trang
 

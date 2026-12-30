@@ -46,7 +46,8 @@ def start_and_resume(browser):
         assert not assets
         # For an HTTP copy of the portable file, only the HTML itself can
         # be requested again on reload. No script, font or lesson may escape.
-        if url.startswith('file:'):
+        # WebKit also blocks file: reloads when emulating offline mode.
+        if url.startswith('file:') and engine != 'webkit':
             page.context.set_offline(True)
         else:
             def allow_document(route):
@@ -182,6 +183,63 @@ def start_shortcuts(browser):
     print(engine, 'cover to room, paths and cross-chapter resume OK')
 
 
+together = """()=>{
+      const [canvas,line,play]=[studio.canvas,$('activeLine'),$('playback')].map(x=>x.getBoundingClientRect())
+      return canvas.height>=100&&line.height>=24&&play.height>=42&&canvas.top>=-1&&
+       canvas.bottom<=line.top+1&&line.bottom<=play.top+1&&play.bottom<=innerHeight+1&&
+       $('instruction').textContent===currentCode()[frames[pos].line].trim()&&
+       $('lineNumber').textContent==='Dòng '+(frames[pos].line+1)&&
+       document.documentElement.scrollWidth<=innerWidth+1
+    }"""
+
+
+def first_visit(browser):
+    """Walk through the proposed newcomer exercise using the real playback timer."""
+    page = open_page(browser, 390, 664)
+    ev, tap, wait = page.evaluate, page.tap, page.wait_for_function
+    page.goto(url)
+    tap('#findLesson')
+    page.fill('.search', 'sap xep noi bot')
+    tap('#tocResults [data-open="17"]')
+    wait("!!L && index===17 && studio.canvas.width>1 && !panel.open")
+    assert page.inner_text('#name') == 'Sắp xếp nổi bọt'
+    ev("document.fonts.ready")
+    tap('#choices button:nth-child(2)')
+    assert 'Số 5 vượt qua 1, 4 và 2' in page.inner_text('#content')
+    assert not ev('prefs.passed.includes(17)')
+    tap('.observeStep')
+    wait(together)
+    tap('#speed')
+    tap('#speed')
+    assert page.inner_text('#speed') == '2×'
+    # Observe changes from the actual play button. Do not simulate stepping,
+    # advance a fake clock or scroll back into position between frames.
+    ev("""()=>{
+        const visible=(""" + together + """)
+        const log=[]
+        const collect=()=>log.push([pos, visible(), $('play').textContent])
+        const observer=new MutationObserver(collect)
+        observer.observe($('counter'), {childList:true, characterData:true, subtree:true})
+        window.endWalk=()=>{observer.disconnect(); return log}
+    }""")
+    tap('#play')
+    wait("!run && pos===frames.length-1", timeout=70000)
+    log = ev('endWalk()')
+    total = ev('frames.length-1')
+    assert log == [[i, True, 'Dừng' if i < total else 'Chạy lại'] for i in range(1, total+1)], log
+    assert ev('frames[pos].state.sorted') == [1, 2, 4, 5, 8]
+    assert 'So sánh 10' in page.inner_text('#stats') and 'Đổi chỗ 4' in page.inner_text('#stats')
+    screenshot(page, 'finished-390')
+    tap('#choices button:nth-child(1)')
+    assert ev("panel.open && prefs.passed.includes(17)")
+    tap('#try')
+    tap('.mobileSubject a')
+    page.wait_for_selector('#continueBook')
+    assert 'Sắp xếp nổi bọt' in page.inner_text('#continueBook')
+    page.close()
+    print(engine, 'first visit, search and incorrect prediction, real playback', total, 'steps, retry and return OK')
+
+
 def handheld(browser, width, height):
     page = open_page(browser, width, height)
     ev, wait, tap = page.evaluate, page.wait_for_function, page.tap
@@ -194,14 +252,6 @@ def handheld(browser, width, height):
     ev("document.fonts.ready")
     assert page.inner_text('#subjectName') == ev('subjects[chapter]')
     tap('#jump')
-    together = """()=>{
-      const [canvas,line,play]=[studio.canvas,$('activeLine'),$('playback')].map(x=>x.getBoundingClientRect())
-      return canvas.height>=100&&line.height>=24&&play.height>=42&&canvas.top>=-1&&
-       canvas.bottom<=line.top+1&&line.bottom<=play.top+1&&play.bottom<=innerHeight+1&&
-       $('instruction').textContent===currentCode()[frames[pos].line].trim()&&
-       $('lineNumber').textContent==='Dòng '+(frames[pos].line+1)&&
-       document.documentElement.scrollWidth<=innerWidth+1
-    }"""
     wait(together)
     tap('#play')
     wait("run && $('play').textContent==='Dừng'")
@@ -306,6 +356,7 @@ with sync_playwright() as p:
     with kind.launch(**config) as browser:
         start_and_resume(browser)
         start_shortcuts(browser)
+        first_visit(browser)
         for size in [(390,664),(320,568)]:
             handheld(browser,*size)
         model_consent(browser)

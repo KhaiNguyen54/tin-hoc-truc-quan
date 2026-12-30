@@ -503,12 +503,19 @@ function makeStudio(){
  // Keep just one lesson's stand, with the same lifetime as its materials.
  let stand,assetId,standImage,standFrame
  function clearStand(){stand=null;standImage=null;standFrame=null;assetId=null}
+ // The lightweight CPU path frequently revisits the same primitive shapes
+ // and numeric labels. Retain only those bounded caches across book pages.
+ // Always release the board, handles and projected image on a lesson change.
+ const reuseAssets=()=>lightMode&&!renderer&&!host&&last>=0
  function prepare(id){
-  if(assetId!==id||geoms.size>230||materials.size>160){
+  const full=geoms.size>230||materials.size>160
+  if(assetId!==id||full){
    clearStand()
-   for(const cache of [geoms,materials]){
-    cache.forEach(item=>item.dispose())
-    cache.clear()
+   if(full||!reuseAssets()){
+    for(const cache of [geoms,materials]){
+     cache.forEach(item=>item.dispose())
+     cache.clear()
+    }
    }
    assetId=id
   }
@@ -528,7 +535,7 @@ function makeStudio(){
     models[id].sameScene?.(standFrame,frames[pos]))return
  cancelAnimationFrame(raf);raf=0;cancelHover();cancelGesture();objects.length=0;root.clear()
  tags.length=0;tracked.clear();targets.clear();usedSprites.clear()
- if(last!==id){trimSprites(true);prev.clear()}
+ if(last!==id){trimSprites(!reuseAssets());prev.clear()}
  prepare(id)
  standFrame=stand&&!host?frames[pos]:null
  if(canvas.parentElement!==surface){surface.replaceChildren(canvas);if(fallback)canvas.after(fallback)}

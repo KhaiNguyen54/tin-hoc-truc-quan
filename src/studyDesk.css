@@ -114,7 +114,12 @@
  }
  .spread #labDetails :is(button,input,select){scroll-margin-bottom:calc(70px + env(safe-area-inset-bottom))}
  #graphic{scroll-margin-top:8px}
+ /* Keep the changing cells and the software canvas from repainting
+    unrelated parts of the page under the sticky controls. */
  .spread #graphic{contain:layout paint}
+ .spread #graphic canvas{transform:translateZ(0)}
+ .spread #stats,.spread #caption,.spread #activeLine{contain:layout paint style}
+ .spread #playback{will-change:transform}
  #big #activeLine{margin-block:4px}
  #big #instruction{white-space:pre;overflow-x:auto}
 }

@@ -366,7 +366,6 @@ function renderLesson(){
  const resumed=restoreResume(snapshot)
  const stored=studyStates.get(lessonHash(index,activeTrack))
  if(!resumed&&!restoreResume(stored,true))defaults()
- return resumed
 }
 function defaults(){values=Object.fromEntries(L.params.map(p=>[p.name,p.value]));inputs();calc()}
 let pendingInput=0
@@ -425,13 +424,13 @@ function draw(){
  const frame=frames[pos]
  const explanation=reviewReturn||!$('reviewWalk').hidden?syncReviewWalk():''
  studio.build()
- const m=frame.measurement
- $('stats').innerHTML=m?'<span>'+esc(m.label)+' · <b>'+esc(m.display)+'</b></span>':
-  frame.stats.map(str=>'<span>'+esc(str).replace(/([0-9]+([,.][0-9]+)?(\/[0-9]+)?)$/,'<b>$1</b>')+'</span>').join('')
+ updateStats(frame)
  $('caption').classList.toggle('long',frame.msg.length>92);update('counter','Bước '+pos+' / '+(frames.length-1))
  label($('counter'),$('counter').textContent+' · Xem phép tính từng bước')
- update('spokenStep','Bước '+pos+'. '+spokenMath(explanation)+' ')
- $('explanation').innerHTML=readableMath(frame.msg)
+ update('spokenStep','Bước '+pos+'. '+(explanation?spokenMath(explanation):'')+' ')
+ const words=readableMath(frame.msg)
+ if(words===frame.msg)update('explanation',words)
+ else $('explanation').innerHTML=words
  $('back').disabled=!pos;$('next').disabled=pos===frames.length-1
  highlightCode($('code'),frame.line)
  currentInstruction(frame.line)
@@ -721,6 +720,9 @@ async function go(n,hash=true,track=null,back=[]){
  stopPlayback();document.querySelector('.turn')?.remove();mobileTurn?.cancel()
  if(big.open)big.close()
  restoreLab()
+ // Scroll the existing page before changing its text and controls. Doing
+ // this at the end of the turn forces a layout of the new page in the click.
+ if(!firstOpen&&!fromStart)window.scrollTo(0,0)
  const animate=!!L&&!fromStart&&!reduced(),flip=animate&&!small.matches
  const rev=activeTrack&&previousTrack===activeTrack?
   activeTrack.ids.indexOf(n)<activeTrack.ids.indexOf(index):number(n)<number(index)
@@ -733,7 +735,7 @@ async function go(n,hash=true,track=null,back=[]){
  }
  const old=flip&&clone($(rev?'lesson':'lab')),fixed=flip&&clone($(rev?'lab':'lesson'))
  index=n
- const resumed=renderLesson()
+ renderLesson()
  if(chapter!==quickCourse||!guides[chapter].path.some(([id])=>id===index))quickCourse=-1
  if(hash||route()===index)rememberLesson()
  if(hash){try{history.pushState(routeState(),'',lessonHash(index,activeTrack))}catch{}}
@@ -743,9 +745,14 @@ async function go(n,hash=true,track=null,back=[]){
  sheet.append(old,clone($(rev?'lab':'lesson')))
  turn.append(fixed,sheet);document.querySelector('main').append(turn)
  turn.addEventListener('animationend',()=>turn.remove(),{once:true});setTimeout(()=>turn.remove(),850)
- }else if(animate){mobileTurn=document.querySelector('.spread').animate([{transform:'perspective(900px) rotateY('+(rev?-48:48)+'deg)',opacity:.25},{transform:'perspective(900px) rotateY(0)',opacity:1}],{duration:410,easing:'ease-out'})}
+ }else if(animate){
+  // A phone displays one long column. Slide within its 3vw margin instead
+  // of rotating and blending two screens of content on every frame.
+  mobileTurn=document.querySelector('.spread').animate([
+   {transform:'translateX('+(rev?-2:2)+'vw)'},{transform:'translateX(0)'}
+  ],{duration:410,easing:'ease-out'})
+ }
  if(fromStart)focusLesson()
- else if(!resumed&&!firstOpen)window.scrollTo(0,0)
  ping(328)
 }
 $('prev').onclick=()=>turnLesson(-1);$('forward').onclick=()=>turnLesson(1)
