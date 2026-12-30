@@ -469,8 +469,11 @@ function makeStudio(){
  }
  }
  // Reuse both color and depth so a moving part can pass behind the
- // frame. Cap this optional cache at 2.2 MB and never copy while panning.
- const cache=stand&&!moving&&!active&&w*h<=270000
+ // frame. Two 4-byte arrays cost at most 2.16 MB on phones and in
+ // light mode. A normal laptop board needs more than 270k pixels, so
+ // allow up to 4 MiB there. Never copy while panning or dragging.
+ const budget=mobile||lightMode?270000:524288
+ const cache=stand&&!moving&&!active&&w*h<=budget
  if(cache&&standImage?.view.equals(proj)){
   rgba.set(standImage.color)
   depth.set(standImage.depth)
@@ -530,7 +533,7 @@ function makeStudio(){
  const firstSoftwareFrame=window.ResizeObserver&&!prevWidth&&!renderer&&!host
  // Only skip work for a settled, visible software board. A gesture, pending
  // paint, input change, context loss or a new surface needs a normal build.
- if(sameSize&&lightMode&&!renderer&&!host&&standFrame&&last===id&&
+ if(sameSize&&!renderer&&!host&&standFrame&&last===id&&
     !raf&&!paintFrame&&!active&&!memoryWarning&&!document.hidden&&
     models[id].sameScene?.(standFrame,frames[pos]))return
  cancelAnimationFrame(raf);raf=0;cancelHover();cancelGesture();objects.length=0;root.clear()

@@ -289,6 +289,23 @@ def handheld(browser, width, height):
     screenshot(page, f'tokens-{width}')
     tap('#next')
     assert ev(together)
+    # At 320 × 568 a fourth line of text used to disappear under the
+    # controls. Try all 28 budgets including negative and zero-chunk cases.
+    clipped = ev("""async()=>{
+        await document.fonts.ready
+        const clipped=[]
+        for(let x=256;x<=1024;x+=128)for(let y=64;y<=256;y+=64){
+            studio.tools.set({x,y})
+            if(values.x!==x||values.y!==y)throw Error('Wrong token budget')
+            for(let i=0;i<frames.length;i++){
+                studio.tools.jump(i)
+                const text=$('explanation').getBoundingClientRect()
+                if(text.bottom>$('playback').getBoundingClientRect().top+1)clipped.push([x,y,i])
+            }
+        }
+        return clipped
+    }""")
+    assert not clipped, (width, clipped)
     page.goto(url+'#bai-468')
     wait("!!L && index===468 && !!L.edit")
     tap('#jump')

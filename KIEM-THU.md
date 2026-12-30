@@ -154,6 +154,10 @@ Bài thử cho người mới trong `tests/study_desk.py` dùng thao tác chạm
 
 Ở 390 × 664, `tests/step_text.py` mở từng bài và duyệt tất cả bước với dữ liệu mặc định. Phép thử so số dòng, nội dung dòng mã, vạch tô trong đoạn mã đầy đủ, số liệu dưới hình và vị trí nút điều khiển. Nó cũng phát hiện chữ bị cắt trong khung số liệu và lời giải thích.
 
+Ở bài 673, `tests/study_desk.py` còn duyệt 28 tổ hợp giới hạn và phần dự trữ. Với từng tổ hợp, ba bước đều phải hiện trọn lời giải thích phía trên thanh điều khiển ở cỡ chữ mặc định.
+
+`tests/stability.py` so các điểm ảnh khi đổi góc nhìn, đổi kích thước và chuyển bài. Với CPU, phép thử duyệt lại 68 bước của bốn bài sắp xếp trên cả máy tính và điện thoại. Sau mỗi bước, nó giải phóng mô hình, dựng lại độc lập rồi so toàn bộ ảnh. Có thêm trường hợp chuyển nhiều bước liên tiếp khi hai cột đang đổi chỗ.
+
 ## Đo chuyển bước, xoay và lật trang
 
 Dựng bản đối chiếu trong một thư mục khác và phục vụ trên cổng 3001. Chạy riêng, tránh đồng thời chạy các bài thử đồ họa khác. Có thể bỏ `--baseline` để đo một bản.
