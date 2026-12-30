@@ -131,9 +131,9 @@ teach(673,'Cửa sổ ngữ cảnh của LLM',
  ({x,y})=>{
   const free=x-y-96,k=Math.floor(free/80),result=free<0?'Vượt mức':k
   return [
-   ['W − P',`Từ giới hạn ${x} token, trừ 96 token cho chỉ dẫn và câu hỏi. Còn ${x-96} token cho cả tài liệu và câu trả lời.`,bars(['Giới hạn','Cố định','Còn lại'],[x,96,x-96],2,'token'),x-96],
-   ['R = W − P − G',`Chừa ${y} token để trả lời. ${x} − 96 − ${y} = ${value(free)} token. ${free<0?'Hãy giảm phần dự trữ hoặc tăng giới hạn.':'Đây là số token còn cho tài liệu.'}`,bars(['Cố định','Trả lời',free<0?'Số dư':'Tài liệu'],[96,y,free],2,'token'),free,free<0?{measurement:{label:'Còn thiếu',display:(-free)+' token'}}:{}],
-   [free<0?'R < 0 → vượt giới hạn':'k = floor(R / D)',free<0?`Ngay cả khi bỏ hết tài liệu, chỉ dẫn và phần trả lời vẫn vượt giới hạn ${-free} token.`:`Chia ${free} cho 80, lấy phần nguyên. Xếp được ${k} đoạn tài liệu, còn dư ${free%80} token.`,bars(['Cố định','Tài liệu','Trả lời'],[96,Math.max(0,k)*80,y],1,'token'),result,free<0?{measurement:{label:'Vượt giới hạn',display:(-free)+' token'}}:{}]
+   ['W − P',`Từ giới hạn W = ${x} token, trừ P = 96 token cho chỉ dẫn và câu hỏi. Còn ${x-96} token cho tài liệu và câu trả lời.`,bars(['Giới hạn W','Cố định P','Còn lại'],[x,96,x-96],2,'token'),x-96],
+   ['R = W − P − G',`Dành G = ${y} token để trả lời. Số dư R = ${x} − 96 − ${y} = ${value(free)} token. ${free<0?'Hãy giảm G hoặc tăng W.':'Đây là phần dành cho tài liệu.'}`,bars(['Cố định P','Trả lời G',free<0?'Số dư R':'Tài liệu R'],[96,y,free],2,'token'),free,free<0?{measurement:{label:'Còn thiếu',display:(-free)+' token'}}:{}],
+   [free<0?'R < 0 → vượt giới hạn':'k = floor(R / D)',free<0?`Số dư R = ${value(free)} token. Ngay cả khi bỏ hết tài liệu, chỉ dẫn và câu trả lời vẫn vượt giới hạn ${-free} token.`:`Còn R = ${free} token. Mỗi đoạn cần D = 80 token. Lấy phần nguyên của ${free} / 80 được k = ${k} đoạn, dư ${free%80} token.`,bars(['Cố định P','Tài liệu','Trả lời G'],[96,Math.max(0,k)*80,y],1,'token'),result,free<0?{measurement:{label:'Vượt giới hạn',display:(-free)+' token'}}:{}]
   ]
  },{results:[['Còn sau phần cố định','token'],['Phần dành cho tài liệu','token'],['Xếp được','đoạn']],
     needs:[570,47,151,152,558,571],alias:'LLM context window token budget prompt RAG'})

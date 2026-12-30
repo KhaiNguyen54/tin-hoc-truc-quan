@@ -46,6 +46,20 @@ module.exports=({assert,lessons,order,courses,courseRoutes,guides,focusTerms,not
  assert.deepEqual(context(512,128),['416 token','288 token','3 đoạn'])
  assert.deepEqual(context(256,256),['160 token','96 token','96 token'])
  assert.deepEqual(context(256,128),['160 token','32 token','0 đoạn'])
+ // A phone shows the active expression without the introductory text.
+ // Each symbol in it must have a visible explanation on the same step.
+ for(let x=256;x<=1024;x+=128)for(let y=64;y<=256;y+=64){
+  const [first,second,last]=lessons[673].sim({x,y})
+  assert.deepEqual([...first.state.visual.names],['Giới hạn W','Cố định P','Còn lại'])
+  assert.deepEqual([...second.state.visual.names],['Cố định P','Trả lời G',x<96+y?'Số dư R':'Tài liệu R'])
+  assert.ok(first.msg.includes('W = '+x+' token')&&first.msg.includes('P = 96 token'))
+  assert.ok(second.msg.includes('G = '+y+' token')&&second.msg.includes('R = '+x+' − 96 − '+y))
+  assert.ok(last.msg.includes('R = '))
+  if(x>=96+y){
+   assert.ok(last.msg.includes('D = 80 token')&&last.msg.includes('k = '+Math.floor((x-96-y)/80)+' đoạn'))
+   assert.equal(last.state.visual.data[1],Math.floor((x-96-y)/80)*80)
+  }
+ }
  const close=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<tol,a+' vs '+b)
  for(const x of [0,1])for(const y of [0,1])
   assert.equal(answer(577,{x,y}),!x&&y?'Sai':'Đúng')
