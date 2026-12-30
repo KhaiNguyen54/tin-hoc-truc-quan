@@ -273,9 +273,22 @@ index = ("'use strict';const lessonFiles="+files+";\nconst lessons="+js_json(row
          +".map(r=>r&&({title:r[0],alias:r[1],pack:lessonFiles[r[2]],flat:!!r[3]}));\n")
 core = publish("book.js",index+engine+"\n;\n"+shared+"\n;\n"+web_app)
 
+# Use the very same fingerprinted URLs in @font-face and the web-only
+# preload hints. The portable edition already embeds the font files.
+theme_files = {}
+def theme_url(file):
+    url = publish(file.name, file.read_bytes())
+    theme_files[file.name] = url
+    return url
+
+
+web_style = style(theme_url)
+book_fonts = [theme_files[f"Be{weight}.woff2"] for weight in (400, 600, 700)]
+
 # Let the browser fetch the requested pack in parallel with the book, before
 # parsing the inline styles. Never speculate on another lesson or AI weights.
 hints = (read("surface preload").replace("/*packs*/[]",files)
+         .replace("/*book-fonts*/[]",js_json(book_fonts))
          .replace("/*pack-ids*/[]",js_json(by_id))
          .replace("/*flat-ids*/[]",js_json(flat))
          .replace("/*chapters*/[]",js_json([item and item["chapter"] for item in catalog]))
@@ -287,7 +300,7 @@ hints = (read("surface preload").replace("/*packs*/[]",files)
          .replace("/*three-url*/null",js_json(library)))
 web = template.split("<script>/*three*/")[0].replace("/*fonts*/","")
 web = web.replace("<style>", f'<script defer src="{core}"></script>\n<script id="preload">{hints}</script>\n<style>')
-web = web.replace("/*css*/",style(lambda f:publish(f.name,f.read_bytes())))
+web = web.replace("/*css*/", web_style)
 # A failed main script cannot render the normal retry dialog. Keep this
 # last-resort button independent of the book and the 3D engine.
 web += """<script>

@@ -34,16 +34,24 @@ def open_page(browser, width, height):
 
 def start_and_resume(browser):
     page = open_page(browser, 1366, 768)
-    assets = []
-    page.on('request', lambda r: assets.append(r.url.rsplit('/', 1)[-1]) if r.resource_type == 'script' else None)
+    assets, fonts = [], []
+    def resource(request):
+        name = request.url.rsplit('/', 1)[-1]
+        if request.resource_type == 'script':
+            assets.append(name)
+        if name.startswith('Be') and name.endswith('.woff2'):
+            fonts.append(name.split('-')[0])
+    page.on('request', resource)
     ev, wait, click = page.evaluate, page.wait_for_function, page.click
     page.goto(url)
     page.wait_for_selector('#beginBook')
     assert ev("!L && !prefs.last && $('continueBook').hidden && !studio && !$('opening').offsetWidth")
     if not offline:
         assert len(assets) == 1 and assets[0].startswith('book-'), assets
+        ev('document.fonts.ready')
+        assert sorted(fonts) == ['Be400', 'Be600', 'Be700'], fonts
     else:
-        assert not assets
+        assert not assets and not fonts
         # For an HTTP copy of the portable file, only the HTML itself can
         # be requested again on reload. No script, font or lesson may escape.
         # WebKit also blocks file: reloads when emulating offline mode.

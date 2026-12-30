@@ -20,6 +20,8 @@ Bốn lệnh đầu khớp với [quy trình Pages](.github/workflows/pages.yml)
 - `parameters.cjs` kiểm tra riêng phép làm tròn Y′, Cb, Cr trên 256³ màu. Với 191 bài còn lại của phần mở rộng, nó duyệt mọi tổ hợp giá trị cho phép, kiểm tra bước, chỉ số dòng, số hữu hạn và loại hình vẽ. Kiểm tra này bổ sung cho việc đối chiếu đáp án và đánh giá chuyên môn của giảng viên.
 - `lab.cjs` và `lab-runtime.cjs` kiểm tra mẫu Phòng AI, bộ nhớ đệm, hủy tác vụ và chuyển chế độ. Chúng không tải mô hình.
 
+Trang đầu và các liên kết bài học nhận diện được yêu cầu sớm ba tệp phông chữ Be. `startup.cjs` đối chiếu với đường dẫn của `@font-face` trong CSS và kiểm tra khi có tín hiệu `saveData`. `study_desk.py` kiểm tra mỗi tệp chỉ được yêu cầu một lần khi mở bìa. Các phòng thực hành tự tải phông cần dùng. Tệp ngoại tuyến đã nhúng phông chữ.
+
 ### Dựng lại thư viện 3D khi bảo trì
 
 Hai tệp Three.js r160 đã nằm sẵn trong kho. Lệnh `python3 build.py` dùng trực tiếp hai tệp đó. Chỉ khi cập nhật các lớp của Three.js cần dùng mới chạy các lệnh sau từ thư mục gốc.

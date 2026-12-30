@@ -41,6 +41,9 @@ module.exports=function checkStartup(core,main){
   const page=read(prefix+'index.html')
   const script=new vm.Script(page.match(/<script id="preload">([\s\S]*?)<\/script>/)[1])
   const location={hash:''},links=[]
+  const fonts=Array.from(page.matchAll(/src:url\(((?:\.\.\/)?assets\/Be\d+-[a-f0-9]+\.woff2)\)/g),m=>m[1])
+  assert.deepEqual(fonts.map(path=>path.match(/Be(\d+)-/)[1]),['400','600','700'])
+  for(const path of fonts)assert.ok(read(prefix+path).length>0)
   let canvases=0
   const document={head:{append:link=>links.push(link)},createElement(tag){
    if(tag!=='canvas')return {tag}
@@ -48,7 +51,7 @@ module.exports=function checkStartup(core,main){
    return {getContext:()=>mode==='gpu'?{}:null}
   }}
   const tab=vm.createContext({location,document,navigator:{},matchMedia:()=>({matches:false})})
-  function check(hash,expected){
+  function check(hash,expected,book=false){
    location.hash=hash
    links.length=0
    canvases=0
@@ -57,32 +60,38 @@ module.exports=function checkStartup(core,main){
     assert.equal(tab.graphicsFile(graphicsFiles),threeURL)
     assert.equal(canvases,1,'The asset loader must reuse the preloader canvas')
    }else assert.equal(canvases,0,'No WebGL probe for '+hash)
-   assert.deepEqual(links,expected.map(file=>({
+   const hints=expected.map(file=>({
     tag:'link',rel:'preload',as:'script',href:(prefix?'../':'')+file
-   })),prefix+hash)
+   }))
+   if(book&&!tab.navigator.connection?.saveData)for(const href of fonts)
+    hints.push({tag:'link',rel:'preload',as:'font',type:'font/woff2',crossOrigin:'anonymous',href})
+   assert.deepEqual(links,hints,prefix+hash)
   }
-  function forLesson(id){
+  function checkLesson(hash,id){
    const item=lessons[id],files=[item.pack,termURLs[chapterOf[id]]]
    if(!item.flat)files.push(threeURL)
-   return files
+   check(hash,files,true)
   }
   for(const id of order){
-   check('#bai-'+id,forLesson(id))
-   check('#thu-suc-'+id,forLesson(id))
+   checkLesson('#bai-'+id,id)
+   checkLesson('#thu-suc-'+id,id)
   }
-  check('',[])
-  check('#lo-trinh',forLesson(17))
-  check('#chuyen-de',forLesson(577))
-  for(const {hash,path} of Object.values(guides))check(hash,forLesson(path[0][0]))
+  check('',[],true)
+  checkLesson('#lo-trinh',17)
+  checkLesson('#chuyen-de',577)
+  for(const {hash,path} of Object.values(guides))checkLesson(hash,path[0][0])
   for(const t of tracks){
-   check(trackHash(t),forLesson(t.ids[0]))
-   for(const id of t.ids)check(lessonHash(id,t),forLesson(id))
+   checkLesson(trackHash(t),t.ids[0])
+   for(const id of t.ids)checkLesson(lessonHash(id,t),id)
    check(lessonHash(order.find(id=>!t.ids.includes(id)),t),[])
   }
   for(const path of ['#phong-ai','#lab-ai','#phong-ai/avl','#lab-ai/a-star'])check(path,[threeURL,labURL])
   for(const [slug,file] of Object.entries(roomFiles))check('#phong-'+slug,[file])
   for(const hash of ['#phong-ai/a/b','#phong-unknown','#phong-constructor','#lo-trinh-toan',
    '#chuyen-de-constructor','#chuyen-de-nlp/bai-0','#bai-0','#bai-769','#bai-1/2','#thu-suc-x','#lesson-24'])check(hash,[])
+  tab.navigator.connection={saveData:true}
+  check('',[])
+  checkLesson('#bai-17',17)
  }
- console.log('Checked CPU and WebGL preloads for lessons, tracks, labs and rooms, CPU paths and chapter glossaries')
+ console.log('Checked CPU and WebGL preloads, font paths, reduced data, labs, rooms and chapter glossaries')
 }

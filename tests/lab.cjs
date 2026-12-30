@@ -14,7 +14,7 @@ assert.ok(!html.replace(preload[0],'').includes(path)&&!main.includes('function 
 for(const hash of ['','#bai-17','#bai-616','#phong-toan','#phong-ai','#phong-ai/avl']){
  const scripts=[]
  const document={head:{append:link=>scripts.push(link.href)},createElement:()=>({getContext:()=>null})}
- vm.runInNewContext(preload[1],{document,location:{hash},matchMedia:()=>({matches:true})})
+ vm.runInNewContext(preload[1],{document,location:{hash},navigator:{},matchMedia:()=>({matches:true})})
  assert.equal(scripts.filter(url=>url===path).length,hash.startsWith('#phong-ai')?1:0,hash||'book')
 }
 assert.ok(read('Mo-phong.html').includes(src.replaceAll('</script','<\\/script')))

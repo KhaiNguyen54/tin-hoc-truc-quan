@@ -2,13 +2,24 @@
 // scripts, retrying errors and handling every alias or cross-chapter route.
 (()=>{
  const hash=location.hash
- function hint(href){
+ function hint(href,as='script'){
   const link=document.createElement('link')
   link.rel='preload'
-  link.as='script'
+  link.as=as
+  if(as==='font'){
+   link.type='font/woff2'
+   link.crossOrigin='anonymous'
+  }
   link.href=href
   document.head.append(link)
  }
+ // Wait for the actual route in rooms and for old links. Only the cover
+ // and known lesson pages use all three weights on the first screen.
+ function bookFonts(){
+  if(navigator.connection?.saveData)return
+  for(const url of /*book-fonts*/[])hint(url,'font')
+ }
+ if(!hash){bookFonts();return}
  const graphics=/*three-url*/null
  if(/^#(?:phong-ai|lab-ai)(?:\/[a-z0-9-]+)?$/.test(hash)){
   hint(graphicsFile(graphics))
@@ -50,4 +61,5 @@
  hint(files[byId[id]])
  hint(dictionaries[chapters[id]])
  if(!flat.includes(id))hint(graphicsFile(graphics))
+ bookFonts()
 })()
