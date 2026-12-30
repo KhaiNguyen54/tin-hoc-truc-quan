@@ -1,7 +1,8 @@
 ;(()=>{
 const teal='#165965',gold='#efa22c',navy='#153543',cream='#fff4ce',green='#289871',pal=['#ef5330','#16baa8','#387fd0','#985abe','#ffad1a']
 const ar=s=>s.trim().split(/[, ]+/).map(Number),limit=(n,max=4)=>Math.max(0,Math.min(max,Math.round(n)))
-// The tray and guide rail never depend on an input or a step.
+const slotX=j=>(j-2)*2.04
+// The tray, guide rail and five sockets never depend on an input or a step.
 function sortingStand({base,box,cyl,line,ball}){
  const g=base()
  box(0,.09,0,11.54,.2,5.65,'#30767b',g)
@@ -15,16 +16,19 @@ function sortingStand({base,box,cyl,line,ball}){
  }
  for(let y of [4.72,5.08])line([-5.4,y,-1.55],[5.4,y,-1.55],.112,'#d89839',g)
  for(let i=0;i<36;i++)box((i-17.5)*.28,4.77,-1.445,.023,.067,.025,navy,g)
+ for(let j=0;j<5;j++){
+  cyl(slotX(j),.49,.42,.92,.13,navy,g)
+  box(slotX(j),.28,2.36,1.34,.29,.74,navy,g)
+ }
  return g
 }
 function bars(d,p,k,f){
  const {box,cyl,group,tag,line,hint,set,view}=d
- const X=j=>(j-2)*2.04
  const pair=f.mode==='pair'||f.mode==='swap'
  view(-10,22,2.01,14.25)
  hint('Kéo cột sang vị trí khác hoặc kéo lên xuống để đổi số.')
  if(f.i>=0){
- const cx=X(f.i)+(pair?1.02:0),g=group(cx,4.87,-1.45,{id:'rail'})
+ const cx=slotX(f.i)+(pair?1.02:0),g=group(cx,4.87,-1.45,{id:'rail'})
  box(0,0,0,pair?3.74:1.6,.78,.83,navy,g)
  box(0,0,.41,pair?3.47:1.24,.56,.1,teal,g)
  for(let x of pair?[-1.02,1.02]:[0]){
@@ -36,8 +40,8 @@ function bars(d,p,k,f){
  if(pair)tag(0,.09,.65,'⇄',.57,cream,navy,g)
  }
  f.a.forEach(({v,id},j)=>{
- const x=X(j),z=.42,h=.5+v*.346,done=j>=f.end||f.fixed?.includes(j),act=f.i===j||pair&&f.i+1===j
- cyl(x,.49,z,.92,.13,navy);cyl(x,.57,z,.835,.078,done?'#73ffc9':act?'#ffd341':'#899a93')
+ const x=slotX(j),z=.42,h=.5+v*.346,done=j>=f.end||f.fixed?.includes(j),act=f.i===j||pair&&f.i+1===j
+ cyl(x,.57,z,.835,.078,done?'#73ffc9':act?'#ffd341':'#899a93')
  const edit=(column,newV)=>{
  let b=f.a.map(el=>el.v)
  if(column===j)b[j]=newV
@@ -50,7 +54,6 @@ function bars(d,p,k,f){
  cyl(0,h,0,.688,.075,pal[id],g)
  cyl(0,h+.042,0,.589,.02,['#ff815e','#59cbbb','#78afe2','#b887de','#ffc257'][id],g)
  tag(0,h*.57,.69,v+'ABCDE'[id],.57,cream,navy,g)
- box(x,.28,2.36,1.34,.29,.74,navy)
  const record=f.buffer?.[j-f.offset]
  tag(x,.5,2.44,record?record.v+'ABCDE'[record.id]:j===f.pivot?'Chốt':done?'✓  '+j:j,.44,record||j===f.pivot?'#ffda76':done?'#8ffacc':act?'#ffda76':cream,navy)
  if(act&&f.i>=0){
@@ -60,6 +63,11 @@ function bars(d,p,k,f){
  })
 }
 bars.stand=sortingStand
+// A comparison often only changes the caption and highlighted line. A fresh
+// input creates fresh records, so a handler cannot refer to an earlier run.
+bars.sameScene=(a,b)=>a.i===b.i&&a.mode===b.mode&&a.end===b.end&&
+ a.fixed===b.fixed&&a.buffer===b.buffer&&a.offset===b.offset&&a.pivot===b.pivot&&
+ a.a.length===b.a.length&&a.a.every((item,i)=>item===b.a[i])
 models[16]=models[17]=bars
 models[18]=(d,p,k,f)=>{
  const {box,group,set,tag,line}=d;d.base();d.hint('Kéo một ô lên để tìm giá trị đó hoặc bấm vào ô.')

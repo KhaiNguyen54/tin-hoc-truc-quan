@@ -18,7 +18,7 @@ button:disabled{opacity:.45;cursor:default}
 .shell{width:min(85vw,137svh,1500px);min-width:min(92vw,955px);container-type:inline-size;margin:0 auto}
 /* Keep the blank controls out of the tab order and off screen until the
    first lesson is ready. No minimum duration, animation or extra asset. */
-.shell[inert]{position:fixed;visibility:hidden}
+.shell[inert]{display:none}
 .shell:not([inert])+#opening,.usingLab #opening,#opening:has(~ dialog[open],~ #tip button,~ noscript #noScripts){display:none}
 #opening{
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2em;

@@ -505,8 +505,8 @@ function makeStudio(){
  function keyIsRod(g){return String(g.userData.id||'').startsWith('rod')}
  // A stand contains only immutable solids, never labels or hit targets.
  // Keep just one lesson's stand, with the same lifetime as its materials.
- let stand,assetId,standImage
- function clearStand(){stand=null;standImage=null;assetId=null}
+ let stand,assetId,standImage,standFrame
+ function clearStand(){stand=null;standImage=null;standFrame=null;assetId=null}
  function prepare(id){
   if(assetId!==id||geoms.size>230||materials.size>160){
    clearStand()
@@ -525,10 +525,16 @@ function makeStudio(){
  // step's counter and explanation change. The observer will catch resizes.
  const sameSize=window.ResizeObserver&&!moving&&prevWidth&&canvas.parentElement===surface
  const firstSoftwareFrame=window.ResizeObserver&&!prevWidth&&!renderer&&!host
+ // Only skip work for a settled, visible software board. A gesture, pending
+ // paint, input change, context loss or a new surface needs a normal build.
+ if(sameSize&&lightMode&&!renderer&&!host&&standFrame&&last===id&&
+    !raf&&!paintFrame&&!active&&!memoryWarning&&!document.hidden&&
+    models[id].sameScene?.(standFrame,frames[pos]))return
  cancelAnimationFrame(raf);raf=0;cancelHover();cancelGesture();objects.length=0;root.clear()
  tags.length=0;tracked.clear();targets.clear();usedSprites.clear()
  if(last!==id){trimSprites(true);prev.clear()}
  prepare(id)
+ standFrame=stand&&!host?frames[pos]:null
  if(canvas.parentElement!==surface){surface.replaceChildren(canvas);if(fallback)canvas.after(fallback)}
  tray=!!stand;view();message='Kéo nền để xoay, cuộn để thu phóng.';track=[]
  if(host)host.render(tools)

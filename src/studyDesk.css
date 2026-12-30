@@ -1,5 +1,5 @@
 /* Front cover. The illustration, type, grain and icons ship with the book. */
-body:has(#startBook:not([hidden])) .shell[inert],#startBook[hidden],.usingLab #startBook,body:has(#startBook:not([hidden])) #opening,
+#startBook[hidden],.usingLab #startBook,body:has(#startBook:not([hidden])) #opening,
 #continueBook[hidden],.mobileSubject,#chapter .chapterId,#activeLine{display:none}
 .brand{text-decoration:none}
 #name:focus,#bookTitle:focus{outline:none}

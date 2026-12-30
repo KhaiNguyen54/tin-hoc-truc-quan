@@ -20,6 +20,7 @@ with sync_playwright() as pw:
             }))
         """)
         page.goto(url + "#bai-217")
+        page.wait_for_function("!!studio && !!L && studio.canvas.width>1")
         ev = page.evaluate
         assert ev("!!studio.renderer") == gpu
         assert ev("prefs.marks") == [21] and ev("prefs.passed") == []
@@ -153,6 +154,84 @@ with sync_playwright() as pw:
               const c=studio.canvas
               return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(n=>n)
             }""")
+            # The software stand cache must preserve occlusion, including after
+            # a camera change, viewport rotation and reuse of a sorting board.
+            page.emulate_media(reduced_motion='reduce')
+            for width,height in [(390,664),(664,390)]:
+                page.set_viewport_size(dict(width=width,height=height))
+                ev("""async()=>{
+                  for(const id of [17,16,290,17]){
+                    await go(id,false)
+                    if(index!==id)throw Error('Wrong board')
+                    const {canvas}=studio
+                    studio.resize()
+                    const read=()=>{
+                      studio.paint()
+                      return new Uint32Array(canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.buffer)
+                    }
+                    for(const view of [null,[38,42,1.1,0,2,0],[-82,68,1.8,.5,1,.6]]){
+                      studio.reset()
+                      if(view)studio.restoreView(view)
+                      studio.tools.jump(1)
+                      studio.tools.jump(Math.floor(frames.length/2))
+                      const cached=read()
+                      studio.release()
+                      studio.build()
+                      studio.resize()
+                      if(view)studio.restoreView(view)
+                      const fresh=read()
+                      if(!cached.some(Boolean)||cached.length!==fresh.length||cached.some((x,i)=>x!==fresh[i]))
+                        throw Error('Changed pixels on '+id+' at '+innerWidth+' view '+view)
+                    }
+                  }
+                }""")
+            print("24 cached and fresh sorting views match pixel for pixel",flush=True)
+            # Auto quality is chosen at startup. Exercise a real mobile layout
+            # rather than resizing a studio created for a high-DPI desktop.
+            phone = browser.new_page(viewport={"width":390, "height":664}, is_mobile=True,
+                                     has_touch=True, device_scale_factor=2, reduced_motion='reduce')
+            phone.on('pageerror', lambda exc: errors.append(str(exc)))
+            phone.goto(url+"#bai-17")
+            phone.wait_for_function("!!studio && !!L && studio.canvas.width>1")
+            checks = phone.evaluate("""async()=>{
+              await document.fonts.ready
+              const {canvas}=studio,ctx=canvas.getContext('2d')
+              if(!studio.status().lightMode)throw Error('Wrong quality')
+              let reused=0,checked=0,paints=0
+              const put=ctx.putImageData
+              ctx.putImageData=function(...args){paints++;return put.apply(this,args)}
+              const read=()=>new Uint32Array(ctx.getImageData(0,0,canvas.width,canvas.height).data.buffer)
+              const equal=(a,b)=>a.length===b.length&&a.every((v,j)=>v===b[j])
+              for(const id of [17,16,289,290]){
+                await go(id,false)
+                studio.resize()
+                for(let i=1;i<frames.length;i++){
+                  paints=0
+                  studio.tools.jump(i)
+                  if(!paints)reused++
+                  if($('instruction').textContent!==currentCode()[frames[i].line].trim())
+                    throw Error('Stale instruction on '+id+' step '+i)
+                  const actual=read()
+                  studio.release()
+                  studio.build()
+                  studio.resize()
+                  if(!equal(actual,read()))throw Error('Stale drawing on '+id+' step '+i)
+                  checked++
+                }
+              }
+              await go(17,false)
+              studio.resize()
+              const before=read()
+              paints=0
+              studio.tools.jump(1)
+              if(paints||!equal(before,read()))throw Error('Unnecessary comparison redraw')
+              studio.tools.set('a','9, 3, 7, 4, 2')
+              if(!paints||equal(before,read()))throw Error('Stale drawing after input change')
+              return {reused,checked}
+            }""")
+            assert checks['reused'] > 0 and checks['checked'] > 50, checks
+            print("Mobile sorting steps checked against fresh renders",checks,flush=True)
+            phone.close()
         assert not errors, errors
         print("WebGL recovery passed" if gpu else "Software rendering passed",flush=True)
         browser.close()

@@ -44,7 +44,19 @@ def start_and_resume(browser):
         assert len(assets) == 1 and assets[0].startswith('book-'), assets
     else:
         assert not assets
-        page.context.set_offline(True)
+        # For an HTTP copy of the portable file, only the HTML itself can
+        # be requested again on reload. No script, font or lesson may escape.
+        if url.startswith('file:'):
+            page.context.set_offline(True)
+        else:
+            def allow_document(route):
+                req = route.request
+                if req.resource_type == 'document' and req.url.split('#')[0] == url:
+                    route.continue_()
+                else:
+                    errors.append('Unexpected offline request: ' + req.url)
+                    route.abort('internetdisconnected')
+            page.route('**/*', allow_document)
     screenshot(page, 'start')
     page.keyboard.press('Tab')
     assert ev("document.activeElement===$('beginBook')")
