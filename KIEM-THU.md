@@ -30,6 +30,16 @@ Trang đầu chỉ cần tên và mã bài để tìm kiếm. Khi mở một bà
 - [projects.json](src/projects.json) có 156 đồ án. Mỗi nhóm dùng mã cố định của một bài bất kỳ trong nhóm để tìm tên đồ án, yêu cầu và hướng dẫn. Đổi thứ tự trong nhóm không làm thay đổi liên kết này. Nếu tách hoặc gộp nhóm, kiểm tra mỗi nhóm có đúng một mã trong tệp. Lệnh dựng báo lỗi khi thiếu, thừa hoặc có mã chưa thuộc nhóm nào.
 - Chạy `node tests/validate.js` để mở từng gói bài riêng, đối chiếu công thức và dữ liệu thử với tệp nguồn. Phần kiểm tra khởi động đối chiếu thứ tự đồ án trong 10 tệp chương, kiểm tra chúng chưa xuất hiện trên trang đầu. Có thể mở mã 17, 68 và 673, chọn **Lý thuyết & tính tay**, rồi lần lượt kiểm tra **Tính tay** và **Đồ án**.
 
+Để kiểm tra việc chuyển dữ liệu giữa các tệp, dựng thêm bản tin cậy `f30f188` từ chính kho này. Các lệnh sau giả sử thư mục `../ban-f30f188` chưa tồn tại. Có thể dùng lại bản dựng này để [so dung lượng](#thời-gian-mở-sách).
+
+```sh
+git worktree add --detach ../ban-f30f188 f30f188
+(cd ../ban-f30f188 && python3 build.py)
+node tests/materials.cjs ../ban-f30f188
+```
+
+`materials.cjs` dùng tệp `Mo-phong.html` cũ làm chuẩn cho cả bản web và bản ngoại tuyến hiện tại. Phép thử đối chiếu thứ tự, nhóm bài, văn bản, ví dụ tính tay, dữ liệu thử, đồ án và toàn bộ các bước tính trên hai bộ dữ liệu của từng bài. Bản web nạp các gói theo thứ tự ngược, lấy tên nhóm từ mục lục như `loadLesson`. Khi chủ động sửa nội dung bài học, cần xem lại từng khác biệt với mốc cũ.
+
 ### Dựng lại thư viện 3D khi bảo trì
 
 Hai tệp Three.js r160 đã nằm sẵn trong kho. Lệnh `python3 build.py` dùng trực tiếp hai tệp đó. Chỉ khi cập nhật các lớp của Three.js cần dùng mới chạy các lệnh sau từ thư mục gốc.
