@@ -71,6 +71,7 @@ python3 tests/expanded.py
 python3 tests/expanded.py --sample --large --width 941 --height 551
 python3 tests/step_text.py
 python3 tests/step_text.py --small
+python3 tests/playback_labels.py
 python3 tests/controls.py
 python3 tests/contents.py
 python3 tests/loading.py
@@ -179,6 +180,8 @@ Bài thử cho người mới trong `tests/study_desk.py` dùng thao tác chạm
 Ở 390 × 664 hoặc 320 × 568 với `--small`, `tests/step_text.py` mở từng bài và duyệt tất cả các bước với dữ liệu mặc định. Phép thử so số dòng, nội dung dòng mã, vạch tô trong đoạn mã đầy đủ, số liệu dưới hình và vị trí nút điều khiển. Phép thử còn kiểm tra chữ bị cắt, tên nút đếm bước và đối chiếu lời đọc của từng bước với nội dung trên màn hình.
 
 Trong `tests/reader.py`, nhấn Enter ở bài 17 phải hiện “5 > 1” và đưa đúng một câu có “5 lớn hơn 1” vào cây trợ năng. Khi lùi, câu đọc phải trở về bước 0. `tests/challenge.py` đối chiếu cả số phần, lời giải và câu mô tả của từng mốc. Các kiểm tra này dùng Playwright từ 1.49 với `aria_snapshot()`. Vẫn cần nghe trực tiếp bằng VoiceOver và TalkBack để kiểm tra phát âm và thứ tự thông báo.
+
+`tests/playback_labels.py` kiểm tra thanh điều khiển ở 16 khung nhìn từ 320 đến 940 px, gồm các chiều ngang thấp và điểm chuyển bố cục. Ở cả chế độ thường lẫn mở rộng, chương trình đo khung chữ **Lùi**, **Từng bước**, tốc độ và nút phát khi bắt đầu, đang chạy và chạy lại. Đặt `BROWSER=webkit` hoặc `BROWSER=firefox` để lặp lại trên trình duyệt khác.
 
 Ở 1366 × 768, `tests/expanded.py` mở rộng mô phỏng của 768 bài. Chương trình đo khung nhìn của hộp thoại, hình, các nút của máy ảnh và thanh điều khiển khi mới mở, khi cuộn hết cột dữ liệu, giữa bài và ở bước cuối. Tâm của mỗi nút phải nhận được tương tác. Phép thử cũng kiểm tra dòng mã đang tô có nằm trong vùng đọc, vị trí cuộn sau khi tiến bước và trạng thái khi đóng. Có thể dùng `--width` và `--height` để thay đổi kích thước, `--sample` để rút xuống 31 bài và `--large` để bật chữ lớn. Với màn hình nhỏ hơn 941 × 551, dùng `tests/handheld.py` và `tests/study_desk.py`.
 
