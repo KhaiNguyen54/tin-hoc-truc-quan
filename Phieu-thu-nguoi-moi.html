@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quan sát người học mới · Tin học trực quan</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e5e9e4;color:#193b3b;font:16px/1.42 system-ui,sans-serif}
+main{max-width:850px;margin:24px auto;padding:36px 44px;background:#fff;box-shadow:0 1px 18px #142c3012}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{color:#275856;border-top:5px solid #175958;padding-top:12px;font-weight:650}
+header span:first-child{letter-spacing:.1em;font-size:.82em}
+h1,h2{font:700 2.2em/1.16 Georgia,serif;letter-spacing:-.02em;margin:18px 0 8px}
+h2{font-size:1.35em;margin-top:21px}
+p{margin:6px 0 12px}
+.notes{font-size:.9em;color:#435b5b}
+.fields{display:grid;grid-template-columns:1fr 2fr 1fr;gap:18px}
+.fields label{display:block;color:#395451;font-size:.85em;font-weight:650}
+input,button{font:inherit;color:inherit}
+input{display:block;width:100%;min-height:32px;border:0;border-bottom:1px solid #9fb5ab;padding:2px 0}
+input[type=radio]{display:inline-block;vertical-align:middle;width:17px;height:17px;margin:0;accent-color:#166561}
+blockquote{margin:14px 0;padding:13px 16px;background:#f1f6f1;border-left:4px solid #d6a348;color:#184e48}
+table{width:100%;border-collapse:collapse;font-size:.9em}
+th{background:#1a5a57;color:white;font-size:.92em;text-align:center}
+th,td{padding:7px 9px;border-bottom:1px solid #ccd9d5}
+td:not(:first-child){width:14%;text-align:center}
+td:first-child,th:first-child{text-align:left}
+td label{display:block;min-width:32px;cursor:pointer}
+.lines{min-height:4.6em;line-height:1.55;padding:3px 0;overflow-wrap:anywhere;background:repeating-linear-gradient(0deg,#b1c1b8 0px,#b1c1b8 1px,transparent 1px,transparent 1.55em)}
+footer{margin-top:20px;padding-top:12px;border-top:2px solid #185653;font-size:.85em;color:#3c5959}
+button{padding:10px 18px;background:#185653;border:0;border-radius:6px;color:white;font-weight:600;cursor:pointer}
+footer span{flex:1;min-width:200px}
+:focus-visible{outline:3px solid #16768c;outline-offset:3px}
+@media screen and (max-width:630px){
+main{margin:0;padding:16px}h1{font-size:1.9em}.fields{grid-template-columns:1fr;gap:8px}th,td{padding:4px}table{font-size:.85em}
+}
+@page{size:A4;margin:14mm}
+@media print{
+body{background:white;font-size:11pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+main{box-shadow:none;padding:0;margin:0;max-width:none}
+button,.screen{display:none}header{padding-top:7px}h1{margin-top:12px}
+h2{margin-top:15px}blockquote{padding:10px 15px}
+th{color:#153d3c;background:#d9eae4}th,td{padding:4px 7px}
+input[type=radio]{width:14px;height:14px}
+footer{margin-top:14px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><span>TIN HỌC TRỰC QUAN</span><span>Phiếu dành cho người quan sát</span></header>
+<h1>Lần đầu mở sách</h1>
+<p class="notes">Dùng một phiếu cho mỗi người trong nhóm 3–5 người. Xin phép trước khi bắt đầu, chỉ ghi mã ẩn danh. Mở trang đầu trong hồ sơ trình duyệt mới. Để người học tự thao tác, chỉ gợi ý khi họ yêu cầu.</p>
+<div class="fields">
+<label>Mã người thử<input autocomplete="off" maxlength="12"></label>
+<label>Thiết bị và trình duyệt<input autocomplete="off" maxlength="44"></label>
+<label>Ngày thử<input autocomplete="off" maxlength="12"></label>
+</div>
+<h2>Đọc nguyên văn cho người học</h2>
+<blockquote>“Bạn hãy tìm bài Sắp xếp nổi bọt. Hãy chạy mô phỏng đến hết rồi dùng lời của mình giải thích cách sắp xếp. Bạn có thể dừng, xem lại hoặc đổi dữ liệu nếu muốn.”</blockquote>
+<h2>Ghi cách thực hiện</h2>
+<p class="notes">Ghi lại điểm bắt đầu và thời gian tìm bài. Nếu người học chọn ngay bài gợi ý trên bìa, hãy thử thêm nhiệm vụ tìm “Cửa sổ ngữ cảnh của LLM” để quan sát cách họ tìm kiếm.</p>
+<div class="fields"><label>Giây tìm bài<input inputmode="numeric" maxlength="5"></label><label>Lối vào đã chọn<input maxlength="42"></label><label>Số lần gợi ý<input inputmode="numeric" maxlength="4"></label></div>
+<table>
+<thead><tr><th scope="col">Việc quan sát</th><th scope="col">Tự làm</th><th scope="col">Có gợi ý</th><th scope="col">Chưa xong</th></tr></thead>
+<tbody>
+<tr><td>Tìm đúng bài sắp xếp nổi bọt</td><td><label><input aria-label="Tìm đúng bài sắp xếp nổi bọt · Tự làm" type="radio" name="o0" value="0"></label></td><td><label><input aria-label="Tìm đúng bài sắp xếp nổi bọt · Có gợi ý" type="radio" name="o0" value="1"></label></td><td><label><input aria-label="Tìm đúng bài sắp xếp nổi bọt · Chưa xong" type="radio" name="o0" value="2"></label></td></tr>
+<tr><td>Chạy hết mô phỏng</td><td><label><input aria-label="Chạy hết mô phỏng · Tự làm" type="radio" name="o1" value="0"></label></td><td><label><input aria-label="Chạy hết mô phỏng · Có gợi ý" type="radio" name="o1" value="1"></label></td><td><label><input aria-label="Chạy hết mô phỏng · Chưa xong" type="radio" name="o1" value="2"></label></td></tr>
+<tr><td>Chỉ ra dòng lệnh ứng với một bước</td><td><label><input aria-label="Chỉ ra dòng lệnh ứng với một bước · Tự làm" type="radio" name="o2" value="0"></label></td><td><label><input aria-label="Chỉ ra dòng lệnh ứng với một bước · Có gợi ý" type="radio" name="o2" value="1"></label></td><td><label><input aria-label="Chỉ ra dòng lệnh ứng với một bước · Chưa xong" type="radio" name="o2" value="2"></label></td></tr>
+<tr><td>Giải thích khi nào hai số đổi chỗ</td><td><label><input aria-label="Giải thích khi nào hai số đổi chỗ · Tự làm" type="radio" name="o3" value="0"></label></td><td><label><input aria-label="Giải thích khi nào hai số đổi chỗ · Có gợi ý" type="radio" name="o3" value="1"></label></td><td><label><input aria-label="Giải thích khi nào hai số đổi chỗ · Chưa xong" type="radio" name="o3" value="2"></label></td></tr>
+<tr><td>Giải thích sau một lượt, số nào đã về đúng chỗ</td><td><label><input aria-label="Giải thích sau một lượt, số nào đã về đúng chỗ · Tự làm" type="radio" name="o4" value="0"></label></td><td><label><input aria-label="Giải thích sau một lượt, số nào đã về đúng chỗ · Có gợi ý" type="radio" name="o4" value="1"></label></td><td><label><input aria-label="Giải thích sau một lượt, số nào đã về đúng chỗ · Chưa xong" type="radio" name="o4" value="2"></label></td></tr>
+</tbody>
+</table>
+<h2 id="stuck">Người học dừng ở đâu và đã thử gì?</h2>
+<div role="textbox" aria-labelledby="stuck" aria-multiline="true" class="lines" contenteditable="plaintext-only"></div>
+<h2 id="said">Câu giải thích nguyên văn của người học</h2>
+<div role="textbox" aria-labelledby="said" aria-multiline="true" class="lines" contenteditable="plaintext-only"></div>
+<footer><span>Sau buổi thử, nhóm những chỗ vướng lặp lại và ưu tiên chỗ khiến người học không thể tiếp tục. <span class="screen">Phiếu không tự lưu. In hoặc lưu PDF trước khi đóng.</span></span><button type="button" onclick="window.print()">In phiếu</button></footer>
+</main>
+</body>
+</html>
