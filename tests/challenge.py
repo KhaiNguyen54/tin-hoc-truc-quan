@@ -66,7 +66,10 @@ exercise = """async ({ids,expanded})=>{
       check(!trace || frames===trace,'recomputed the same trace')
       trace=frames
       check(canvas.isConnected && canvas===studio.canvas && studio.objects.length>0,'model')
-      check($('caption').textContent.includes(frames[pos].msg),'caption '+step)
+      check($('explanation').textContent===frames[pos].msg,'caption '+step)
+      const part=steps.findIndex(([at])=>at===step)+1
+      check($('spokenStep').textContent==='Bước '+step+'. '+spokenMath('Phần '+part+'. '+why)+' '+
+        spokenMath(frames[pos].msg),'spoken solution and caption '+step)
       check(!$('reviewWalk').hidden && $('reviewWalk').lastChild.innerText===why,'live solution '+step)
       check($('reviewWalk').scrollWidth<=$('reviewWalk').clientWidth+1 &&
         document.documentElement.scrollWidth<=innerWidth+1,'page overflow '+step)

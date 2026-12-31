@@ -53,10 +53,15 @@ window.addEventListener('storage',e=>{if(e.key===storeKey||e.key===null)syncPref
 window.addEventListener('pageshow',e=>{if(e.persisted)syncPreferences()})
 const small=matchMedia('(max-width:940px)'),reduced=()=>prefs.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches
 let index=17,L,chapter,values,frames,pos=0,run=false,timer,spd=1,toastTimer,ac
-function update(id,msg){
- const el=$(id),text=String(msg)
- if(el.textContent!==text||el.childElementCount)el.textContent=text
+// A step often changes only a number. Retain the text node so that a
+// simple update doesn't invalidate styles on the surrounding book.
+function setText(el,text){
+ const node=el.firstChild
+ if(text&&node?.nodeType===3&&!node.nextSibling){
+  if(node.data!==text)node.data=text
+ }else if(node||text)el.textContent=text
 }
+function update(id,msg){setText($(id),String(msg))}
 function toast(msg){clearTimeout(toastTimer);update('tip',msg);toastTimer=setTimeout(()=>update('tip',''),2800)}
 function ping(hz=490){if(!prefs.voice)return
  try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume()
@@ -425,12 +430,17 @@ function draw(){
  const explanation=reviewReturn||!$('reviewWalk').hidden?syncReviewWalk():''
  studio.build()
  updateStats(frame)
- $('caption').classList.toggle('long',frame.msg.length>92);update('counter','Bước '+pos+' / '+(frames.length-1))
- label($('counter'),$('counter').textContent+' · Xem phép tính từng bước')
- update('spokenStep','Bước '+pos+'. '+(explanation?spokenMath(explanation):'')+' ')
- const words=readableMath(frame.msg)
- if(words===frame.msg)update('explanation',words)
- else $('explanation').innerHTML=words
+ $('caption').classList.toggle('long',frame.msg.length>92)
+ const counter=$('counter'),step='Bước '+pos+' / '+(frames.length-1)
+ setText(counter,step)
+ // The tooltip describes the action. Only the accessible name needs
+ // the live count too. Changing title invalidates styles on every step.
+ counter.setAttribute('aria-label',step+' · '+counter.title)
+ // Use one continuous announcement and one visible text node. Only
+ // long binary words need markup for wrapping between groups of bits.
+ update('spokenStep','Bước '+pos+'. '+(explanation?spokenMath(explanation)+' ':'')+spokenMath(frame.msg))
+ if(/[01]{12,}₂/.test(frame.msg))$('explanation').innerHTML=mathMarkup(frame.msg)
+ else update('explanation',frame.msg)
  $('back').disabled=!pos;$('next').disabled=pos===frames.length-1
  highlightCode($('code'),frame.line)
  currentInstruction(frame.line)

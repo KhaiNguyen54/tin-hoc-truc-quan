@@ -83,6 +83,18 @@ def check(browser, narrow):
         assert ev("values") != value, lesson
         click("#close")
     ev("go(17)")
+    # Check both forms of the comparison. Assistive technology should
+    # receive the complete sentence once, with the operator spoken aloud.
+    page.locator("#next").press("Enter")
+    wait("pos===1")
+    assert page.get_by_role("button", name="Bước 1 / 27 · Xem phép tính từng bước", exact=True).is_visible()
+    assert page.locator("#explanation").inner_text() == "5 > 1 nên cần đổi chỗ hai số."
+    caption = page.locator("#caption").aria_snapshot()
+    assert "Bước 1. 5 lớn hơn 1 nên cần đổi chỗ hai số." in caption, caption
+    assert caption.count("nên cần đổi chỗ") == 1, caption
+    page.locator("#back").press("Enter")
+    wait("pos===0")
+    assert "Bước 0. Bắt đầu với cặp 5 và 1." in page.locator("#caption").aria_snapshot()
     click("#readScene")
     click(".sceneFields summary")
     field = page.locator("#readerInputs input").first

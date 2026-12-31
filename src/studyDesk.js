@@ -66,8 +66,8 @@ function visibleStats(frame){
  return m?[m.label+' · '+m.display]:frame.stats
 }
 
-// Keep the cells between steps. Only a changed label or value needs a
-// replacement text node. The chart and the reader still share the units.
+// Retain the cells and their text nodes between steps. The chart and
+// the reader still share the units.
 function updateStats(frame){
  const root=$('stats'),m=frame.measurement
  const count=m?1:frame.stats.length
@@ -83,7 +83,7 @@ function updateStats(frame){
    root.append(cell)
   }
   if(cell.firstChild.data!==label)cell.firstChild.data=label
-  if(cell.lastChild.textContent!==value)cell.lastChild.textContent=value
+  setText(cell.lastChild,value)
  }
 }
 

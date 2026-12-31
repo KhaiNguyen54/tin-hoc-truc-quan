@@ -176,7 +176,9 @@ Khi so hiệu năng, giữ nguyên trình duyệt, kích thước 390 × 844, t�
 
 Bài thử cho người mới trong `tests/study_desk.py` dùng thao tác chạm ở 390 × 664. Trình duyệt tìm “sap xep noi bot”, chọn dự đoán sai, xem giải thích, mở mô hình, bật tốc độ 2× rồi để bài tự chạy hết. Phép thử kiểm tra dòng mã, hình và nút điều khiển ở từng bước, kết quả 10 lần so sánh và 4 lần đổi chỗ, trả lời lại và quay về bìa. Đây là kiểm tra chức năng. Việc người mới có tự tìm ra các nút và giải thích được thuật toán hay không cần quan sát trực tiếp.
 
-Ở 390 × 664 hoặc 320 × 568 với `--small`, `tests/step_text.py` mở từng bài và duyệt tất cả các bước với dữ liệu mặc định. Phép thử so số dòng, nội dung dòng mã, vạch tô trong đoạn mã đầy đủ, số liệu dưới hình và vị trí nút điều khiển. Nó cũng phát hiện chữ bị cắt trong khung số liệu và lời giải thích.
+Ở 390 × 664 hoặc 320 × 568 với `--small`, `tests/step_text.py` mở từng bài và duyệt tất cả các bước với dữ liệu mặc định. Phép thử so số dòng, nội dung dòng mã, vạch tô trong đoạn mã đầy đủ, số liệu dưới hình và vị trí nút điều khiển. Phép thử còn kiểm tra chữ bị cắt, tên nút đếm bước và đối chiếu lời đọc của từng bước với nội dung trên màn hình.
+
+Trong `tests/reader.py`, nhấn Enter ở bài 17 phải hiện “5 > 1” và đưa đúng một câu có “5 lớn hơn 1” vào cây trợ năng. Khi lùi, câu đọc phải trở về bước 0. `tests/challenge.py` đối chiếu cả số phần, lời giải và câu mô tả của từng mốc. Các kiểm tra này dùng Playwright từ 1.49 với `aria_snapshot()`. Vẫn cần nghe trực tiếp bằng VoiceOver và TalkBack để kiểm tra phát âm và thứ tự thông báo.
 
 Ở 1366 × 768, `tests/expanded.py` mở rộng mô phỏng của 768 bài. Chương trình đo khung nhìn của hộp thoại, hình, các nút của máy ảnh và thanh điều khiển khi mới mở, khi cuộn hết cột dữ liệu, giữa bài và ở bước cuối. Tâm của mỗi nút phải nhận được tương tác. Phép thử cũng kiểm tra dòng mã đang tô có nằm trong vùng đọc, vị trí cuộn sau khi tiến bước và trạng thái khi đóng. Có thể dùng `--width` và `--height` để thay đổi kích thước, `--sample` để rút xuống 31 bài và `--large` để bật chữ lớn. Với màn hình nhỏ hơn 941 × 551, dùng `tests/handheld.py` và `tests/study_desk.py`.
 

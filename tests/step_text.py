@@ -25,12 +25,24 @@ with sync_playwright() as p, p.chromium.launch(
              if(index!==id||panel.open)throw Error('Failed to open '+id)
              $('lab').scrollIntoView({block:'start',behavior:'instant'})
              const issues=new Set()
+             const caption=$('caption'),spoken=$('spokenStep'),explanation=$('explanation')
+             if(caption.getAttribute('aria-live')!=='polite'||caption.getAttribute('aria-atomic')!=='true'||
+                explanation.getAttribute('aria-hidden')!=='true'||spoken.closest('[aria-hidden=true]'))
+              issues.add('live region')
+             const counter=$('counter').firstChild
              for(let i=0;i<frames.length;i++){
               if(i)studio.tools.jump(i)
               const frame=frames[i],line=currentCode()[frame.line].trim()
               if(pos!==i||$('activeLine').hidden||$('lineNumber').textContent!=='Dòng '+(frame.line+1)||
                  $('instruction').textContent!==line||!$('code').children[frame.line]?.classList.contains('lit'))
                issues.add('instruction '+i)
+              if(explanation.textContent!==frame.msg||!explanation.getClientRects().length||
+                 spoken.textContent!=='Bước '+i+'. '+spokenMath(frame.msg))
+               issues.add('caption '+i)
+              if($('counter').firstChild!==counter||counter.data!=='Bước '+i+' / '+(frames.length-1)||
+                 $('counter').title!=='Xem phép tính từng bước'||
+                 $('counter').getAttribute('aria-label')!==counter.data+' · '+$('counter').title)
+               issues.add('counter '+i)
               const values=all('#stats>span').map(s=>s.textContent)
               if(JSON.stringify(values)!==JSON.stringify(visibleStats(frame).map(String)))issues.add('values '+i)
               const [figure,code,play]=[studio.canvas,$('activeLine'),$('playback')].map(n=>n.getBoundingClientRect())

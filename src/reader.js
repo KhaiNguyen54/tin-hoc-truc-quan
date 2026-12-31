@@ -31,14 +31,16 @@ function spokenMath(text){
   .replace(/(\d)\+(?=\d)/g,'$1 cộng ')
   .replace(/\s+([,.])/g,'$1').replace(/ +/g,' ').trim()
 }
-function readableMath(text){
- const spoken=spokenMath(text)
+function mathMarkup(text){
  // Break long binary words between nibbles without inserting spaces into
  // the copied value. Group from the least significant bit on the right.
- const shown=esc(text).replace(/\b[01]{12,}(?=₂)/g,bits=>{
+ return esc(text).replace(/\b[01]{12,}(?=₂)/g,bits=>{
   const first=bits.length%4||4
   return bits.slice(0,first)+bits.slice(first).replace(/.{4}/g,'<wbr>$&')
  })
+}
+function readableMath(text){
+ const spoken=spokenMath(text),shown=mathMarkup(text)
  return spoken===text?shown:'<span aria-hidden="true">'+shown+'</span><span class="srOnly">'+esc(spoken)+'</span>'
 }
 // The text controls call the same per-object handlers as ray casting. No
