@@ -349,21 +349,51 @@ html:has(dialog[open]){overflow:hidden}
 dialog{overscroll-behavior:contain}
 #big{width:min(95vw,1490px);max-height:95svh}
 @media(min-width:941px){
- #big #lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(345px,33%);grid-template-rows:auto auto auto auto auto auto;gap:16px 28px;align-items:center;padding:2.5cqw}
- #big .heading{grid-column:1/-1;grid-row:1;border-bottom:1px solid var(--rule);padding-bottom:9px}
- #big #stage3{grid-column:1;grid-row:2/6;width:100%}
- #big .gestures{grid-column:1;grid-row:6;font-size:15px}
- #big #labTitle{display:block;grid-column:2;grid-row:2;font-size:clamp(23px,2.25cqw,34px);color:var(--teal)}
- #big #labCode{display:block;grid-column:2;grid-row:3}
- #big .code div{font-size:clamp(12px,1.07cqw,16px);padding-left:2.55em}
+ #big .code div{font-size:clamp(13px,1.07cqw,16px);padding-left:2.55em}
  #big .code div:before{width:2em}
- #big #stats{grid-column:2;grid-row:4;font-size:15px;gap:9px}
+}
+/* The model and playback stay in view even with a tall input form.
+   Only the column containing the listing, explanation and data scrolls. */
+@media(min-width:941px) and (min-height:551px){
+ #big #lab{
+  display:grid;align-items:center;height:min(calc(95svh - 2px),max(686px,61cqw));
+  grid-template-columns:minmax(0,1.75fr) minmax(365px,1fr);
+  grid-template-rows:auto auto minmax(0,1fr) auto;
+  gap:14px 24px;padding:clamp(12px,2.4svh,25px) 2cqw
+ }
+ #big .heading{grid-column:1/-1;grid-row:1;border-bottom:1px solid var(--rule);padding-bottom:9px}
+ #big #counter{min-height:44px}
+ #big #stage3{
+  grid-area:2/1/4/2;width:100%;display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) 48px;align-self:stretch;container-type:size
+ }
+ #big #stage3 #graphic{margin:auto;width:min(100%,calc((100cqh - 52px) * 1.6766))}
+ #big #cam{display:flex;position:static;gap:8px;align-items:center;justify-content:center}
+ #big #cam button{width:44px;height:44px}
+ #big #cam #readScene{width:auto;padding-inline:12px;gap:6px}
+ #big #cam #readScene span{display:inline;font-size:15px}
+ #big #labTitle{
+  display:block;grid-area:2/2/3/3;padding-inline:4px;overflow-wrap:anywhere;
+  line-height:1.24;font-size:clamp(23px,2.25cqw,34px);color:var(--teal)
+ }
+ #big #labDetails{
+  grid-area:3/2/4/3;align-self:stretch;display:flex;flex-direction:column;
+  gap:14px;min-height:0;min-width:0;overflow:auto;scrollbar-width:thin;
+  overscroll-behavior:contain;padding:4px 8px 7px 4px;scroll-padding:6px
+ }
+ #big #labDetails>*{flex:none;min-width:0;max-width:100%}
+ #big #labCode{display:block;order:-1;margin:0}
+ #big #labCode button[data-line]{min-height:36px}
+ #big .gestures{font-size:15px}
+ #big #lab .gestures:not(.solving){order:1;display:block}
+ #big #lab #help3{margin-right:7px;min-height:36px}
+ #big #lab #caption{margin:0;min-height:0;font-size:16px;line-height:1.48;padding:12px 14px}
+ #big #lab #stats{flex-wrap:wrap;font-size:15px;gap:9px}
  #big #stats span+span{padding-left:9px}
- #big #caption{grid-column:2;grid-row:5;margin:0;font-size:16px;min-height:94px}
- #big #params{grid-column:2;grid-row:6;font-size:15px;gap:6px 10px}
+ #big #params{font-size:15px;gap:6px 10px}
  #big #params input[type=range]{width:113px}
- #big #params label{gap:8px}
- #big #playback{grid-column:1/-1;grid-row:7;margin:0;font-size:17px}
+ #big #lab #params label{gap:8px;max-width:100%;min-width:0;overflow-wrap:anywhere}
+ #big #playback{grid-area:4/1/5/3;margin:0;font-size:17px;border-top:1px solid var(--rule);padding-top:12px}
  #big #playback button{padding:0 15px}
 }
 @media(max-width:940px){

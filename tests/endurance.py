@@ -9,6 +9,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--minutes", type=float, default=15)
 parser.add_argument("--interval", type=float, default=1.25, help="Minimum seconds on each lesson")
 parser.add_argument("--cpu", action="store_true")
+parser.add_argument("--desktop", action="store_true", help="Exercise laptop-size boards at native scale")
 parser.add_argument("--light", action="store_true", help="Request lightweight graphics")
 parser.add_argument("--mixed", action="store_true", help="Include the six tracks and both drawing surfaces")
 args = parser.parse_args()
@@ -22,8 +23,11 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path="/usr/bin/chromium", args=[
         "--no-sandbox", "--js-flags=--max-old-space-size=128",
         "--disable-webgl" if args.cpu else "--enable-unsafe-swiftshader"])
-    page = browser.new_page(is_mobile=True, has_touch=True, device_scale_factor=3,
-                            viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    sizes = ((1366, 768), (1440, 900)) if args.desktop else ((390, 844), (844, 390))
+    page = browser.new_page(is_mobile=not args.desktop, has_touch=not args.desktop,
+                            device_scale_factor=1 if args.desktop else 3,
+                            viewport={"width": sizes[0][0], "height": sizes[0][1]},
+                            reduced_motion="reduce")
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.set_default_timeout(20000)
@@ -42,7 +46,7 @@ with sync_playwright() as pw:
     start = time.monotonic()
     cycles = visits = 0
     while True:
-        w, h = (844, 390) if cycles % 2 else (390, 844)
+        w, h = sizes[cycles % len(sizes)]
         page.set_viewport_size(dict(width=w, height=h))
         for lesson in lessons:
             began = time.monotonic()

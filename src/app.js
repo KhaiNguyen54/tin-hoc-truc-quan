@@ -310,7 +310,7 @@ function highlightCode(block,line){
   old?.classList.remove('lit')
   active?.classList.add('lit')
  }
- if(L.edit)revealLine(block)
+ if(L.edit||block.id==='labCode'&&!small.matches)revealLine(block)
 }
 function revealLine(block){
  const active=block.querySelector('.lit')
@@ -529,9 +529,8 @@ function syncBig(){
  $('labDetails').prepend($('help3').parentElement)
  $('labTitle').textContent=L.title
  $('labCode').innerHTML=$('code').innerHTML
- if(L.edit)revealLine($('labCode'))
 }
-const compactScene=matchMedia('(max-width:940px) and (min-height:400px) and (orientation:portrait),(max-width:479px) and (min-height:400px),(orientation:landscape) and (min-width:480px) and (max-height:550px)')
+const scrollableScene=matchMedia('(min-width:941px),(max-width:940px) and (min-height:400px) and (orientation:portrait),(max-width:479px) and (min-height:400px),(orientation:landscape) and (min-width:480px) and (max-height:550px)')
 function scrollRegion(details,enabled){
  if(enabled){
   details.tabIndex=0
@@ -539,13 +538,16 @@ function scrollRegion(details,enabled){
   details.setAttribute('aria-label','Diễn giải và dữ liệu mô phỏng. Cuộn để đọc tiếp.')
  }else for(const key of ['tabindex','role','aria-label'])details.removeAttribute(key)
 }
-function sceneRegion(){scrollRegion($('labDetails'),big.open&&compactScene.matches)}
-compactScene.addEventListener('change',sceneRegion)
+function sceneRegion(){scrollRegion($('labDetails'),big.open&&scrollableScene.matches)}
+scrollableScene.addEventListener('change',sceneRegion)
 $('zoom').onclick=()=>{
  if(big.open){big.close();restoreLab();return}
  document.querySelector('.turn')?.remove()
  big.append($('lab'));$('zoom').innerHTML=icon('close');label($('zoom'),'Thu nhỏ');syncBig();big.showModal()
- sceneRegion();big.scrollTop=$('labDetails').scrollTop=0;$('zoom').focus({preventScroll:true});studio.resize()
+ sceneRegion();big.scrollTop=$('labDetails').scrollTop=0
+ $('zoom').focus({preventScroll:true});studio.resize()
+ // Only a visible dialog has line positions to measure.
+ revealLine($('labCode'))
 }
 function restoreLab(){
  if(big.open||$('lab').parentNode!==big)return
