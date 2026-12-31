@@ -171,7 +171,7 @@ Khi so hiệu năng, giữ nguyên trình duyệt, kích thước 390 × 844, t�
 
 ## Trang đầu và thanh điều khiển
 
-`tests/study_desk.py` mở sách bằng bàn phím, tiếp tục lộ trình, mở phòng từ bìa, tìm kiếm không dấu, kiểm tra mã bài và đơn vị. Trên điện thoại 390 × 664 và 320 × 568, phép thử đo vị trí của mô hình, dòng mã hiện tại và nút **Dừng** ngay khi đang chạy. Khi xoay ngang còn 480 × 320, mở rộng bài 17 và đi tới dòng đổi chỗ. Tab từ hình đưa tiêu điểm tới dòng này. Phím mũi tên phải cuộn phần mã mà vẫn giữ bài và bước hiện tại. Sau khi tiến một bước, dòng mới bắt đầu từ mép trái. Phần AI chặn mọi yêu cầu ra bên ngoài và giả lập API có sẵn của trình duyệt. Dùng `BROWSER=firefox` hoặc `BROWSER=webkit` để đổi trình duyệt. Đặt `DESK_SHOTS` trỏ tới một thư mục để lưu ảnh.
+`tests/study_desk.py` mở sách bằng bàn phím, tiếp tục lộ trình, mở phòng từ bìa, tìm kiếm không dấu, kiểm tra mã bài và đơn vị. Trên điện thoại 390 × 664 và 320 × 568, phép thử đo vị trí của mô hình, dòng mã hiện tại và nút **Dừng** ngay khi đang chạy. Khi xoay ngang còn 480 × 320, mở rộng bài 17 và đi tới dòng đổi chỗ. Tab từ hình đưa tiêu điểm tới dòng này. Mũi tên phải và trái cuộn riêng phần mã mà vẫn giữ bài và bước hiện tại. Khi chạm **Từng bước** ngay sau phím mũi tên, dòng mới phải bắt đầu từ mép trái và giữ vị trí sau hai khung hình. Phần AI chặn mọi yêu cầu ra bên ngoài và giả lập API có sẵn của trình duyệt. Dùng `BROWSER=firefox` hoặc `BROWSER=webkit` để đổi trình duyệt. Đặt `DESK_SHOTS` trỏ tới một thư mục để lưu ảnh.
 
 `tests/screens.py` duyệt 768 bài ở 1366 × 768 và 360 × 740. Tại kích thước máy tính, chương trình kiểm tra cỡ chữ, đích bấm, phần bấm của các thuật ngữ, đường tới lời giải và phản hồi cho cả lựa chọn sai lẫn đúng.
 

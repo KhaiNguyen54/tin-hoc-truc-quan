@@ -848,8 +848,15 @@ window.onhashchange=openRoute
 document.addEventListener('keydown',e=>{
  if(visit||labOpened||!L||!$('startBook').hidden||panel.open||e.defaultPrevented||e.target.closest('input,select,[data-set]')||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('play').click()}
- if(big.open)return
- if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turnLesson(e.key==='ArrowLeft'?-1:1)}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  const dir=e.key==='ArrowLeft'?-1:1
+  if(e.target===$('instruction')){
+   // Native key scrolling can keep moving after a step resets the line.
+   // Finish this scroll before the learner can move to the next instruction.
+   e.preventDefault()
+   e.target.scrollBy({left:dir*40,behavior:'instant'})
+  }else if(!big.open){e.preventDefault();turnLesson(dir)}
+ }
 })
 let start
 document.querySelector('main').addEventListener('touchstart',e=>{start=e.touches.length===1&&!e.target.closest('input,select,button,#graphic')?e.touches[0]:null},{passive:true})
