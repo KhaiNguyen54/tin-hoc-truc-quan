@@ -1,0 +1,321 @@
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'">
+<script>
+// Use isolated, blank preferences for the test copy. The code in the book
+// refers to these lexical bindings, leaving the user's storage untouched.
+const localStorage=Object.freeze({getItem(){return null},setItem(){},removeItem(){}})
+const sessionStorage=localStorage
+const deviceTasks=(()=>{
+ const entries=[]
+ if(!globalThis.PerformanceObserver?.supportedEntryTypes?.includes('longtask'))return null
+ try{
+  const observer=new PerformanceObserver(list=>entries.push(...list.getEntries()))
+  observer.observe({type:'longtask',buffered:true})
+  return (start,end)=>{
+   entries.push(...observer.takeRecords())
+   return entries.filter(e=>e.startTime>=start&&e.startTime<end)
+    .map(e=>[+e.startTime.toFixed(1),+e.duration.toFixed(1)])
+  }
+ }catch{return null}
+})()
+try{history.replaceState(null,'','#bai-17')}catch{location.hash='bai-17'}
+</script>
+<!-- device body -->
+<style>
+#deviceReport{
+ --accent:#125f58;--tone:#183f40;
+ color:var(--tone);width:564px;max-width:calc(100vw - 24px);max-height:calc(100vh - 28px);
+ max-height:calc(100dvh - 28px);text-align:left;border:1px solid #c8b58d;
+ padding:clamp(16px,4vw,28px);font:16px/1.48 var(--sans);overscroll-behavior:contain
+}
+#deviceReport::backdrop{background:#072d31ae}
+#deviceReport h1{font:700 clamp(26px,6vw,34px)/1.16 var(--serif);margin:5px 0 10px}
+#deviceReport p{margin:0 0 13px}
+#deviceReport .subject{font-size:14px;font-weight:600;letter-spacing:.02em;color:var(--accent)}
+#deviceReport .probeMetrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+#deviceReport .probeMetrics div{padding:11px 12px;border:1px solid #b6cebf;border-radius:12px;background:#e9f2e8}
+#deviceReport dt{font-size:14px}
+#deviceReport dd{margin:4px 0 0;font-size:18px;line-height:1.28;font-weight:700}
+#deviceReport .actions{display:flex;gap:10px;flex-wrap:wrap}
+#deviceReport :is(button,a){font:600 15px/1.35 var(--sans);min-height:46px;display:inline-flex;align-items:center;
+ justify-content:center;padding:10px 14px;border:1px solid var(--accent);border-radius:12px;color:var(--accent)}
+#deviceReport .actions button{flex:1 1 192px}
+#deviceReport #autoCheck{background:var(--accent);color:#fff}
+#deviceReport small{display:block;font-size:14px;line-height:1.48;margin:12px 0 0;color:#425957}
+#deviceReport a{display:inline-flex;margin:0 0 14px}
+#deviceReport [hidden],#deviceNote:empty{display:none}
+#deviceReport #deviceNote{padding:9px 12px;color:#80310d;border-left:4px solid #ad501b;background:#fcebd6}
+#deviceReport h2{font:700 22px/1.25 var(--serif);margin:16px 0 4px}
+#deviceBreakdown{margin-bottom:12px}
+#deviceBreakdown summary{padding-block:10px;min-height:44px;color:var(--accent);font-weight:600;cursor:pointer}
+#deviceBreakdown table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+#deviceBreakdown th,#deviceBreakdown td{padding:7px 3px;text-align:right;border-bottom:1px solid #d8c9ac}
+#deviceBreakdown th:first-child{text-align:left}
+#deviceBreakdown caption{font-size:14px;text-align:left;margin-bottom:4px}
+#deviceReport :focus-visible,#challenge:focus-visible{outline:3px solid #0b668c;outline-offset:3px}
+#deviceReport #deviceTitle:focus{outline:none}
+#devicePrompt{font:600 14px/1.4 var(--sans);text-align:center;color:#125f58}
+#lab .gestures :is(#help3,#modelHint){display:none}
+#lab :is(#playback,#cam) button[inert],#lab #params{opacity:.57}
+body.manualCheck #playback #next{box-shadow:0 0 0 2px #126560;background:#e5f2eb}
+@media(max-width:420px){#deviceReport .probeMetrics{grid-template-columns:1fr}}
+@media(forced-colors:active){#deviceReport .probeMetrics div{border-color:CanvasText}}
+</style>
+<dialog id="deviceReport" aria-labelledby="deviceTitle">
+ <div class="subject">Sắp xếp nổi bọt · Mã bài 17</div>
+ <h1 id="deviceTitle" tabindex="-1" autofocus>Đo độ mượt trên máy này</h1>
+ <p id="deviceNote" role="status"></p>
+ <div id="deviceResults" hidden>
+  <h2 id="deviceRun"></h2>
+  <dl class="probeMetrics"><div><dt id="metricName"></dt><dd id="metricValue"></dd></div>
+   <div><dt>Tác vụ dài nhất khi đổi bước</dt><dd id="stepPeak"></dd></div></dl>
+  <p id="deviceSummary"></p>
+  <details id="deviceBreakdown">
+   <summary></summary>
+   <table><caption>Thời gian tính bằng mili giây</caption><thead></thead><tbody></tbody></table>
+  </details>
+  <a id="deviceSave" download="so-do-bai-17.json">Lưu kết quả JSON</a>
+ </div>
+ <p id="deviceMode"></p>
+ <dl class="probeMetrics">
+  <div><dt>Mở tệp đến khi có hình</dt><dd id="deviceReady"></dd></div>
+  <div><dt>Tác vụ dài nhất lúc mở</dt><dd id="openPeak"></dd></div>
+ </dl>
+ <p><b>Chạy 3 lượt</b> để đo khoảng cách giữa các khung hình. Mỗi lượt tự tiến 8 bước.</p>
+ <p><b>Tự bấm 8 bước</b> để đo phản hồi. Chạm <b>Từng bước</b> sau mỗi lần hình hoặc lời giải đổi.</p>
+ <div class="actions">
+  <button id="autoCheck">Chạy 3 lượt</button>
+  <button id="tapCheck">Tự bấm 8 bước</button>
+ </div>
+ <small>Giữ nguyên hướng màn hình và để sách mở trong lúc đo. Chọn <b>Dừng đo</b> hoặc nhấn Esc để hủy. Bản thử chỉ dùng dữ liệu mẫu, không ghi tiến độ học và không gửi số đo ra ngoài.</small>
+ <small>Thời gian mở tính từ lúc trình duyệt bắt đầu mở tệp ngoại tuyến. Tác vụ dài là công việc chiếm luồng chính ít nhất 50 ms. Một số trình duyệt chưa cung cấp số liệu này.</small>
+</dialog>
+<script>
+;(()=>{
+ 'use strict'
+ const el=id=>document.getElementById(id)
+ const report=el('deviceReport'),next=el('next'),stop=el('challenge')
+ const prompt=document.createElement('span')
+ prompt.id='devicePrompt'
+ prompt.setAttribute('role','status')
+ el('modelHint').parentElement.append(prompt)
+ const framesCount=8,pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+ const tick=()=>new Promise(requestAnimationFrame)
+ const now=()=>performance.now()
+ const round=n=>+n.toFixed(1)
+ const ms=n=>String(round(n)).replace('.',',')+' ms'
+ const sorted=data=>[...data].sort((a,b)=>a-b)
+ function median(data){
+  const a=sorted(data),mid=Math.floor(a.length/2)
+  return data.length%2?a[mid]:(a[mid-1]+a[mid])/2
+ }
+ const p95=data=>sorted(data)[Math.ceil(data.length*.95)-1]
+ const tasks=(start,end)=>deviceTasks?deviceTasks(start,end):null
+ const longest=list=>list===null?'Chưa hỗ trợ':list.length?ms(Math.max(...list.map(t=>t[1]))):'Không ghi nhận'
+ const sample=()=>index===17&&frames.length===28&&frames[0].a.map(x=>x.v).join()==='5,1,4,2,8'
+ let active,dispatching=false,opening,output
+ function present(note=''){
+  active=null
+  el('deviceNote').textContent=note
+  if(!report.open)report.showModal()
+  report.scrollTop=0
+  el('deviceTitle').focus({preventScroll:true})
+ }
+ function cancel(note){
+  if(active)present(note+' Lượt dở đã được bỏ qua.')
+ }
+ function breakdown(session){
+  const box=el('deviceBreakdown'),auto=session.mode==='automatic'
+  box.open=false
+  box.querySelector('summary').textContent=auto?'Xem ba lượt chạy':'Xem tám lần bấm'
+  const table=box.querySelector('table')
+  table.tHead.replaceChildren()
+  table.tBodies[0].replaceChildren()
+  function heading(row,name,scope){
+   const cell=document.createElement('th')
+   cell.scope=scope
+   cell.textContent=name
+   row.append(cell)
+  }
+  const head=table.tHead.insertRow()
+  const titles=auto?['Lượt','Trung vị','p95']:['Bước','Xử lý nút','Đến khung 2']
+  for(const title of titles)heading(head,title,'col')
+  session.readings.forEach((item,i)=>{
+   const row=table.tBodies[0].insertRow()
+   heading(row,i+1,'row')
+   for(const value of auto?[item.median,item.p95]:[item.handler,item.twoFrames])
+    row.insertCell().textContent=String(value).replace('.',',')
+  })
+ }
+ function save(session,summary){
+  if(session!==active)return
+  const {mode,viewport,readings}=session
+  const info={bookSHA256:'@@BOOK_HASH@@',mode,viewport,renderer:session.renderer,
+   reducedMotion:session.reducedMotion,units:'ms; tasks = [start, duration] from PerformanceObserver or null if unavailable',
+   opening,summary,readings}
+  if(output)URL.revokeObjectURL(output)
+  output=URL.createObjectURL(new Blob([JSON.stringify(info,null,2)+'\n'],{type:'application/json'}))
+  el('deviceSave').href=output
+  breakdown(session)
+  el('deviceResults').hidden=false
+  present()
+ }
+ function complete(session){
+  if(active!==session)return
+  const {readings,mode}=session
+  const all=deviceTasks?readings.flatMap(item=>item.tasks):null
+  el('stepPeak').textContent=longest(all)
+  const peak=all?.length?Math.max(...all.map(t=>t[1])):null
+  if(mode==='automatic'){
+   const typical=round(median(readings.map(o=>o.median)))
+   const tail=round(median(readings.map(o=>o.p95)))
+   el('deviceRun').textContent='Ba lượt tự chạy'
+   el('metricName').textContent='p95 khung hình'
+   el('metricValue').textContent=ms(tail)
+   el('deviceSummary').textContent='Khung hình điển hình mất '+ms(typical)+'. p95 từng lượt là '+
+    readings.map(o=>ms(o.p95)).join(' · ')+'. p95 bao phủ 95% khoảng cách giữa các khung hình. Kết quả trên lấy trung vị của ba lượt. Mốc tham khảo là dưới 50 ms.'
+   save(session,{median:typical,p95:tail,peak})
+  }else{
+   const twoFrames=round(median(readings.map(o=>o.twoFrames)))
+   const handler=round(median(readings.map(o=>o.handler)))
+   el('deviceRun').textContent='Tám lần bấm Từng bước'
+   el('metricName').textContent='Đến khung thứ hai'
+   el('metricValue').textContent=ms(twoFrames)
+   el('deviceSummary').textContent='Trung vị xử lý nút là '+ms(handler)+'. Thời gian đến khung thứ hai tính từ lúc trình duyệt phát sự kiện bấm, chưa tính thời gian nhận thao tác và xuất hình ra màn hình.'
+   save(session,{twoFrames,handler,peak})
+  }
+ }
+ // Start the sampling window only after resetting the book. Keep timer
+ // delays and animation frame timestamps separate. Do not filter slow frames.
+ async function auto(session){
+  for(let run=0;run<3;run++){
+   if(session!==active)return
+   prompt.textContent='Lượt '+(run+1)+' / 3 · Sách sẽ tự tiến 8 bước.'
+   reset()
+   await pause(380)
+   if(session!==active)return
+   const intervals=[]
+   let prev=await tick()
+   if(session!==active)return
+   const start=now()
+   function frame(t){
+    intervals.push(t-prev)
+    prev=t
+    request=requestAnimationFrame(frame)
+   }
+   let request=requestAnimationFrame(frame)
+   try{
+    for(let i=1;i<=framesCount;i++){
+     if(session!==active)return
+     invoke(next)
+     if(pos!==i)return cancel('Số bước không khớp.')
+     await pause(165)
+    }
+    await pause(80)
+   }finally{cancelAnimationFrame(request)}
+   if(session!==active)return
+   const end=now()
+   if(intervals.length<2)return cancel('Thiếu khung hình để đo.')
+   session.readings.push({start:round(start),end:round(end),steps:pos,
+    median:round(median(intervals)),p95:round(p95(intervals)),intervals:intervals.map(round),
+    tasks:tasks(start,end)})
+  }
+  complete(session)
+ }
+ function invoke(button){
+  dispatching=true
+  try{button.click()}finally{dispatching=false}
+ }
+ function reset(){
+  invoke(el('reset'))
+  el('lab').scrollIntoView({block:'start',behavior:'instant'})
+ }
+ function start(mode){
+  if(active)return
+  if(!sample())return present('Hãy mở lại tệp để khôi phục dữ liệu mẫu của bài 17.')
+  const session=active={mode,readings:[],viewport:[innerWidth,innerHeight,devicePixelRatio],
+   renderer:studio.status(),reducedMotion:reduced()}
+  el('deviceResults').hidden=true
+  document.body.classList.toggle('manualCheck',mode==='manual')
+  next.inert=mode==='automatic'
+  report.close()
+  if(mode==='automatic'){
+   auto(session).catch(()=>cancel('Không thể hoàn thành phép đo.'))
+  }else{
+   prompt.textContent='Bấm Từng bước 8 lần. Đợi hình hoặc lời giải đổi sau mỗi lần bấm.'
+   reset()
+   next.focus({preventScroll:true})
+  }
+ }
+ // Count a manual press at event dispatch. The listener on the button
+ // below runs after the textbook's synchronous step handler.
+ window.addEventListener('click',e=>{
+  if(report.contains(e.target)||dispatching)return
+  const session=active
+  if(session?.mode==='manual'&&next.contains(e.target)&&!session.press){
+   session.press={event:e,start:now()}
+   return
+  }
+  e.stopImmediatePropagation()
+  e.preventDefault()
+  if(stop.contains(e.target))cancel('Đã dừng đo.')
+ },true)
+ next.addEventListener('click',async e=>{
+  const session=active,press=session?.press
+  if(press?.event!==e)return
+  const {start}=press,handler=now()-start,step=pos
+  if(step!==session.readings.length+1)return cancel('Số bước không khớp.')
+  await tick()
+  await tick()
+  if(session!==active)return
+  const end=now()
+  session.readings.push({step,start:round(start),end:round(end),handler:round(handler),
+   twoFrames:round(end-start),tasks:tasks(start,end)})
+  session.press=null
+  if(step===framesCount)complete(session)
+ })
+ function stopKey(e){
+  if(e.key==='Escape'&&active){e.preventDefault();cancel('Đã dừng đo.')}
+  // Keep book navigation shortcuts from turning a page during the test.
+  e.stopPropagation()
+ }
+ window.addEventListener('keydown',stopKey,true)
+ report.addEventListener('cancel',e=>e.preventDefault())
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel('Đã chuyển ứng dụng.')})
+ window.addEventListener('resize',()=>{
+  if(active&&active.viewport[0]!==innerWidth)cancel('Chiều rộng đã thay đổi.')
+ })
+ window.addEventListener('hashchange',()=>cancel('Đã đổi bài.'))
+ async function open(){
+  const deadline=now()+30000
+  while(!(L&&index===17&&studio?.canvas.width>1&&el('counter').textContent)){
+   if(now()>deadline)throw Error('Opening timeout')
+   await tick()
+  }
+  await document.fonts.ready
+  await tick()
+  await tick()
+  const end=now()
+  opening={ready:round(end),tasks:tasks(0,end)}
+  document.title='Đo độ mượt · Tin học trực quan'
+  stop.textContent='Dừng đo'
+  stop.removeAttribute('aria-haspopup')
+  for(const item of document.querySelectorAll('.shell button,.shell input,.shell select,.shell [tabindex],.shell a')){
+   if(item!==stop&&item!==next)item.inert=true
+  }
+  el('graphic').inert=el('params').inert=true
+  document.querySelector('main').addEventListener('touchstart',e=>e.stopImmediatePropagation(),{capture:true,passive:true})
+  el('deviceReady').textContent=ms(end)
+  el('openPeak').textContent=longest(opening.tasks)
+  const status=studio.status()
+  el('deviceMode').textContent='Mô hình dùng '+(status.webgl?'WebGL':'CPU')+
+   (status.lightMode?' ở chế độ Nhẹ.':'.')+(reduced()?' Đang giảm chuyển động.':'')
+  el('autoCheck').onclick=()=>start('automatic')
+  el('tapCheck').onclick=()=>start('manual')
+  present()
+ }
+ open().catch(()=>{
+  el('autoCheck').disabled=el('tapCheck').disabled=true
+  present('Không mở được mô phỏng. Thử mở tệp trong trình duyệt có hỗ trợ JavaScript và canvas.')
+ })
+})()
+</script>

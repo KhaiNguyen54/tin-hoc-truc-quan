@@ -6,6 +6,8 @@ Khi đối chiếu ngày 31/12/2026, [GitHub Pages](https://khainguyen54.github.
 
 ## Trên thiết bị thật
 
+- [ ] **Độ mượt bài 17.** Tạo [bản thử ngoại tuyến](KIEM-THU.md#đo-ngay-trên-thiết-bị), mở bằng trình duyệt trên máy cần kiểm tra rồi chọn **Chạy 3 lượt**. Tiếp theo, chọn **Tự bấm 8 bước**. Lưu riêng mỗi kết quả JSON, ghi loại máy và phiên bản trình duyệt bên cạnh. Đo lại trên cùng máy trong cùng điều kiện pin và nhiệt độ. Khi trình duyệt báo **Chưa hỗ trợ**, để trống số liệu tác vụ dài.
+
 - [ ] **Nút và mục lục.** Thử cả nền kính mờ lẫn **Giảm độ trong suốt**, bật tăng tương phản của hệ điều hành. Khi bàn phím ảo đang mở, tìm `nhị phân`, xóa từ khóa, dán liên kết `#thu-suc-17` và mở đề. Kiểm tra vùng chạm khi xoay ngang.
 - [ ] **Safari trên iPhone và Chrome trên Android.** Mở bộ nhớ KV (`#bai-571`), chọn 7 token và tới bước 2. Phóng to, chụm hai ngón lệch tâm, xoay ngang rồi chuyển ứng dụng giữa lúc kéo vật thể. Khi quay lại, kiểm tra dữ liệu, bước và góc nhìn. Thử nút bốn mũi tên, **Dịch**, nút hình khối và **Cuộn trang khi vuốt trên mô hình**.
 - [ ] **Máy ít RAM.** Dùng lần lượt **Tự động** và **Nhẹ** trong **Tùy chỉnh → Đồ họa 3D**. Mỗi lượt ít nhất 15 phút, đi qua cả 10 chương, phóng to và mở **Thử sức**. Ghi mức pin đầu và cuối, nhiệt, độ mượt, bộ nhớ nếu đo được và số lần tải lại. Kiểm tra bước, dữ liệu đã áp dụng và góc nhìn khi bật tùy chọn ghi nhớ. Mã tự viết và thí nghiệm AI cần lưu riêng.

@@ -1,0 +1,17 @@
+// Optional, self-contained copy for field tests. The book and the deployed
+// site never load the observer. Run with Node after python3 build.py.
+const fs = require('node:fs')
+const path = require('node:path')
+const crypto = require('node:crypto')
+const folder = path.resolve(__dirname, '..')
+const book = fs.readFileSync(path.join(folder, 'Mo-phong.html'), 'utf8')
+const file = path.join(folder, 'Do-do-muot.html')
+const parts = fs.readFileSync(path.join(__dirname, 'device-check.html'), 'utf8')
+  .split('<!-- device body -->')
+if (parts.length !== 2 || !book.includes('</head>') || !book.includes('</body></html>'))
+  throw Error('Unexpected portable edition or device test template')
+const fingerprint = crypto.createHash('sha256').update(book).digest('hex')
+const result = book.replace('</head>', () => parts[0] + '</head>')
+  .replace('</body></html>', () => parts[1].replace('@@BOOK_HASH@@', fingerprint) + '</body></html>')
+fs.writeFileSync(file, result)
+console.log('Do-do-muot.html · SHA-256 of the measured book', fingerprint)

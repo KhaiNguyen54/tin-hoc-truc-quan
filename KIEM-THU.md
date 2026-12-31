@@ -227,6 +227,30 @@ Cùng cấu hình điện thoại ở trên, kịch bản này chạm **Từng b
 - `twoFrames` tính từ cùng thời điểm đến lần gọi `requestAnimationFrame` thứ hai. Đây là mốc tham khảo sau khi trình duyệt có cơ hội vẽ lại. Thời điểm hình thật sự xuất hiện trên màn hình còn phụ thuộc thiết bị.
 - Dòng `MEDIAN` lấy trung vị trên toàn bộ số lần chạm của từng nhóm, tính bằng mili giây. Khi so với ngưỡng p95 của khung hình vẫn dùng `tests/interaction_performance.py`.
 
+### Đo ngay trên thiết bị
+
+Dùng tệp riêng `Do-do-muot.html` trong gói bàn giao, hoặc tạo tệp sau khi chạy `python3 build.py`.
+
+```sh
+node scripts/device-check.cjs
+```
+
+Mở tệp bằng trình duyệt có bật JavaScript. Nếu ứng dụng quản lý tệp chỉ cho xem trước, có thể phục vụ tệp bằng máy chủ tĩnh. Bản thử mở riêng bài 17 với dãy 5, 1, 4, 2, 8 và tùy chọn ban đầu. Không thêm mã đo vào sách đang dùng để học. Bản thử không đọc hay ghi tiến độ, không cần mạng sau khi nhận tệp và không gửi số đo đi.
+
+- **Chạy 3 lượt** tự bấm nút 8 lần mỗi lượt bằng JavaScript. Sau mỗi lần bấm, chương trình đợi ít nhất 165 ms. Mỗi lượt ghi các khoảng cách giữa khung hình, trung vị và p95. Bảng lấy trung vị của ba lượt, giữ cả các khung chậm.
+- **Tự bấm 8 bước** đo thao tác thật bằng tay hoặc bàn phím. Chờ hình hoặc lời giải đổi rồi mới bấm tiếp. Phép đo ghi thời gian xử lý và thời gian đến khung thứ hai cho từng lần bấm. Khoảng người học dừng lại suy nghĩ không tính vào hai chỉ số này.
+- Chọn **Dừng đo** hoặc nhấn Esc để hủy. Chuyển ứng dụng hoặc thay đổi chiều rộng cửa sổ sẽ hủy lượt đang đo. **Lưu kết quả JSON** ghi các số đo, kích thước cửa sổ, chế độ đồ họa, cài đặt giảm chuyển động và mã SHA-256 của tệp sách gốc. Mở lại tệp nếu cần đo lại lúc khởi động.
+
+Tác vụ dài do `PerformanceObserver` ghi nhận từ 50 ms. Khi API không có, kết quả hiển thị **Chưa hỗ trợ**. Khi API có nhưng không phát hiện tác vụ dài, màn hình hiển thị **Không ghi nhận**. Thời gian mở của tệp thử bao gồm cả việc đọc và phân tích sách ngoại tuyến. Chỉ đối chiếu kết quả trong cùng điều kiện. Số đo của tệp thử và phép đo bản web bằng Playwright có cách mở sách và tạo thao tác khác nhau.
+
+Có thể chạy lại trên trình duyệt tự động. Lệnh Chromium dưới đây giả sử chỉ sao chép `Do-do-muot.html` sang thư mục đang phục vụ ở cổng 3002. Hai trình duyệt còn lại mở trực tiếp tệp trong thư mục dự án.
+
+```sh
+PROBE_URL=http://127.0.0.1:3002/Do-do-muot.html python3 tests/device_check.py
+BROWSER=webkit python3 tests/device_check.py
+BROWSER=firefox python3 tests/device_check.py
+```
+
 ## Thời gian mở sách
 
 Có thể kiểm tra riêng dung lượng của cả 768 liên kết sau khi dựng. Cung cấp hai thư mục `public` có cùng cấu trúc gợi ý tải trước. Ví dụ dưới đây so với nhánh ở commit `f30f188` đã dựng trong thư mục bên cạnh.

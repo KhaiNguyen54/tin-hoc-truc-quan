@@ -1,0 +1,152 @@
+"""Try the optional field test, including cancellation and the JSON download."""
+import hashlib
+import json
+import math
+import os
+import re
+from pathlib import Path
+from statistics import median
+from playwright.sync_api import sync_playwright
+
+engine = os.getenv('BROWSER','chromium')
+url = os.getenv('PROBE_URL',Path('Do-do-muot.html').resolve().as_uri())
+book = Path(os.getenv('PROBE_BOOK','Mo-phong.html'))
+digest = hashlib.sha256(book.read_bytes()).hexdigest()
+axe = os.getenv('AXE_PATH')
+errors, requests = [], []
+
+
+def only_document(route):
+    req = route.request
+    if not requests and req.resource_type=='document' and req.url.split('#')[0]==url:
+        requests.append(req.url)
+        route.continue_()
+    else:
+        errors.append('unexpected request '+req.url[:100])
+        route.abort()
+
+
+def validate_report(page,mode):
+    page.wait_for_selector('#deviceResults:visible')
+    assert page.inner_text('#deviceNote') == ''
+    assert page.evaluate("""()=>{
+        const dialog=document.getElementById('deviceReport')
+        return dialog.scrollWidth<=dialog.clientWidth+1 &&
+          document.documentElement.scrollWidth<=innerWidth+1
+    }""")
+    with page.expect_download() as event:
+        page.click('#deviceSave')
+    download=event.value
+    assert download.suggested_filename=='so-do-bai-17.json'
+    data=json.loads(download.path().read_text())
+    assert data['bookSHA256']==digest and data['mode']==mode
+    assert data['summary']['peak']==max((t[1] for r in data['readings'] for t in r['tasks'] or []),default=None)
+    assert data['viewport'][:2]==[390,664] and data['opening']['ready']>0
+    assert set(data)=={'bookSHA256','mode','viewport','renderer','reducedMotion','units','opening','summary','readings'}
+    unsupported=data['opening']['tasks'] is None
+    if unsupported:
+        assert page.inner_text('#openPeak')==page.inner_text('#stepPeak')=='Chưa hỗ trợ'
+    readings=data['readings']
+    page.click('#deviceBreakdown summary')
+    rows=page.locator('#deviceBreakdown tbody tr')
+    assert rows.count()==len(readings)
+    for i,record in enumerate(readings):
+        fields=('median','p95') if mode=='automatic' else ('handler','twoFrames')
+        numbers=[float(s.replace(',','.')) for s in rows.nth(i).locator('td').all_inner_texts()]
+        assert numbers==[record[field] for field in fields]
+    assert page.evaluate("$('deviceReport').scrollWidth<=$('deviceReport').clientWidth+1")
+    page.click('#deviceBreakdown summary')
+    for record in readings:
+        assert record['start']<record['end'] and (record['tasks'] is None)==unsupported
+        assert all(record['start']<=start<=record['end'] and duration>=50
+                   for start,duration in record['tasks'] or [])
+    summary=data['summary']
+    if mode=='manual':
+        assert [r['step'] for r in readings]==list(range(1,9))
+        assert all(0<=r['handler']<=r['twoFrames'] for r in readings)
+        for key in ('handler','twoFrames'):
+            assert abs(summary[key]-median(r[key] for r in readings))<.1
+    else:
+        assert len(readings)==3
+        for record in readings:
+            values=sorted(record['intervals'])
+            assert record['steps']==8 and len(values)>=2 and min(values)>=0
+            assert abs(record['median']-median(values))<.11
+            assert record['p95']==values[math.ceil(len(values)*.95)-1]
+        for key in ('median','p95'):
+            assert summary[key]==median(r[key] for r in readings)
+    return data
+
+
+with sync_playwright() as p:
+    opts=dict(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-webgl']) if engine=='chromium' else {}
+    with getattr(p,engine).launch(**opts) as browser:
+        page=browser.new_page(viewport={'width':390,'height':664},is_mobile=engine!='firefox',
+                              has_touch=True, reduced_motion='reduce')
+        page.set_default_timeout(35000)
+        page.on('pageerror',lambda e: errors.append(str(e)))
+        page.route(re.compile(r'^https?://'),only_document)
+        page.add_init_script("""{
+          window.storageCalls=[]
+          for(const method of ['getItem','setItem','removeItem','clear']){
+            const original=Storage.prototype[method]
+            Storage.prototype[method]=function(...args){
+              storageCalls.push(method)
+              return original.apply(this,args)
+            }
+          }
+        }""")
+        page.goto(url)
+        page.wait_for_selector('#deviceReport[open]')
+        assert page.inner_text('#deviceNote')==''
+        if engine!='webkit' or not url.startswith('file:'):
+            page.context.set_offline(True)
+        if axe:
+            page.add_script_tag(path=axe)
+
+        def check_dialog():
+            assert page.evaluate("document.activeElement===$('deviceTitle')")
+            assert page.evaluate("$('deviceReport').scrollWidth<=$('deviceReport').clientWidth+1")
+            if axe:
+                issues=page.evaluate("""async()=>(await axe.run(document,{
+                 runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']},
+                 resultTypes:['violations']})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])""")
+                assert not issues, issues
+
+        check_dialog()
+        page.tap('#autoCheck')
+        page.wait_for_selector('#counter:not([aria-label^="Bước 0 /"])')
+        page.tap('#challenge')
+        page.wait_for_selector('#deviceReport[open]')
+        assert 'Đã dừng đo' in page.inner_text('#deviceNote')
+        assert not page.is_visible('#deviceResults')
+        page.tap('#tapCheck')
+        page.wait_for_selector('#deviceReport', state='hidden')
+        page.keyboard.press('Escape')
+        page.wait_for_selector('#deviceReport[open]')
+        assert 'Đã dừng đo' in page.inner_text('#deviceNote')
+        page.tap('#tapCheck')
+        page.wait_for_selector('#deviceReport', state='hidden')
+        page.set_viewport_size({'width':320,'height':568})
+        page.wait_for_selector('#deviceReport[open] #deviceNote:has-text("Chiều rộng")')
+        check_dialog()
+        page.set_viewport_size({'width':390,'height':664})
+        page.tap('#tapCheck')
+        page.wait_for_selector('#deviceReport', state='hidden')
+        page.wait_for_selector('#counter[aria-label^="Bước 0 /"]')
+        for step in range(1,9):
+            page.tap('#next')
+            page.wait_for_selector(f'#counter[aria-label^="Bước {step} /"]')
+            page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))))')
+        check_dialog()
+        manual=validate_report(page,'manual')
+        page.tap('#autoCheck')
+        page.wait_for_selector('#deviceReport', state='hidden')
+        page.wait_for_selector('#deviceReport[open]')
+        check_dialog()
+        automatic=validate_report(page,'automatic')
+        assert automatic['opening']==manual['opening']
+        assert page.evaluate('storageCalls')==[]
+        assert not errors and len(requests)==int(not url.startswith('file:')),(errors,requests)
+        print(engine,browser.version,'single document, isolated storage, cancel, resize, 8 taps, 3 × 8 steps, JSON OK',
+              'axe OK' if axe else '')
