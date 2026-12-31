@@ -37,7 +37,9 @@ def validate_report(page,mode):
     with page.expect_download() as event:
         page.click('#deviceSave')
     download=event.value
-    assert download.suggested_filename=='so-do-bai-17.json'
+    kind='tu-chay' if mode=='automatic' else 'tu-bam'
+    assert download.suggested_filename==f'bai-17-{digest[:10]}-{kind}.json'
+    assert page.inner_text('#deviceEdition').endswith(digest[:10])
     data=json.loads(download.path().read_text())
     assert data['bookSHA256']==digest and data['mode']==mode
     assert data['summary']['peak']==max((t[1] for r in data['readings'] for t in r['tasks'] or []),default=None)
@@ -70,7 +72,7 @@ def validate_report(page,mode):
         assert len(readings)==3
         for record in readings:
             values=sorted(record['intervals'])
-            assert record['steps']==8 and len(values)>=2 and min(values)>=0
+            assert record['steps']==8 and len(values)>=8 and min(values)>=0
             assert abs(record['median']-median(values))<.11
             assert record['p95']==values[math.ceil(len(values)*.95)-1]
         for key in ('median','p95'):
@@ -142,7 +144,7 @@ with sync_playwright() as p:
         manual=validate_report(page,'manual')
         page.tap('#autoCheck')
         page.wait_for_selector('#deviceReport', state='hidden')
-        page.wait_for_selector('#deviceReport[open]')
+        page.wait_for_selector('#deviceReport[open]', timeout=90000)
         check_dialog()
         automatic=validate_report(page,'automatic')
         assert automatic['opening']==manual['opening']

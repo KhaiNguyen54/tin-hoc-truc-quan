@@ -237,11 +237,19 @@ node scripts/device-check.cjs
 
 Mở tệp bằng trình duyệt có bật JavaScript. Nếu ứng dụng quản lý tệp chỉ cho xem trước, có thể phục vụ tệp bằng máy chủ tĩnh. Bản thử mở riêng bài 17 với dãy 5, 1, 4, 2, 8 và tùy chọn ban đầu. Không thêm mã đo vào sách đang dùng để học. Bản thử không đọc hay ghi tiến độ, không cần mạng sau khi nhận tệp và không gửi số đo đi.
 
-- **Chạy 3 lượt** tự bấm nút 8 lần mỗi lượt bằng JavaScript. Sau mỗi lần bấm, chương trình đợi ít nhất 165 ms. Mỗi lượt ghi các khoảng cách giữa khung hình, trung vị và p95. Bảng lấy trung vị của ba lượt, giữ cả các khung chậm.
+- **Chạy 3 lượt** tự bấm nút 8 lần mỗi lượt bằng JavaScript. Sau mỗi lần bấm, chương trình đợi ít nhất 165 ms và chờ ít nhất một lần gọi `requestAnimationFrame` để khung hình chậm được ghi nhận. Mỗi lượt ghi các khoảng cách giữa khung hình, trung vị và p95. Bảng lấy trung vị của ba lượt, giữ cả các khung chậm.
 - **Tự bấm 8 bước** đo thao tác thật bằng tay hoặc bàn phím. Chờ hình hoặc lời giải đổi rồi mới bấm tiếp. Phép đo ghi thời gian xử lý và thời gian đến khung thứ hai cho từng lần bấm. Khoảng người học dừng lại suy nghĩ không tính vào hai chỉ số này.
 - Chọn **Dừng đo** hoặc nhấn Esc để hủy. Chuyển ứng dụng hoặc thay đổi chiều rộng cửa sổ sẽ hủy lượt đang đo. **Lưu kết quả JSON** ghi các số đo, kích thước cửa sổ, chế độ đồ họa, cài đặt giảm chuyển động và mã SHA-256 của tệp sách gốc. Mở lại tệp nếu cần đo lại lúc khởi động.
 
 Tác vụ dài do `PerformanceObserver` ghi nhận từ 50 ms. Khi API không có, kết quả hiển thị **Chưa hỗ trợ**. Khi API có nhưng không phát hiện tác vụ dài, màn hình hiển thị **Không ghi nhận**. Thời gian mở của tệp thử bao gồm cả việc đọc và phân tích sách ngoại tuyến. Chỉ đối chiếu kết quả trong cùng điều kiện. Số đo của tệp thử và phép đo bản web bằng Playwright có cách mở sách và tạo thao tác khác nhau.
+
+Để đo cùng một máy trước và sau khi thay đổi, có thể đưa thêm đường dẫn đến tệp `Mo-phong.html` đã dựng từ một phiên bản khác. Ví dụ dưới đây dùng phiên bản trong báo cáo ngày 29/12/2026.
+
+```sh
+node scripts/device-check.cjs ../ban-0e59cda/Mo-phong.html
+```
+
+Lệnh này tạo hai tệp độc lập với cùng cách đo. `Do-do-muot-truoc.html` là **Bản đối chiếu** và `Do-do-muot.html` là **Bản đang thử**. Dưới tên bài là 10 ký tự đầu của mã SHA-256 của sách. Tên tệp kết quả có cùng mã và đuôi `-tu-chay.json` hoặc `-tu-bam.json`. Giữ nguyên trình duyệt, hướng màn hình, mức phóng to và cấu hình đồ họa. Đo cả hai bản rồi đổi thứ tự mở để hạn chế ảnh hưởng của nhiệt độ và các ứng dụng khác. Chỉ so sánh cùng chế độ đo. Trong bản đối chiếu, có thể cần cuộn xuống để thấy nút **Từng bước**.
 
 Có thể chạy lại trên trình duyệt tự động. Lệnh Chromium dưới đây giả sử chỉ sao chép `Do-do-muot.html` sang thư mục đang phục vụ ở cổng 3002. Hai trình duyệt còn lại mở trực tiếp tệp trong thư mục dự án.
 
@@ -249,6 +257,12 @@ Có thể chạy lại trên trình duyệt tự động. Lệnh Chromium dướ
 PROBE_URL=http://127.0.0.1:3002/Do-do-muot.html python3 tests/device_check.py
 BROWSER=webkit python3 tests/device_check.py
 BROWSER=firefox python3 tests/device_check.py
+```
+
+Khi kiểm tra bản đối chiếu, đặt `PROBE_BOOK` tới tệp sách gốc và `PROBE_URL` tới tệp đo tương ứng. Ví dụ với WebKit trên Linux hoặc macOS, chạy từ thư mục dự án.
+
+```sh
+BROWSER=webkit PROBE_BOOK=../ban-0e59cda/Mo-phong.html PROBE_URL="file://$PWD/Do-do-muot-truoc.html" python3 tests/device_check.py
 ```
 
 ## Thời gian mở sách

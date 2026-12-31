@@ -61,7 +61,7 @@ body.manualCheck #playback #next{box-shadow:0 0 0 2px #126560;background:#e5f2eb
 @media(forced-colors:active){#deviceReport .probeMetrics div{border-color:CanvasText}}
 </style>
 <dialog id="deviceReport" aria-labelledby="deviceTitle">
- <div class="subject">Sắp xếp nổi bọt · Mã bài 17</div>
+ <div class="subject">Sắp xếp nổi bọt · Mã bài 17<br><span id="deviceEdition">@@EDITION@@</span></div>
  <h1 id="deviceTitle" tabindex="-1" autofocus>Đo độ mượt trên máy này</h1>
  <p id="deviceNote" role="status"></p>
  <div id="deviceResults" hidden>
@@ -73,7 +73,7 @@ body.manualCheck #playback #next{box-shadow:0 0 0 2px #126560;background:#e5f2eb
    <summary></summary>
    <table><caption>Thời gian tính bằng mili giây</caption><thead></thead><tbody></tbody></table>
   </details>
-  <a id="deviceSave" download="so-do-bai-17.json">Lưu kết quả JSON</a>
+  <a id="deviceSave" download>Lưu kết quả JSON</a>
  </div>
  <p id="deviceMode"></p>
  <dl class="probeMetrics">
@@ -93,6 +93,8 @@ body.manualCheck #playback #next{box-shadow:0 0 0 2px #126560;background:#e5f2eb
 ;(()=>{
  'use strict'
  const el=id=>document.getElementById(id)
+ const bookSHA256='@@BOOK_HASH@@',shortCode=bookSHA256.slice(0,10)
+ el('deviceEdition').append(' · '+shortCode)
  const report=el('deviceReport'),next=el('next'),stop=el('challenge')
  const prompt=document.createElement('span')
  prompt.id='devicePrompt'
@@ -149,11 +151,12 @@ body.manualCheck #playback #next{box-shadow:0 0 0 2px #126560;background:#e5f2eb
  function save(session,summary){
   if(session!==active)return
   const {mode,viewport,readings}=session
-  const info={bookSHA256:'@@BOOK_HASH@@',mode,viewport,renderer:session.renderer,
+  const info={bookSHA256,mode,viewport,renderer:session.renderer,
    reducedMotion:session.reducedMotion,units:'ms; tasks = [start, duration] from PerformanceObserver or null if unavailable',
    opening,summary,readings}
   if(output)URL.revokeObjectURL(output)
   output=URL.createObjectURL(new Blob([JSON.stringify(info,null,2)+'\n'],{type:'application/json'}))
+  el('deviceSave').download='bai-17-'+shortCode+(mode==='automatic'?'-tu-chay':'-tu-bam')+'.json'
   el('deviceSave').href=output
   breakdown(session)
   el('deviceResults').hidden=false
@@ -208,13 +211,16 @@ body.manualCheck #playback #next{box-shadow:0 0 0 2px #126560;background:#e5f2eb
      if(session!==active)return
      invoke(next)
      if(pos!==i)return cancel('Số bước không khớp.')
-     await pause(165)
+     // A slow browser may still fire timers while it cannot draw. Include
+     // that gap and give each of the eight states a rendering opportunity.
+     await Promise.all([pause(165),tick()])
     }
     await pause(80)
+    await tick()
    }finally{cancelAnimationFrame(request)}
    if(session!==active)return
    const end=now()
-   if(intervals.length<2)return cancel('Thiếu khung hình để đo.')
+   if(intervals.length<framesCount)return cancel('Thiếu khung hình để đo.')
    session.readings.push({start:round(start),end:round(end),steps:pos,
     median:round(median(intervals)),p95:round(p95(intervals)),intervals:intervals.map(round),
     tasks:tasks(start,end)})
