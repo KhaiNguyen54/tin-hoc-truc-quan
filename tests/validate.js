@@ -13,11 +13,17 @@ function checkWeb(){
  require('./startup.cjs')(core,main)
  const catalog=vm.runInNewContext(core+'\nlessons')
  const files=new Set(catalog.filter(Boolean).map(l=>l.pack))
+ const worked=require('../src/worked.json'),trials=require('../src/trials.json')
+ // The catalog is loaded even on the cover. Optional examples must arrive
+ // with the associated lesson pack and be usable on a direct link.
+ for(const [id,row] of [...Object.entries(worked),...Object.entries(trials)]){
+  if(!catalog[id]||main.includes(JSON.stringify(row)))throw Error('Misplaced lesson data '+id)
+ }
  for(const file of files){
   const context=vm.createContext()
   vm.runInContext(core,context)
   vm.runInContext(fs.readFileSync('public/'+file,'utf8'),context)
-  const loaded=vm.runInContext('({lessons,models,notebook,sortIds,sortComparison})',context)
+  const loaded=vm.runInContext('({lessons,models,notebook,trialFor,sortIds,sortComparison})',context)
   if(loaded.sortIds.some(id=>catalog[id].pack===file)){
    const benchmark=loaded.sortComparison('2, 2, 1, 3, 4')
    if(benchmark.length!==19||benchmark.some(r=>r.sorted.join()!=='1,2,2,3,4'))
@@ -27,11 +33,18 @@ function checkWeb(){
    const lesson=loaded.lessons[id]
    if(l.title!==lesson.title||(l.alias||'')!==(lesson.alias||'')||!!l.flat!==!!lesson.flat||
       !lesson.sim||!loaded.models[id]||
-      l.reading||l.review||!loaded.lessons[id].reading?.trim()||!loaded.lessons[id].review?.solution)
+      l.reading||l.review||l.worked||l.scenario||!lesson.reading?.trim()||!lesson.review?.solution)
     throw Error('Incomplete web module '+file+' for lesson '+id)
-   const {params,sim,review}=loaded.lessons[id]
+   if(JSON.stringify(lesson.worked)!==JSON.stringify(worked[id])||
+      JSON.stringify(lesson.scenario)!==JSON.stringify(trials[id]))
+    throw Error('Lesson data mismatch '+id+' in '+file)
+   const notes=loaded.notebook(id)
+   if((worked[id]&&JSON.stringify([notes.formula,...notes.steps])!==JSON.stringify(worked[id]))||
+      (trials[id]&&JSON.stringify(loaded.trialFor(id))!==JSON.stringify(trials[id])))
+    throw Error('Cannot use example or trial '+id)
+   const {params,sim,review}=lesson
    const values=Object.fromEntries(params.map(p=>[p.name,review.inputs[p.name]??p.value]))
-   if(!sim(values)[review.step]||loaded.notebook(id).steps.length!==3)
+   if(!sim(values)[review.step]||notes.steps.length!==3)
     throw Error('Cannot open exercise '+id+' directly in '+file)
   }
  }
@@ -59,19 +72,14 @@ assert.deepEqual(ml,mlGroups.flatMap(group=>group[1]),'Missing lesson in build')
 assert.equal(lessons.filter(Boolean).length,total,'Unlisted lesson')
 for(const id of order)assert.ok(lessons[id].reading?.trim(),'Missing formula reading '+id)
 assert.deepEqual(courses[6],dlGroups.flatMap(group=>group[1]),'Missing deep learning lesson')
-assert.equal(dlGroups.length,dlProjects.length)
 assert.deepEqual(courses[4],aiGroups.flatMap(group=>group[1]),'Missing AI lesson')
-assert.equal(aiGroups.length,aiProjects.length)
 assert.deepEqual(courses[3],algoGroups.flatMap(group=>group[1]),'Missing algorithm lesson')
-assert.equal(algoGroups.length,algoProjects.length)
 const archIds=new Set(courses[0])
 assert.deepEqual(courses[0],archGroups.flatMap(g=>g[1]))
-assert.equal(archGroups.length,archProjects.length)
 assert.equal(archPath.length,7)
 for(const [id] of archPath)assert.ok(archIds.has(id))
 const osIds=new Set(courses[1])
 assert.deepEqual(courses[1],osGroups.flatMap(g=>g[1]))
-assert.equal(osGroups.length,osProjects.length)
 for(const [id] of osPath)assert.ok(osIds.has(id))
 for(const id of [...archIds,...osIds]){
  const l=lessons[id], [key,v,hint]=l.trial,p=l.params.find(x=>x.name===key)
@@ -81,18 +89,17 @@ for(const id of [...archIds,...osIds]){
 }
 const netIds=new Set(courses[2])
 assert.deepEqual(courses[2],netGroups.flatMap(g=>g[1]))
-assert.equal(netGroups.length,netProjects.length)
 for(const [id] of netPath)assert.ok(netIds.has(id))
 for(const id of netIds){
  const [key,v,hint]=trialFor(id),l=lessons[id],p=l.params.find(x=>x.name===key)
  assert.ok(hint&&p&&p.value!==v,'No alternate scenario '+id)
  assert.ok(p.options?p.options[v]:v>=p.min&&v<=p.max&&(v-p.min)%(p.step||1)===0,'Invalid scenario '+id)
- assert.ok(l.formula||netExamples[id]?.[0])
+ assert.ok(l.formula||l.worked?.[0])
 }
 assert.equal(courseRoutes.length,courses.length)
 assert.equal(syllabi.length,courses.length)
-assert.equal(mlProjects.length,mlGroups.length)
 for(const [at,ids] of courses.entries()){
+ assert.equal(guides[at].projects.length,groupsByChapter[at].length)
  const stages=courseStages(at),intro=guides[at].path.map(([id])=>id)
  const [source,url,guide,examples]=syllabi[at]
  assert.ok(source && guide && url.startsWith('https://'))
@@ -345,7 +352,7 @@ const algoIds=new Set(courses[3])
 assert.equal(sortIds.length,19)
 for(const id of algoIds){
  const l=lessons[id]
- assert.ok(l.formula||algoExamples[id]?.[0],'Algorithm formula '+id)
+ assert.ok(l.formula||l.worked?.[0],'Algorithm formula '+id)
  assert.ok(l.complexity?.length===3&&l.complexity.every(s=>typeof s==='string'&&s.length),'Complexity '+id)
 }
 function checkSort(a,id){
@@ -469,7 +476,7 @@ for(let a=1;a<=8;a++)for(let c=0;c<=7;c++){
 // Run every lesson scene against a small headless drawing interface, including
 // intermediate frames. Browser tests cover real meshes, raycasting and gestures.
 const aiIds=new Set(courses[4])
-for(const id of aiIds)assert.ok(lessons[id].formula||aiExamples[id]?.[0],'AI formula '+id)
+for(const id of aiIds)assert.ok(lessons[id].formula||lessons[id].worked?.[0],'AI formula '+id)
 let frames,actionCount=0
 function checkGeometry(id,p,k,frame){
  if(lessons[id].flat){

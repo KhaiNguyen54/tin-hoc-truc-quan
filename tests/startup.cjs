@@ -7,20 +7,32 @@ const read=path=>fs.readFileSync('public/'+path,'utf8')
 
 module.exports=function checkStartup(core,main){
  const book=vm.createContext()
- const {lessons,order,chapterOf,termURLs,graphicsFiles,guides,focusTerms,tracks,trackHash,lessonHash}=vm.runInContext(
-  core+'\n;({lessons,order,chapterOf,termURLs,graphicsFiles,guides,focusTerms,tracks,trackHash,lessonHash})',book)
+ const {lessons,order,chapterOf,termURLs,graphicsFiles,guides,groupsByChapter,focusTerms,tracks,trackHash,lessonHash}=vm.runInContext(
+  core+'\n;({lessons,order,chapterOf,termURLs,graphicsFiles,guides,groupsByChapter,focusTerms,tracks,trackHash,lessonHash})',book)
  const labURL=JSON.parse(main.match(/const labURL=(".+?")/)[1])
  const roomFiles=JSON.parse(main.match(/const roomFiles=(\{.*\})/)[1])
  assert.equal(termURLs.length,10)
  assert.equal(new Set(termURLs).size,termURLs.length)
  assert.equal(Object.keys(focusTerms).length,0)
+ const projects=require('../src/projects.json')
+ const assigned=new Set()
  for(const [i,file] of termURLs.entries()){
-  assert.ok(!guides[i].terms)
+  assert.ok(!guides[i].terms&&!guides[i].projects)
   vm.runInContext(read(file),book)
   const {terms,lookup}=guides[i]
   assert.ok(Object.keys(terms).length)
   for(const term in terms)assert.equal(lookup.get(term),term)
+  assert.equal(guides[i].projects.length,groupsByChapter[i].length)
+  for(const [n,[name,ids]] of groupsByChapter[i].entries()){
+   const anchors=ids.filter(id=>Object.hasOwn(projects,id))
+   assert.equal(anchors.length,1,'Project anchor for '+name)
+   const [key]=anchors
+   assert.ok(!assigned.has(key)&&!main.includes(JSON.stringify(projects[key])))
+   assigned.add(key)
+   assert.deepEqual(Array.from(guides[i].projects[n]),projects[key],name)
+  }
  }
+ assert.equal(assigned.size,Object.keys(projects).length)
  assert.equal(Object.keys(focusTerms).length,192)
  for(const [id,word] of Object.entries(focusTerms)){
   assert.ok(guides[chapterOf[id]].terms[word],'Missing chapter term for '+id)
@@ -93,5 +105,5 @@ module.exports=function checkStartup(core,main){
   check('',[])
   checkLesson('#bai-17',17)
  }
- console.log('Checked CPU and WebGL preloads, font paths, reduced data, labs, rooms and chapter glossaries')
+ console.log('Checked CPU and WebGL preloads, font paths, reduced data, labs, rooms, chapter glossaries and '+assigned.size+' projects')
 }

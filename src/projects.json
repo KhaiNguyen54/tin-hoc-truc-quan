@@ -1,0 +1,782 @@
+{
+  "428": [
+    "Lập bản đồ bộ nhớ",
+    "Vẽ đường đi của hai lần đọc liên tiếp. Giả sử có 12 đường địa chỉ và mỗi địa chỉ trỏ một byte. Ghi dung lượng và địa chỉ cuối ở hệ 16.",
+    "2¹² = 4 096 byte = 4 KiB. Dải địa chỉ là 0x000 đến 0xFFF. Đánh dấu riêng tín hiệu chọn đọc và đường trả dữ liệu."
+  ],
+  "431": [
+    "Thiết kế bộ đo nhiệt độ",
+    "Dùng 8 bit bù hai, trong đó 2 bit biểu diễn phần lẻ. Mã hóa −5,25 °C, rồi thử 32 °C.",
+    "Bước lượng tử là 1/4 °C. −21 có mã 235 hay 0xEB. Miền là −32 đến 31,75 °C. Với 32 °C cần báo vượt miền hoặc quy định cách bão hòa."
+  ],
+  "435": [
+    "Sổ tay binary32",
+    "Viết ba trường bit của −6,5 và tìm khoảng cách đến số kế tiếp theo chiều tăng trị tuyệt đối.",
+    "6,5 = 1,101₂ × 2². Dấu 1, mũ 129, phần sau dấu phẩy 101 và 20 số 0. Khoảng cách trong miền này là 2⁻²¹. Kiểm tra mã 0xC0D00000."
+  ],
+  "438": [
+    "Mạch bỏ phiếu",
+    "Ba công tắc A, B, C. Đèn sáng khi ít nhất hai người đồng ý. Vẽ bảng chân trị rồi thực hiện bằng MUX 4 ngõ.",
+    "Bốn mẫu sáng là 011, 101, 110, 111. Chọn AB làm chỉ số, bốn ngõ dữ liệu lần lượt là 0, C, C, 1. Thử cả tám tổ hợp."
+  ],
+  "442": [
+    "Đếm xung theo chu kỳ",
+    "Dùng hai flip-flop tạo bộ đếm 0 → 1 → 2 → 0. Tự phục hồi nếu vào trạng thái 3.",
+    "Lập bảng 00 → 01, 01 → 10, 10 → 00, 11 → 00. D₁ = ¬Q₁ ∧ Q₀, D₀ = ¬Q₁ ∧ ¬Q₀. Kiểm tra tại từng cạnh lên."
+  ],
+  "446": [
+    "ALU bốn bit",
+    "Ghép bốn bộ cộng đầy đủ thành mạch cộng và trừ. Chạy 7 + 1, 0 − 1 và 5 − 3.",
+    "Dùng B xor SUB và bit nhớ đầu bằng SUB. Ba kết quả thấp lần lượt là 1000, 1111, 0010. Chỉ 7 + 1 tràn có dấu. Khi trừ, bit nhớ ra bằng 1 biểu thị không mượn."
+  ],
+  "2": [
+    "Kiểm tra trạng thái máy",
+    "Bắt đầu ở PC = 0x100. Chạy addi x5,x0,7 rồi add x6,x5,x5 và add x0,x6,x5. Lập bảng PC, x0, x5, x6.",
+    "PC cuối bằng 0x10C, x5 = 7, x6 = 14, x0 vẫn bằng 0. Ghi rõ toán hạng đọc trước mỗi lần ghi."
+  ],
+  "453": [
+    "Bộ giải mã bằng tay",
+    "Giải mã 0x002081B3. Chỉ đổi trường funct7 từ 0 thành 32 rồi giải mã lại.",
+    "Opcode 0x33, rd = 3, funct3 = 0, rs1 = 1, rs2 = 2. ADD trở thành SUB, mã mới 0x402081B3. Tách ngược các trường để tự kiểm."
+  ],
+  "459": [
+    "Tách trường màu",
+    "Một điểm ảnh RGB565 có giá trị 0xF81F. Tách ba kênh thành các số nguyên chưa chuẩn hóa rồi ghép ngược.",
+    "Dịch phải 11 và mặt nạ 31 lấy đỏ. Dịch phải 5 và mặt nạ 63 lấy lục. Mặt nạ 31 lấy lam. Bộ ba là 31, 0, 31. Kiểm tra OR ba phần đã dịch."
+  ],
+  "4": [
+    "Đọc một bản ghi",
+    "Ghi 0x123480FF vào địa chỉ 0x100 theo little-endian. Dự đoán kết quả LB, LBU, LH, LHU tại địa chỉ này.",
+    "Các byte là FF 80 34 12. Kết quả lần lượt −1, 255, −32513, 33023. Với địa chỉ lẻ, nêu giả thiết phần cứng có cho phép đọc nửa từ lệch hàng hay không."
+  ],
+  "466": [
+    "Biên dịch một vòng lặp",
+    "Viết vòng lặp tính tổng [3, −2, 7] bằng một con trỏ và một bộ đếm. Xử lý cả trường hợp số phần tử bằng 0.",
+    "Kiểm tra độ dài trước khi đọc. Con trỏ mỗi lần tăng 4. Tổng sau từng vòng là 3, 1, 8. Đếm ba lần LW và kiểm tra mảng rỗng không phát sinh lần đọc nào."
+  ],
+  "470": [
+    "Hàm gọi hàm",
+    "Một hàm gọi hàm khác hai lần. Vẽ khung ngăn xếp bảo toàn ra và s0 trên RV32 theo ABI chuẩn.",
+    "Trừ sp đi 16. Lưu ra tại 12(sp), s0 tại 8(sp), gọi hàm, khôi phục cả hai rồi cộng lại 16 trước ret. Chứng minh các ô lưu còn nguyên qua hai lần gọi."
+  ],
+  "475": [
+    "Đường dữ liệu của SW",
+    "Vẽ đường đi của sw x7,12(x5), giả sử x5 = 100 và x7 = 42. Đánh dấu bộ chọn và tín hiệu ghi.",
+    "Đọc x5 làm cơ sở và x7 làm dữ liệu. ALU cộng 100 + 12. MemWrite bật, RegWrite tắt. RAM nhận 42 tại địa chỉ 112, PC tăng 4."
+  ],
+  "479": [
+    "Chọn bộ xử lý",
+    "CPU A chạy 2 GHz với CPI 1,5. CPU B chạy 3 GHz với CPI 2,4. Cùng thực hiện 100 triệu lệnh. So sánh thời gian.",
+    "A mất 75 ms, B mất 80 ms. A nhanh hơn theo tỉ số 80/75. Nếu tập lệnh hay trình biên dịch thay đổi, đo lại cả số lệnh động."
+  ],
+  "483": [
+    "Vẽ biểu đồ chu kỳ",
+    "Trên đường ống năm tầng có chuyển tiếp, sắp lại LW, ADD phụ thuộc và một lệnh độc lập để tránh chờ.",
+    "Nếu không có phụ thuộc khác, đặt lệnh độc lập giữa LW và ADD. Từ 3 + 4 + 1 = 8 còn 7 chu kỳ. Đối chiếu thanh ghi và thứ tự truy cập bộ nhớ."
+  ],
+  "487": [
+    "Kiểm tra suy đoán",
+    "Theo dõi hai vòng lặp liên tiếp với kết quả nhánh T T N T T N. So sánh dự đoán một bit và hai bit, cùng khởi tạo thiên về lấy nhánh mạnh.",
+    "Một bit sai ở vị trí 3, 4, 6. Hai bit sai ở 3, 6. Nếu mỗi lần sai mất 2 chu kỳ, hai bộ phạt lần lượt 6 và 4 chu kỳ."
+  ],
+  "491": [
+    "Tìm nguyên nhân trượt",
+    "Giữ tổng dung lượng 16 byte, dòng 4 byte. Chạy các địa chỉ 0, 16, 0, 16 với một rồi hai đường.",
+    "Hai khối 0 và 4 cùng tập. Một đường trượt 4 lần. Hai đường chỉ trượt 2 lần đầu. Tính thêm thời gian trung bình khi tra mất 1 ns và trượt tốn thêm 40 ns."
+  ],
+  "495": [
+    "Bóc tách địa chỉ",
+    "Cache 4 KiB, dòng 32 byte, hai đường, địa chỉ 32 bit. Tính số tập và chi phí bit nhãn, hợp lệ, bẩn.",
+    "128 dòng tổ chức thành 64 tập. Độ lệch 5 bit, chỉ số 6 bit, nhãn 21 bit. Cần thêm 128 × 23 = 2 944 bit, chưa tính chính sách thay thế."
+  ],
+  "499": [
+    "Đi một vòng bảng trang",
+    "Sv32 dùng trang 4 KiB. Tách 0x0040302A thành hai chỉ số và độ lệch. Giả sử ánh xạ hợp lệ đến khung 9.",
+    "VPN[1] = 1, VPN[0] = 3, offset = 42. Địa chỉ vật lý 9 × 4096 + 42 = 0x902A. Kiểm tra quyền trước khi cho phép ghi."
+  ],
+  "503": [
+    "Đo công việc của CPU",
+    "Chuyển 256 byte qua bus rộng 4 byte. CPU cần 3 chu kỳ cho mỗi từ, hoặc 12 để lập trình DMA và 8 để phục vụ ngắt.",
+    "Có 64 từ. CPU trực tiếp tốn 192 chu kỳ, với DMA tốn 20 chu kỳ CPU. Cần đo riêng thời gian chờ thiết bị và tranh chấp bus để suy ra thời gian thực."
+  ],
+  "507": [
+    "Tối ưu một phép cộng mảng",
+    "So sánh cùng tám phần tử khi đổi bước truy cập. Ghi số lệnh, trượt cache và chu kỳ. Dự đoán tác dụng của việc xử lý bốn phần tử đồng thời.",
+    "Giữ nguyên tổng và số lần đọc. Dòng 16 byte chứa bốn số 32 bit. Tám số liên tiếp từ đầu dòng cần hai lần nạp lạnh. SIMD có thể giảm số lệnh tính nhưng vẫn phải chuyển dữ liệu."
+  ],
+  "403": [
+    "Theo dấu một lần đọc",
+    "P1 chạy 2 ms, chờ đĩa 4 ms rồi chạy 1 ms. P2 đã sẵn sàng và cần đúng 4 ms. Vẽ lịch trên một lõi, bỏ qua phí chuyển.",
+    "Cho P2 chạy trong khoảng 2–6. P1 kết thúc ở 7 ms. Nếu chỉ có P1 thì trong 7 ms CPU bận 3 ms, xấp xỉ 42,9%."
+  ],
+  "408": [
+    "Chọn cách truyền dữ liệu",
+    "Một bên ghi 8 byte vào ống rỗng chứa được 5 byte. Bên kia đọc 2 byte. Để đưa hết dữ liệu vào ống thì còn thiếu mấy chỗ?",
+    "Đã ghi 5, sau khi đọc còn 3 trong ống. Ghi tiếp 2 thì còn 1 byte phải chờ. Với bộ nhớ chung, hãy nêu ai có quyền cập nhật con trỏ ghi."
+  ],
+  "411": [
+    "Chọn lịch cho ba tiến trình",
+    "Dùng P1, P2, P3 đến ở 0, 1, 2 và cần 6, 3, 1 ms. Vẽ lịch FCFS và SRTF rồi so thời gian chờ.",
+    "FCFS có thời gian chờ 0, 5, 7. SRTF có 4, 1, 0. Trung bình lần lượt là 4 và 5/3 ms nếu bỏ qua chi phí chuyển."
+  ],
+  "413": [
+    "Chặn bỏ đói",
+    "Số ưu tiên nhỏ hơn được phục vụ trước. Mỗi 2 ms chờ làm giảm số ưu tiên một đơn vị. Sau bao lâu ưu tiên 6 bắt kịp một việc mới ưu tiên 2?",
+    "Cần giảm 4 mức, tức 8 ms. Quy tắc phá hòa phải ưu tiên người đợi lâu hơn nếu muốn việc cũ được chọn ngay."
+  ],
+  "417": [
+    "Đo công bằng",
+    "Hai tác vụ luôn sẵn sàng có trọng số 1 và 3. Ước tính phần CPU lý tưởng sau 24 ms và so với một lần xổ số.",
+    "Phần lý tưởng là 6 và 18 ms. Một lần thử ngắn có thể lệch. Đổi hạt giống rồi so kết quả, giữ số vé cố định."
+  ],
+  "420": [
+    "Kiểm tra hạn chót",
+    "Một CPU chạy hai tác vụ tuần hoàn có (C,T) bằng (1,4) và (2,5). Hạn bằng chu kỳ. Giả sử có thể ngắt, việc độc lập và không có chi phí chuyển.",
+    "Mức dùng là 1/4 + 2/5 = 65%. Đạt điều kiện EDF và nhỏ hơn cận đủ RMS cho 2 việc, khoảng 82,84%. Kiểm tra 20 đơn vị đầu."
+  ],
+  "8": [
+    "Giữ nguyên số lần tăng",
+    "Hai luồng cùng tăng 0 lên 1. Lập một lịch gây mất cập nhật rồi tìm đoạn tối thiểu cần bảo vệ trong mô hình đọc, cộng, ghi.",
+    "Nếu hai lần đọc cùng thấy 0 thì cả hai ghi 1. Bảo vệ trọn chuỗi đọc, cộng, ghi hoặc dùng một phép tăng nguyên tử."
+  ],
+  "375": [
+    "Tìm lỗi ở bộ đệm",
+    "Bộ đệm có 3 chỗ, đang đầy. Nếu bên sản xuất giữ khóa chung rồi ngủ chờ chỗ trống thì điều gì xảy ra?",
+    "Bên tiêu thụ không lấy được khóa để giải phóng chỗ. Đợi quyền dùng chỗ trống trước khi khóa, hoặc dùng biến điều kiện nhả khóa khi ngủ."
+  ],
+  "9": [
+    "Vẽ đồ thị chờ",
+    "P1 giữ A chờ B, P2 giữ B chờ A. Mỗi khóa chỉ có một bản. Thử buộc cả hai lấy A trước B.",
+    "Ban đầu có chu trình P1 → P2 → P1. Với cùng thứ tự, tiến trình chờ A chưa giữ B nên vòng chờ này không hình thành."
+  ],
+  "383": [
+    "Tự chạy Banker",
+    "Có 5 đơn vị tài nguyên. P1 đang giữ 2, cần tối đa 4. P2 giữ 2, cần tối đa 3. Hãy tìm một thứ tự an toàn.",
+    "Còn 1 nên P2 có thể xong trước. Sau đó có 3, đủ cho P1 cần thêm 2. Thứ tự an toàn là P2 rồi P1."
+  ],
+  "355": [
+    "Chọn vùng trống",
+    "Ba lỗ trống theo thứ tự 8, 5, 12 KiB. Cấp 5 KiB theo First Fit, Best Fit và Worst Fit.",
+    "Các lỗ được chọn lần lượt là 8, 5, 12. Phần dư tương ứng 3, 0, 7 KiB. Tổng tự do vẫn 20 KiB, nhưng vị trí và kích thước khác nhau."
+  ],
+  "360": [
+    "Tự dịch địa chỉ",
+    "Trang 1 KiB. Địa chỉ ảo 2 051 thuộc trang nào? Nếu trang nằm ở khung 5 thì byte vật lý có địa chỉ nào?",
+    "2 051 = 2 × 1 024 + 3. Giữ độ lệch 3, thay trang 2 bằng khung 5, được 5 123."
+  ],
+  "363": [
+    "So sánh chính sách thay trang",
+    "Dùng ba khung trống với dãy 1, 2, 3, 1, 4, 1. Theo dõi lần truy cập thứ năm.",
+    "FIFO loại 1 nên lần cuối lỗi, tổng 5 lỗi. LRU loại 2 nên lần cuối trúng, tổng 4 lỗi."
+  ],
+  "368": [
+    "Khi nào cần thêm khung?",
+    "Chuỗi trang lặp 1, 2, 3, 4. Với LRU, so hai vòng đầu khi có 3 và 4 khung trống.",
+    "Ba khung tạo 8 lỗi. Bốn khung chỉ lỗi 4 lần ở vòng đầu. Giải thích bằng kích thước tập làm việc."
+  ],
+  "404": [
+    "CPU và thiết bị",
+    "Đọc 4 096 byte. Nếu CPU tự chuyển mỗi lần 4 byte thì cần bao nhiêu lượt? So với thiết lập DMA một lần.",
+    "Cần 1 024 lượt dữ liệu. DMA vẫn cần cấu hình và xử lý hoàn tất. Không thể suy ra nhanh hơn 1 024 lần khi chưa biết tốc độ thiết bị."
+  ],
+  "387": [
+    "Tính quãng đường đầu đọc",
+    "Từ rãnh 50 đi đến 10, 80, 60 theo thứ tự nhận rồi thử chọn yêu cầu gần nhất.",
+    "FCFS đi 40 + 70 + 20 = 130 rãnh. SSTF chọn 60, 80, 10 và đi 10 + 20 + 70 = 100 rãnh."
+  ],
+  "393": [
+    "Chọn cấu hình lưu trữ",
+    "Bốn đĩa 2 TB. So dung lượng hữu ích của RAID 0, hai cặp RAID 1 độc lập và RAID 5.",
+    "Bỏ qua siêu dữ liệu, dung lượng lần lượt 8, 4, 6 TB. Nêu trường hợp hỏng một đĩa và lý do vẫn phải sao lưu."
+  ],
+  "396": [
+    "Từ byte đến khối",
+    "Tệp 9 000 byte, khối 4 096 byte. Tính số khối dữ liệu và khoảng trống trong khối cuối.",
+    "Cần 3 khối. Khối cuối chứa 808 byte, dư 3 288 byte. Tách riêng chi phí lưu chỉ mục."
+  ],
+  "401": [
+    "Quyền và phục hồi",
+    "Một tệp có quyền 640. Ba nhóm người có quyền gì? Nếu máy dừng giữa hai cập nhật thư mục thì cần kiểm tra gì khi khởi động?",
+    "Chủ đọc và ghi, nhóm chỉ đọc, người khác không có quyền. Kiểm tra dấu xác nhận giao dịch trước khi phát lại nhật ký."
+  ],
+  "424": [
+    "Đo giới hạn CPU",
+    "Một nhóm được 40 ms CPU mỗi chu kỳ 100 ms. Hai luồng chạy song song liên tục trên hai lõi. Bao lâu thì hết ngân sách?",
+    "Mỗi ms thực tiêu 2 ms CPU, nên hết sau 20 ms. Nếu không có phần dự trữ thì đợi 80 ms đến chu kỳ sau."
+  ],
+  "426": [
+    "Đọc lại tệp",
+    "Đo hai lần đọc cùng một khối, lần đầu chưa có trong RAM. Ghi từng bước CPU, thiết bị và thời gian chờ, rồi đổi tốc độ đĩa.",
+    "Lần sau trúng bộ đệm nên bỏ qua truy cập thiết bị. Phần tra cứu và sao chép dữ liệu vẫn còn. Tính chênh lệch bằng cách trừ hai tổng thời gian."
+  ],
+  "695": [
+    "Thay container có trạng thái",
+    "Dự đoán lớp nào cần dựng lại khi đổi mã và chọn nơi lưu báo cáo qua nhiều lần tạo mới.",
+    "Để phụ thuộc ổn định ở các lớp trước. Gắn lại volume có tên, phân biệt lớp ghi của từng container."
+  ],
+  "698": [
+    "Giữ dịch vụ trong lúc cập nhật",
+    "Cụm có 4 Pod, CPU 75% với mục tiêu 50%. Tính đề xuất HPA rồi đặt maxSurge = 2 và maxUnavailable = 1 theo mục tiêu mới.",
+    "HPA đề xuất 6. Cập nhật có thể lên 8 Pod chưa kết thúc, cần ít nhất 5 bản khả dụng theo mô hình."
+  ],
+  "703": [
+    "Từ bản dựng tới yêu cầu đầu",
+    "Ghi mốc hoàn thành pipeline hai nhánh. Tính thời gian lời gọi đầu bị lạnh và trung bình cho 10% lượt lạnh.",
+    "Không cộng thời gian hai nhánh song song. Phân biệt thời gian triển khai với thời gian khởi tạo môi trường chạy."
+  ],
+  "11": [
+    "Đường truyền",
+    "Gửi 1 000 byte trên liên kết 8 Mb/s dài 200 km. Nhân đôi tốc độ có giảm một nửa thời gian đến đích?",
+    "Với vận tốc 200 000 km/s, thời gian lan truyền là 1 ms. Thời gian phát giảm từ 1 còn 0,5 ms, tổng giảm từ 2 còn 1,5 ms."
+  ],
+  "292": [
+    "Khung dữ liệu",
+    "Vì sao gửi cờ 01111110 bên trong dữ liệu không làm bộ nhận HDLC kết thúc khung sớm?",
+    "Chèn 0 ngay sau năm bit 1 liên tiếp. Phần dữ liệu trên dây thành 011111010. Bên nhận bỏ bit chèn để khôi phục 8 bit."
+  ],
+  "298": [
+    "Truy nhập",
+    "Hai máy nghe rõ điểm truy cập nhưng không nghe nhau. Điều gì thay đổi khi thêm RTS/CTS?",
+    "Vẽ hai đường tới điểm truy cập. Máy nghe CTS hoãn phát trong khoảng đã báo. Đổi lại mỗi lần đặt chỗ tốn thêm thời gian."
+  ],
+  "12": [
+    "Mạng LAN",
+    "Ba switch nối thành tam giác. Cần chặn bao nhiêu liên kết để giữa hai switch chỉ còn một đường đi?",
+    "Cây nối 3 đỉnh dùng 2 cạnh. STP chặn chuyển tiếp dữ liệu tại một đầu của 1 liên kết dư và có thể mở lại sau sự cố."
+  ],
+  "13": [
+    "Cấp địa chỉ",
+    "Chia 192.0.2.0/24 cho hai LAN có 60 và 25 giao diện. Chọn khối nhỏ nhất cho từng LAN.",
+    "Cần 64 và 32 địa chỉ khi dành hai địa chỉ cho mạng và quảng bá. Dùng 192.0.2.0/26 và 192.0.2.64/27."
+  ],
+  "308": [
+    "Chuyển tiếp",
+    "Gói IPv4 dài 2 020 byte, tiêu đề 20 byte, MTU 1 500 và được phép chia mảnh. Tính độ lệch của mảnh thứ hai.",
+    "Mảnh đầu mang 1 480 byte. Mảnh sau có offset 1 480/8 = 185, mang 520 byte dữ liệu và 20 byte tiêu đề."
+  ],
+  "316": [
+    "Trong một miền",
+    "Đổi chi phí B–C từ 1 lên 5 trong bài Dijkstra. Khi nào cần báo lại trạng thái liên kết?",
+    "Giá thay đổi cần được thông báo cho các router cùng vùng. Tuyến A–C–D giá 8 thay cho A–B–C–D giá 5 trước đó."
+  ],
+  "319": [
+    "Giữa các miền",
+    "Một đường BGP qua 3 miền có LOCAL_PREF 150. Đường kia qua 2 miền có LOCAL_PREF 100. Đường nào được ưu tiên?",
+    "Nếu hai đường hợp lệ và không khác ở điều kiện ưu tiên cao hơn thì chọn 150. Chỉ dùng độ dài AS_PATH để phân xử khi các chính sách trước đó ngang nhau."
+  ],
+  "340": [
+    "Phục hồi lỗi",
+    "Gửi bốn khung một lượt và làm mất khung thứ hai. So sánh số khung gửi lại của Go-Back-N và Selective Repeat.",
+    "Giả sử không có lỗi tiếp theo. Go-Back-N phát lại 3 khung cuối. Selective Repeat lưu hai khung đến sau nên chỉ phát lại 1."
+  ],
+  "343": [
+    "Dòng byte",
+    "Với MTU 1 500, IPv4 và TCP mỗi tiêu đề 20 byte, chia 3 000 byte dữ liệu thành các đoạn.",
+    "MSS bằng 1 460. Ba đoạn mang 1 460, 1 460 và 80 byte. FIN sau dữ liệu chiếm thêm một số thứ tự."
+  ],
+  "15": [
+    "Cửa sổ",
+    "Cửa sổ nhận 6 MSS, cửa sổ tắc nghẽn 10 MSS, đang bay 4 MSS. Gửi thêm được bao nhiêu?",
+    "Giới hạn thấp hơn là 6. Có thể gửi 6 − 4 = 2 MSS nếu ứng dụng còn dữ liệu."
+  ],
+  "351": [
+    "Ưu tiên",
+    "Một hàng thoại luôn có dữ liệu. Nếu luôn chọn thoại trước thì hàng tải tệp sẽ ra sao?",
+    "Có thể phải đợi vô hạn. Lập lịch quay vòng có định mức dương cho mỗi hàng giúp cả hai được phục vụ."
+  ],
+  "322": [
+    "Mở trang",
+    "Tra DNS hết 30 ms, RTT tới web 40 ms. Bỏ qua thời gian phát và xử lý, tính thời gian đến byte đầu qua TCP và TLS 1.3 mới.",
+    "DNS + 1 RTT TCP + 1 RTT TLS + 1 RTT HTTP = 30 + 120 = 150 ms khi không dùng dữ liệu sớm."
+  ],
+  "326": [
+    "Web hiện đại",
+    "Hai luồng tải ảnh và chữ. Mất gói chỉ chứa ảnh. Trong trường hợp nào văn bản vẫn có thể đến ứng dụng ngay?",
+    "QUIC giao dữ liệu theo luồng. Văn bản đã đủ byte có thể được giao trước. Cả hai luồng vẫn dùng chung đường truyền và điều khiển tắc nghẽn."
+  ],
+  "330": [
+    "Dịch vụ",
+    "Khi thiết bị gửi lại bản tin vì mất xác nhận, làm sao bộ đếm nhiệt độ không ghi hai mẫu giống nhau?",
+    "Với MQTT QoS 1 có thể nhận lặp. Đặt mã riêng cho mỗi phép đo và bỏ bản lặp tại ứng dụng. Đối chiếu chi phí QoS 2."
+  ],
+  "333": [
+    "Phát video",
+    "Một đoạn video dài 2 s ở 3 Mb/s đi qua đường 2 Mb/s. Bộ đệm thay đổi bao nhiêu?",
+    "Tải 6 Mb mất 3 s. Nếu bộ đệm đủ để phát liên tục thì tiêu 3 s và thêm 2 s, giảm 1 s."
+  ],
+  "354": [
+    "Đo tốc độ mở trang",
+    "Với một trang nhỏ, hãy thử giảm RTT một nửa rồi thử nhân đôi băng thông. Vì sao hai kết quả khác nhau?",
+    "Thời gian chờ các lượt hỏi đáp phụ thuộc RTT. Thời gian phát phụ thuộc kích thước tệp và băng thông. Ghi riêng từng phần trước khi cộng."
+  ],
+  "679": [
+    "Đọc ngay sau khi ghi",
+    "Trên cụm ba máy, giữ nguyên hai xác nhận ghi. Thử đọc một rồi hai bản, có và không có đường tới nhóm ghi.",
+    "Dựng một lượt đọc cũ khi R = 1. Khi R = 2, hai nhóm luôn giao nhưng có thể phải chờ đủ phản hồi."
+  ],
+  "683": [
+    "Truy vết một thao tác tăng",
+    "So mất yêu cầu và mất phản hồi, sau đó thử lại bằng mã cũ rồi mã mới.",
+    "Ghi riêng số lần gửi và số lần tăng. Với biên nhận nguyên tử và còn hiệu lực, gửi lại cùng mã không tăng lần hai."
+  ],
+  "687": [
+    "Thêm máy vào cụm",
+    "So số khóa cần chuyển trong 12 khóa với hàm phần dư và vòng có bốn điểm 0, 4, 6, 8.",
+    "Đổi từ ba sang bốn máy với hàm phần dư chuyển 9 khóa. Chèn mốc 6 vào vòng chuyển khóa 5 và 6."
+  ],
+  "691": [
+    "Phân biệt phiếu bầu và phiếu chuẩn bị",
+    "Cho một máy vắng mặt. So ngưỡng bầu trưởng trong Raft ba máy với quyết định cam kết có hai bên tham gia 2PC.",
+    "Hai phiếu cùng nhiệm kỳ có thể bầu trưởng. Một phiếu sẵn sàng chưa đủ cho giao dịch có hai bên."
+  ],
+  "271": [
+    "Từ phép đếm tới bậc tăng",
+    "Tính chính xác C(n) = n(n+1)/2 và T(n) = 2T(n/2)+n với T(1)=1 cho n bằng 2, 4, 8 và 16. So tỉ số khi gấp đôi n.",
+    "Khi n = 8, C = 36 còn T = 32. C(2n)/C(n) tiến đến 4, T(2n)/T(n) tiến đến 2. Ghi rõ phép toán đơn vị."
+  ],
+  "16": [
+    "Tìm trong dãy có khóa lặp",
+    "Cho dãy [1,2,4,4,4,6,8], dùng hai biên để đếm số 4, rồi dùng tổng tiền tố tính tổng các phần tử bằng 4. So với quét trực tiếp cho q truy vấn.",
+    "Hai biên là 2 và 5, tổng bằng 12. Dựng P tốn Θ(n), mỗi câu hỏi gồm hai lần tìm nhị phân và một phép trừ, tổng O(n + q log n)."
+  ],
+  "17": [
+    "Số phép so và số lần ghi",
+    "Chạy cùng bốn dãy tăng, giảm, hỗn hợp và trùng trên Bubble, Selection, Insertion và Interchange. Đánh dấu hai bản ghi trùng để theo dõi vị trí.",
+    "Bubble thường luôn so 10 lần với n = 5. Trên dãy giảm, nó đổi 10 lần trong khi Selection đổi 2 lần. Trên [2A,2B,1C,3D,4E], Selection đảo A và B."
+  ],
+  "235": [
+    "Chọn cách sắp theo dữ liệu",
+    "So Merge, Quick, Quick ba miền, Heap và Tree trên dãy tăng và dãy toàn khóa bằng. Lập bảng ngăn xếp, số lần so và số lần ghi.",
+    "Với chốt cuối và phép so nhỏ hơn nghiêm ngặt, hai dãy đều làm Quick thường tách 0 và n−1. Kiểm tra một lượt phân hoạch của Quick ba miền khi mọi phần tử bằng nhau."
+  ],
+  "237": [
+    "Tách chi phí phân phối",
+    "Dùng Counting, Radix và Bucket trên [5,1,4,2,8]. Lập riêng bảng đếm, vị trí đầu ra và số lần ghi. Sau đó chạy Radix với [25,11,24,12,18].",
+    "Kết quả hai chữ số là [11,12,18,24,25]. Đừng kết luận thuật toán có 0 phép so khóa là miễn phí. Đo thêm số lần duyệt và kích thước bảng đếm."
+  ],
+  "277": [
+    "Một dãy, hai loại truy vấn",
+    "Dùng [5,1,4,2,8] để tìm phần tử hạng 3 và đếm nghịch thế. Thử lại khi dãy đã sắp.",
+    "Đáp án ban đầu là 4 và 4. Đầu vào tăng không còn nghịch thế nhưng hạng 3 vẫn là 4. Phân biệt truy hồi giữ một phần với truy hồi xử lý hai nửa."
+  ],
+  "544": [
+    "Cập nhật tổng đoạn",
+    "Cho dãy [3,1,4,2] đánh số từ 1. Tăng phần tử 3 thêm 2 rồi tính tổng từ 2 đến 4. So đường cập nhật cây Fenwick và cây đoạn.",
+    "Giá trị mới ở 3 là 6, tổng cần hỏi 1 + 6 + 2 = 9. Fenwick tăng ô 3 và 4. Cây đoạn cập nhật lá 3, đoạn [3,4] và gốc [1,4]."
+  ],
+  "19": [
+    "Giới hạn của tham lam",
+    "Cho ba việc [1,3), [2,5), [3,4) có điểm 2,8,2. Tối đa hóa số việc, tối đa hóa điểm và xếp tất cả với ít phòng nhất.",
+    "Chọn hai việc ngắn để tối đa số việc, chỉ chọn việc giữa để được 8 điểm. Có hai việc đồng thời nên cần và đủ hai phòng."
+  ],
+  "258": [
+    "Từ bài toán con đến nghiệm",
+    "Với cân nặng [2,3,4], điểm [3,4,5], sức chứa 6, điền bảng ba lô 0/1 và không giới hạn. Thử nén còn một hàng.",
+    "Bản 0/1 đạt 8 bằng 2+4, bản lặp đạt 9 bằng ba lần 2. Khi cập nhật theo từng món, quét sức chứa giảm cho 0/1 và tăng cho bản lặp."
+  ],
+  "264": [
+    "Thiết kế thứ tự điền bảng",
+    "So sánh thứ tự tính theo độ dài đoạn trong nhân chuỗi ma trận và theo số phần tử trong tập của Held–Karp. Vẽ đồ thị phụ thuộc với n = 4.",
+    "Đoạn chỉ phụ thuộc đoạn ngắn hơn, trạng thái đường đi phụ thuộc tập bớt một đỉnh. Báo riêng số trạng thái và số lựa chọn trên mỗi trạng thái."
+  ],
+  "283": [
+    "Kiểm chứng cắt nhánh",
+    "Vét cạn 16 tập con của bốn món (2,8), (3,9), (4,8), (5,5) với sức chứa 6. Đối chiếu từng nhánh bị cắt bằng cận phân số.",
+    "Đáp án là hai món đầu, tổng cân 5, giá trị 17. Cận phải lớn hơn hoặc bằng mọi phương án hợp lệ bên dưới nút. Ghi nút vượt tải tách riêng."
+  ],
+  "245": [
+    "Từ đồ thị tới thứ tự môn học",
+    "Lập đồ thị A→B, A→C, B→D, C→D. Chạy BFS, DFS, Kahn. Thêm D→A và phân tích lại các thành phần liên thông mạnh.",
+    "Ban đầu có hai đường ngắn nhất từ A tới D và hai thứ tự tô pô. Sau khi thêm cạnh, cả bốn đỉnh nằm trong cùng một thành phần liên thông mạnh."
+  ],
+  "250": [
+    "Khi nào được chốt khoảng cách?",
+    "Dùng A→B giá 2, A→C giá 5, C→B giá −4. So việc chốt B sớm với lặp nới lỏng và bảng mọi cặp.",
+    "Đường A→C→B giá 1. Dijkstra chuẩn có thể chốt B với 2 rồi bỏ sót cải thiện. Không có chu trình âm trên đồ thị này."
+  ],
+  "253": [
+    "Hai cách dựng cây khung",
+    "Trên cùng đồ thị vô hướng liên thông, sắp các cạnh để chạy Kruskal rồi đổi gốc chạy Prim. Ghi cạnh được lấy và tổng trọng số.",
+    "Mỗi cây phải có V−1 cạnh, không chu trình và có cùng trọng số tối ưu. Khi có cạnh đồng trọng số, tập cạnh kết quả có thể khác nhau."
+  ],
+  "256": [
+    "Ghép cặp bằng luồng",
+    "Nối nguồn tới mỗi sinh viên và mỗi đề tài tới đích với sức chứa 1. Nối các cặp hợp lệ với cùng sức chứa. Tìm ghép cực đại.",
+    "Mỗi đường tăng thêm 1 cặp. Một cạnh ngược cho phép gỡ cặp cũ. Chứng minh tối ưu bằng một lát cắt có sức chứa bằng luồng tìm được."
+  ],
+  "284": [
+    "Đo hiệu quả tái sử dụng ký tự",
+    "Tìm ABAC trong ABABAC bằng ba phương pháp. Ghi so sánh văn bản, tiền xử lý và bộ nhớ riêng biệt.",
+    "Cả ba trả 2. Bản trực tiếp so 9 lần, KMP quét văn bản 7 lần ngoài dựng π. Hàm Z đo trên cả chuỗi ghép."
+  ],
+  "287": [
+    "Trường hợp biên hình học",
+    "Tìm bao lồi khi ba điểm liên tiếp thẳng hàng. Sau đó tính độ phủ của [0,3), [3,5), [1,4). Mô tả cách xử lý dấu bằng.",
+    "Nếu loại các điểm nằm giữa cạnh, chỉ giữ hai đầu khi thẳng hàng. Độ phủ là 5. Các thay đổi bộ đếm tại cùng mốc được gộp trước khi xét đoạn kế."
+  ],
+  "550": [
+    "Chứng nhận và cận",
+    "Đồ thị sao có tâm A nối bốn lá. Hãy đưa ra một phủ đỉnh tối ưu, một tập độc lập lớn nhất và đối chiếu phép xấp xỉ bằng ghép cặp.",
+    "Một cạnh bất kỳ cho cận dưới 1. Chọn A đạt 1 nên tối ưu. Bốn lá là tập độc lập lớn nhất. Lấy cả hai đầu của một cạnh cho phủ cỡ 2, gấp đôi tối ưu."
+  ],
+  "21": [
+    "Chi phí của một đường đi",
+    "Tự tạo một mê cung 5 × 5. Ghi chi phí, số ô lấy ra, kích thước hàng đợi lớn nhất của BFS và A*. Dựng thêm đồ thị có trọng số làm BFS chọn đường đắt hơn UCS.",
+    "Dùng cạnh trực tiếp giá 5 và đường qua một đỉnh giá 1 + 1. Kiểm tra điều kiện dừng khi lấy đích khỏi hàng ưu tiên. Báo quy tắc phá hòa, bảng chi phí và bản đồ không có đường."
+  ],
+  "187": [
+    "Thoát cực trị địa phương",
+    "So sánh leo đồi, tôi luyện và Tabu trên H = [1,4,2,3,7,6]. Bắt đầu ở ô thứ hai. Cho mỗi thuật toán tối đa 12 lần đánh giá.",
+    "Đỉnh 4 chặn leo đồi thuần túy. Với T = 2, bước 4 xuống 2 có xác suất chấp nhận e⁻¹. Chạy với nhiều dãy số ngẫu nhiên, báo tỉ lệ chạm 7 và chi phí trung bình."
+  ],
+  "25": [
+    "Giá trị của một nước đi",
+    "Với các lá 3, 5, 2, 9 hãy hoán vị thứ tự nhánh và con. So số lá đọc của Minimax, Negamax và Alpha–Beta. Thay MIN bằng cơ hội có xác suất p và 1−p.",
+    "Nếu giữ nguyên các cặp lá, điểm đối kháng vẫn là 3. Expectimax so 5−2p và 9−7p, hai nhánh hòa tại p = 0,8. Phân biệt việc đổi thứ tự duyệt với đổi phân phối."
+  ],
+  "43": [
+    "Xếp lịch thi",
+    "Bốn môn A,B,C,D xung đột theo chu trình A–B–C–D–A và đường chéo A–C. So sánh quay lui thuần với MRV, kiểm tra trước và AC-3.",
+    "Hai ca không đủ do tam giác. Ban đầu các miền đều có hai phần tử nên AC-3 chưa loại được gì. Thử ba ca, nộp nghiệm, số lần thử, số lần quay lui và nhật ký miền sau mỗi lần gán."
+  ],
+  "197": [
+    "Một kết luận, ba phép kiểm tra",
+    "Dùng P → Q, Q → R. Với và không có P, kiểm tra R bằng bảng chân trị, hợp giải và suy diễn tiến.",
+    "Có P, ba phép đều xác nhận R. Không có P, bộ P = Q = R = 0 là phản ví dụ. Phân biệt không suy ra R với suy ra phủ định R."
+  ],
+  "204": [
+    "Ngoại lệ và mức độ",
+    "Biểu diễn chim thường bay và chim cánh cụt không bay bằng cây kế thừa. Thiết kế thêm hai tập mờ chồng lấn cho tốc độ gió.",
+    "Kiểm tra thuộc tính cục bộ trước khi đi lên lớp cha. Báo hàm thuộc, miền giá trị và trọng tâm sau gộp. Giải thích vì sao mức thuộc 0,6 không đồng nghĩa xác suất 60%."
+  ],
+  "223": [
+    "Giao hàng có điều kiện",
+    "Từ cả bốn cấu hình robot và kiện hàng, đối chiếu kế hoạch tiến, hồi quy và HTN. Thêm điều kiện phải lấy thẻ trước khi rời kho.",
+    "Ở cấu hình gốc, chuỗi Nhặt, Đi, Giao tốn 3. Khi thêm thẻ, đặt điều kiện vào Đi và cập nhật phương pháp HTN. Kiểm tra từng hành động bằng cách chạy lại trên trạng thái cụ thể."
+  ],
+  "205": [
+    "Chẩn đoán từ bằng chứng",
+    "Vẽ mạng hai nguyên nhân độc lập cùng gây một quan sát. Tính xác suất hậu nghiệm bằng liệt kê rồi khử biến. Kiểm tra khi biết thêm một nguyên nhân.",
+    "Nộp bảng xác suất có điều kiện với từng hàng tổng 1. Hai phép chính xác phải trả cùng kết quả. Kiểm tra quan hệ độc lập trước và sau khi quan sát nút hội tụ."
+  ],
+  "210": [
+    "Độ tin cậy của phép lấy mẫu",
+    "Dùng mạng mưa và vòi tưới. So sánh ước lượng với kết quả liệt kê trên nhiều dãy mẫu. Ghi số mẫu bị bỏ, sai số tuyệt đối và cỡ mẫu hiệu dụng.",
+    "Khi bằng chứng hiếm, tỉ lệ giữ mẫu có thể rất thấp. Nếu tổng trọng số bằng 0 phải báo chưa ước lượng được. Với Gibbs, báo cách khởi tạo và kiểm tra tự tương quan."
+  ],
+  "214": [
+    "Hành động khi có thêm thời gian",
+    "Trong hành lang ba ô, thay p và số lượt còn lại. Vẽ bảng hành động tối ưu theo ô và lượt. Xét thêm cảm biến cho biết trạng thái với một mức phí.",
+    "Ở p = 0,75 ô 2 chuyển từ dừng sang đi khi có 2 lượt. Dùng cùng bảng cũ cho mọi ô. Giá trị thông tin hoàn hảo là cận trên cho phí cảm biến có thể chấp nhận."
+  ],
+  "229": [
+    "Qua điểm nghẽn",
+    "Cho hai robot đi ngược chiều. Thử cả hai thứ tự ưu tiên và hai vị trí ô tránh. Xây bảng (thời gian, A, B) và đánh dấu xung đột.",
+    "Lịch khả thi phải tránh cả trùng đỉnh lẫn tráo cạnh. Lịch mẫu mất 7 nhịp. Nếu đổi vị trí ô tránh khiến thuật toán thất bại, hãy thử đổi ưu tiên trước khi kết luận không có nghiệm."
+  ],
+  "556": [
+    "Từ truy vấn đến nguồn kiểm chứng",
+    "Với kho bốn đoạn A, B, C, D của bài RAG, hãy xếp theo hai nguồn lần lượt là ABC và BCD. Hợp nhất với c = 10, thử k = 1, 2, 3. Trả lời có trích đoạn cho từng ý.",
+    "RRF xếp B, C, A, D. Ở k = 1 chỉ có B không liên quan nên cần báo thiếu bằng chứng. Ở k = 2 biết tầng 2 nhờ C. Ở k = 3 bổ sung 8 giờ từ A, P@3 = 2/3 và R@3 = 1. Không nguồn nào xác nhận miễn phí."
+  ],
+  "625": [
+    "Một sọc bị mất",
+    "Tạo dải 12 cột sáng tối xen kẽ. Thử ba bước lấy mẫu và dự đoán ảnh khi đổi pha.",
+    "Bước 1 và 3 còn xen kẽ, bước 2 cho một màu. Thử lấy trung bình từng cặp trước khi bỏ bớt mẫu."
+  ],
+  "630": [
+    "Khôi phục ảnh thiếu sáng",
+    "Thử kéo giãn tương phản trước và sau lọc trung vị trên một ảnh có đốm trắng. So sánh biểu đồ đếm.",
+    "Ghi cực trị dùng khi kéo giãn. Một đốm sáng có thể làm phần ảnh còn lại chỉ chiếm một khoảng nhỏ."
+  ],
+  "636": [
+    "Đếm nét chữ",
+    "Thử tách hai nét chạm góc. Đổi quy tắc liên thông và kiểm tra ảnh trước, sau phép giãn.",
+    "Ghi mặt nạ và số nhãn. Hai nét chạm góc nối nhau theo tám hướng, có thể bị gộp theo bốn hướng sau giãn."
+  ],
+  "643": [
+    "Sai số sau nén",
+    "Lập bảng mức xám khôi phục của khối phẳng 145 khi q lần lượt là 8, 16, 32 và 64.",
+    "Với cách làm tròn về phía dương ở điểm giữa, được 145, 146, 144, 144. Mức sai phụ thuộc khoảng cách đến bội của q."
+  ],
+  "646": [
+    "Đo khoảng cách bằng thị sai",
+    "Đặt B = 12 cm và f = 200 px. Tính Z cho d bằng 5, 10, 15 rồi xem sai lệch khi d tăng thêm 1 px.",
+    "Độ sâu lần lượt là 480, 240, 160 cm. Cùng sai số pixel làm kết quả thay đổi mạnh nhất ở vật xa."
+  ],
+  "649": [
+    "Một dự đoán tốt đến đâu?",
+    "Thử một hộp bao vừa khít nhưng có nhiều ô rỗng. Đo Dice nếu coi toàn bộ hộp là vật, rồi nêu cách giải thích mô hình.",
+    "Với 5 ô thật nằm trong hộp 12 ô, Dice bằng 10/17. Che vùng đo độ nhạy, chưa xác nhận mô hình hiểu đúng vật."
+  ],
+  "653": [
+    "Phân đoạn một truy vấn",
+    "Tách “học máy tính” bằng hai từ điển. So sánh kết quả với cách chọn phân đoạn có tổng điểm cao nhất.",
+    "Đánh dấu ranh giới khác nhau, nêu vai trò của chuẩn hóa và một ví dụ cần ngữ cảnh rộng hơn."
+  ],
+  "657": [
+    "Tìm tài liệu theo cụm",
+    "Đặt truy vấn “học máy”, thêm hoặc bỏ cụm khỏi từ điển. Đối chiếu trọng số và thứ hạng.",
+    "Chép hai dãy token rồi tính lại df. Kiểm tra có từ nào của truy vấn hoàn toàn ngoài từ vựng không."
+  ],
+  "663": [
+    "Gắn nhãn một câu ngắn",
+    "Cho “An đến Hà Nội”, lập một cây phụ thuộc và gán nhãn BIO theo tiếng.",
+    "Kiểm tra đúng một gốc, mọi đường cha đều đến gốc. Địa danh có một nhãn B-LOC và một I-LOC."
+  ],
+  "26": [
+    "Chọn ngưỡng theo chi phí",
+    "Có 3 ca dương điểm 0,9, 0,6, 0,4 và 2 ca âm điểm 0,7, 0,2. Ghi nhãn dương nếu điểm ≥ ngưỡng. So hai ngưỡng 0,5 và 0,4 khi bỏ sót tốn 5, báo nhầm tốn 1.",
+    "Ở 0,5 có một bỏ sót và một báo nhầm, phí 6. Ở 0,4 còn một báo nhầm, phí 1. Chọn bằng dữ liệu xác thực rồi kiểm tra trên tập giữ riêng."
+  ],
+  "560": [
+    "Đường ống không rò rỉ",
+    "Tập học có giá trị 2, trống, 6. Tập kiểm thử có 20. Điền bằng trung bình, rồi trừ trung bình. Thử làm sai bằng cách gộp hai tập.",
+    "Chỉ dùng tập học, trung bình 4, dữ liệu sau trừ là −2, 0, 2 và 16. Gộp trước cho trung bình 28/3. Khi đó mẫu kiểm thử đã tác động vào bước học."
+  ],
+  "51": [
+    "Độ nhạy với điểm xa",
+    "Với y = wx và hai mẫu (1,2), (2,4), ước lượng w bằng bình phương tối thiểu. Thêm mẫu (3,18) rồi xét lại. Vì sao cần xem phân phối phần dư?",
+    "w đầu là 10/5 = 2. Khi thêm mẫu, w = (10 + 54)/(5 + 9) = 32/7. Hai mẫu đầu có phần dư âm lớn dù trước đó khớp đúng. Thử Huber để hạn chế ảnh hưởng của phần dư lớn."
+  ],
+  "57": [
+    "So hai ranh giới",
+    "Hai lớp có logit z₁ = 2x − 1, z₂ = x + 1. Tìm điểm hòa và tính xác suất lớp 1 ở x = 3. Nếu cộng 20 cho cả hai logit thì sao?",
+    "Hòa tại x = 2. Ở 3 có hai điểm 5 và 4, xác suất lớp 1 là 1/(1 + exp(−1)) ≈ 0,731. Nhân cả tử và mẫu với cùng hệ số không đổi xác suất."
+  ],
+  "65": [
+    "Đánh giá rừng cây",
+    "Ba cây bỏ phiếu theo hàng cho bốn mẫu. Kết quả lần lượt là 1001, 1100 và 1010. Nhãn thật là 1011. Ghi dự báo đa số và giải thích khi nào thêm cây không giúp ích.",
+    "Đọc từng cột cho 1000, đúng hai trong bốn mẫu. Nếu sai số giữa cây tương quan cao thì lấy đa số không đảm bảo cải thiện. Cần kiểm tra trên mẫu không dùng để huấn luyện."
+  ],
+  "72": [
+    "Tâm cụm và điểm nhiễu",
+    "Gán 0, 1, 2, 8, 9, 20 cho hai tâm đầu 1 và 9. Cập nhật tâm bằng trung bình và so với việc chọn trung vị.",
+    "Hai cụm là (0,1,2) và (8,9,20). Trung bình lần lượt 1 và 37/3, trung vị là 1 và 9. Số 20 kéo trung bình cụm thứ hai về phải."
+  ],
+  "77": [
+    "Nén và khôi phục",
+    "Dữ liệu đã trừ trung bình có hai chiều với ma trận hiệp phương sai chéo bằng 0, hai phương sai 9 và 1. Giữ một chiều PCA rồi tái tạo điểm (2,3).",
+    "Giữ trục thứ nhất giải thích 9/10 phương sai. Tái tạo (2,0) cho sai số bình phương 9 trên riêng điểm này. Tỉ lệ phương sai toàn tập không chặn lỗi từng điểm."
+  ],
+  "81": [
+    "Gợi ý giỏ hàng",
+    "Trong 10 giỏ có 6 giỏ mua A, 5 giỏ mua B, 4 giỏ mua cả hai. Tính support, confidence và lift của A ⇒ B. Đảo chiều luật.",
+    "Support chung 0,4. Confidence A ⇒ B = 4/6, B ⇒ A = 4/5. Lift hai chiều đều là 4/3. Liên hệ quan sát được chưa chứng minh quan hệ nhân quả."
+  ],
+  "130": [
+    "Kiểm tra lời giải thích",
+    "Dự báo gốc 5, khi biết x là 7, khi biết z là 4 và biết cả hai là 10. Dùng hai thứ tự thêm biến để tính giá trị Shapley.",
+    "Đóng góp của x là (2 + 6)/2 = 4. Của z là (−1 + 3)/2 = 1. Tổng 5 + 4 + 1 = 10. Thay tập tham chiếu có thể đổi từng đóng góp."
+  ],
+  "564": [
+    "Lọc trạng thái",
+    "Một cảm biến có xác suất phát tín hiệu 0,9 khi máy chạy và 0,2 khi nghỉ. Tiên nghiệm chạy là 0,6. Tính hậu nghiệm khi có tín hiệu rồi dự báo bước sau với P(chạy|chạy) = 0,8 và P(chạy|nghỉ) = 0,3.",
+    "Hậu nghiệm bằng 0,54/(0,54 + 0,08) ≈ 0,871. Sau chuyển trạng thái là 0,8 × 0,871 + 0,3 × 0,129 ≈ 0,735. Phân biệt lúc quan sát với lúc dự báo."
+  ],
+  "121": [
+    "So sánh Q-learning và SARSA",
+    "Hai hành động ở trạng thái kế có Q bằng 6 và 2. Tác tử chọn hành động thứ hai. Cho r = 1, γ = 0,5, α = 1 và trạng thái sau chưa kết thúc. So hai đích cập nhật.",
+    "Q-learning dùng max nên đích là 1 + 0,5 × 6 = 4. SARSA dùng hành động đã chọn nên đích là 2. Với α = 1 giá trị mới bằng đích."
+  ],
+  "705": [
+    "Đánh giá bản thử",
+    "Ghi cấu hình, so cùng đặc trưng qua hai đường xử lý, rồi quyết định có dừng bản thử lỗi 10% nhận 5% lưu lượng không.",
+    "Nếu ngưỡng dừng riêng là 3%, cần dừng dù mức gộp chỉ 2,4% khi bản cũ lỗi 2%. Ghi lại phiên bản có thể quay về."
+  ],
+  "31": [
+    "Kiểm tra gradient bằng sai phân",
+    "Tự cài mạng XOR hai nơ-ron ẩn như trong bài MLP. Cố định lớp ẩn, đặt w = b = 0 và dùng BCE trung bình trên bốn mẫu. Kiểm tra đạo hàm theo w bằng [L(w+ε) − L(w−ε)]/(2ε). Thử ε từ 10⁻² đến 10⁻⁸ và ghi sai số.",
+    "Đạo hàm theo w bằng −0,25. Khi ε quá nhỏ, phép trừ hai số gần nhau gây mất chữ số có nghĩa. Nộp bảng sai số, công thức giải tích và dự đoán của từng mẫu sau 5 vòng học."
+  ],
+  "166": [
+    "Chuẩn hóa ở hai chế độ",
+    "Dùng ma trận có hai hàng (1,3) và (5,7). Tính BatchNorm theo cột và LayerNorm theo hàng. Đổi hàng thứ hai thành (1,7), rồi kiểm tra đầu ra hàng thứ nhất. So với BatchNorm suy luận dùng μ = 3 và v = 4.",
+    "Với γ = 1, β = 0 và ε nhỏ, hàng đầu ban đầu xấp xỉ (−1,−1) theo cột và (−1,1) theo hàng. Sau thay đổi, cột đầu trở thành hằng. Giải thích vì sao chỉ BatchNorm ở chế độ học làm đổi đầu ra mẫu đầu."
+  ],
+  "169": [
+    "Độ ổn định của bộ tối ưu",
+    "So sánh Momentum, Nesterov, AdaGrad, RMSProp, Adam và AdamW trên L = ½(w−2)². Cố định w₀ = 1, η = 0,1. Ghi w và L sau 1, 3 và 6 lần cập nhật. Thử lại với η = 0,3.",
+    "Tách ảnh hưởng của suy giảm trọng số bằng cách chạy AdamW với λ = 0 và 0,2. Khi so với Adam, đổi gradient 2(w−3) trong ví dụ Adam về w−2 để có cùng mục tiêu. Báo số lần đi qua đáy và sai lệch cuối."
+  ],
+  "35": [
+    "Thiết kế một bộ phân đoạn nhỏ",
+    "Vẽ các kích thước tensor khi đưa ảnh 32×32×3 qua tích chập 3×3 có 16 kênh ra, đệm 1, gộp 2×2 rồi tăng mẫu gấp đôi. Ghép với đặc trưng trước gộp và dùng tích chập 1×1 cho hai lớp. So chi phí nếu thay lớp đầu bằng tích chập tách kênh.",
+    "Trước ghép có hai tensor 32×32×16. Sau ghép có 32 kênh, lớp cuối cần 64 trọng số chưa kể bias. Lớp đầu chuẩn có 432 trọng số, tách kênh có 27+48 = 75. Minh họa một ô mà kết nối tắt bổ sung chi tiết."
+  ],
+  "143": [
+    "Trí nhớ của mạng hồi tiếp",
+    "So độ nhạy của trạng thái cuối với trạng thái đầu trong RNN tanh và đường nhớ của LSTM qua 10 bước. Với RNN đặt x = 0, h₀ = 0, trọng số hồi tiếp 0,8. Với LSTM cố định cổng quên 0,95 và đưa ứng viên bằng 0.",
+    "Đạo hàm RNN theo h₀ bằng 0,8¹⁰ ≈ 0,1074. Đạo hàm trực tiếp của c₁₀ theo c₀ bằng 0,95¹⁰ ≈ 0,5987. Nêu vì sao không thể suy ra mọi gradient LSTM đều lớn hơn RNN."
+  ],
+  "570": [
+    "Kiểm tra mặt nạ chú ý",
+    "Với ba token, lấy tất cả logit chú ý bằng 0 và V = (1,2,4). Viết hai ma trận trọng số khi mở toàn bộ và khi dùng mặt nạ nhân quả. Đổi token cuối từ 4 thành 40.",
+    "Ở chế độ nhân quả, đầu ra ban đầu là (1 • 1,5 • 7/3). Hai vị trí đầu không đổi khi sửa token cuối. Nếu che sau softmax, cần chuẩn hóa lại theo từng hàng. Giải thích khác biệt với bộ mã hóa hai chiều."
+  ],
+  "174": [
+    "Chi phí tinh chỉnh và sinh chuỗi",
+    "Một phép chiếu 768×768 được gắn LoRA hạng 8. Tính số trọng số học, vẽ đồ thị hai nhánh. Sau đó so sánh tham lam, beam rộng 2 và lấy mẫu trên một cây xác suất hai bước do bạn thiết kế.",
+    "LoRA học 2×768×8 = 12 288 trọng số thay cho 589 824, tức 1/48. Phân biệt chi phí học tham số và chi phí giải mã. Cung cấp một phản ví dụ trong đó giải mã tham lam bỏ lỡ chuỗi xác suất lớn nhất."
+  ],
+  "48": [
+    "Đối chiếu mục tiêu mô hình sinh",
+    "Tạo một ví dụ nén bốn mức xám, tính MSE. Chuyển sang VAE với q = N(0,1), rồi q = N(1,1) và giữ sai số tái tạo cố định. Với cùng tín hiệu gốc, thực hiện một bước thêm nhiễu DDPM và khôi phục x₀ khi biết nhiễu thật.",
+    "KL so với N(0,1) lần lượt bằng 0 và 0,5 nat. Dùng x₀ = (xₜ−√(1−ᾱₜ)ε)/√ᾱₜ. Thay ε bằng dự đoán lệch 0,1 và phân tích độ nhạy khi ᾱₜ nhỏ."
+  ],
+  "159": [
+    "Bất biến theo thứ tự nút",
+    "Xét đồ thị đường đi ba nút, mỗi nút có một đặc trưng. Tự tính bước tổng hợp GCN có khuyên. Sau đó hoán đổi thứ tự đánh số hai đầu, đồng thời hoán đổi đặc trưng và hàng, cột ma trận kề. So sánh với GAT khi mọi điểm chú ý bằng 0.",
+    "Đầu ra cấp nút phải hoán đổi theo đúng thứ tự đầu vào. Trung bình toàn đồ thị giữ nguyên. Với GAT có logit bằng nhau, từng hàng là trọng số đều trên lân cận. Chuẩn hóa đối xứng GCN không nhất thiết cho trọng số đều."
+  ],
+  "177": [
+    "Phản ví dụ về ước lượng Q",
+    "Tạo hai chuyển tiếp có cùng r và γ nhưng một chuyển tiếp kết thúc. Dùng Q trực tuyến (3,2), Q đích (1,4), r = 1 và γ = 0,9. Tính mục tiêu DQN và Double DQN. Sau đó vẽ hai đồ thị mục tiêu PPO khi lợi thế bằng ±2.",
+    "Khi còn bước sau, DQN cho 4,6 và Double DQN cho 1,9. Khi kết thúc, cả hai cho 1. Với PPO, đánh dấu đoạn phẳng ở r > 1,2 nếu A dương và r < 0,8 nếu A âm, trong đó r lúc này là tỉ số xác suất."
+  ],
+  "667": [
+    "Tên riêng chưa gặp",
+    "Phân biệt hai việc biểu diễn chuỗi ký tự của một tên mới và xác định ranh giới tên trong câu.",
+    "Liệt kê các mảnh ký tự có dấu biên. So sánh hai đường nhãn khi đổi một trọng số chuyển tiếp."
+  ],
+  "670": [
+    "Lên ngân sách dịch một đoạn",
+    "Với 512 token toàn cửa sổ, 96 token cố định và 128 token dự trữ, xếp các đoạn dài 80 token. Lập dãy nhãn cho một câu dịch ngắn.",
+    "Còn 288 ô nên xếp 3 đoạn và dư 48 ô. Nhãn cuối của câu đích là ký hiệu kết thúc."
+  ],
+  "674": [
+    "Lập bảng lỗi đầu ra",
+    "Thử đầu ra đúng, đảo hai tiếng, bỏ một tiếng và thêm một tiếng. So sánh BLEU-2, ROUGE-L và WER.",
+    "Giữ chuẩn cố định, công bố đơn vị. Nêu trường hợp thứ tự hoặc độ dài gây chênh lệch, đối chiếu với bảng căn hàng."
+  ],
+  "577": [
+    "Lập bảng kiểm nội quy",
+    "Viết hai quy tắc mượn sách dạng kéo theo. Dùng bảng chân trị để tìm mọi trường hợp vi phạm.",
+    "Nêu trường hợp tiền đề sai. Phân biệt quy tắc gốc và đảo của nó."
+  ],
+  "583": [
+    "Lịch phân công",
+    "Chọn 3 bạn trong 6 bạn, sau đó phân 3 vai riêng. Kiểm tra bằng hai cách đếm.",
+    "C(6,3) × 3! = 120. Chọn có thứ tự cũng được 6 × 5 × 4 = 120."
+  ],
+  "589": [
+    "Robot trên lưới",
+    "Vẽ đường đi (2; 1) rồi (−1; 2). Chiếu độ dời tổng lên hướng đầu.",
+    "Đích (1; 3). Hệ số chiếu 5/5 = 1, phần dư vuông góc với hướng đầu."
+  ],
+  "593": [
+    "Khôi phục tọa độ",
+    "So sánh hai phép biến đổi xoay và ép mất một trục. Thử đưa điểm đích về tọa độ ban đầu.",
+    "Xoay ngược khôi phục được điểm. Với phép ép, tìm hai điểm khác nhau có cùng ảnh."
+  ],
+  "601": [
+    "Đo dốc trên bản đồ",
+    "Với f = x² + y² tại (2; 1), so sánh dự đoán theo gradient với mức tăng thật khi tăng x thêm 0,1.",
+    "Gradient dự báo tăng 0,4. Thực tế tăng 0,41 do hạng bậc hai."
+  ],
+  "606": [
+    "Chọn học suất",
+    "So sánh ba học suất 0,1, 0,25 và 0,5 trên cùng mặt mất mát.",
+    "Ghi riêng từng tọa độ. Ở 0,5, y đổi dấu và độ lớn không giảm."
+  ],
+  "611": [
+    "Lập ngân sách độ trễ",
+    "Yêu cầu tốn 2 ms với xác suất 0,9 và 12 ms nếu trượt. Tính kỳ vọng và xác suất có ít nhất một lần trượt trong 4 lượt độc lập.",
+    "Kỳ vọng 3 ms. Lấy phần bù của bốn lần trúng được 1 − 0,9⁴ = 0,3439."
+  ],
+  "617": [
+    "Phân biệt hai kiểu sai",
+    "Chọn ngưỡng báo cho 10 lần tung sao cho sai loại I không vượt quá 5%.",
+    "Thử 8 và 9 ngửa, so xác suất dưới giả thuyết gốc. Ghi cả nguy cơ bỏ sót khi p = 0,8."
+  ],
+  "622": [
+    "Kênh có nhiễu",
+    "Vẽ thông tin tương hỗ ở xác suất đảo 0%, 25%, 50%, 75%, 100%.",
+    "Hai đầu cùng cho một bit. Ở giữa, hai xác suất bổ sung cho cùng entropy."
+  ],
+  "709": [
+    "Thiết kế sổ đăng ký",
+    "Vẽ quan hệ sinh viên, môn, đăng ký. Chỉ rõ khóa và điều gì thay đổi khi cho học lại.",
+    "Nếu mỗi kỳ chỉ có một lần đăng ký, khóa mới có thể là bộ ba sinh viên, môn, học kỳ. Kiểm tra cả hai khóa ngoại."
+  ],
+  "711": [
+    "Báo cáo học phần còn thiếu",
+    "Từ bốn sinh viên và hai môn bắt buộc A, B, lập danh sách mọi cặp còn thiếu.",
+    "Tích có 8 cặp. Trừ bốn đăng ký còn Bình thiếu B, Chi thiếu A và Dũng thiếu cả hai."
+  ],
+  "717": [
+    "Bảng điểm đầy đủ",
+    "Dùng nối trái để đếm người đăng ký theo môn, giữ cả môn C chưa có người. So kết quả COUNT(*) với đếm mã đăng ký.",
+    "Đếm cột mã không NULL ở bảng con cho A = 2, B = 2, C = 0. COUNT(*) đếm cả dòng bù của C."
+  ],
+  "722": [
+    "Tách bảng đăng ký",
+    "Tách bảng có SV, tên SV, môn, tên môn và điểm. Chỉ ra phụ thuộc hàm và phép nối khôi phục.",
+    "Tạo hai bảng danh mục và bảng đăng ký mang điểm. Nối theo hai khóa ngoại với khóa chính duy nhất của danh mục."
+  ],
+  "728": [
+    "Quét nửa phải của cây",
+    "Tìm các khóa 17…28, sau đó mở cận dưới về 14. Dự đoán số lá tăng thêm.",
+    "Đoạn đầu có 17, 18, 20, 24, 28 trên hai lá. Thêm 14 phải bắt đầu sớm hơn một lá."
+  ],
+  "732": [
+    "Đọc EXPLAIN QUERY PLAN",
+    "Trong phòng SQL, ghi kế hoạch trước và sau khi có chỉ mục (môn, điểm). Tìm tên bảng và điều kiện tra.",
+    "Phân biệt SCAN với SEARCH. Nêu cột đầu được lọc và vì sao bảng nhỏ có thể vẫn được quét. Không suy thời gian chạy từ mỗi tên toán tử."
+  ],
+  "733": [
+    "Điều tra một lần dừng máy",
+    "Lập bảng bốn trường hợp khi COMMIT có hoặc không và trang bền ở giá trị cũ hoặc mới.",
+    "Tách giá trị cần có khỏi giá trị đang có. Xét thay đổi ròng cần thiết và điều kiện nhật ký phải bền trước khi đẩy trang."
+  ],
+  "736": [
+    "Một ảnh chụp qua ba phiên bản",
+    "Lập bảng mốc đọc 1, 2, 5, 8, 9, 10 với mốc xóa 10. Đối chiếu việc giữ và đổi ảnh chụp.",
+    "Kết quả theo từng mốc là không có, v1, v2, v3, v3, không có. Giữ ảnh mốc 5 thì vẫn đọc v2 trong ví dụ."
+  ],
+  "741": [
+    "Hai phiên cùng sửa kho",
+    "Vẽ lịch xung đột và thử hai phương án lấy khóa cùng thứ tự hoặc kiểm tra phiên bản rồi thử lại.",
+    "Kiểm tra số lượng cuối bằng số đầu cộng cả hai lần tăng. Nếu thử lại, phải đọc lại bản mới trước khi tính."
+  ],
+  "745": [
+    "Bản đồ rủi ro lớp học",
+    "Với một sổ điểm giả, cho ba ví dụ ảnh hưởng lần lượt tới bí mật, toàn vẹn và sẵn sàng. Ước lượng một tổn thất kỳ vọng.",
+    "Ghi riêng xác suất, thiệt hại, chi phí và giả định. Giải thích vì sao một rủi ro khó định giá vẫn cần được xử lý."
+  ],
+  "747": [
+    "Báo cáo tối thiểu",
+    "Thiết kế báo cáo số người học khác nhau theo môn với dữ liệu giả. Chọn trường được giữ lúc tính, lúc công bố và sau hạn.",
+    "Chỉ mã môn và mã người giả tham gia đếm. Bản công bố không cần mã người. Xét chính sách nhóm nhỏ và ngoại lệ lưu giữ."
+  ],
+  "749": [
+    "Kiểm kê gói mã hóa",
+    "Tính dung lượng ba gói AES-GCM, mỗi gói có 32 byte dữ liệu, IV 12 byte và thẻ 16 byte. Lập kế hoạch kiểm kê khi đổi phiên bản khóa.",
+    "Tổng 180 byte, chưa tính tiêu đề. IV phải duy nhất cho mỗi lần mã hóa dưới cùng khóa. Không dùng tên K1, K2 của bài làm khóa."
+  ],
+  "753": [
+    "Phê duyệt một bản phát hành",
+    "Tách ba câu hỏi về nội dung, kết quả xác minh chữ ký và nguồn của khóa. Thử đổi thông điệp trong phòng thực hành.",
+    "Hãy ghi cả trường hợp chữ ký đúng nhưng chưa rõ ai sở hữu khóa. Không dùng khóa tạm của phòng để xác nhận danh tính thật."
+  ],
+  "757": [
+    "Sơ đồ đăng nhập và thao tác",
+    "Vẽ đường xử lý yêu cầu đổi điểm từ bước xác thực tới kiểm tra quyền của lớp.",
+    "Nêu ít nhất hai trường hợp dừng. Hai bí mật cùng phải ghi nhớ chỉ tạo một loại yếu tố."
+  ],
+  "759": [
+    "Rà soát bảng quyền",
+    "Đặt ba vai trò cho lớp học mẫu. Xác định quyền cần, quyền dư và quy tắc không tự phê duyệt.",
+    "So từng định danh với hành động và phạm vi lớp. Kiểm tra trường hợp một người có hai vai trò."
+  ],
+  "763": [
+    "Đặc tả biểu mẫu đăng ký",
+    "Mô tả kiểu và miền số chỗ, câu lệnh có tham số, cách hiển thị tên lớp và nội dung nhật ký tối thiểu.",
+    "Kiểm tra giá trị biên 0, 1, 5, 6, thiếu chỗ và tên chứa dấu &. Không lưu thông tin đăng nhập vào log."
+  ],
+  "767": [
+    "Buổi diễn tập phục hồi",
+    "Chọn bản khớp bản kê và đã phục hồi thử. So tuổi bản với RPO, thời gian phục hồi với RTO.",
+    "Báo cáo hai mục tiêu độc lập. Nếu bản đủ bằng chứng gần nhất quá cũ, nêu khoảng thiếu và cách cải thiện lịch thử."
+  ]
+}

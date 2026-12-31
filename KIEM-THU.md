@@ -22,6 +22,14 @@ Bốn lệnh đầu khớp với [quy trình Pages](.github/workflows/pages.yml)
 
 Trang đầu và các liên kết bài học nhận diện được yêu cầu sớm ba tệp phông chữ Be. `startup.cjs` đối chiếu với đường dẫn của `@font-face` trong CSS và kiểm tra khi có tín hiệu `saveData`. `study_desk.py` kiểm tra mỗi tệp chỉ được yêu cầu một lần khi mở bìa. Các phòng thực hành tự tải phông cần dùng. Tệp ngoại tuyến đã nhúng phông chữ.
 
+### Kiểm tra ví dụ và đồ án sau khi đổi nhóm bài
+
+Trang đầu chỉ cần tên và mã bài để tìm kiếm. Khi mở một bài, trình duyệt tải song song gói bài và tệp chương. Bản ngoại tuyến nhúng đủ nội dung.
+
+- [worked.json](src/worked.json) chứa 94 ví dụ tính tay riêng, mỗi ví dụ có một công thức và ba bước. [trials.json](src/trials.json) có 74 tình huống thay đổi dữ liệu. Cả hai dùng mã bài làm khóa. Khi dựng, nội dung đi theo đúng gói bài. Những ví dụ đã viết ngay trong định nghĩa bài vẫn ở chỗ cũ.
+- [projects.json](src/projects.json) có 156 đồ án. Mỗi nhóm dùng mã cố định của một bài bất kỳ trong nhóm để tìm tên đồ án, yêu cầu và hướng dẫn. Đổi thứ tự trong nhóm không làm thay đổi liên kết này. Nếu tách hoặc gộp nhóm, kiểm tra mỗi nhóm có đúng một mã trong tệp. Lệnh dựng báo lỗi khi thiếu, thừa hoặc có mã chưa thuộc nhóm nào.
+- Chạy `node tests/validate.js` để mở từng gói bài riêng, đối chiếu công thức và dữ liệu thử với tệp nguồn. Phần kiểm tra khởi động đối chiếu thứ tự đồ án trong 10 tệp chương, kiểm tra chúng chưa xuất hiện trên trang đầu. Có thể mở mã 17, 68 và 673, chọn **Lý thuyết & tính tay**, rồi lần lượt kiểm tra **Tính tay** và **Đồ án**.
+
 ### Dựng lại thư viện 3D khi bảo trì
 
 Hai tệp Three.js r160 đã nằm sẵn trong kho. Lệnh `python3 build.py` dùng trực tiếp hai tệp đó. Chỉ khi cập nhật các lớp của Three.js cần dùng mới chạy các lệnh sau từ thư mục gốc.
@@ -205,6 +213,14 @@ Cùng cấu hình điện thoại ở trên, kịch bản này chạm **Từng b
 - Dòng `MEDIAN` lấy trung vị trên toàn bộ số lần chạm của từng nhóm, tính bằng mili giây. Khi so với ngưỡng p95 của khung hình vẫn dùng `tests/interaction_performance.py`.
 
 ## Thời gian mở sách
+
+Có thể kiểm tra riêng dung lượng của cả 768 liên kết sau khi dựng. Cung cấp hai thư mục `public` có cùng cấu trúc gợi ý tải trước. Ví dụ dưới đây so với nhánh ở commit `f30f188` đã dựng trong thư mục bên cạnh.
+
+```sh
+python3 tests/lesson_bytes.py --baseline ../ban-f30f188/public
+```
+
+Phép tính dùng gzip mức 6 cho bốn tệp cần ở lần mở mới gồm HTML, mã dùng chung, gói bài và tệp chương. Thêm `--json` để xuất từng mã bài. Phông chữ, ảnh và bộ dựng 3D được tính riêng trong phép thử mạng bên dưới. Khi đã mở nhiều bài, trình duyệt có thể dùng lại tệp chương và gói bài trong bộ nhớ đệm.
 
 Để so với phiên bản đã phát hành, dựng hai thư mục `public/` riêng bằng cùng phiên bản Python và Node.js. Lệnh dưới dùng thư mục hiện tại và một bản nền 768 bài, ví dụ từ `0e59cda`. Nên dừng các phép đo khác để giảm nhiễu do tải CPU.
 

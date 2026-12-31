@@ -37,7 +37,7 @@ function firstTraceChange(lesson,baseline,actual){
 }
 function study(initial=0){
  const [title,need,reading,task,solution]=curriculum[chapter]
- const projects=[archProjects,osProjects,netProjects,algoProjects,aiProjects,mlProjects,dlProjects,...extraChapters.map(c=>c.projects)][chapter]
+ const projects=guides[chapter].projects
  const projectGroup=projects?groupsByChapter[chapter].findIndex(([,ids])=>ids.includes(index)):-1
  const [topic,project,guide]=projectGroup<0?[title,task,solution]:projects[projectGroup]
  const guided=!!groupsByChapter[chapter]

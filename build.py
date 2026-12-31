@@ -23,6 +23,14 @@ css = re.sub(r'#('+'|'.join(leaf_ids)+r')\b', r':is(#\1,[data-copy="\1"])',
                        ("book.css", "pathways.css", "learn/learn.css", "rooms/rooms.css", "glass.css", "studyDesk.css")))
 licenses = "\n".join(f.read_text() for f in sorted(src.glob("*LICENSE*")))
 
+def unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate key {key} in lesson supplement")
+        result[key] = value
+    return result
+
 def read(names):
     return "\n;\n".join((src/(n+".js")).read_text() for n in names.split())
 
@@ -190,7 +198,7 @@ for name,source in blocks.items():
 # Reuse the book's own chapter order to split its glossary. A cross-chapter
 # track brings in the dictionary of the current lesson, even in a mixed pack.
 collect.extend([shared, definitions, """
-const glossaries=dictionaries.map(terms=>({terms,focus:{}}))
+const glossaries=dictionaries.map((terms,at)=>({terms,focus:{},groups:groupsByChapter[at].map(([,ids])=>ids)}))
 Object.values(groupsByChapter).forEach((groups,at)=>{
  for(const [,ids] of groups)for(const id of ids){
   if(catalog[id].chapter!==undefined)throw Error('Duplicate lesson '+id)
@@ -209,20 +217,27 @@ process.stdout.write(JSON.stringify({catalog,glossaries,trackIds,introIds}))
 data = json.loads(subprocess.run(["node","-"], input="\n;\n".join(collect), text=True,
                                  check=True, stdout=subprocess.PIPE).stdout)
 catalog = data["catalog"]
-glossary_scripts = [
-    f"registerTerms({i},{js_json(d['terms'])},{js_json(d['focus'])});"
-    for i,d in enumerate(data["glossaries"])
-]
+# Anchor each group project to one permanent lesson ID in its group. A
+# change in display order need not move any projects in the source file.
+# Reuse the chapter request that is already required for every lesson.
+projects = json.loads((src/"projects.json").read_text(), object_pairs_hook=unique_keys)
+glossary_scripts = []
+for i, chapter in enumerate(data["glossaries"]):
+    tasks = []
+    for ids in chapter["groups"]:
+        anchors = [str(n) for n in ids if str(n) in projects]
+        if len(anchors) != 1:
+            raise ValueError(f"Expected one project in chapter {i + 1}, lessons {ids}")
+        task = projects.pop(anchors[0])
+        if not isinstance(task, list) or len(task) != 3 or not all(isinstance(s, str) and s.strip() for s in task):
+            raise ValueError(f"Invalid project for lesson {anchors[0]}")
+        tasks.append(task)
+    glossary_scripts.append(
+        f"registerTerms({i},{js_json(chapter['terms'])},{js_json(chapter['focus'])},{js_json(tasks)});")
+if projects:
+    raise ValueError(f"Unassigned projects for lessons {sorted(projects)}")
 glossary_urls = [publish(f"terms-{i}.js",code) for i,code in enumerate(glossary_scripts)]
 web_app = web_app.replace("/*term-urls*/null",js_json(glossary_urls))
-
-def unique_keys(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"Duplicate key {key} in lesson supplement")
-        result[key] = value
-    return result
 
 def add_supplements(sources, field, kind, *, required=True):
     by_pack = {name: {} for name in blocks}
@@ -250,6 +265,9 @@ def supplements(folder):
 # Each extension follows its lesson ID, even if subjects are split into more packs.
 questions = json.loads((src/"workshop/questions.json").read_text(), object_pairs_hook=unique_keys)
 add_supplements(questions.items(), "experiment", str, required=False)
+for filename, field in (("worked.json", "worked"), ("trials.json", "scenario")):
+    entries = json.loads((src/filename).read_text(), object_pairs_hook=unique_keys)
+    add_supplements([(filename, entries)], field, list, required=False)
 add_supplements(supplements("readings"), "reading", str)
 add_supplements(supplements("practice"), "review", dict)
 

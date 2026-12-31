@@ -31,29 +31,6 @@ const archPath=[
  [4,'Số 1025 nằm trong bốn byte theo thứ tự nào?'],
  [5,'Làm sao CPU biết đã đến lúc thoát vòng lặp?']
 ]
-const archProjects=[
- ['Lập bản đồ bộ nhớ','Vẽ đường đi của hai lần đọc liên tiếp. Giả sử có 12 đường địa chỉ và mỗi địa chỉ trỏ một byte. Ghi dung lượng và địa chỉ cuối ở hệ 16.','2¹² = 4 096 byte = 4 KiB. Dải địa chỉ là 0x000 đến 0xFFF. Đánh dấu riêng tín hiệu chọn đọc và đường trả dữ liệu.'],
- ['Thiết kế bộ đo nhiệt độ','Dùng 8 bit bù hai, trong đó 2 bit biểu diễn phần lẻ. Mã hóa −5,25 °C, rồi thử 32 °C.','Bước lượng tử là 1/4 °C. −21 có mã 235 hay 0xEB. Miền là −32 đến 31,75 °C. Với 32 °C cần báo vượt miền hoặc quy định cách bão hòa.'],
- ['Sổ tay binary32','Viết ba trường bit của −6,5 và tìm khoảng cách đến số kế tiếp theo chiều tăng trị tuyệt đối.','6,5 = 1,101₂ × 2². Dấu 1, mũ 129, phần sau dấu phẩy 101 và 20 số 0. Khoảng cách trong miền này là 2⁻²¹. Kiểm tra mã 0xC0D00000.'],
- ['Mạch bỏ phiếu','Ba công tắc A, B, C. Đèn sáng khi ít nhất hai người đồng ý. Vẽ bảng chân trị rồi thực hiện bằng MUX 4 ngõ.','Bốn mẫu sáng là 011, 101, 110, 111. Chọn AB làm chỉ số, bốn ngõ dữ liệu lần lượt là 0, C, C, 1. Thử cả tám tổ hợp.'],
- ['Đếm xung theo chu kỳ','Dùng hai flip-flop tạo bộ đếm 0 → 1 → 2 → 0. Tự phục hồi nếu vào trạng thái 3.','Lập bảng 00 → 01, 01 → 10, 10 → 00, 11 → 00. D₁ = ¬Q₁ ∧ Q₀, D₀ = ¬Q₁ ∧ ¬Q₀. Kiểm tra tại từng cạnh lên.'],
- ['ALU bốn bit','Ghép bốn bộ cộng đầy đủ thành mạch cộng và trừ. Chạy 7 + 1, 0 − 1 và 5 − 3.','Dùng B xor SUB và bit nhớ đầu bằng SUB. Ba kết quả thấp lần lượt là 1000, 1111, 0010. Chỉ 7 + 1 tràn có dấu. Khi trừ, bit nhớ ra bằng 1 biểu thị không mượn.'],
- ['Kiểm tra trạng thái máy','Bắt đầu ở PC = 0x100. Chạy addi x5,x0,7 rồi add x6,x5,x5 và add x0,x6,x5. Lập bảng PC, x0, x5, x6.','PC cuối bằng 0x10C, x5 = 7, x6 = 14, x0 vẫn bằng 0. Ghi rõ toán hạng đọc trước mỗi lần ghi.'],
- ['Bộ giải mã bằng tay','Giải mã 0x002081B3. Chỉ đổi trường funct7 từ 0 thành 32 rồi giải mã lại.','Opcode 0x33, rd = 3, funct3 = 0, rs1 = 1, rs2 = 2. ADD trở thành SUB, mã mới 0x402081B3. Tách ngược các trường để tự kiểm.'],
- ['Tách trường màu','Một điểm ảnh RGB565 có giá trị 0xF81F. Tách ba kênh thành các số nguyên chưa chuẩn hóa rồi ghép ngược.','Dịch phải 11 và mặt nạ 31 lấy đỏ. Dịch phải 5 và mặt nạ 63 lấy lục. Mặt nạ 31 lấy lam. Bộ ba là 31, 0, 31. Kiểm tra OR ba phần đã dịch.'],
- ['Đọc một bản ghi','Ghi 0x123480FF vào địa chỉ 0x100 theo little-endian. Dự đoán kết quả LB, LBU, LH, LHU tại địa chỉ này.','Các byte là FF 80 34 12. Kết quả lần lượt −1, 255, −32513, 33023. Với địa chỉ lẻ, nêu giả thiết phần cứng có cho phép đọc nửa từ lệch hàng hay không.'],
- ['Biên dịch một vòng lặp','Viết vòng lặp tính tổng [3, −2, 7] bằng một con trỏ và một bộ đếm. Xử lý cả trường hợp số phần tử bằng 0.','Kiểm tra độ dài trước khi đọc. Con trỏ mỗi lần tăng 4. Tổng sau từng vòng là 3, 1, 8. Đếm ba lần LW và kiểm tra mảng rỗng không phát sinh lần đọc nào.'],
- ['Hàm gọi hàm','Một hàm gọi hàm khác hai lần. Vẽ khung ngăn xếp bảo toàn ra và s0 trên RV32 theo ABI chuẩn.','Trừ sp đi 16. Lưu ra tại 12(sp), s0 tại 8(sp), gọi hàm, khôi phục cả hai rồi cộng lại 16 trước ret. Chứng minh các ô lưu còn nguyên qua hai lần gọi.'],
- ['Đường dữ liệu của SW','Vẽ đường đi của sw x7,12(x5), giả sử x5 = 100 và x7 = 42. Đánh dấu bộ chọn và tín hiệu ghi.','Đọc x5 làm cơ sở và x7 làm dữ liệu. ALU cộng 100 + 12. MemWrite bật, RegWrite tắt. RAM nhận 42 tại địa chỉ 112, PC tăng 4.'],
- ['Chọn bộ xử lý','CPU A chạy 2 GHz với CPI 1,5. CPU B chạy 3 GHz với CPI 2,4. Cùng thực hiện 100 triệu lệnh. So sánh thời gian.','A mất 75 ms, B mất 80 ms. A nhanh hơn theo tỉ số 80/75. Nếu tập lệnh hay trình biên dịch thay đổi, đo lại cả số lệnh động.'],
- ['Vẽ biểu đồ chu kỳ','Trên đường ống năm tầng có chuyển tiếp, sắp lại LW, ADD phụ thuộc và một lệnh độc lập để tránh chờ.','Nếu không có phụ thuộc khác, đặt lệnh độc lập giữa LW và ADD. Từ 3 + 4 + 1 = 8 còn 7 chu kỳ. Đối chiếu thanh ghi và thứ tự truy cập bộ nhớ.'],
- ['Kiểm tra suy đoán','Theo dõi hai vòng lặp liên tiếp với kết quả nhánh T T N T T N. So sánh dự đoán một bit và hai bit, cùng khởi tạo thiên về lấy nhánh mạnh.','Một bit sai ở vị trí 3, 4, 6. Hai bit sai ở 3, 6. Nếu mỗi lần sai mất 2 chu kỳ, hai bộ phạt lần lượt 6 và 4 chu kỳ.'],
- ['Tìm nguyên nhân trượt','Giữ tổng dung lượng 16 byte, dòng 4 byte. Chạy các địa chỉ 0, 16, 0, 16 với một rồi hai đường.','Hai khối 0 và 4 cùng tập. Một đường trượt 4 lần. Hai đường chỉ trượt 2 lần đầu. Tính thêm thời gian trung bình khi tra mất 1 ns và trượt tốn thêm 40 ns.'],
- ['Bóc tách địa chỉ','Cache 4 KiB, dòng 32 byte, hai đường, địa chỉ 32 bit. Tính số tập và chi phí bit nhãn, hợp lệ, bẩn.','128 dòng tổ chức thành 64 tập. Độ lệch 5 bit, chỉ số 6 bit, nhãn 21 bit. Cần thêm 128 × 23 = 2 944 bit, chưa tính chính sách thay thế.'],
- ['Đi một vòng bảng trang','Sv32 dùng trang 4 KiB. Tách 0x0040302A thành hai chỉ số và độ lệch. Giả sử ánh xạ hợp lệ đến khung 9.','VPN[1] = 1, VPN[0] = 3, offset = 42. Địa chỉ vật lý 9 × 4096 + 42 = 0x902A. Kiểm tra quyền trước khi cho phép ghi.'],
- ['Đo công việc của CPU','Chuyển 256 byte qua bus rộng 4 byte. CPU cần 3 chu kỳ cho mỗi từ, hoặc 12 để lập trình DMA và 8 để phục vụ ngắt.','Có 64 từ. CPU trực tiếp tốn 192 chu kỳ, với DMA tốn 20 chu kỳ CPU. Cần đo riêng thời gian chờ thiết bị và tranh chấp bus để suy ra thời gian thực.'],
- ['Tối ưu một phép cộng mảng','So sánh cùng tám phần tử khi đổi bước truy cập. Ghi số lệnh, trượt cache và chu kỳ. Dự đoán tác dụng của việc xử lý bốn phần tử đồng thời.','Giữ nguyên tổng và số lần đọc. Dòng 16 byte chứa bốn số 32 bit. Tám số liên tiếp từ đầu dòng cần hai lần nạp lạnh. SIMD có thể giảm số lệnh tính nhưng vẫn phải chuyển dữ liệu.']
-]
 
 // Re-run the lesson, changing just one factor. Table rows link back to the
 // original 3D experiment with the other entries in the learner's form intact.

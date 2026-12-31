@@ -45,7 +45,7 @@ python3 build.py
 python3 -m http.server 3000 --bind 127.0.0.1 --directory public
 ```
 
-- Mở [bản web cục bộ](http://127.0.0.1:3000/) hoặc lưu tệp `Mo-phong.html` để học ngoại tuyến. Trang đầu của bản web chưa tải gói bài hay thư viện 3D. Khi mở thẳng một bài, bản web tải song song nhóm bài và từ điển của chương. Bài 2D mở được khi chưa tải Three.js. Khi cần 3D, sách chỉ tải một gói phù hợp với khả năng WebGL của trình duyệt. Mỗi phòng thực hành có tệp riêng. Bản HTML nhúng các tài nguyên cốt lõi, kể cả SQLite.
+- Mở [bản web cục bộ](http://127.0.0.1:3000/) hoặc lưu tệp `Mo-phong.html` để học ngoại tuyến. Trang đầu của bản web chưa tải gói bài hay thư viện 3D. Khi mở thẳng một bài, bản web tải song song nhóm bài và tệp chương. Ví dụ tính tay và tình huống thử đi theo bài. Đồ án đi cùng từ điển của chương. Bài 2D mở được khi chưa tải Three.js. Khi cần 3D, sách chỉ tải một gói phù hợp với khả năng WebGL của trình duyệt. Mỗi phòng thực hành có tệp riêng. Bản HTML nhúng các tài nguyên cốt lõi, kể cả SQLite.
 - Muốn tra bài khi không có mạng, chạy thêm `node scripts/offline-catalog.cjs`. Đặt `Muc-luc.html` cạnh `Mo-phong.html` rồi mở mục lục bằng trình duyệt. Có thể tìm bằng tên không dấu hoặc mã như `#bai-673` và `#thu-suc-673`.
 - Miễn phí, không cần khóa API. Ảnh, câu nhập, truy vấn và khóa thử được xử lý trong trình duyệt. Dùng dữ liệu mẫu. Phòng SQL dùng một kết nối SQLite trong bộ nhớ qua [sql.js](src/vendor/README.md). Các tình huống giao dịch đồng thời và MVCC có mô phỏng riêng. Web Crypto cần môi trường an toàn như HTTPS hoặc localhost.
 - **Phòng AI** ở `#phong-ai` có 75 mẫu chạy sẵn. Thử `Pancake Sort [6, 2, 8, 3, 5]`, kiểm tra bản nháp rồi chọn **Dựng mô phỏng**.

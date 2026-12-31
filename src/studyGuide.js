@@ -11,10 +11,11 @@ const guides={
 extraChapters.forEach((c,i)=>guides[7+i]=c.guide)
 let quickCourse=-1
 const focusTerms=Object.create(null)
-function registerTerms(at,terms,focus){
+function registerTerms(at,terms,focus,projects){
  const g=guides[at]
  Object.assign(focusTerms,focus)
  g.terms=terms
+ g.projects=projects
  // Recognize sentence-initial nouns without conflating case-sensitive acronyms.
  const entries=Object.keys(g.terms)
  g.lookup=new Map(entries.map(term=>[term,term]))
