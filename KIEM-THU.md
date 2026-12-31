@@ -180,6 +180,18 @@ Chromium mở `#bai-17` trong hồ sơ mới, tắt WebGL và giữ chuyển đ�
 - `startupMax` là tác vụ dài nhất trước khi bắt đầu thao tác. `maxLongTask` là giá trị lớn nhất trong từng thao tác. `maxTask` là đỉnh của toàn bộ các lượt. `medianMaxTask` là trung vị các đỉnh theo lượt. Giá trị 0 nghĩa là Long Tasks API không ghi nhận tác vụ từ 50 ms trở lên.
 - `--no-shadow` cho phép thử bản cũ khi bỏ hai bóng đổ. `--profile --device phone --repeats 1` giúp tìm phần tốn thời gian. Không dùng các số khi bật trình ghi hồ sơ để so tốc độ.
 
+### Xem các tác vụ dài trong Chrome DevTools
+
+```sh
+BOOK_URL=http://127.0.0.1:3000/ python3 tests/interaction_performance.py --device phone --repeats 1 --trace-dir ../ho-so
+```
+
+Mỗi lần chạy tạo một thư mục con mới. Kéo tệp JSON ghi ở dòng `TRACE` vào bảng **Performance** của Chrome DevTools. Khi thêm `--baseline`, đối chiếu hai tệp `before-phone-1.json` và `after-phone-1.json`.
+
+1. Tìm `book:step`, `book:rotate` và `book:turn` trên hàng **Timings**. Khoảng trước `book:step` gồm mở bài, chờ phông chữ, cuộn tới mô hình và chờ khung hình ổn định.
+2. Chọn một tác vụ dài trên luồng **Main**. Xem **Bottom-up** để phân biệt thời gian xử lý sự kiện, dựng 3D, tính lại bố cục (`Layout`) và vẽ (`Paint`). Một tác vụ có thể chứa nhiều lời gọi lồng nhau. Tránh cộng trùng thời gian hàm cha và hàm con.
+3. Đo lại khi tắt cả `--trace-dir` và `--profile` trước khi kết luận về tốc độ. Hồ sơ chi tiết có thể chứa địa chỉ và đường dẫn cục bộ. Chỉ chia sẻ sau khi xem lại.
+
 ### Đo riêng từng lần chạm
 
 ```sh

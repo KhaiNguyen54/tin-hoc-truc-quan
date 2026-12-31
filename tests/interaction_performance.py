@@ -2,14 +2,16 @@
 
 Keep this separate from geometry counts and first-load/network measurements.
 For comparison use --baseline with a second server. Profiling perturbs timings,
-so --profile is intended for diagnosis in a separate run.
+so use --profile and --trace-dir for diagnosis in a separate run.
 """
 import argparse
 from collections import Counter
 import json
 import math
 import os
+from pathlib import Path
 from statistics import median
+from tempfile import mkdtemp
 
 from playwright.sync_api import sync_playwright
 
@@ -19,9 +21,14 @@ parser.add_argument('--repeats', type=int, default=3)
 parser.add_argument('--device', choices=['desktop', 'phone', 'both'], default='both')
 parser.add_argument('--no-shadow', action='store_true', help='disable the two CSS drop shadows')
 parser.add_argument('--profile', action='store_true')
+parser.add_argument('--trace-dir', type=Path, help='save a DevTools Performance recording for each run')
 args = parser.parse_args()
 if args.repeats < 1:
     parser.error('--repeats must be positive')
+recordings = None
+if args.trace_dir:
+    args.trace_dir.mkdir(parents=True, exist_ok=True)
+    recordings = Path(mkdtemp(prefix='book-', dir=args.trace_dir))
 url = os.environ.get('BOOK_URL', 'http://127.0.0.1:3000/')
 devices = ['desktop', 'phone'] if args.device == 'both' else [args.device]
 roots = [('after', url)]
@@ -48,7 +55,24 @@ observe = """{
 }"""
 
 
-def run(browser, base, phone):
+# User Timing ranges in the DevTools Performance panel. Only instrument a
+# diagnostic run. The measured rAF intervals never depend on trace events.
+trace_marks = """{
+ const {begin,end}=measureBook
+ let label
+ measureBook.begin=name=>{
+    label='book:'+name
+    performance.mark(label+':start')
+    begin(name)
+ }
+ measureBook.end=()=>{
+    end()
+    performance.measure(label,label+':start')
+ }
+}"""
+
+
+def run(browser, base, phone, recording=None):
     size = dict(width=390, height=664) if phone else dict(width=1366, height=768)
     with browser.new_context(viewport=size, device_scale_factor=2 if phone else 1,
                              is_mobile=phone, has_touch=phone, reduced_motion='no-preference') as ctx:
@@ -58,7 +82,11 @@ def run(browser, base, phone):
         cdp = ctx.new_cdp_session(page)
         if phone:
             cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
-        page.add_init_script(observe)
+        if recording:
+            browser.start_tracing(page=page, path=recording, screenshots=False, categories=[
+                'devtools.timeline', 'v8', 'blink.user_timing', 'disabled-by-default-devtools.timeline'
+            ])
+        page.add_init_script(observe + (trace_marks if recording else ''))
         if args.profile:
             cdp.send('Profiler.enable')
             cdp.send('Profiler.start')
@@ -108,6 +136,9 @@ def run(browser, base, phone):
         end()
         page.wait_for_timeout(200)
         notes = ev('measureBook.data()')
+        if recording:
+            browser.stop_tracing()
+            print('TRACE', recording, flush=True)
         assert not errors, errors
         if args.profile:
             profile = cdp.send('Profiler.stop')['profile']
@@ -142,7 +173,8 @@ with sync_playwright() as pw, pw.chromium.launch(executable_path='/usr/bin/chrom
     for i in range(args.repeats):
         for device in devices:
             for version, root in (reversed(roots) if i%2 else roots):
-                row = run(browser, root, device=='phone')
+                recording = recordings / f'{version}-{device}-{i+1}.json' if recordings else None
+                row = run(browser, root, device=='phone', recording)
                 print('RUN',version,device,i+1,json.dumps(row),flush=True)
                 rows.setdefault((version,device),[]).append(row)
 for (version,device), reports in rows.items():
