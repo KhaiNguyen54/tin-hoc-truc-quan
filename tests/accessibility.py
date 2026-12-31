@@ -40,6 +40,13 @@ def check(p, size):
                     print('FAIL',size,name,rule,element,why,flush=True)
                 problems.setdefault(key,[]).append([size,name])
 
+    def scan_expanded(name):
+        ev("$('zoom').click()")
+        p.wait_for_selector('#big[open] #lab')
+        scan('expanded-'+name)
+        ev("$('zoom').click()")
+        p.wait_for_selector('.spread #lab')
+
     scan('start')
     p.click('#findLesson')
     scan('first search')
@@ -47,6 +54,7 @@ def check(p, size):
     ev("location.hash='bai-577'")
     p.wait_for_function("!!L && index===577")
     scan('2D')
+    scan_expanded('2D')
     ev("$('readScene').click()")
     scan('reader')
     ev("panel.close();$('more').click()")
@@ -62,6 +70,8 @@ def check(p, size):
     for i in (597,637,675,691,729,753):
         ev('async i=>{await go(i);studio.tools.jump(frames.length-1)}',i)
         scan('lesson-'+str(i))
+        if i == 597:
+            scan_expanded('tall-form')
     ev("$('challenge').click();all('.reviewAnswers button',content)[L.review.answer].click()")
     scan('solutions')
     ev("content.querySelector('.reviewLaunch').click()")
@@ -93,6 +103,7 @@ def check(p, size):
     ev("location.hash='bai-17'")
     p.wait_for_function("!visit && index===17 && !L.flat")
     scan('3D')
+    scan_expanded('3D')
     ev("prefs.opaque=true;setPrefs()")
     scan('opaque')
     ev("prefs.opaque=false;setPrefs();termDialog()")
@@ -111,6 +122,10 @@ def check(p, size):
     ev("location.hash=''")
     p.wait_for_selector('#continueBook')
     scan('continue')
+    ev("location.hash='bai-468'")
+    p.wait_for_function("!!L && index===468 && !!L.edit && !panel.open")
+    ev('studio.tools.jump(frames.length-1)')
+    scan_expanded('editable')
     print(size,'axe',ev('axe.version'),states,'states so far,',len(problems),'distinct issues',flush=True)
 
 

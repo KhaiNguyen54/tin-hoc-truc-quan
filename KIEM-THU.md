@@ -49,7 +49,10 @@ Trong cửa sổ thứ hai, đặt `BOOK_URL` trỏ đến địa chỉ kết th
 ```sh
 export BOOK_URL=http://127.0.0.1:3000/
 python3 tests/study_desk.py
+python3 tests/expanded.py
+python3 tests/expanded.py --sample --large --width 941 --height 551
 python3 tests/step_text.py
+python3 tests/step_text.py --small
 python3 tests/controls.py
 python3 tests/contents.py
 python3 tests/loading.py
@@ -140,19 +143,24 @@ QUALITY=light python3 tests/mobile_performance.py
 QUALITY=detail python3 tests/mobile_performance.py
 python3 tests/endurance.py --light --mixed --cpu
 python3 tests/endurance.py --light --mixed
+python3 tests/endurance.py --desktop --mixed --cpu --minutes 5
 ```
 
-Khi so hiệu năng, giữ nguyên trình duyệt, kích thước 390 × 844, tỉ lệ điểm ảnh 3, bước và 14 cảnh của bài đo. Hai lượt chạy dài luân phiên dọc và ngang, mỗi vòng 31 bài. Giới hạn 128 MiB áp dụng cho vùng bộ nhớ cũ của V8. Muốn kết luận về pin, nhiệt, bộ nhớ toàn máy, đọc tiếng Việt và độ mượt khi chạm, cần [thử trên điện thoại thật](VIEC-CAN-TIEP-TUC.md).
+Ngoài các bài học, phòng thực hành, trang đầu và tìm kiếm, phép quét axe-core còn kiểm tra cửa sổ mở rộng ở bốn trường hợp gồm mô hình 3D, hình 2D, ba thanh trượt và mã có thể sửa. Khi thấy lỗi cuộn, hãy thử tới vùng bị báo bằng phím Tab và dùng phím mũi tên để cuộn.
+
+Khi so hiệu năng, giữ nguyên trình duyệt, kích thước 390 × 844, tỉ lệ điểm ảnh 3, bước và 14 cảnh của bài đo. Hai lượt điện thoại luân phiên dọc và ngang, mỗi vòng 31 bài. Lượt máy tính dùng CPU ở 1366 × 768 và 1440 × 900, tỉ lệ điểm ảnh 1 để thử bộ đệm của mô hình lớn. So sánh bộ nhớ, số phần tử và số bộ lắng nghe sự kiện sau các vòng có cùng kích thước. Giới hạn 128 MiB áp dụng cho vùng bộ nhớ cũ của V8. Muốn kết luận về pin, nhiệt, bộ nhớ toàn máy, đọc tiếng Việt và độ mượt khi chạm, cần [thử trên điện thoại thật](VIEC-CAN-TIEP-TUC.md).
 
 ## Trang đầu và thanh điều khiển
 
-`tests/study_desk.py` mở sách bằng bàn phím, tiếp tục lộ trình, mở phòng từ bìa, tìm kiếm không dấu, kiểm tra mã bài và đơn vị. Trên điện thoại 390 × 664 và 320 × 568, phép thử đo vị trí của mô hình, dòng mã hiện tại và nút **Dừng** ngay khi đang chạy. Phần AI chặn mọi yêu cầu ra bên ngoài và giả lập API có sẵn của trình duyệt. Dùng `BROWSER=firefox` hoặc `BROWSER=webkit` để đổi trình duyệt. Đặt `DESK_SHOTS` trỏ tới một thư mục để lưu ảnh.
+`tests/study_desk.py` mở sách bằng bàn phím, tiếp tục lộ trình, mở phòng từ bìa, tìm kiếm không dấu, kiểm tra mã bài và đơn vị. Trên điện thoại 390 × 664 và 320 × 568, phép thử đo vị trí của mô hình, dòng mã hiện tại và nút **Dừng** ngay khi đang chạy. Khi xoay ngang còn 480 × 320, mở rộng bài 17 và đi tới dòng đổi chỗ. Tab từ hình đưa tiêu điểm tới dòng này. Phím mũi tên phải cuộn phần mã mà vẫn giữ bài và bước hiện tại. Sau khi tiến một bước, dòng mới bắt đầu từ mép trái. Phần AI chặn mọi yêu cầu ra bên ngoài và giả lập API có sẵn của trình duyệt. Dùng `BROWSER=firefox` hoặc `BROWSER=webkit` để đổi trình duyệt. Đặt `DESK_SHOTS` trỏ tới một thư mục để lưu ảnh.
 
 `tests/screens.py` duyệt 768 bài ở 1366 × 768 và 360 × 740. Tại kích thước máy tính, chương trình kiểm tra cỡ chữ, đích bấm, phần bấm của các thuật ngữ, đường tới lời giải và phản hồi cho cả lựa chọn sai lẫn đúng.
 
 Bài thử cho người mới trong `tests/study_desk.py` dùng thao tác chạm ở 390 × 664. Trình duyệt tìm “sap xep noi bot”, chọn dự đoán sai, xem giải thích, mở mô hình, bật tốc độ 2× rồi để bài tự chạy hết. Phép thử kiểm tra dòng mã, hình và nút điều khiển ở từng bước, kết quả 10 lần so sánh và 4 lần đổi chỗ, trả lời lại và quay về bìa. Đây là kiểm tra chức năng. Việc người mới có tự tìm ra các nút và giải thích được thuật toán hay không cần quan sát trực tiếp.
 
-Ở 390 × 664, `tests/step_text.py` mở từng bài và duyệt tất cả bước với dữ liệu mặc định. Phép thử so số dòng, nội dung dòng mã, vạch tô trong đoạn mã đầy đủ, số liệu dưới hình và vị trí nút điều khiển. Nó cũng phát hiện chữ bị cắt trong khung số liệu và lời giải thích.
+Ở 390 × 664 hoặc 320 × 568 với `--small`, `tests/step_text.py` mở từng bài và duyệt tất cả các bước với dữ liệu mặc định. Phép thử so số dòng, nội dung dòng mã, vạch tô trong đoạn mã đầy đủ, số liệu dưới hình và vị trí nút điều khiển. Nó cũng phát hiện chữ bị cắt trong khung số liệu và lời giải thích.
+
+Ở 1366 × 768, `tests/expanded.py` mở rộng mô phỏng của 768 bài. Chương trình đo khung nhìn của hộp thoại, hình, các nút của máy ảnh và thanh điều khiển khi mới mở, khi cuộn hết cột dữ liệu, giữa bài và ở bước cuối. Tâm của mỗi nút phải nhận được tương tác. Phép thử cũng kiểm tra dòng mã đang tô có nằm trong vùng đọc, vị trí cuộn sau khi tiến bước và trạng thái khi đóng. Có thể dùng `--width` và `--height` để thay đổi kích thước, `--sample` để rút xuống 31 bài và `--large` để bật chữ lớn. Với màn hình nhỏ hơn 941 × 551, dùng `tests/handheld.py` và `tests/study_desk.py`.
 
 Ở bài 673, `tests/study_desk.py` còn duyệt 28 tổ hợp giới hạn và phần dự trữ. Với từng tổ hợp, ba bước đều phải hiện trọn lời giải thích phía trên thanh điều khiển ở cỡ chữ mặc định.
 
@@ -171,6 +179,18 @@ Chromium mở `#bai-17` trong hồ sơ mới, tắt WebGL và giữ chuyển đ�
 - `median` và `p95` là khoảng cách giữa các lần gọi `requestAnimationFrame` trong lúc thao tác, tính bằng mili giây. Dòng `SUMMARY` lấy trung vị của từng chỉ số qua các lượt.
 - `startupMax` là tác vụ dài nhất trước khi bắt đầu thao tác. `maxLongTask` là giá trị lớn nhất trong từng thao tác. `maxTask` là đỉnh của toàn bộ các lượt. `medianMaxTask` là trung vị các đỉnh theo lượt. Giá trị 0 nghĩa là Long Tasks API không ghi nhận tác vụ từ 50 ms trở lên.
 - `--no-shadow` cho phép thử bản cũ khi bỏ hai bóng đổ. `--profile --device phone --repeats 1` giúp tìm phần tốn thời gian. Không dùng các số khi bật trình ghi hồ sơ để so tốc độ.
+
+### Đo riêng từng lần chạm
+
+```sh
+BOOK_URL=http://127.0.0.1:3000/ python3 tests/step_latency.py --baseline http://127.0.0.1:3001/ --repeats 3
+```
+
+Cùng cấu hình điện thoại ở trên, kịch bản này chạm **Từng bước** 27 lần từ đầu tới cuối bài 17. Trong mỗi lượt có 10 lần chỉ so sánh (`compare`), 4 lần đổi chỗ (`swap`) và 13 lần chuyển cặp hoặc kết thúc lượt (`move`). Phép thử đối chiếu cả thứ tự các cột, trạng thái bước và kết quả cuối.
+
+- `handler` tính từ khi nút nhận sự kiện `click` đến khi hàm xử lý đồng bộ của nút chạy xong. Chỉ số này không tính thời gian từ lúc chạm tới lúc trình duyệt phát sự kiện.
+- `twoFrames` tính từ cùng thời điểm đến lần gọi `requestAnimationFrame` thứ hai. Đây là mốc tham khảo sau khi trình duyệt có cơ hội vẽ lại. Thời điểm hình thật sự xuất hiện trên màn hình còn phụ thuộc thiết bị.
+- Dòng `MEDIAN` lấy trung vị trên toàn bộ số lần chạm của từng nhóm, tính bằng mili giây. Khi so với ngưỡng p95 của khung hình vẫn dùng `tests/interaction_performance.py`.
 
 ## Thời gian mở sách
 

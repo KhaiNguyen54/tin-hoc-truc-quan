@@ -1,12 +1,17 @@
 """Compare the live mobile listing, figure and measurements at each default step."""
+import argparse
 import os
 from playwright.sync_api import sync_playwright
 
+parser = argparse.ArgumentParser()
+parser.add_argument('--small', action='store_true', help='Repeat the checks at 320 × 568 instead of 390 × 664')
+args = parser.parse_args()
+size = dict(width=320, height=568) if args.small else dict(width=390, height=664)
 url = os.environ.get('BOOK_URL', 'http://127.0.0.1:3000/')
 errors = []
 with sync_playwright() as p, p.chromium.launch(
         executable_path='/usr/bin/chromium', args=['--no-sandbox','--disable-webgl']) as browser:
-    page = browser.new_page(viewport={'width':390, 'height':664}, is_mobile=True, has_touch=True,
+    page = browser.new_page(viewport=size, is_mobile=True, has_touch=True,
                             device_scale_factor=2, reduced_motion='reduce')
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(url+'#bai-17')
@@ -48,4 +53,4 @@ with sync_playwright() as p, p.chromium.launch(
                 print(lesson,results['issues'][:5],flush=True)
         print('Chapter',chapter,'cumulative lessons',count,'steps',steps,flush=True)
     assert count == 768 and not errors, errors
-    print('Mobile default steps passed',steps,flush=True)
+    print('Mobile default steps passed', steps, size, flush=True)

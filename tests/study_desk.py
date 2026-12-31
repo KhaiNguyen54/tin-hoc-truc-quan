@@ -213,12 +213,18 @@ def first_visit(browser):
     assert page.inner_text('#name') == 'Sắp xếp nổi bọt'
     ev("document.fonts.ready")
     tap('#choices button:nth-child(2)')
+    # A touch can finish before the browser dispatches its click. Check
+    # the new quiz dialog, not the previous contents of the search dialog.
+    page.wait_for_selector('#panel[open] .observeStep')
+    assert ev("!!document.querySelector('#choices button:nth-child(2).bad')")
     assert 'Số 5 vượt qua 1, 4 và 2' in page.inner_text('#content')
     assert not ev('prefs.passed.includes(17)')
     tap('.observeStep')
     wait(together)
     tap('#speed')
+    wait('spd===1.5')
     tap('#speed')
+    wait('spd===2')
     assert page.inner_text('#speed') == '2×'
     # Observe changes from the actual play button. Do not simulate stepping,
     # advance a fake clock or scroll back into position between frames.
@@ -239,8 +245,10 @@ def first_visit(browser):
     assert 'So sánh 10' in page.inner_text('#stats') and 'Đổi chỗ 4' in page.inner_text('#stats')
     screenshot(page, 'finished-390')
     tap('#choices button:nth-child(1)')
-    assert ev("panel.open && prefs.passed.includes(17)")
+    page.wait_for_selector('#panel[open] #try')
+    assert ev("prefs.passed.includes(17) && !!document.querySelector('#choices button:first-child.good')")
     tap('#try')
+    wait('!panel.open')
     tap('.mobileSubject a')
     page.wait_for_selector('#continueBook')
     assert 'Sắp xếp nổi bọt' in page.inner_text('#continueBook')
@@ -266,21 +274,27 @@ def handheld(browser, width, height):
     assert ev(together)
     screenshot(page, f'play-{width}')
     tap('#play')
-    assert not ev('run')
+    wait("!run && $('play').textContent==='Chạy'")
+    paused = ev('pos')
     tap('#next')
+    wait('n=>pos===n+1', arg=paused)
     assert ev(together)
     tap('#back')
+    wait('n=>pos===n', arg=paused)
     tap('#reset')
-    assert ev('pos===0') and ev(together)
+    wait('pos===0')
+    assert ev(together)
     # The sticky bar follows the viewport but cannot cover the camera buttons.
     ev("$('lab').scrollIntoView({behavior:'instant'});scrollBy(0,60)")
     wait(together)
     tap('#zoom')
     wait('big.open')
     tap('#next')
+    wait('pos===1')
     wait(together)
     assert ev("$('labCode').querySelector('.lit').textContent.trim()===$('instruction').textContent")
     tap('#zoom')
+    wait('!big.open')
     page.goto(url+'#bai-673')
     wait('!!L && index===673 && L.flat')
     tap('#jump')
@@ -288,6 +302,7 @@ def handheld(browser, width, height):
     assert 'mã bài 673' in page.inner_text('#chapter').lower()
     screenshot(page, f'tokens-{width}')
     tap('#next')
+    wait('pos===1')
     assert ev(together)
     # At 320 × 568 a fourth line of text used to disappear under the
     # controls. Try all 28 budgets including negative and zero-chunk cases.
@@ -311,9 +326,38 @@ def handheld(browser, width, height):
     tap('#jump')
     wait(together)
     tap('#next')
+    wait('pos===1')
     assert ev(together)
     page.close()
     print(engine, width, height, 'running, paused, stepped, expanded, 2D and editable listing OK')
+
+
+def landscape_code(browser):
+    """A long instruction must be reachable with a keyboard in landscape."""
+    page = open_page(browser, 480, 320)
+    ev, wait = page.evaluate, page.wait_for_function
+    page.goto(url+'#bai-17')
+    wait('!!L && index===17 && !!studio && studio.canvas.width>1')
+    ev('document.fonts.ready')
+    page.tap('#zoom')
+    wait('big.open')
+    for step in (1, 2):
+        page.tap('#next')
+        wait('n=>pos===n', arg=step)
+    assert ev("$('instruction').scrollWidth > $('instruction').clientWidth")
+    assert ev("$('instruction').scrollLeft===0")
+    ev('studio.canvas.focus()')
+    page.keyboard.press('Tab')
+    wait("document.activeElement===$('instruction')")
+    assert ev("$('instruction').getAttribute('aria-describedby')==='lineNumber'")
+    page.keyboard.press('ArrowRight')
+    wait("$('instruction').scrollLeft>0")
+    assert ev("big.open && pos===2 && index===17 && big.scrollLeft===0")
+    page.tap('#next')
+    wait("pos===3 && $('instruction').scrollLeft===0")
+    assert ev(together)
+    page.close()
+    print(engine, 'landscape instruction focus, arrow scroll and new line reset OK')
 
 
 def model_consent(browser):
@@ -384,5 +428,6 @@ with sync_playwright() as p:
         first_visit(browser)
         for size in [(390,664),(320,568)]:
             handheld(browser,*size)
+        landscape_code(browser)
         model_consent(browser)
 assert not errors,errors

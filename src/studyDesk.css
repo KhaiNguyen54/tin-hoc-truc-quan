@@ -104,6 +104,7 @@
   padding:5px 9px;font-size:clamp(13px,3.6vw,16px);line-height:1.35
  }
  #lineNumber{font-size:13px;white-space:nowrap;color:#764413}
+ #instruction:focus-visible{outline:2px solid #155b60;outline-offset:1px}
  #instruction{min-width:0;font-family:'DejaVu Sans Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:4.1em;overflow:auto}
  .spread .consoleArea{display:flex;flex-direction:column;gap:inherit;min-width:0}
  .spread #playback{
