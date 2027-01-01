@@ -15,11 +15,15 @@ from urllib.parse import unquote, urlsplit
 
 from playwright.sync_api import sync_playwright
 
+targets = ['bai-616','bai-17','phong-toan','chuyen-de-nlp/bai-673','phong-ai']
 parser = argparse.ArgumentParser()
 parser.add_argument('--baseline', type=Path, help='public directory of the previous build')
 parser.add_argument('--current', type=Path, default=Path('public'))
 parser.add_argument('--repeats', type=int, default=7)
-parser.add_argument('--include-home', action='store_true', help='Also time a visit to the root without a hash')
+scope = parser.add_mutually_exclusive_group()
+scope.add_argument('--include-home', action='store_true', help='Also time a visit to the root without a hash')
+scope.add_argument('--route', choices=['home', *targets], help='Repeat only one of the supported visits')
+parser.add_argument('--timings', action='store_true', help='Include resource start and response times in ms')
 args = parser.parse_args()
 roots = {'after': args.current.resolve()}
 if args.baseline:
@@ -99,13 +103,19 @@ def visit(browser, url, slug):
         page.evaluate('document.fonts.ready')
         page.wait_for_load_state('load')
         page.wait_for_timeout(150)  # Flush shift reports from the last layout.
-        result = page.evaluate("""()=>{
+        result = page.evaluate("""timings=>{
           const items=['navigation','resource'].flatMap(type=>performance.getEntriesByType(type))
                       .filter(entry=>entry.name.startsWith('http'))
-          return {ready_ms:Math.round(readyAt),shift:+shifts.toFixed(4),
+          const result={ready_ms:Math.round(readyAt),shift:+shifts.toFixed(4),
               bytes:items.reduce((n,e)=>n+e.encodedBodySize,0),
               assets:items.map(e=>[e.name.split('/').at(-1),e.encodedBodySize])}
-        }""")
+          // Read the existing timeline only after observing readiness.
+          if(timings)result.timings_ms=items.map(e=>({
+              asset:e.name.split('/').at(-1),start:Math.round(e.startTime),
+              responseStart:Math.round(e.responseStart),responseEnd:Math.round(e.responseEnd)
+          }))
+          return result
+        }""", args.timings)
         assert not errors, errors
         assert all(size>0 for _,size in result['assets']), result
         if slug in ('bai-616','phong-toan'):
@@ -114,9 +124,9 @@ def visit(browser, url, slug):
 
 
 measurements = defaultdict(list)
-routes = ['bai-616','bai-17','phong-toan','chuyen-de-nlp/bai-673','phong-ai']
+routes = [args.route] if args.route else targets
 if args.include_home:
-    routes.insert(0,'home')
+    routes = ['home', *routes]
 with ThreadingHTTPServer(('127.0.0.1',0), Server) as server, sync_playwright() as pw:
     Thread(target=server.serve_forever, daemon=True).start()
     base = 'http://127.0.0.1:' + str(server.server_port) + '/'

@@ -291,6 +291,14 @@ Phép thử tự mở máy chủ cục bộ, nén gzip mức 6 và dùng Chromiu
 - `bytes` là tổng kích thước nội dung phản hồi sau nén, không tính tiêu đề HTTP.
 - `shift` cộng độ dịch chuyển bố cục ngoài thao tác người dùng trong cửa sổ thử, kết thúc sau khi phông chữ và trang tải xong thêm 150 ms.
 
+Khi một bài tải ít dữ liệu hơn nhưng thời gian mở tăng, có thể đo riêng bài đó. Ví dụ sau đo thêm 15 cặp lượt mở bài 616, luân phiên thứ tự hai bản.
+
+```sh
+python3 tests/first_load.py --baseline ../ban-nen-768/public --route bai-616 --timings --repeats 15
+```
+
+`--route` chọn một trong các đường dẫn có sẵn trong kịch bản. `--timings` ghi thêm `timings_ms` sau khi đã đo thời điểm sẵn sàng. Các mốc tính bằng ms từ đầu lượt mở trang. Mỗi tài nguyên có thời điểm bắt đầu tải (`start`), nhận byte đầu (`responseStart`) và nhận byte cuối (`responseEnd`). Có thể so thời điểm nhận xong các tệp JavaScript với `ready_ms`. Phần chênh lệch còn gồm thời gian chờ trình duyệt, chạy mã và dàn trang. Không cộng trực tiếp thời gian các tệp được tải song song.
+
 Các số này phục vụ so sánh hai bản trên cùng máy. Muốn đánh giá trải nghiệm thực tế, cần đo thêm trên thiết bị và đường truyền của người học.
 
 ## Địa chỉ phát hành
