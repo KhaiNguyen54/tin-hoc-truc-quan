@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Đối chiếu độ mượt · Tin học trực quan</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9eee9;color:#193b3b;font:16px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:24px auto;padding:clamp(16px,4vw,40px);background:#fff;box-shadow:0 2px 20px #122b3010}
+header,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-top:5px solid #175958;padding-top:12px;color:#235754;font-weight:650;font-size:.9em}
+h1,h2{font:700 2.25em/1.2 Georgia,serif;letter-spacing:-.02em;margin:16px 0 8px}
+h2{font-size:1.4em}
+p{margin:6px 0 14px}
+.note,.info{font-size:.91em;color:#3e5b59}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 10px}
+label{background:#f2f6f2;border:1px solid #c9d9d1;padding:14px;min-width:0;border-radius:8px}
+label b{display:block}
+input{display:block;width:100%;font:inherit;color:inherit;text-overflow:ellipsis;margin:8px 0 0}
+input::file-selector-button{border:0;border-radius:6px;background:#115c56;color:white;font:inherit;font-weight:600;cursor:pointer;min-height:44px;padding:6px 12px;margin-right:10px}
+.info{display:block;margin-top:8px;overflow-wrap:anywhere}
+.info:empty{display:none}
+.error{color:#933803}
+button,summary{font:inherit;font-weight:600;min-height:44px;color:#125651;cursor:pointer}
+button{background:white;border:1px solid #68918a;border-radius:6px;padding:6px 12px}
+button:hover{background:#eff7f3}
+:focus-visible{outline:3px solid #ac5403;outline-offset:3px}
+.actions{justify-content:flex-end;margin:6px 0 12px}
+#status{border-left:4px solid #d39d43;background:#fff6e5;padding:12px 16px}
+#status.ok{background:#e7f5ef;border-color:#197063}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.94em;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 8px;border-bottom:1px solid #d9e2dd;overflow-wrap:anywhere}
+th:first-child{text-align:left;width:40%}
+thead th{background:#175958;color:white;font-weight:600}
+tbody th{font-weight:500}
+tbody tr:first-child{background:#edf7f1}
+tbody tr:first-child>*{font-weight:700}
+summary{padding:10px 0}
+#finding{font-weight:600}
+footer{margin-top:18px;border-top:1px solid #c4d4cd;padding-top:10px}
+@media(max-width:660px){
+ main{margin:0}
+ h1{font-size:1.8em}
+ #pair{grid-template-columns:100%;gap:8px;margin-top:12px}
+ label{padding:10px}
+ table{font-size:.88em}
+ th,td{padding:8px 3px}
+ th:first-child{width:34%}
+}
+@media print{
+ body{background:white;font-size:12px}
+ main{padding:0;margin:0;box-shadow:none}
+ input,.actions,footer,.intro{display:none}
+ #pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+ table{break-inside:avoid}
+ th,td{padding:4px}
+ thead th{color:inherit;background:white}
+}
+</style>
+</head>
+<body>
+<main>
+<header><span>TIN HỌC TRỰC QUAN</span><span>Mã bài 17 · Sắp xếp nổi bọt</span></header>
+<h1>Đối chiếu độ mượt</h1>
+<p class="intro">Chọn hai tệp từ nút <b>Lưu kết quả JSON</b> trong bản đo độ mượt. Dùng cùng máy, trình duyệt và cách đo. Tệp chỉ được đọc tại đây, không gửi đi hoặc lưu lại.</p>
+<noscript>Cần bật JavaScript để đọc hai tệp kết quả.</noscript>
+<div id="pair">
+ <label><b id="beforeLabel">Bản trước</b><input id="before" type="file" aria-labelledby="beforeLabel" accept=".json,application/json" aria-describedby="beforeInfo"><span class="info" id="beforeInfo"></span></label>
+ <label><b id="afterLabel">Bản sau</b><input id="after" type="file" aria-labelledby="afterLabel" accept=".json,application/json" aria-describedby="afterInfo"><span class="info" id="afterInfo"></span></label>
+</div>
+<div class="actions"><button id="swap" type="button">Đổi thứ tự</button><button id="clear" type="button">Bỏ chọn cả hai</button></div>
+<p id="status" role="status">Chờ hai tệp cùng đo ba lượt tự chạy hoặc cùng đo tám lần bấm.</p>
+<section id="results" hidden>
+ <h2 id="title"></h2>
+ <p class="note">Đơn vị là mili giây. Chênh lệch bằng số sau trừ số trước. Số âm nghĩa là tốn ít thời gian hơn.</p>
+ <table aria-labelledby="title">
+  <thead><tr><th scope="col">Chỉ số</th><th scope="col">Trước</th><th scope="col">Sau</th><th scope="col">Chênh lệch</th></tr></thead>
+  <tbody id="totals"></tbody>
+ </table>
+ <p id="finding"></p>
+ <p class="note" id="explain"></p>
+ <details>
+  <summary id="detailTitle"></summary>
+  <table aria-labelledby="detailTitle">
+   <thead><tr><th scope="col" id="unit"></th><th scope="col">Trước</th><th scope="col">Sau</th><th scope="col">Chênh lệch</th></tr></thead>
+   <tbody id="breakdown"></tbody>
+  </table>
+ </details>
+ <p class="note">“Chưa hỗ trợ” nghĩa là trình duyệt thiếu phép đo tác vụ dài. “Không ghi nhận” nghĩa là không thấy tác vụ từ 50 ms trong khoảng đã đo. Dấu — là không đủ số liệu để tính chênh lệch. Thời gian mở tính riêng từ lúc bắt đầu đọc tệp sách ngoại tuyến.</p>
+</section>
+<footer class="note">Mã dưới tên tệp là 10 ký tự đầu của mã SHA-256 của sách. Hãy kiểm tra mã trong từng bản thử. Đo lại theo thứ tự ngược để giảm ảnh hưởng của nhiệt độ và các ứng dụng khác.</footer>
+</main>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+const round=n=>+n.toFixed(1)
+const format=n=>n.toFixed(1).replace('.',',')
+const sorted=a=>[...a].sort((x,y)=>x-y)
+function median(input){
+ const a=sorted(input),i=a.length>>1
+ return a.length%2?a[i]:round((a[i-1]+a[i])/2)
+}
+function check(ok){if(!ok)throw Error('Dữ liệu không khớp với bản đo.')}
+function parse(data){
+ const {bookSHA256:hash,mode,renderer:r,viewport:v,opening,readings,summary,reducedMotion}=data
+ const auto=mode==='automatic'
+ const valid=n=>Number.isFinite(n)&&n>=0&&n<1e10
+ const flag=x=>typeof x==='boolean'
+ check(typeof hash==='string'&&/^[0-9a-f]{64}$/.test(hash)&&(auto||mode==='manual'))
+ check(Array.isArray(v)&&v.length===3&&v.every(n=>valid(n)&&n>0))
+ check(flag(r.lightMode)&&flag(r.webgl)&&flag(reducedMotion)&&Number.isInteger(r.losses)&&r.losses>=0)
+ check([r.width,r.height,r.mag,opening.ready].every(n=>valid(n)&&n>0))
+ check(Array.isArray(readings)&&readings.length===(auto?3:8))
+ function peak(tasks,start,end){
+  if(tasks===null)return null
+  check(Array.isArray(tasks))
+  let longest=0
+  for(const pair of tasks){
+   check(Array.isArray(pair)&&pair.length===2&&pair.every(valid))
+   check(pair[0]>=start&&pair[0]<=end&&pair[1]>=50)
+   longest=Math.max(longest,pair[1])
+  }
+  return longest
+ }
+ const openPeak=peak(opening.tasks,0,opening.ready)
+ let stepPeak=openPeak===null?null:0,prev=opening.ready
+ for(const [i,item] of readings.entries()){
+  const {start,end,intervals,handler,twoFrames}=item
+  check(valid(start)&&valid(end)&&prev<=start&&start<end)
+  prev=end
+  const duration=peak(item.tasks,start,end)
+  check((duration===null)===(openPeak===null))
+  if(duration!==null)stepPeak=Math.max(stepPeak,duration)
+  if(auto){
+   check(item.steps===8&&Array.isArray(intervals)&&intervals.length>=8&&intervals.every(valid))
+   // Individual frame gaps in the export have already been rounded to 0.1 ms.
+   check(valid(item.median)&&Math.abs(item.median-median(intervals))<.11)
+   check(item.p95===sorted(intervals)[Math.ceil(intervals.length*.95)-1])
+  }else{
+   check(item.step===i+1&&valid(handler)&&valid(twoFrames)&&handler<=twoFrames)
+   check(Math.abs(twoFrames-(end-start))<.11)
+  }
+ }
+ const keys=auto?['p95','median']:['twoFrames','handler']
+ const values=keys.map(key=>median(readings.map(item=>item[key])))
+ check(values.every((n,i)=>n===summary[keys[i]])&&summary.peak===(stepPeak||null))
+ return {hash,auto,r,v,reducedMotion,readings,values:[...values,stepPeak,opening.ready,openPeak],
+         individual:readings.map(item=>item[keys[0]])}
+}
+function describe(d){
+ const {hash,auto,v,r,reducedMotion}=d
+ return [hash.slice(0,10),auto?'Tự chạy':'Tự bấm',v[0]+' × '+v[1]+' px (×'+v[2]+')',
+   (r.webgl?'WebGL':'CPU')+(r.lightMode?' nhẹ':''),reducedMotion?'Giảm chuyển động':'Chuyển động thường'].join(' · ')
+}
+function row(body,label,before,after){
+ const tr=el(body).insertRow()
+ const th=document.createElement('th')
+ th.scope='row'
+ th.textContent=label
+ tr.append(th)
+ const show=n=>n===null?'Chưa hỗ trợ':n==='none'?'Không ghi nhận':format(n)
+ tr.insertCell().textContent=show(before)
+ tr.insertCell().textContent=show(after)
+ const diff=Number.isFinite(before)&&Number.isFinite(after)?round(after-before):null
+ tr.insertCell().textContent=diff===null?'—':(diff>0?'+':'')+format(diff)
+}
+function compare(a,b){
+ const status=el('status')
+ if(a.auto!==b.auto){
+  status.textContent='Khác cách đo. Chọn hai kết quả cùng tự chạy hoặc cùng tự bấm.'
+  return
+ }
+ const issues=[]
+ if(a.v.some((n,i)=>n!==b.v[i]))issues.push('kích thước màn hình hoặc mật độ điểm ảnh khác nhau')
+ if(a.r.webgl!==b.r.webgl||a.r.lightMode!==b.r.lightMode)issues.push('chế độ đồ họa khác nhau')
+ if(a.reducedMotion!==b.reducedMotion)issues.push('tùy chọn giảm chuyển động khác nhau')
+ if(a.r.mag!==b.r.mag)issues.push('mức phóng to khác nhau')
+ if(a.r.losses||b.r.losses)issues.push('đã mất ngữ cảnh đồ họa')
+ if(issues.length){
+  status.textContent='Cần đo lại vì '+issues.join(', ')+'.'
+  return
+ }
+ if(a.hash===b.hash&&JSON.stringify(a.readings)===JSON.stringify(b.readings)){
+  status.textContent='Hai tệp chứa cùng một lượt đo. Hãy chọn kết quả của lần đo khác.'
+  return
+ }
+ const auto=a.auto
+ status.textContent=(a.hash===b.hash?'Hai lần đo cùng một bản sách. ':'Hai bản sách khác nhau. ')+
+   'Các thiết lập đã ghi khớp nhau. Hãy xác nhận bạn đã dùng cùng máy và trình duyệt.'
+ status.className='ok'
+ el('title').textContent=auto?'Ba lượt tự chạy':'Tám lần bấm Từng bước'
+ const labels=auto?['p95 khung hình','Khung hình điển hình']:['Đến khung thứ hai','Xử lý nút']
+ labels.push('Tác vụ dài nhất khi đổi bước','Mở tệp','Tác vụ dài nhất khi mở')
+ const value=(d,i)=>[2,4].includes(i)&&d.values[i]===0?'none':d.values[i]
+ labels.forEach((label,i)=>row('totals',label,value(a,i),value(b,i)))
+ const [primary,,steps,,opening]=b.values
+ const finding=auto?(primary<50?'Bản sau đạt mục tiêu p95 dưới 50 ms. ':'Bản sau chưa đạt mục tiêu p95 dưới 50 ms. '):''
+ el('finding').textContent=finding+(steps===null?'Trình duyệt chưa hỗ trợ đo tác vụ dài ở bản sau.':
+   Math.max(steps,opening)>200?'Bản sau có tác vụ trên 200 ms.':'Chưa ghi nhận tác vụ trên 200 ms ở bản sau trong các khoảng đã đo.')
+ el('explain').textContent=auto?
+   'p95 là mốc bao phủ 95% khoảng cách giữa các khung hình. Hai dòng đầu lấy trung vị của ba lượt. Mục tiêu cho p95 là dưới 50 ms.':
+   'Hai dòng đầu lấy trung vị của tám lần bấm. Thời gian đến khung thứ hai tính từ lúc trình duyệt phát sự kiện bấm. Chỉ số này không đo p95 khung hình.'
+ el('detailTitle').textContent=auto?'p95 của từng lượt (ms)':'Đến khung thứ hai sau mỗi lần bấm (ms)'
+ el('unit').textContent=auto?'Lượt':'Bước'
+ a.individual.forEach((n,i)=>row('breakdown',String(i+1),n,b.individual[i]))
+ el('results').hidden=false
+}
+const pair=el('pair')
+let revision=0
+async function refresh(){
+ const current=++revision,status=el('status'),fields=[...pair.querySelectorAll('input')]
+ el('results').hidden=true
+ el('totals').replaceChildren()
+ el('breakdown').replaceChildren()
+ el('results').querySelector('details').open=false
+ status.className=''
+ status.textContent='Đang đọc tệp…'
+ const data=await Promise.all(fields.map(async(field,i)=>{
+  field.previousElementSibling.textContent=i?'Bản sau':'Bản trước'
+  const info=field.nextElementSibling,file=field.files[0]
+  info.textContent=''
+  info.classList.remove('error')
+  field.removeAttribute('aria-invalid')
+  if(!file)return null
+  let problem='Tệp vượt quá 1 MiB. Chọn tệp JSON đã lưu từ bản đo bài 17.'
+  try{
+   check(file.size<=1024*1024)
+   problem='Không đọc được số đo. Hãy chọn tệp JSON đầy đủ từ bản đo bài 17.'
+   const data=JSON.parse(await file.text())
+   if(data?.interaction_performance&&data.first_load){
+    problem='Đây là số đo của báo cáo web. Hãy chọn tệp có tên bắt đầu bằng bai-17- từ nút Lưu kết quả JSON.'
+    return fail()
+   }
+   const d=parse(data)
+   if(current===revision)info.textContent=describe(d)
+   return d
+  }catch{return fail()}
+  function fail(){
+   if(current===revision){
+    info.textContent=problem
+    info.classList.add('error')
+    field.setAttribute('aria-invalid','true')
+   }
+   return false
+  }
+ }))
+ if(current!==revision)return
+ if(data.includes(false))status.textContent='Kiểm tra tệp được đánh dấu rồi chọn lại.'
+ else if(data.includes(null))status.textContent='Chờ '+(data.every(d=>!d)?'hai tệp kết quả.':data[0]?'tệp của bản sau.':'tệp của bản trước.')
+ else compare(...data)
+}
+pair.onchange=refresh
+el('swap').onclick=()=>{pair.append(pair.firstElementChild);refresh()}
+el('clear').onclick=()=>{
+ if(el('before')!==pair.querySelector('input'))pair.append(pair.firstElementChild)
+ for(const field of pair.querySelectorAll('input'))field.value=''
+ refresh()
+ pair.querySelector('input').focus()
+}
+</script>
+</body>
+</html>

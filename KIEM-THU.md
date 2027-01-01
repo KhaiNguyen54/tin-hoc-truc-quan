@@ -254,6 +254,12 @@ node scripts/device-check.cjs ../ban-0e59cda/Mo-phong.html
 
 Lệnh này tạo hai tệp độc lập với cùng cách đo. `Do-do-muot-truoc.html` là **Bản đối chiếu** và `Do-do-muot.html` là **Bản đang thử**. Dưới tên bài là 10 ký tự đầu của mã SHA-256 của sách. Tên tệp kết quả có cùng mã và đuôi `-tu-chay.json` hoặc `-tu-bam.json`. Giữ nguyên trình duyệt, hướng màn hình, mức phóng to và cấu hình đồ họa. Đo cả hai bản rồi đổi thứ tự mở để hạn chế ảnh hưởng của nhiệt độ và các ứng dụng khác. Chỉ so sánh cùng chế độ đo. Trong bản đối chiếu, có thể cần cuộn xuống để thấy nút **Từng bước**.
 
+Mở [Doi-chieu-do-muot.html](Doi-chieu-do-muot.html) trong trình duyệt. Chọn hai tệp JSON đã lưu bằng nút **Lưu kết quả JSON**, theo thứ tự trước và sau. Bấm **Đổi thứ tự** nếu chọn ngược. Trang chỉ đọc tệp tại máy, kiểm tra các số tổng hợp với từng lượt và xóa bảng khi gặp dữ liệu thiếu. Mã sách giúp nhận biết hai lần đo cùng phiên bản.
+
+- Bảng tự chạy ghi p95 của từng lượt và trung vị của ba p95. Mốc cần đạt là dưới 50 ms. Bảng tự bấm ghi thời gian đến khung hình thứ hai của từng lần bấm.
+- Giá trị chênh lệch là số sau trừ số trước, tính bằng ms. Tác vụ dài khi mở tệp và khi đổi bước có hàng riêng. Nếu một bên thiếu dữ liệu thì cột chênh lệch hiện dấu gạch ngang.
+- Trang từ chối so sánh khi khác cách đo, kích thước cửa sổ, mật độ điểm ảnh, cấu hình đồ họa, mức phóng to hoặc tùy chọn giảm chuyển động. Nếu đã mất ngữ cảnh đồ họa, hãy mở lại tệp và đo từ đầu. Kết quả không có tên máy và trình duyệt nên người đo cần tự đối chiếu hai thông tin này.
+
 Có thể chạy lại trên trình duyệt tự động. Lệnh Chromium dưới đây giả sử chỉ sao chép `Do-do-muot.html` sang thư mục đang phục vụ ở cổng 3002. Hai trình duyệt còn lại mở trực tiếp tệp trong thư mục dự án.
 
 ```sh

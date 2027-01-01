@@ -53,7 +53,7 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory public
 
 ## Kiểm tra khi sửa sách
 
-Sau khi dựng sách, có thể chạy `node scripts/device-check.cjs` để tạo tệp `Do-do-muot.html`. Mở riêng tệp này trên máy muốn thử, chọn **Chạy 3 lượt** hoặc **Tự bấm 8 bước** ở bài 17. Xem [cách so sánh hai phiên bản trên cùng máy và đọc số đo](KIEM-THU.md#đo-ngay-trên-thiết-bị). Bản thử không ghi tiến độ học.
+Sau khi dựng sách, có thể chạy `node scripts/device-check.cjs` để tạo tệp `Do-do-muot.html`. Mở riêng tệp này trên máy muốn thử, chọn **Chạy 3 lượt** hoặc **Tự bấm 8 bước** ở bài 17. Xem [cách so sánh hai phiên bản trên cùng máy và đọc số đo](KIEM-THU.md#đo-ngay-trên-thiết-bị). Bản thử không ghi tiến độ học. Mở [trang đối chiếu độ mượt](Doi-chieu-do-muot.html) trên máy để đọc hai tệp JSON cùng cách đo.
 
 ```sh
 python3 build.py

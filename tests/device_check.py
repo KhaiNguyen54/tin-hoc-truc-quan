@@ -80,6 +80,104 @@ def validate_report(page,mode):
     return data
 
 
+def check_comparison(browser,manual,automatic):
+    """Replay the two real downloads, then exercise the comparison boundaries."""
+    page=browser.new_page(viewport={'width':320,'height':568})
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    def block_requests(route):
+        errors.append('unexpected request '+route.request.url[:100])
+        route.abort()
+
+    # Playwright's offline mode also blocks local File.text() in WebKit.
+    # Block and report any HTTP(S) requests even when reading a local file.
+    page.route(re.compile(r'^https?://'),block_requests)
+    doc=Path('Doi-chieu-do-muot.html')
+    if engine=='chromium':
+        page.set_content(doc.read_text())
+    else:
+        page.goto(doc.resolve().as_uri())
+    if engine!='webkit':
+        page.context.set_offline(True)
+    page.set_default_timeout(20000)
+    if axe:
+        page.add_script_tag(path=axe)
+
+    def select(field,data):
+        raw=data if isinstance(data,bytes) else json.dumps(data).encode()
+        page.locator('#'+field).set_input_files(dict(name='bai-17.json',mimeType='application/json',buffer=raw))
+        page.wait_for_selector('#status:not(:has-text("Đang đọc"))')
+        return page.inner_text('#status')
+
+    def result(count):
+        assert page.is_visible('#results'),page.inner_text('main')
+        assert page.locator('#totals tr').count()==5
+        assert page.locator('#breakdown tr').count()==count
+        page.click('summary')
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        if axe:
+            violations=page.evaluate("""async()=>(await axe.run(document,{
+                runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']},
+                resultTypes:['violations']})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])""")
+            assert not violations,violations
+
+    def other(data):
+        # A new book identifier allows replay without inventing another measurement.
+        digest=data['bookSHA256']
+        return dict(data,bookSHA256=('0' if digest[0]!='0' else '1')+digest[1:])
+
+    assert 'bản sau' in select('before',manual)
+    assert 'cùng một lượt' in select('after',manual)
+    assert 'Khác cách đo' in select('after',automatic)
+    assert page.is_hidden('#results')
+    select('after',other(manual))
+    result(8)
+    assert 'Đến khung thứ hai' in page.inner_text('#totals')
+    assert '0,0'==page.locator('#totals tr').first.locator('td').last.inner_text()
+    assert 'đánh dấu' in select('after',b'{bad')
+    assert page.is_hidden('#results') and not page.locator('#totals tr').count()
+    assert 'đánh dấu' in select('after',Path('docs/trai-nghiem/so-do.json').read_bytes())
+    assert 'báo cáo web' in page.inner_text('#afterInfo')
+    assert 'đánh dấu' in select('after',dict(manual,readings=manual['readings'][:-1]))
+    assert 'đánh dấu' in select('after',dict(manual,bookSHA256='<b>invalid</b>'))
+    assert 'màn hình' in select('after',dict(manual,viewport=[320,568,1]))
+    assert 'đồ họa' in select('after',dict(manual,renderer=dict(manual['renderer'],webgl=not manual['renderer']['webgl'])))
+    assert 'giảm chuyển động' in select('after',dict(manual,reducedMotion=not manual['reducedMotion']))
+    assert page.is_hidden('#results')
+    select('before',automatic)
+    select('after',other(automatic))
+    result(3)
+    assert 'p95 khung hình' in page.inner_text('#totals')
+
+    # Force support, no entries and lack of browser support independently of engine.
+    def sample(data,p95,tasks):
+        runs=[dict(r,intervals=[p95]*8,median=p95,p95=p95,tasks=tasks) for r in data['readings']]
+        return dict(data,readings=runs,summary={'p95':p95,'median':p95,'peak':None},
+                    opening=dict(data['opening'],tasks=tasks))
+    before=sample(automatic,50,None)
+    after=sample(other(automatic),49.9,[])
+    after['opening']['tasks']=[[0,200]]
+    select('before',before)
+    select('after',after)
+    result(3)
+    assert 'đạt mục tiêu' in page.inner_text('#finding') and 'Chưa ghi nhận' in page.inner_text('#finding')
+    assert page.locator('#totals tr').first.locator('td').all_inner_texts()==['50,0','49,9','-0,1']
+    assert page.locator('#totals tr').nth(2).locator('td').all_inner_texts()==['Chưa hỗ trợ','Không ghi nhận','—']
+    page.click('#swap')
+    page.wait_for_selector('#totals tr:first-child td:last-child:has-text("+0,1")')
+    assert 'chưa đạt mục tiêu' in page.inner_text('#finding')
+    assert 'chưa hỗ trợ' in page.inner_text('#finding')
+    # After swapping, the original first input is the new version.
+    newer=sample(automatic,50,[])
+    newer['opening']['tasks']=[[0,201]]
+    select('before',newer)
+    assert 'có tác vụ trên 200' in page.inner_text('#finding')
+    page.click('#clear')
+    assert page.is_hidden('#results') and page.evaluate("document.activeElement.id==='before'")
+    assert page.evaluate("[...document.querySelectorAll('input')].every(i=>!i.files.length)")
+    page.close()
+    print(engine,'JSON comparison OK')
+
+
 with sync_playwright() as p:
     opts=dict(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-webgl']) if engine=='chromium' else {}
     with getattr(p,engine).launch(**opts) as browser:
@@ -149,6 +247,7 @@ with sync_playwright() as p:
         automatic=validate_report(page,'automatic')
         assert automatic['opening']==manual['opening']
         assert page.evaluate('storageCalls')==[]
+        check_comparison(browser,manual,automatic)
         assert not errors and len(requests)==int(not url.startswith('file:')),(errors,requests)
         print(engine,browser.version,'single document, isolated storage, cancel, resize, 8 taps, 3 × 8 steps, JSON OK',
               'axe OK' if axe else '')
