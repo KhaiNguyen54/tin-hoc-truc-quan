@@ -67,6 +67,7 @@ Trong cửa sổ thứ hai, đặt `BOOK_URL` trỏ đến địa chỉ kết th
 ```sh
 export BOOK_URL=http://127.0.0.1:3000/
 python3 tests/study_desk.py
+python3 tests/page_turn.py
 python3 tests/expanded.py
 python3 tests/expanded.py --sample --large --width 941 --height 551
 python3 tests/step_text.py
@@ -186,6 +187,8 @@ Trong `tests/reader.py`, nhấn Enter ở bài 17 phải hiện “5 > 1” và 
 Ở 1366 × 768, `tests/expanded.py` mở rộng mô phỏng của 768 bài. Chương trình đo khung nhìn của hộp thoại, hình, các nút của máy ảnh và thanh điều khiển khi mới mở, khi cuộn hết cột dữ liệu, giữa bài và ở bước cuối. Tâm của mỗi nút phải nhận được tương tác. Phép thử cũng kiểm tra dòng mã đang tô có nằm trong vùng đọc, vị trí cuộn sau khi tiến bước và trạng thái khi đóng. Có thể dùng `--width` và `--height` để thay đổi kích thước, `--sample` để rút xuống 31 bài và `--large` để bật chữ lớn. Với màn hình nhỏ hơn 941 × 551, dùng `tests/handheld.py` và `tests/study_desk.py`.
 
 Ở bài 673, `tests/study_desk.py` còn duyệt 28 tổ hợp giới hạn và phần dự trữ. Với từng tổ hợp, ba bước đều phải hiện trọn lời giải thích phía trên thanh điều khiển ở cỡ chữ mặc định.
+
+`tests/page_turn.py` dừng hoạt ảnh tại 21 vị trí khi lật từ bài 17 sang bài 289 rồi lật trở lại. Ở sáu kích thước từ 941 × 551 đến 1920 × 1080, trang đang xoay phải nằm giữa tên sách và các nút điều hướng. Các mặt giấy tạm ẩn với trình đọc màn hình, không nhận tương tác và không trùng mã phần tử. Phép thử còn kiểm tra việc tắt hiệu ứng khi bật giảm chuyển động. Có thể chạy với `BROWSER=webkit` hoặc `BROWSER=firefox`.
 
 `tests/stability.py` so các điểm ảnh khi đổi góc nhìn, đổi kích thước và chuyển bài. Với CPU, phép thử duyệt lại 68 bước của bốn bài sắp xếp trên cả máy tính và điện thoại. Sau mỗi bước, nó giải phóng mô hình, dựng lại độc lập rồi so toàn bộ ảnh. Có thêm trường hợp chuyển nhiều bước liên tiếp khi hai cột đang đổi chỗ.
 

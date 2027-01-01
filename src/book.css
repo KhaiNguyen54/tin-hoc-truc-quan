@@ -128,7 +128,7 @@ nav #progress b{font-weight:700}
 nav #progress i{width:8.4cqw;height:.47cqw;border-radius:1cqw;overflow:hidden}
 nav #progress u{display:block;height:100%;border-radius:1cqw}
 /* Two printed faces hinge around the spine. */
-.turn{position:absolute;inset:.4cqw 1.3cqw 1.95cqw;perspective:180cqw;pointer-events:none;z-index:3}
+.turn{position:absolute;inset:.4cqw 1.3cqw 1.95cqw;pointer-events:none;z-index:3}
 .sheet{position:absolute;width:50%;height:100%;top:0;left:50%;transform-origin:left;transform-style:preserve-3d;animation:turn .75s cubic-bezier(.45,.05,.3,1) forwards}
 .sheet .leaf,.turn>.leaf{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden}
 .sheet .left{transform:rotateY(180deg)}
@@ -136,7 +136,7 @@ nav #progress u{display:block;height:100%;border-radius:1cqw}
 .turn>.left{left:0}
 .sheet .leaf:after{content:'';background:linear-gradient(90deg,#533e2080,#88602722,transparent);animation:shade .75s ease-in-out;position:absolute;inset:0;opacity:0}
 .sheet.reverse{animation-direction:reverse}
-@keyframes turn{0%{transform:rotateY(0)}45%{transform:rotateY(-77deg) skewY(-2.2deg)}100%{transform:rotateY(-180deg)}}
+@keyframes turn{0%{transform:rotateY(0)}45%{transform:rotateY(-77deg) skewY(-1.4deg)}100%{transform:rotateY(-180deg)}}
 @keyframes shade{50%{opacity:1}}
 #tip{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;border-radius:14px;background:#193f41;color:white;font-size:15px;padding:14px 22px;box-shadow:0 5px 25px #0003;z-index:10;pointer-events:none}
 #tip:empty{display:none}
