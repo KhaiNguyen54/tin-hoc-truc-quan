@@ -1,0 +1,578 @@
+{
+  "1": {
+    "question": "Một bộ đếm 4 bit không dấu đang ở 1011. Cộng thêm 5 và chỉ giữ 4 bit thấp. Màn hình hiện gì?",
+    "solution": "1011 biểu diễn 8 + 2 + 1 = 11. Tổng 16 viết là 10000. Bốn bit thấp đều bằng 0, còn bit 1 bên trái bị bỏ. Bộ đếm quay về 0000."
+  },
+  "6": {
+    "question": "A yêu cầu đọc đĩa rồi bị chặn. Khi đĩa báo xong, B vẫn giữ CPU và chưa bị thu hồi lượt chạy. A đang ở trạng thái nào?",
+    "solution": "A chuyển từ chờ sang sẵn sàng. Dữ liệu đã có, nhưng A còn phải được bộ lập lịch cấp CPU mới chuyển sang đang chạy."
+  },
+  "11": {
+    "question": "Một khung mang 100 byte dữ liệu, thêm 20 byte TCP, 20 byte IP, 14 byte đầu Ethernet và 4 byte cuối khung. Nếu chia dữ liệu đều vào hai khung với cùng mức phụ phí, tổng tăng bao nhiêu? Bỏ qua phần đệm.",
+    "solution": "Mỗi khung tốn thêm 58 byte. Một khung dài 158 byte, hai khung dài tổng cộng 2 × (50 + 58) = 216 byte. Phần tăng 58 byte đến từ bộ thông tin điều khiển thứ hai."
+  },
+  "16": {
+    "question": "Tìm một mục tiêu có đúng một bản sao, vị trí phân bố đều trên n ô. Số lần so sánh kỳ vọng là bao nhiêu?",
+    "solution": "Có xác suất 1/n cho mỗi chi phí từ 1 đến n. Kỳ vọng bằng (n+1)/2. Nếu xác suất mục tiêu vắng mặt là q, chi phí kỳ vọng tăng thành qn + (1−q)(n+1)/2."
+  },
+  "17": {
+    "question": "Một nghịch thế là cặp i < j nhưng a[i] > a[j]. Đếm nghịch thế trước khi chạy ví dụ. Vì sao bằng đúng số lần đổi chỗ?",
+    "solution": "Dãy 5,1,4,2,8 có các cặp (5,1), (5,4), (5,2), (4,2). Đổi hai phần tử kề nhau sai thứ tự loại đúng một nghịch thế mà không đổi quan hệ với phần tử thứ ba. Dãy đã sắp có 0 nghịch thế, nên phải đổi 4 lần."
+  },
+  "18": {
+    "question": "Xét dãy 1024 số. Vì sao cận số lần xét điểm giữa có thể là 11, không phải 10?",
+    "solution": "Mỗi lần thu hẹp còn tối đa ⌊n/2⌋ phần tử. Sau 10 lần vẫn có thể còn một phần tử phải kiểm tra. Với n dương, cận là ⌊log₂ n⌋ + 1. Đếm theo số lần lấy phần tử giữa."
+  },
+  "19": {
+    "question": "Nếu A và C trả 2 điểm mỗi việc còn B trả 8 điểm, lịch kết thúc sớm nhất có tối ưu?",
+    "solution": "A và C cùng đạt 4, thấp hơn B đứng riêng. Khi có trọng số, sắp tăng theo giờ kết thúc và dùng D[j] = max(D[j−1], wⱼ + D[p(j)]), p(j) là việc cuối trước j tương thích. Tìm p bằng tìm nhị phân."
+  },
+  "20": {
+    "question": "Với đồng 2 và 4, bài toán tổng 7 có gì khác?",
+    "solution": "Chỉ tổng chẵn tạo được. Khởi tạo dp[0] bằng 0, các ô khác bằng +∞. Chỉ chuyển từ trạng thái hữu hạn. Nếu dp[7] vẫn vô hạn thì trả về không có lời giải. Độ phức tạp theo giá trị tổng là giả đa thức so với số bit biểu diễn tổng."
+  },
+  "21": {
+    "question": "Robot đứng ở góc trên trái, chỉ đi ngang hoặc dọc trong lưới 3 × 3. Ô bên phải bị chặn. Đích ở góc trên phải. Robot nên thử bước nào?",
+    "solution": "Chỉ có thể đi xuống. Đi lên và sang trái sẽ ra ngoài lưới. Bước xuống làm tăng khoảng cách đến đích nhưng là cách duy nhất để đi vòng qua vật cản."
+  },
+  "22": {
+    "question": "Có hai đường từ S đến G. Đường qua A gồm hai cạnh giá 5 mỗi cạnh. Đường qua B rồi C gồm ba cạnh giá 1 mỗi cạnh. BFS tìm được đường nào trước?",
+    "solution": "BFS xét theo số cạnh nên gặp G ở độ sâu 2 qua A. Chi phí là 10, cao hơn 3 của đường qua B và C. Khi mọi cạnh có cùng chi phí dương, ít cạnh nhất cũng là ít tốn kém nhất."
+  },
+  "23": {
+    "question": "Các cung là S → A, S → B, A → S và B → G. DFS xét A trước B và đánh dấu ngay khi vào đỉnh. Thứ tự thăm đến G là gì?",
+    "solution": "S, A, B, G. Tại A, đích của cung duy nhất là S đã được đánh dấu. DFS quay lui về S để xét B, không ghi thêm S vào danh sách thăm lần đầu."
+  },
+  "24": {
+    "question": "A* đang chọn giữa A có g = 6, h = 1 và B có g = 2, h = 4. Đỉnh nào được chọn? Nếu chỉ nhìn h thì sao?",
+    "hint": "g là phần đã trả, h là ước lượng phần còn lại. A* so sánh tổng của hai phần.",
+    "solution": "A có f = 6 + 1 = 7, B có f = 2 + 4 = 6 nên A* chọn B. Tìm kiếm tham lam chỉ nhìn h sẽ chọn A. Việc A có vẻ gần đích hơn chưa bù được chi phí đã trả."
+  },
+  "26": {
+    "question": "Hai căn dùng để học có đơn giá 20 và 30 triệu đồng/m². Căn kiểm tra rộng 40 m² và bán được 1.200 triệu đồng. Theo cách lấy trung bình đơn giá, dự báo lệch bao nhiêu?",
+    "solution": "Đơn giá học được là 25 triệu đồng/m². Dự báo 40 × 25 = 1.000 triệu đồng, thấp hơn thực tế 200 triệu đồng. Chỉ dùng giá bán của căn kiểm tra sau khi dự báo để tránh rò rỉ dữ liệu."
+  },
+  "27": {
+    "question": "Mô hình dự báo y = 3x + 2. Hai điểm quan sát là (1, 6) và (3, 10). Nếu tăng hệ số tự do thêm 1, cả hai dự báo có tốt hơn không?",
+    "solution": "Ban đầu dự báo 5 và 11, mỗi điểm lệch 1. Sau khi tăng, dự báo là 6 và 12. Điểm đầu khớp hẳn nhưng điểm sau lệch 2. Đổi hệ số tự do dịch cả đường thẳng lên cùng một lượng.",
+    "hint": "Lập bảng hai cột dự báo trước và sau khi đổi hệ số. So sánh độ lớn sai số riêng cho từng điểm."
+  },
+  "28": {
+    "question": "Mô hình dự báo y = wx cho một mẫu x = 2, y thật bằng 6. Dùng L = (wx − 6)²/2, w ban đầu bằng 1 và tốc độ học 0,1. Tính w và L sau một bước.",
+    "hint": "Đạo hàm theo w bằng (wx − 6)x. Chú ý dấu của sai số trước khi cập nhật.",
+    "solution": "Dự báo ban đầu là 2 nên L = 8. Đạo hàm bằng (2 − 6) × 2 = −8. Trừ một số âm cho w mới bằng 1,8. Dự báo mới là 3,6 nên L = (−2,4)²/2 = 2,88."
+  },
+  "29": {
+    "question": "Trên trục số có ba mẫu tại 1 thuộc lớp A, 4 và 6 thuộc lớp B. Phân loại điểm 2 bằng bỏ phiếu đều với k = 1 rồi k = 3. Tại sao kết quả thay đổi?",
+    "hint": "Sắp xếp theo khoảng cách tuyệt đối đến 2 và đếm nhãn trong k vị trí đầu.",
+    "solution": "Các khoảng cách là 1, 2, 4. Láng giềng gần nhất cho lớp A. Khi lấy cả ba, B có hai phiếu và A có một. Tăng k làm kết quả phụ thuộc vào vùng rộng hơn quanh điểm cần dự đoán."
+  },
+  "31": {
+    "question": "Cho trọng số (2, −3), độ lệch 1 và đầu vào (4, 2). Nếu tăng riêng đầu vào thứ hai lên 3, tổng thay đổi ra sao?",
+    "solution": "Ban đầu tổng là 8 − 6 + 1 = 3. Sau đó tổng là 8 − 9 + 1 = 0. Đầu vào tăng 1 nhưng tổng giảm 3 vì trọng số tương ứng âm."
+  },
+  "32": {
+    "question": "Hai đầu vào −3 và −1 đều qua ReLU. Nếu chỉ biết đầu ra bằng 0, có khôi phục được đầu vào không?",
+    "solution": "Không. ReLU lấy giá trị lớn hơn giữa 0 và đầu vào. Mọi số âm và cả 0 đều cho kết quả 0. Ngược lại, đầu ra 2 xác định duy nhất đầu vào 2."
+  },
+  "33": {
+    "question": "Mạng có đầu vào x = 2, lớp ẩn h = ReLU(3x − 7), đầu ra y = 4h + 1. Tính y rồi thử x = 3. Vì sao không thể luôn thay cả mạng bằng y = 12x − 27?",
+    "hint": "Tính giá trị trước ReLU, áp dụng ReLU rồi mới nhân trọng số lớp sau.",
+    "solution": "Với x = 2, đầu vào ReLU là −1 nên h = 0 và y = 1. Với x = 3, h = 2 và y = 9. Công thức 12x − 27 chỉ đúng khi 3x − 7 ≥ 0. Ở phía còn lại, ReLU trả về 0."
+  },
+  "34": {
+    "question": "Cho h = 2w, y = 3h và L = (y − 5)²/2. Tại w = 1, tính đạo hàm của L theo w bằng cách đi ngược từ đầu ra.",
+    "hint": "Tính h và y trước, sau đó nhân ba đạo hàm cục bộ dL/dy, dy/dh và dh/dw.",
+    "solution": "Ta có h = 2, y = 6. Đạo hàm tại đầu ra là y − 5 = 1. Qua phép nhân 3, đạo hàm theo h bằng 3. Qua phép nhân 2, đạo hàm theo w bằng 6. Thay trực tiếp y = 6w cũng cho 6(6w − 5) = 6 tại w = 1."
+  },
+  "45": {
+    "question": "Một kích hoạt bằng 6 được giữ với xác suất 0,75. Khi huấn luyện với inverted dropout, giá trị đầu ra có thể là gì và kỳ vọng bằng bao nhiêu?",
+    "hint": "Khi giữ, chia giá trị cho xác suất giữ. Khi bỏ, trả về 0.",
+    "solution": "Giá trị khi giữ là 6/0,75 = 8. Kỳ vọng bằng 0,75 × 8 + 0,25 × 0 = 6. Khi suy luận, giữ nguyên 6. Nếu nhân thêm 0,75 lúc này thì đã điều chỉnh lần thứ hai."
+  },
+  "49": {
+    "question": "Sắp 8 phần tử phân biệt bằng cách chia đều. Trường hợp xấu nhất cần bao nhiêu phép so sánh khi trộn?",
+    "solution": "Tầng dưới có 4 lần trộn cặp, tầng giữa có 2 lần trộn cần tối đa 3 so sánh mỗi lần. Tầng cuối tối đa 7. Tổng là 4 + 6 + 7 = 17. Với n là lũy thừa của 2, cận là n log₂ n − n + 1."
+  },
+  "50": {
+    "question": "Khi mọi khóa đều bằng nhau, chọn ngẫu nhiên vị trí chốt có đủ để tránh Θ(n²) trong bản này?",
+    "solution": "Không. Điều kiện nhỏ hơn nghiêm ngặt luôn đưa chốt về biên trái, bất kể chỉ số chốt. Tách ba vùng nhỏ hơn, bằng và lớn hơn cho phép bỏ cả đoạn bằng nhau sau một lần phân hoạch."
+  },
+  "51": {
+    "question": "Sai số bình phương trung bình của OLS qua gốc trong ví dụ gốc là bao nhiêu?",
+    "solution": "Σy² = 100. Tại nghiệm OLS, SSE = 100 − 74²/55 = 24/55. MSE = 24/275 ≈ 0,0873."
+  },
+  "52": {
+    "question": "Chọn mức λ sao cho hệ số Ridge đúng bằng 1.",
+    "solution": "Với y cuối bằng 7, giải 74/(55+λ) = 1 được λ = 19. Với thanh trượt bước 5, kiểm tra nghiệm nằm giữa 15 và 20."
+  },
+  "53": {
+    "question": "Khi nào cột đặc trưng duy nhất bị bỏ hoàn toàn?",
+    "solution": "Với dữ liệu gốc, đặt λ ≥ 74 để S(74, λ) = 0. Thử lần lượt 70 và 75 rồi đối chiếu."
+  },
+  "54": {
+    "question": "Đặt λ = 10. Tính w rồi so với Lasso cùng λ.",
+    "solution": "Elastic Net có w = (74−5)/(55+5) = 1,15. Lasso cho w = 64/55 ≈ 1,164. Cùng λ nhưng hai dạng phạt có độ cong khác nhau."
+  },
+  "55": {
+    "question": "Viết hệ phương trình khi λ = 0.",
+    "solution": "Ma trận Gram có hàng đầu (55,225), hàng sau (225,979). Vế phải là (74,304). Định thức 3220. Tính w = (979×74−225×304)/3220 và b = (55×304−225×74)/3220."
+  },
+  "56": {
+    "question": "Hạ y cuối xuống 0. Trọng số Huber đầu tiên của điểm đó với δ = 1?",
+    "solution": "OLS cho w = 39/55. Phần dư cuối là −195/55 nên trọng số bằng 55/195 ≈ 0,282."
+  },
+  "57": {
+    "question": "Mẫu đầu thuộc A, logit ban đầu bằng 0. Sau bước đầu w, b là gì?",
+    "solution": "Với đặc trưng (−3,−1), nhãn 0 và p = 0,5, gradient trọng số là (−1,5;−0,5). Học suất 0,15 cho w = (0,225;0,075), b = −0,075."
+  },
+  "58": {
+    "question": "Vì sao một perceptron không biểu diễn được XOR trên bốn đỉnh hình vuông?",
+    "solution": "Bao lồi của mỗi lớp là một đường chéo. Hai đường chéo cắt nhau ở tâm, nên không có đường thẳng tách hai bao lồi với lề dương."
+  },
+  "59": {
+    "question": "Nếu điểm đã ở ngoài lề, tại sao w vẫn đổi?",
+    "solution": "Đạo hàm của phần hinge bằng 0 nhưng đạo hàm của λ‖w‖²/2 là λw. Vì vậy một bước nhân w với 1−0,15×0,2 = 0,97."
+  },
+  "60": {
+    "question": "Hai điểm cách nhau 2 với γ = 0,55 có độ tương tự bao nhiêu?",
+    "solution": "K = exp(−0,55×4) ≈ 0,111. Điểm so với chính nó luôn cho K = 1."
+  },
+  "61": {
+    "question": "Nếu hai lớp có cùng hiệp phương sai I và cùng tiên nghiệm, biên nằm đâu?",
+    "solution": "Hai lớp có điểm bằng nhau khi khoảng cách tới hai tâm bằng nhau. Khai triển hai bình phương và khử xᵀx, ta được mặt phẳng trung trực."
+  },
+  "62": {
+    "question": "Mỗi lớp trong d chiều cần bao nhiêu tham số hiệp phương sai?",
+    "solution": "Ma trận đối xứng có d(d+1)/2 phần tử độc lập. Trong 100 chiều đã cần 5050 tham số cho một lớp, chưa tính kỳ vọng và tiên nghiệm."
+  },
+  "63": {
+    "question": "Khi nào Naive Bayes Gaussian và QDA cho cùng quy tắc?",
+    "solution": "Khi các ma trận hiệp phương sai riêng đều chéo, cùng cách làm trơn và cùng tiên nghiệm. Khi đó hàm mật độ đa biến phân tích thành tích các mật độ riêng."
+  },
+  "64": {
+    "question": "Thông điệp có hai từ “quà” và một từ “mai”. Tỉ số hậu nghiệm bằng bao nhiêu?",
+    "solution": "Với tiên nghiệm bằng nhau, odds = (9/2)² × (2/4) = 10,125. Xác suất thư rác là 10,125/11,125 ≈ 0,910."
+  },
+  "65": {
+    "question": "So sánh hai ngưỡng 2,5 và 4,5.",
+    "solution": "Tại 2,5, nhánh phải chứa 5 dương và 1 âm. Gini có trọng số là (6/8)×2×5/36 ≈ 0,2083. Tại 4,5 giá trị là 0,1875, nên tốt hơn."
+  },
+  "66": {
+    "question": "Tính gain cho ngưỡng 4,5.",
+    "solution": "Entropy gốc H(5/8) ≈ 0,9544 bit. Entropy còn lại là ½H(1/4) + ½H(1) ≈ 0,4056. Độ lợi khoảng 0,5488 bit."
+  },
+  "67": {
+    "question": "Trung bình mỗi mẫu bootstrap bỏ ngoài bao nhiêu quan sát gốc?",
+    "solution": "Với 8 lần rút đều có hoàn lại từ 8 quan sát, số bị bỏ ngoài kỳ vọng là 8(7/8)⁸ ≈ 2,75."
+  },
+  "68": {
+    "question": "Trong mô hình phương sai bằng nhau, nếu ρ = 0,2 và B = 10 thì phương sai trung bình còn bao nhiêu?",
+    "solution": "Thay vào công thức được σ²(0,2+0,8/10) = 0,28σ². Khi số cây tăng vô hạn, phần 0,2σ² vẫn còn."
+  },
+  "69": {
+    "question": "Kiểm tra trọng số sau khi một trong tám mẫu bị dự đoán sai ở vòng đầu.",
+    "solution": "Mẫu sai nhân √7. Mỗi mẫu đúng nhân 1/√7. Sau chuẩn hóa, mẫu sai nhận 1/2 còn mỗi mẫu đúng nhận 1/14."
+  },
+  "70": {
+    "question": "Nếu một lá có phần dư −0,2 và 0,6, cập nhật tại lá với η = 0,5 bằng bao nhiêu?",
+    "solution": "Trung bình phần dư là 0,2. Cập nhật cộng 0,1 vào dự đoán của mỗi điểm trong lá."
+  },
+  "71": {
+    "question": "Tăng λ từ 1 lên 4 khi G = −3, H = 2.",
+    "solution": "Trọng số lá giảm từ 3/3 = 1 xuống 3/6 = 0,5. Khi η = 0,5, dự đoán được cộng thêm 0,25."
+  },
+  "72": {
+    "question": "Với cụm gồm (−3;−1), (−2;−1), (−2;0), (−3;0,5), tâm là gì?",
+    "solution": "Trung bình hai tọa độ cho (−2,5;−0,375). Chuyển một điểm từ cụm này sang cụm kia sẽ thay đổi cả hai tâm."
+  },
+  "73": {
+    "question": "Đặt điểm vàng tại (0;0). Với ε = 1,65, nó thuộc vùng nào?",
+    "solution": "Hai điểm gần nhất cách 2. Vì không có điểm lõi nào trong bán kính, điểm vàng là nhiễu."
+  },
+  "74": {
+    "question": "Gộp hai cụm A và B. Viết công thức tái sử dụng khoảng cách đến cụm C.",
+    "solution": "Liên kết đơn có D(A∪B,C) = min(D(A,C),D(B,C)). Với liên kết đầy đủ, thay min bằng max."
+  },
+  "75": {
+    "question": "Đặt mẫu tại gốc. Với tâm ban đầu và trọng số bằng nhau, trách nhiệm đầu tiên ra sao?",
+    "solution": "Bình phương khoảng cách tới mỗi tâm đều bằng 4. Hai trọng số chưa chuẩn hóa đều bằng 0,5 exp(−2). Chuẩn hóa được (0,5;0,5)."
+  },
+  "76": {
+    "question": "Nếu băng thông tiến ra vô hạn, một bước Mean Shift đưa tâm tới đâu?",
+    "solution": "Trọng số mọi mẫu đều tiến tới 1. Trung bình có trọng số tiến về trung bình cộng của toàn bộ dữ liệu."
+  },
+  "164": {
+    "question": "Nhãn đúng là lớp A. Hai mô hình gán cho A xác suất 1/2 và 1/8. Với entropy chéo dùng log₂ và nhãn cứng, dự báo thứ hai tốn thêm bao nhiêu bit?",
+    "hint": "Với nhãn cứng, chỉ số hạng của lớp đúng còn lại trong tổng. Tính −log₂ p của lớp này.",
+    "solution": "Mô hình đầu chịu mất mát 1 bit, mô hình sau 3 bit. Chênh lệch 2 bit ứng với xác suất lớp đúng giảm 4 lần. Nếu dùng nhãn đã làm trơn, phải tính cả các lớp có trọng số khác 0 còn lại."
+  },
+  "181": {
+    "question": "Có các cung S → A giá 7, S → B giá 2, B → A giá 1, A → G giá 2 và B → G giá 8. Tìm kiếm chi phí đồng nhất nên dừng khi vừa phát hiện G từ B không?",
+    "hint": "Xếp các đỉnh chờ theo tổng chi phí từ S. Một đường mới có thể làm giảm chi phí đã ghi.",
+    "solution": "Sau khi mở B, đường đến G có giá 10 nhưng A được cải thiện từ 7 xuống 3. Mở A cho đường S → B → A → G giá 5. Với chi phí không âm, có thể dừng khi lấy G ra với giá nhỏ nhất, thay vì lúc mới phát hiện G."
+  },
+  "188": {
+    "question": "Khi cực tiểu hóa, một bước thử làm chi phí tăng 2. Với xác suất chấp nhận exp(−2/T), cùng số ngẫu nhiên 0,3 có cho cùng quyết định ở T = 2 và T = 1 không? Chấp nhận nếu số rút ra nhỏ hơn xác suất.",
+    "hint": "Dùng exp(−1) ≈ 0,368 và exp(−2) ≈ 0,135.",
+    "solution": "Ở T = 2, xác suất là 0,368 nên 0,3 đủ nhỏ để chấp nhận. Ở T = 1, xác suất chỉ còn 0,135 nên bước bị từ chối. Hạ nhiệt khiến cùng một mức tăng chi phí khó được chấp nhận hơn."
+  },
+  "205": {
+    "question": "Trong 1.000 sản phẩm có 20 sản phẩm lỗi. Máy cảnh báo đúng 18 sản phẩm lỗi và cảnh báo nhầm 49 sản phẩm tốt. Chọn ngẫu nhiên một sản phẩm có cảnh báo. Xác suất nó bị lỗi là bao nhiêu?",
+    "hint": "Liệt kê những sản phẩm có thể được chọn. Có phải cả 1.000 sản phẩm đều thuộc nhóm này không?",
+    "solution": "Máy cảnh báo tổng cộng 18 + 49 = 67 sản phẩm. Trong đó 18 sản phẩm lỗi nên xác suất là 18/67 ≈ 26,9%. Con số 18/20 = 90% đo khả năng phát hiện khi đã biết sản phẩm lỗi, tức điều kiện ngược lại."
+  },
+  "271": {
+    "question": "Vòng lặp thực hiện 1 + 2 + … + n phép cộng. Khi n tăng từ 4 lên 8, số phép có tăng đúng 4 lần không?",
+    "solution": "Hai tổng là 4 × 5 / 2 = 10 và 8 × 9 / 2 = 36. Tỉ số là 3,6. Khi n lớn, số hạng n²/2 chi phối nên tỉ số tiến gần 4."
+  },
+  "272": {
+    "question": "Cho T(1) = 1 và T(n) = 2T(n/2) + n với n là lũy thừa của 2. Tính T(8) bằng cây truy hồi. Tầng lá đóng góp bao nhiêu?",
+    "hint": "Ở mỗi tầng, nhân số bài toán con với chi phí riêng của một bài toán. Đừng bỏ mất T(1).",
+    "solution": "Ba tầng trước tầng lá lần lượt tốn 8, 2 × 4 và 4 × 2. Tám lá tốn thêm 8 × 1. Tổng là 32. Tổng quát có log₂ n tầng trong và một tầng lá, nên T(n) = n log₂ n + n."
+  },
+  "273": {
+    "question": "Trong dãy [1, 2, 2, 2, 5] đánh số từ 0, tìm chỉ số đầu tiên có giá trị ≥ 2 và chỉ số đầu tiên có giá trị > 2. Dùng chúng để đếm số lần xuất hiện của 2.",
+    "hint": "Vị trí thứ hai là điểm dừng, không nằm trong đoạn chứa giá trị 2.",
+    "solution": "Hai biên lần lượt là 1 và 4. Các vị trí thỏa mãn là 1, 2, 3 nên số lần bằng 4 − 1 = 3. Nếu tìm 3, cả hai biên đều là 4 và hiệu bằng 0."
+  },
+  "274": {
+    "question": "Dùng hai con trỏ ở hai đầu dãy tăng [1, 3, 5, 8, 12] để tìm cặp có tổng 11. Vì sao có thể loại 12 ngay từ đầu?",
+    "hint": "Hãy ghép 12 với số nhỏ nhất còn lại và xem liệu thay số kia có giúp tổng nhỏ hơn không.",
+    "solution": "Tổng nhỏ nhất chứa 12 đã là 1 + 12 = 13. Giảm con trỏ phải về 8. Lúc này 1 + 8 = 9 quá nhỏ nên bỏ 1. Cặp kế tiếp 3 + 8 = 11 thỏa mãn. Lập luận loại phần tử dựa trên thứ tự tăng."
+  },
+  "275": {
+    "question": "Dãy lượt truy cập là [4, 1, 6, 2, 7]. Tìm tổng lớn nhất của ba ngày liên tiếp bằng cách cập nhật tổng cũ. Nếu chỉ cộng ngày mới thì sai ở đâu?",
+    "hint": "Mỗi lần trượt sang phải, có một ngày rời cửa sổ và một ngày đi vào.",
+    "solution": "Tổng đầu là 11. Trượt lần một được 11 − 4 + 2 = 9. Trượt lần hai được 9 − 1 + 7 = 15. Ba ngày cuối có tổng lớn nhất. Chỉ cộng thêm sẽ giữ cả các ngày đã ra ngoài cửa sổ."
+  },
+  "276": {
+    "question": "Với dãy [3, −2, 5, 4], đặt P(k) là tổng k phần tử đầu và P(0) = 0. Tính tổng từ phần tử thứ hai đến thứ tư. Vì sao trừ P(1) thay vì P(2)?",
+    "hint": "Khoanh đoạn cần giữ. Phần bị bỏ ở bên trái có bao nhiêu phần tử?",
+    "solution": "Các tổng là 0, 3, 1, 6, 10. Đoạn cần lấy bằng P(4) − P(1) = 10 − 3 = 7. Nếu trừ P(2), ta loại cả số −2 nên thu được 9."
+  },
+  "336": {
+    "question": "Gửi 1.000 byte qua đường truyền 2 Mbit/s có trễ lan truyền 3 ms. Nếu tăng tốc độ lên 4 Mbit/s thì bit cuối đến sớm hơn bao lâu? Bỏ qua hàng đợi.",
+    "solution": "8.000 bit cần 4 ms để đưa lên đường truyền cũ và 2 ms trên đường mới. Trễ lan truyền giữ nguyên, nên tổng giảm từ 7 xuống 5 ms. Bit cuối đến sớm hơn 2 ms."
+  },
+  "337": {
+    "question": "Hai gói nối tiếp qua hai liên kết, mỗi gói cần 4 ms trên mỗi liên kết. Bộ định tuyến phải nhận đủ gói mới chuyển tiếp. Bỏ qua các trễ khác. Khi nào gói thứ hai đến đích?",
+    "solution": "Từ 0 đến 4 ms, gói 1 qua liên kết đầu. Từ 4 đến 8 ms, gói 1 qua liên kết sau trong khi gói 2 qua liên kết đầu. Gói 2 đến đích ở mốc 12 ms nhờ hai liên kết hoạt động song song."
+  },
+  "403": {
+    "question": "Vào nhân mất 2 µs, kiểm tra quyền mất 3 µs, sao chép mất 8 µs và trở về mất 2 µs. Nếu bị từ chối ngay sau khi kiểm tra, ứng dụng chờ bao lâu?",
+    "solution": "Nhân vẫn phải trả lỗi cho ứng dụng. Thời gian là 2 + 3 + 2 = 7 µs. So với lần đọc thành công mất 15 µs, chỉ bước sao chép được bỏ qua."
+  },
+  "406": {
+    "question": "A sắp chạy lệnh ở địa chỉ 120, B đã lưu địa chỉ 84. Khi chuyển A sang B rồi quay lại A, cần nạp giá trị nào vào bộ đếm chương trình mỗi lần?",
+    "solution": "Lưu 120 vào ngữ cảnh A rồi nạp 84 từ ngữ cảnh B. Khi quay lại, lưu vị trí mới của B rồi nạp lại 120. Nếu chỉ dùng một ô lưu chung, B có thể ghi đè vị trí của A."
+  },
+  "428": {
+    "question": "CPU cần đọc 3 cặp lệnh và dữ liệu. Mỗi lượt, một đường truyền được một từ. Nếu lệnh và dữ liệu có hai đường riêng nhưng CPU chỉ nhận được một từ mỗi lượt thì cần mấy lượt?",
+    "solution": "Vẫn cần 6 lượt vì CPU phải nhận đủ 6 từ. Muốn giảm xuống 3 lượt, cả hai đường phải hoạt động đồng thời và CPU phải nhận được hai từ mỗi lượt."
+  },
+  "429": {
+    "question": "Đổi 101101₂ sang hệ 16. Vì sao thêm hai số 0 bên phải lại cho kết quả khác?",
+    "solution": "Nhóm từ phải sang trái được 0010 và 1101, tức 2D₁₆. Thêm 00 bên phải cho 1011 và 0100, tức B4₁₆. Dịch trái hai vị trí đã nhân giá trị với 4."
+  },
+  "542": {
+    "question": "Tìm cả min và max của 6 số phân biệt. So sánh từng cặp trước tiết kiệm bao nhiêu phép so với quét riêng hai lần?",
+    "solution": "Ba phép so tạo nhóm 3 số nhỏ và nhóm 3 số lớn. Tìm min ở nhóm nhỏ và max ở nhóm lớn cần thêm 2 + 2 phép. Tổng 7 thay vì 5 + 5 = 10, tiết kiệm 3 phép."
+  },
+  "543": {
+    "question": "Mảng rỗng có sức chứa 1, mỗi lần đầy thì tăng gấp đôi. Thêm 5 phần tử hết bao nhiêu lượt ghi nếu tính cả sao chép?",
+    "solution": "Năm phần tử mới cần 5 lượt ghi. Trước các lần thêm thứ 2, 3, 5 phải sao chép 1 + 2 + 4 phần tử. Tổng là 12 lượt, trung bình 2,4 lượt mỗi lần thêm dù riêng lần cuối tốn 5 lượt."
+  },
+  "552": {
+    "question": "Có cung A → B giá 2 và B → G giá 3, không có đường nào khác. Cho h(A) = 5, h(B) = 1, h(G) = 0. Ước lượng này có vượt chi phí thật không? Có nhất quán không?",
+    "hint": "So từng h với giá đến đích, sau đó kiểm tra h(A) ≤ 2 + h(B).",
+    "solution": "Chi phí thật từ A, B, G là 5, 3, 0 nên không có ước lượng nào vượt quá. Nhưng 5 > 2 + 1, vi phạm tính nhất quán trên cung A → B. Hai điều kiện cần được kiểm tra riêng."
+  },
+  "559": {
+    "question": "Hai mô hình có sai số lần lượt là (0, 4) và (2, 2). MAE có phân biệt được chúng không? Nếu muốn phạt mạnh sai số lớn, chọn mô hình nào theo RMSE?",
+    "solution": "Cả hai có MAE bằng 2. RMSE của mô hình đầu là căn bậc hai của 8, khoảng 2,83. Mô hình sau có RMSE bằng 2 nên được ưu tiên theo tiêu chí này."
+  },
+  "562": {
+    "question": "Bộ lọc gắn cờ 12 thư, trong đó 9 thư là rác. Có thêm 6 thư rác không bị gắn cờ. Tính precision và recall. Chỉ số nào phản ánh lượng thư rác bị bỏ sót?",
+    "hint": "Một mẫu số đếm thư được gắn cờ, mẫu số kia đếm tất cả thư rác thật.",
+    "solution": "Precision bằng 9/12 = 75%. Recall bằng 9/(9 + 6) = 60%. Tỉ lệ bỏ sót là 1 − recall = 40%. Ba thư gắn cờ nhầm làm giảm precision, còn sáu thư rác lọt qua làm giảm recall."
+  },
+  "563": {
+    "question": "Hai sự kiện có kết quả thực tế lần lượt là 1 và 0. Mô hình A dự báo xác suất 0,9 và 0,6. Mô hình B dự báo 0,7 và 0,4. Mô hình nào có điểm Brier thấp hơn?",
+    "hint": "Với mỗi dự báo, lấy bình phương chênh lệch giữa xác suất và kết quả 0 hoặc 1 rồi tính trung bình.",
+    "solution": "A có điểm (0,01 + 0,36)/2 = 0,185. B có điểm (0,09 + 0,16)/2 = 0,125. B tốt hơn trên hai quan sát này. Lợi thế của A ở sự kiện đầu nhỏ hơn phần bất lợi ở sự kiện sau."
+  },
+  "568": {
+    "question": "Hai mẫu có ba đặc trưng tạo ma trận X kích thước 2 × 3. Nhân X với W kích thước 3 × 4 rồi cộng độ lệch gồm bốn số. Có bao nhiêu giá trị đầu ra?",
+    "solution": "Hai chiều trong cùng bằng 3 nên nhân được. Kết quả có 2 hàng và 4 cột, tức 8 giá trị. Mỗi hàng cộng cùng một bộ bốn số, nên chỉ cần 4 tham số độ lệch."
+  },
+  "569": {
+    "question": "Với L(w) = w³, dùng sai phân trung tâm tại w = 2 với bước h = 0,1. Kết quả lệch bao nhiêu so với đạo hàm đúng? Khi giảm h còn một nửa thì sao nếu bỏ qua sai số làm tròn?",
+    "hint": "Khai triển (2 + h)³ − (2 − h)³ rồi chia cho 2h.",
+    "solution": "Thương sai phân bằng (24h + 2h³)/(2h) = 12 + h². Đạo hàm đúng là 3 × 2² = 12. Với h = 0,1 ta được 12,01, lệch 0,01. Với h = 0,05 sai lệch còn 0,0025, tức một phần tư."
+  },
+  "577": {
+    "question": "Quy tắc là “Nếu n chia hết cho 4 thì n chẵn”. Trong ba số 3, 6, 8, số nào bác bỏ được chiều đảo của quy tắc?",
+    "solution": "Chiều đảo nói rằng mọi số chẵn đều chia hết cho 4. Số 6 chẵn nhưng không chia hết cho 4. Nó bác bỏ chiều đảo và vẫn phù hợp với quy tắc ban đầu.",
+    "hint": "Chiều đảo bắt đầu bằng giả thiết n chẵn. Hãy tìm một số thỏa giả thiết này nhưng không chia hết cho 4."
+  },
+  "578": {
+    "question": "Trong lớp có ba bạn nộp lần lượt 2, 0 và 1 bài. Phủ định câu “Mọi bạn đều nộp ít nhất một bài” thế nào?",
+    "solution": "Có ít nhất một bạn chưa nộp bài nào. Bạn thứ hai là một ví dụ đủ để bác bỏ câu ban đầu. Nói cả lớp đều chưa nộp là kết luận quá mạnh.",
+    "hint": "Muốn bác bỏ một khẳng định về mọi người, cần kiểm tra bao nhiêu trường hợp ngoại lệ?"
+  },
+  "579": {
+    "question": "Có 12 bạn học Python, 9 bạn học SQL và 5 bạn học cả hai. Bao nhiêu bạn chỉ học đúng một trong hai môn?",
+    "solution": "Chỉ học Python có 12 − 5 = 7 bạn. Chỉ học SQL có 9 − 5 = 4 bạn. Tổng là 11. Nếu tính cả nhóm học hai môn, số bạn học ít nhất một môn là 16.",
+    "hint": "Tách hai nhóm chỉ học một môn trước khi cộng. Mỗi danh sách đều chứa những bạn học cả hai môn."
+  },
+  "580": {
+    "question": "Trong 40 bạn có 22 bạn chơi cờ, 18 bạn chơi bóng và 7 bạn không chơi môn nào trong hai môn này. Có bao nhiêu bạn chơi cả hai?",
+    "hint": "Tìm số người chơi ít nhất một môn trước. Khi cộng số người trong hai danh sách, những ai được đếm hai lần?",
+    "solution": "Có 40 − 7 = 33 người chơi ít nhất một môn. Hai danh sách có tổng 22 + 18 = 40 lượt tên. Phần dư 40 − 33 = 7 là số người chơi cả hai. Kiểm tra lại bằng bốn nhóm gồm 15 chỉ chơi cờ, 11 chỉ chơi bóng, 7 chơi cả hai và 7 không chơi môn nào."
+  },
+  "581": {
+    "question": "Cho f(x) = x², A = {−2, −1, 1, 2}. Tìm ảnh f(A). Nếu biết đầu ra là 4, có xác định được đầu vào trong A không?",
+    "hint": "Viết đủ bốn kết quả, sau đó bỏ các giá trị trùng khi lập tập hợp.",
+    "solution": "Các kết quả lần lượt là 4, 1, 1, 4 nên f(A) = {1, 4}. Cả −2 và 2 đều cho 4. Phép bình phương làm mất thông tin về dấu nên không thể chọn duy nhất một trong hai số."
+  },
+  "582": {
+    "question": "Một hệ thống đưa mục số n vào ngăn có số thứ tự bằng phần dư khi chia n cho 5. Trong các mục 7, 12, 18, 22, mục nào chung ngăn? Thêm 15 vào từng số có làm đổi ngăn không?",
+    "hint": "Hai số chung ngăn khi hiệu của chúng chia hết cho 5.",
+    "solution": "7, 12 và 22 cùng dư 2. Mục 18 dư 3. Vì 15 = 3 × 5, cộng 15 chỉ tăng thương thêm 3 và giữ nguyên phần dư. Các nhóm không đổi."
+  },
+  "583": {
+    "question": "Một mã có hai chữ cái khác nhau lấy từ A, B, C, sau đó là một chữ số từ 0 đến 9. Lập được bao nhiêu mã? Nếu cho lặp chữ thì tăng thêm bao nhiêu?",
+    "hint": "Cố định chữ đầu. Đếm số lựa chọn còn lại cho chữ thứ hai trong từng trường hợp.",
+    "solution": "Không lặp thì có 3 × 2 × 10 = 60 mã. Cho lặp thì có 3 × 3 × 10 = 90 mã. Có thêm 30 mã, ứng với ba tiền tố AA, BB, CC và mười chữ số cho mỗi tiền tố."
+  },
+  "584": {
+    "question": "Chọn 3 trong 6 bạn đi thi. An và Bình không thể cùng đi. Có bao nhiêu đội hợp lệ?",
+    "hint": "Đếm mọi đội rồi loại các đội đã có cả An lẫn Bình.",
+    "solution": "Có 6 × 5 × 4 / (3 × 2 × 1) = 20 đội vì thứ tự ghi tên không quan trọng. Nếu An và Bình cùng đi, vị trí còn lại có 4 cách chọn. Vậy có 20 − 4 = 16 đội hợp lệ."
+  },
+  "585": {
+    "question": "Từ 5 bạn, chọn một trưởng nhóm và một thư ký khác người. Nếu chỉ chọn hai đại diện ngang quyền, số cách thay đổi thế nào?",
+    "hint": "Đổi chỗ hai người đã chọn và xem kết quả có còn là cùng một phương án không.",
+    "solution": "Có 5 × 4 = 20 cách giao hai vai trò khác nhau. Khi hai người ngang quyền, cặp An, Bình và cặp Bình, An là cùng một nhóm. Chia 20 cho 2 được 10 nhóm."
+  },
+  "586": {
+    "question": "Có 8 ngăn đựng thư. Cần ít nhất bao nhiêu lá thư để chắc chắn có một ngăn chứa từ 4 lá trở lên, bất kể cách chia?",
+    "hint": "Thử xếp nhiều thư nhất mà mỗi ngăn vẫn có dưới 4 lá.",
+    "solution": "Mỗi ngăn có thể giữ 3 lá, nên 8 × 3 = 24 lá vẫn có thể chia đều mà chưa đạt yêu cầu. Lá thứ 25 buộc một ngăn có ít nhất 4 lá. Trường hợp 24 lá cho thấy không thể giảm ngưỡng này."
+  },
+  "587": {
+    "question": "Đồ thị vô hướng có đúng hai cạnh A–B và B–C. Từ B, có bao nhiêu hành trình dài đúng hai cạnh quay lại B nếu cho phép đi lại một cạnh? Tính ô (B, B) của ma trận kề bình phương.",
+    "hint": "Theo thứ tự A, B, C, hãy nhân hàng B với cột B của ma trận kề.",
+    "solution": "Hàng và cột tương ứng đều có các phần tử 1, 0, 1. Tích là 1 × 1 + 0 × 0 + 1 × 1 = 2. Hai hành trình là B → A → B và B → C → B. Chúng đều đi lại cạnh vừa qua."
+  },
+  "588": {
+    "question": "Một hình vuông gồm 7 × 7 ô. Muốn mở rộng thành 8 × 8 ô bằng cách thêm một hàng và một cột, cần thêm bao nhiêu ô? Dùng cách đếm này để giải thích bước quy nạp từ n² lên (n + 1)².",
+    "hint": "Đừng đếm ô góc mới hai lần. Hãy thêm hàng trước, rồi mới thêm cột.",
+    "solution": "Thêm 7 ô ở hàng mới và 8 ô ở cột mới, tổng cộng 15. Tổng quát, thêm n + (n + 1) = 2n + 1 ô. Nếu tổng n số lẻ đầu bằng n² thì cộng số lẻ tiếp theo cho n² + 2n + 1 = (n + 1)². Bước đầu đúng vì 1 = 1²."
+  },
+  "589": {
+    "question": "Robot đi từ (2, 1) theo véc-tơ (−3, 4), sau đó theo (5, −2). Robot dừng ở đâu? Phân biệt vị trí cuối với độ dời.",
+    "hint": "Cộng riêng các thay đổi theo trục ngang và dọc, rồi mới cộng vị trí đầu.",
+    "solution": "Độ dời là (−3 + 5, 4 − 2) = (2, 2). Vị trí cuối là (2, 1) + (2, 2) = (4, 3). Đi theo thứ tự ngược lại vẫn đến cùng điểm, dù điểm trung gian khác."
+  },
+  "590": {
+    "question": "Cho u = (3, 4), v = (4, −3). Hai véc-tơ tạo góc bao nhiêu? Nếu thay v bằng (8, −6), góc có đổi không?",
+    "hint": "Tính tổng hai tích theo từng tọa độ. Kiểm tra cả hai véc-tơ đều khác véc-tơ không.",
+    "solution": "Tích vô hướng là 3 × 4 + 4 × (−3) = 0 nên góc bằng 90°. Véc-tơ mới bằng 2v, làm tích vô hướng tăng theo hệ số 2 nhưng kết quả vẫn là 0. Góc vẫn là 90°."
+  },
+  "591": {
+    "question": "Từ A = (1, 2) đến B = (4, 6), đi thẳng và đi theo phố chỉ có hướng ngang, dọc chênh nhau bao nhiêu đơn vị độ dài? Giả sử không có vật cản.",
+    "hint": "Độ lệch hai trục là hai cạnh góc vuông. So sánh cạnh huyền với tổng hai cạnh này.",
+    "solution": "Độ lệch là 3 và 4. Khoảng cách Euclid bằng √(3² + 4²) = 5. Đường ngắn nhất theo lưới dài 3 + 4 = 7, hơn 2 đơn vị. Cùng hai điểm nhưng quy tắc di chuyển khác nhau."
+  },
+  "592": {
+    "question": "Chiếu u = (4, 2) lên đường thẳng qua gốc theo hướng v = (2, 2). Tìm điểm chiếu và kiểm tra phần còn lại vuông góc với v.",
+    "hint": "Viết điểm chiếu dưới dạng t v. Tìm t bằng cách chia u · v cho v · v.",
+    "solution": "Ta có u · v = 12 và v · v = 8, nên t = 1,5. Điểm chiếu là (3, 3). Phần dư u − t v = (1, −1) có tích vô hướng với v bằng 2 − 2 = 0. Hệ số 1,5 không phải độ dài hình chiếu."
+  },
+  "593": {
+    "question": "Điểm (1, 2) được kéo giãn gấp đôi theo trục x rồi quay 90° ngược chiều kim đồng hồ quanh gốc. Nếu đảo thứ tự hai phép, điểm cuối có trùng nhau không?",
+    "hint": "Phép quay biến (x, y) thành (−y, x). Ghi lại điểm trung gian cho từng thứ tự.",
+    "solution": "Kéo giãn trước cho (2, 2), quay tiếp được (−2, 2). Quay trước cho (−2, 1), kéo giãn tiếp được (−4, 1). Hai kết quả khác nhau, nên đổi thứ tự nhân hai ma trận này làm đổi phép biến đổi."
+  },
+  "594": {
+    "question": "Hai cột của ma trận là (1, 3) và (2, 1). Một tam giác diện tích 6 biến thành tam giác có diện tích bao nhiêu? Dấu của định thức cho biết thêm điều gì?",
+    "hint": "Diện tích dùng giá trị tuyệt đối của định thức. Dấu cho biết hướng của hình.",
+    "solution": "Định thức bằng 1 × 1 − 2 × 3 = −5. Diện tích tăng gấp 5 thành 30. Dấu âm cho biết thứ tự ba đỉnh đổi từ ngược chiều kim đồng hồ sang cùng chiều hoặc ngược lại."
+  },
+  "595": {
+    "question": "Trong cơ sở b₁ = (1, 1), b₂ = (1, −1), véc-tơ (5, 1) có tọa độ nào? Vì sao không dùng luôn cặp (5, 1)?",
+    "hint": "Đặt a b₁ + b b₂ = (5, 1) rồi so từng thành phần.",
+    "solution": "Ta được a + b = 5 và a − b = 1. Cộng hai phương trình cho 2a = 6, vậy a = 3 và b = 2. Tọa độ mới là (3, 2). Nếu dùng hệ số 5 và 1 thì thu được (6, 4), một véc-tơ khác."
+  },
+  "596": {
+    "question": "Ánh xạ T(x, y, z) = (x + y, z) có hạng bao nhiêu? Tìm mọi đầu vào cho kết quả (0, 0).",
+    "hint": "Thử tạo đầu ra bất kỳ (a, b). Sau đó giải x + y = 0 và z = 0.",
+    "solution": "Chọn (a, 0, b) tạo được mọi (a, b), nên hạng là 2. Để được (0, 0), ta cần y = −x và z = 0. Mọi nghiệm đều có dạng (t, −t, 0) với t tùy ý. Không gian nhân có một chiều. Kiểm tra lại bằng tổng 2 + 1 = 3 chiều đầu vào."
+  },
+  "597": {
+    "question": "Một khối hộp có thể tích 12. Biến đổi nhân tọa độ x với 2, y với 3 và z với −0,5. Tính thể tích mới. Nếu hệ số của z bằng 0 thì sao?",
+    "hint": "Tính tích ba hệ số co giãn và xét riêng dấu của tích.",
+    "solution": "Định thức bằng 2 × 3 × (−0,5) = −3. Khối đổi hướng và thể tích bằng 12 × 3 = 36. Nếu hệ số cuối bằng 0, mọi điểm rơi vào mặt phẳng z = 0 nên thể tích bằng 0."
+  },
+  "598": {
+    "question": "Giải hệ 2x + y = 7 và 4x + 3y = 17 bằng một bước khử rồi thế ngược. Kiểm tra kết quả bằng phương trình thứ hai.",
+    "hint": "Lấy hàng thứ hai trừ hai lần hàng thứ nhất, kể cả vế phải.",
+    "solution": "Hệ số x triệt tiêu, còn (3 − 2)y = 17 − 14 = 3. Vậy y = 3 và x = (7 − 3)/2 = 2. Thế lại được 4 × 2 + 3 × 3 = 17."
+  },
+  "599": {
+    "question": "Phép biến đổi T(x, y) = (2x, −y) có nhận (0, 3) và (1, 1) làm véc-tơ riêng không? Nếu có, tìm trị riêng.",
+    "hint": "Kiểm tra xem có cùng một số λ nhân với mọi thành phần của véc-tơ ban đầu để ra kết quả hay không.",
+    "solution": "T(0, 3) = (0, −3) = −1 × (0, 3), nên trị riêng là −1. T(1, 1) = (2, −1) đòi hỏi λ vừa bằng 2 vừa bằng −1, điều không thể xảy ra. Đảo chiều vẫn có thể là một phép nhân vô hướng."
+  },
+  "600": {
+    "question": "Dùng một số c để dự báo cả ba giá trị 2, 5, 8. So sánh tổng bình phương sai số khi c = 4 và c = 5. Làm sao biết đã tìm được giá trị tốt nhất?",
+    "hint": "Thử viết c = 5 + t rồi khai triển ba bình phương. Các số hạng bậc nhất theo t sẽ triệt tiêu.",
+    "solution": "Với c = 4, tổng là 4 + 1 + 16 = 21. Với c = 5, tổng là 9 + 0 + 9 = 18. Tổng quát, (−3 − t)² + (−t)² + (3 − t)² = 18 + 3t². Giá trị nhỏ nhất là 18 khi t = 0, tức c = 5."
+  },
+  "601": {
+    "question": "Với x ≠ 3, đặt f(x) = (x² − 9)/(x − 3). Tại x = 3, ban đầu đặt f(3) = 10. Cần đổi 10 thành số nào để hàm liên tục tại 3?",
+    "hint": "Tách hiệu hai bình phương. Chỉ rút gọn khi mẫu khác 0.",
+    "solution": "Với x khác 3, ta có f(x) = (x − 3)(x + 3)/(x − 3) = x + 3. Từ cả hai phía, giá trị tiến tới 6. Đặt f(3) = 6 để giá trị hàm bằng giới hạn. Việc đổi riêng f(3) không làm đổi giới hạn."
+  },
+  "602": {
+    "question": "Quãng đường sau t giây là s(t) = t² mét với t ≥ 0. Tính vận tốc trung bình từ giây 3 đến giây 3,1 rồi tìm vận tốc tức thời ở giây 3.",
+    "hint": "Thay 0,1 bằng h. Rút gọn thương (s(3 + h) − s(3))/h trước khi cho h tiến về 0.",
+    "solution": "Trong 0,1 giây, quãng đường tăng từ 9 lên 9,61 m nên vận tốc trung bình là 6,1 m/s. Với h khác 0, thương bằng (6h + h²)/h = 6 + h. Giới hạn cho vận tốc tức thời 6 m/s."
+  },
+  "603": {
+    "question": "Cho f(x, y) = x²y + 3y. Tại (2, 1), nếu chỉ tăng một biến thêm một lượng dương rất nhỏ, biến nào làm f tăng nhanh hơn trên mỗi đơn vị thay đổi?",
+    "hint": "Khi lấy đạo hàm theo x, giữ y cố định. Làm ngược lại khi lấy đạo hàm theo y.",
+    "solution": "Theo x, đạo hàm riêng là 2xy, bằng 4 tại điểm đã cho. Theo y, đạo hàm riêng là x² + 3, bằng 7. Tăng y cho tốc độ tăng ban đầu lớn hơn. Đây là so sánh tại điểm đang xét."
+  },
+  "604": {
+    "question": "Một hình vuông có cạnh a(t) = 2t + 1 cm, với t tính bằng giây. Khi t = 2, diện tích đang tăng bao nhiêu cm² mỗi giây?",
+    "hint": "Viết diện tích theo a, rồi nhân tốc độ đổi diện tích theo a với tốc độ đổi a theo t.",
+    "solution": "Tại t = 2, cạnh dài 5 cm. Vì S = a² nên dS/dt = 2a × da/dt = 2 × 5 × 2 = 20 cm²/s. Nếu dừng ở 2a = 10 thì còn thiếu tốc độ tăng của cạnh."
+  },
+  "605": {
+    "question": "Tại một điểm, gradient là (3, 4). Tìm tốc độ tăng trên mỗi đơn vị độ dài theo hướng (0, 2). Hướng này đã cho mức tăng lớn nhất chưa?",
+    "hint": "Chuẩn hóa véc-tơ chỉ hướng trước khi tính tích vô hướng. So sánh kết quả với độ dài gradient.",
+    "solution": "Hướng đơn vị là (0, 1), nên đạo hàm theo hướng bằng 3 × 0 + 4 × 1 = 4. Mức lớn nhất là √(3² + 4²) = 5 theo hướng (3/5, 4/5). Dùng trực tiếp (0, 2) sẽ đếm quãng đường gấp đôi."
+  },
+  "606": {
+    "question": "Hàm f(x, y) = x² − 4y² có gradient bằng 0 tại gốc. Đó có phải cực tiểu không? Kiểm tra bằng hai đường đi và bằng Hessian.",
+    "hint": "Lần lượt đặt y = 0 và x = 0. Xem dấu của hàm khi rời gốc một đoạn nhỏ.",
+    "solution": "Theo trục x, f = x² dương khi x khác 0. Theo trục y, f = −4y² âm khi y khác 0. Gốc là điểm yên ngựa. Hessian có hai phần tử đường chéo 2 và −8, hai phần tử còn lại bằng 0, nên định thức âm."
+  },
+  "607": {
+    "question": "Bắt đầu tại x = 4 trên hàm mất mát L(x) = (x − 1)². So sánh một bước hạ gradient với tốc độ học 0,25 và 1. Bước dài hơn có tốt hơn không?",
+    "hint": "Đạo hàm là 2(x − 1). Tính x mới rồi thay ngược vào L để đánh giá.",
+    "solution": "Đạo hàm ban đầu bằng 6 và L = 9. Với 0,25, x mới là 4 − 1,5 = 2,5 nên L = 2,25. Với 1, x mới là −2 nên L vẫn bằng 9. Lặp bước thứ hai với tốc độ 1 sẽ đưa x trở lại 4."
+  },
+  "608": {
+    "question": "Một hình chữ nhật có chu vi 20 m. Tìm kích thước cho diện tích lớn nhất và chứng minh không có hình nào tốt hơn với cùng chu vi.",
+    "hint": "Đặt hai cạnh là x và 10 − x. Biến biểu thức diện tích thành một hằng số trừ đi một bình phương.",
+    "solution": "Diện tích là x(10 − x) = 25 − (x − 5)². Bình phương luôn không âm nên diện tích không vượt quá 25 m². Dấu bằng xảy ra khi x = 5, tức hai cạnh cùng dài 5 m."
+  },
+  "609": {
+    "question": "Trên đoạn [0, 2], chia đồ thị f(x) = x² thành bốn khoảng đều nhau. Tính tổng Riemann bên trái và bên phải. Tích phân nằm giữa hai số nào?",
+    "hint": "Chiều rộng mỗi hình chữ nhật là 0,5. Hai tổng chỉ khác ở đầu mút đầu tiên và cuối cùng.",
+    "solution": "Tổng trái bằng 0,5 × (0 + 0,25 + 1 + 2,25) = 1,75. Tổng phải bằng 0,5 × (0,25 + 1 + 2,25 + 4) = 3,75. Vì hàm tăng trên đoạn này, tổng trái thấp hơn và tổng phải cao hơn tích phân. Giá trị chính xác 8/3 nằm giữa hai cận."
+  },
+  "610": {
+    "question": "Ước lượng √4,4 bằng khai triển Taylor bậc nhất của √x tại 4. Không dùng máy tính, hãy cho biết kết quả lớn hay nhỏ hơn giá trị thật.",
+    "hint": "Tại x = 4, giá trị hàm là 2 và đạo hàm là 1/4. Để so sánh hai số dương, có thể so sánh bình phương của chúng.",
+    "solution": "Xấp xỉ tuyến tính cho 2 + (1/4) × 0,4 = 2,1. Bình phương 2,1 được 4,41, lớn hơn 4,4. Vì vậy xấp xỉ hơi cao. Chênh lệch 0,01 là chênh lệch giữa hai bình phương."
+  },
+  "611": {
+    "question": "Trong 60 học viên, 24 người học Python, 15 người học SQL và 9 người học cả hai. Chọn ngẫu nhiên đều một người. Xác suất học SQL khi biết đã học Python có giống xác suất theo chiều ngược lại không?",
+    "hint": "Tử số đều đếm người học cả hai. Mẫu số phải là số người thỏa điều kiện đã biết.",
+    "solution": "Trong 24 người học Python, 9 người học SQL nên xác suất là 9/24 = 37,5%. Trong 15 người học SQL, 9 người học Python nên xác suất ngược là 9/15 = 60%. Hai nhóm làm mẫu số khác nhau."
+  },
+  "612": {
+    "question": "Một trò chơi thu 4 nghìn đồng mỗi lượt. Gieo một xúc xắc đều, ra 6 thì nhận 18 nghìn đồng, các mặt khác không nhận gì. Tính lãi kỳ vọng của người chơi mỗi lượt.",
+    "hint": "Có thể lấy tiền thưởng kỳ vọng trừ phí cố định, hoặc tính lãi ròng từng trường hợp.",
+    "solution": "Tiền thưởng kỳ vọng là 18 × 1/6 = 3 nghìn đồng. Trừ phí 4 nghìn còn −1 nghìn đồng. Kiểm tra bằng lãi ròng được 14 × 1/6 − 4 × 5/6 = −1. Một lượt thực tế chỉ lãi 14 hoặc lỗ 4 nghìn."
+  },
+  "613": {
+    "question": "Hai máy có thời gian phản hồi lần lượt là A = {4, 6} và B = {2, 8} ms. Mỗi giá trị của từng máy có xác suất 1/2. Máy nào ổn định hơn theo độ lệch chuẩn?",
+    "hint": "Tính trung bình từng máy, sau đó lấy trung bình bình phương độ lệch. Đây là phân phối đã biết, không cần hiệu chỉnh mẫu.",
+    "solution": "Cả hai có trung bình 5 ms. A lệch ±1 nên phương sai là 1 ms² và độ lệch chuẩn là 1 ms. B lệch ±3 nên phương sai là 9 ms² và độ lệch chuẩn là 3 ms. A ổn định hơn dù thời gian trung bình bằng nhau."
+  },
+  "614": {
+    "question": "Ba gói tin độc lập, mỗi gói có xác suất mất 0,1. Tính xác suất mất đúng một gói và xác suất mất ít nhất một gói.",
+    "hint": "Với đúng một gói, chọn vị trí gói bị mất. Với ít nhất một gói, xét biến cố đối.",
+    "solution": "Đúng một gói có xác suất 3 × 0,1 × 0,9² = 0,243. Không mất gói nào có xác suất 0,9³ = 0,729, nên mất ít nhất một gói có xác suất 0,271. Phần chênh 0,028 là xác suất mất hai hoặc ba gói."
+  },
+  "615": {
+    "question": "X phân bố đều liên tục trên đoạn từ 0 đến 0,25. Mật độ có thể lớn hơn 1 không? Tính xác suất X nằm trong đoạn từ 0,1 đến 0,15 và xác suất X đúng bằng 0,1.",
+    "hint": "Tổng diện tích hình chữ nhật mật độ bằng 1. Một điểm riêng lẻ có chiều rộng bao nhiêu?",
+    "solution": "Mật độ là 1/0,25 = 4. Khoảng từ 0,1 đến 0,15 rộng 0,05 nên xác suất là 4 × 0,05 = 0,2. Một điểm có chiều rộng 0, vì vậy xác suất tại đúng 0,1 bằng 0."
+  },
+  "616": {
+    "question": "Điểm thi có phân phối chuẩn với trung bình 70 và độ lệch chuẩn 10. Biết khoảng 68,27% số điểm nằm cách trung bình không quá một độ lệch chuẩn. Ước tính tỉ lệ điểm trên 80.",
+    "hint": "Phần nằm ngoài khoảng từ 60 đến 80 được chia đều giữa hai đuôi nhờ tính đối xứng.",
+    "solution": "Hai đuôi chiếm khoảng 100% − 68,27% = 31,73%. Đuôi phải chiếm một nửa, khoảng 15,865%, tức gần 15,9%. Ngưỡng 80 nằm đúng một độ lệch chuẩn trên trung bình."
+  },
+  "617": {
+    "question": "Sau 100 lần tung đồng xu cân đối và độc lập, có 60 lần ngửa. Nếu 900 lần tiếp theo có đúng 450 lần ngửa, tỉ lệ ngửa mới là bao nhiêu? Lần tung thứ 101 có dễ ra sấp hơn không?",
+    "hint": "Cộng số lần ngửa rồi chia cho tổng số lần tung. Phân biệt tỉ lệ quan sát với xác suất lần kế tiếp.",
+    "solution": "Tỉ lệ mới là (60 + 450)/1.000 = 51%, gần 50% hơn mức 60% ban đầu. Trước khi biết kết quả các lần tiếp theo, xác suất sấp ở lần 101 vẫn là 1/2. Luật số lớn không buộc đồng xu bù cho các lượt trước."
+  },
+  "618": {
+    "question": "Thời gian phục vụ có phân phối lệch phải với trung bình 12 phút và độ lệch chuẩn 6 phút. So sánh độ lệch chuẩn của trung bình mẫu khi lấy 9 và 36 quan sát độc lập cùng phân phối.",
+    "hint": "Độ lệch chuẩn của trung bình mẫu là σ/√n. Xem điều gì thay đổi khi cỡ mẫu tăng bốn lần.",
+    "solution": "Với 9 quan sát, độ lệch chuẩn là 6/3 = 2 phút. Với 36 quan sát, nó là 6/6 = 1 phút. Cả hai trung bình mẫu đều có kỳ vọng 12 phút. Xấp xỉ chuẩn áp dụng cho phân phối của trung bình mẫu khi n đủ lớn, còn dữ liệu gốc vẫn có thể lệch."
+  },
+  "619": {
+    "question": "Ước lượng trung bình của tổng thể chuẩn có độ lệch chuẩn đã biết là 12. Với mẫu ngẫu nhiên độc lập, muốn khoảng tin cậy 95% có sai số biên không quá 3 thì cần ít nhất bao nhiêu quan sát? Dùng hệ số 1,96.",
+    "hint": "Sai số biên là nửa độ rộng khoảng. Giải bất đẳng thức 1,96 × 12/√n ≤ 3.",
+    "solution": "Cần √n ≥ 7,84, tức n ≥ 61,4656. Cỡ mẫu phải là số nguyên nên chọn 62. Làm tròn xuống 61 sẽ khiến sai số biên vượt 3."
+  },
+  "620": {
+    "question": "Theo giả thuyết đồng xu cân đối, tung độc lập 5 lần và cả 5 đều ngửa. Ở mức ý nghĩa 5%, kết luận có khác nhau giữa kiểm định một phía thiên về ngửa và kiểm định hai phía đối xứng không?",
+    "hint": "Trong kiểm định hai phía, chuỗi toàn sấp cũng cực đoan như chuỗi toàn ngửa. Phải chọn phía trước khi xem kết quả.",
+    "solution": "Có 32 chuỗi đồng khả năng. Một phía cho p = 1/32 = 3,125% nên bác bỏ giả thuyết cân đối. Hai phía cho p = 2/32 = 6,25% nên chưa đủ bằng chứng để bác bỏ. Giá trị p không phải xác suất giả thuyết đúng."
+  },
+  "621": {
+    "question": "Một bộ lọc đặt H₀ là “thư hợp lệ”. Trong 900 thư hợp lệ có 18 thư bị chặn. Trong 100 thư rác có 12 thư lọt qua. Tính hai tỉ lệ sai lầm thực nghiệm.",
+    "hint": "Loại I là bác bỏ H₀ khi H₀ đúng. Loại II là không bác bỏ H₀ khi H₀ sai.",
+    "solution": "Loại I là chặn nhầm thư hợp lệ, chiếm 18/900 = 2%. Loại II là để lọt thư rác, chiếm 12/100 = 12%. Chia cho tổng 1.000 thư sẽ trả lời một câu hỏi khác vì mỗi lỗi có nhóm đối chiếu riêng."
+  },
+  "622": {
+    "question": "Nguồn phát A, B, C với xác suất 1/2, 1/4, 1/4. Tính entropy theo bit rồi so với độ dài trung bình của mã A = 0, B = 10, C = 11.",
+    "hint": "Lượng tin của một ký hiệu có xác suất p bằng −log₂ p. Lấy trung bình có trọng số.",
+    "solution": "Lượng tin lần lượt là 1, 2 và 2 bit. Entropy bằng 1/2 × 1 + 1/4 × 2 + 1/4 × 2 = 1,5 bit mỗi ký hiệu. Bộ mã có độ dài 1, 2, 2 nên đạt đúng mức trung bình này. Từng ký hiệu vẫn dùng số bit nguyên."
+  },
+  "623": {
+    "question": "Cho P = (1/2, 1/2) và Q = (1/4, 3/4). Biết log₂(3) ≈ 1,585. Tính D(P‖Q) và D(Q‖P) theo bit. Đổi thứ tự có làm đổi kết quả không?",
+    "hint": "Trong D(P‖Q), lấy trọng số theo P và tính log₂ của tỉ số P/Q cho từng kết quả.",
+    "solution": "D(P‖Q) = 0,5 × 1 + 0,5 × (1 − 1,585) ≈ 0,2075 bit. Chiều ngược lại cho 0,25 × (−1) + 0,75 × (1,585 − 1) ≈ 0,18875 bit. Hai kết quả khác nhau vì cả trọng số lẫn tỉ số đều đổi."
+  },
+  "624": {
+    "question": "X là một bit cân đối. Kênh truyền giữ nguyên bit với xác suất 3/4, còn lại hiển thị dấu ? cho biết bit đã mất. Việc mất bit độc lập với X. Quan sát đầu ra Y cho biết trung bình bao nhiêu bit về X?",
+    "hint": "Dùng I(X; Y) = H(X) − H(X | Y). Nếu thấy dấu ? thì còn bao nhiêu bất định?",
+    "solution": "Ban đầu H(X) = 1 bit. Khi thấy 0 hoặc 1, ta biết chắc X. Khi thấy dấu ?, ta vẫn thiếu 1 bit. Bất định còn lại trung bình là 3/4 × 0 + 1/4 × 1 = 0,25 bit. Thông tin thu được là 1 − 0,25 = 0,75 bit."
+  },
+  "709": {
+    "question": "Bảng điểm dùng khóa (mã sinh viên, mã môn). Sinh viên S1 thi môn M2 hai lần và cần lưu cả hai điểm. Có thể chỉ đổi cột điểm để thêm hàng thứ hai không?",
+    "solution": "Không, cả hai hàng vẫn có khóa (S1, M2). Nếu mỗi lần thi được đánh số riêng trong từng cặp sinh viên và môn, thêm số lần thi vào khóa sẽ phân biệt được hai hàng."
+  },
+  "710": {
+    "question": "Bảng lớp có L1, L2. Hai sinh viên cùng tham chiếu L1, không ai tham chiếu L2. Với ON DELETE RESTRICT, có thể xóa ngay lớp nào?",
+    "solution": "Xóa được L2. L1 còn hai hàng tham chiếu nên bị chặn. Ngay cả khi chuyển một sinh viên đi, hàng còn lại vẫn khiến thao tác xóa L1 bị từ chối."
+  },
+  "711": {
+    "question": "Ba hàng có điểm 5, 7 và 9. Phép chọn với điều kiện điểm ≥ 7 giữ mấy hàng? Cột tên có bị mất không?",
+    "solution": "Giữ hai hàng có điểm 7 và 9, kể cả giá trị đúng bằng ngưỡng. Phép chọn lọc hàng và giữ các cột. Muốn chỉ lấy cột điểm, dùng thêm phép chiếu."
+  },
+  "745": {
+    "question": "Một tệp điểm vẫn mở được, nội dung không đổi nhưng liên kết công khai cho phép người ngoài đọc. Mục tiêu nào bị vi phạm?",
+    "solution": "Tính bí mật bị vi phạm vì người ngoài đọc được điểm. Tệp vẫn truy cập được và chưa có dấu hiệu bị sửa, nên tình huống này chưa cho thấy mất tính sẵn sàng hay toàn vẹn."
+  },
+  "746": {
+    "question": "Một sự cố có xác suất 10% mỗi năm và gây thiệt hại 80 triệu đồng nếu xảy ra. Biện pháp giá 5 triệu đồng mỗi năm giảm xác suất xuống 2%. Chỉ xét chi phí kỳ vọng, có nên áp dụng không?",
+    "solution": "Có. Thiệt hại kỳ vọng ban đầu là 8 triệu đồng mỗi năm. Sau khi áp dụng, tổng chi phí kỳ vọng là 5 + 0,02 × 80 = 6,6 triệu đồng mỗi năm. Mức giảm kỳ vọng là 1,4 triệu đồng mỗi năm."
+  },
+  "747": {
+    "question": "Thư viện muốn đếm lượt mượn theo tháng và thể loại. Có cần đưa họ tên, số điện thoại và ngày sinh vào báo cáo không?",
+    "solution": "Không. Chỉ cần nhóm lượt mượn theo tháng và thể loại rồi báo cáo số lượng từng nhóm. Nếu một nhóm quá nhỏ có thể làm lộ người mượn, hãy cân nhắc gộp nhóm trước khi chia sẻ."
+  }
+}

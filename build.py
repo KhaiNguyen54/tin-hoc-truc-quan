@@ -240,7 +240,9 @@ web_app = web_app.replace("/*term-urls*/null",js_json(glossary_urls))
 
 def add_supplements(sources, field, kind, *, required=True):
     by_pack = {name: {} for name in blocks}
-    missing = {str(i) for i, entry in enumerate(catalog) if entry and not entry["inline"]}
+    # Hand exercises also accompany lessons with built-in readings and quizzes.
+    missing = {str(i) for i, entry in enumerate(catalog)
+               if entry and (field == "handwork" or not entry["inline"])}
     for source, entries in sources:
         for key, note in entries.items():
             if not key.isdecimal() or str(int(key)) != key or int(key) >= len(catalog) or not catalog[int(key)]:
@@ -264,9 +266,10 @@ def supplements(folder):
 # Each extension follows its lesson ID, even if subjects are split into more packs.
 questions = json.loads((src/"workshop/questions.json").read_text(), object_pairs_hook=unique_keys)
 add_supplements(questions.items(), "experiment", str, required=False)
-for filename, field in (("worked.json", "worked"), ("trials.json", "scenario")):
+for filename, field, kind in (("worked.json", "worked", list), ("trials.json", "scenario", list),
+                              ("handwork.json", "handwork", dict)):
     entries = json.loads((src/filename).read_text(), object_pairs_hook=unique_keys)
-    add_supplements([(filename, entries)], field, list, required=False)
+    add_supplements([(filename, entries)], field, kind, required=False)
 add_supplements(supplements("readings"), "reading", str)
 add_supplements(supplements("practice"), "review", dict)
 

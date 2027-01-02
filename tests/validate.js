@@ -4,6 +4,7 @@ require('../scripts/catalog.cjs').write(true)
 // Check each hosted lesson module in isolation, as on a fresh deep link.
 // The offline book below then runs all calculation and geometry fixtures.
 const vm=require('node:vm')
+const handwork=require('../src/handwork.json')
 function checkWeb(){
  const html=fs.readFileSync('public/index.html','utf8')
  const script=html.match(/src="(assets\/book-[a-f0-9]+\.js)"/)[1]
@@ -16,7 +17,7 @@ function checkWeb(){
  const worked=require('../src/worked.json'),trials=require('../src/trials.json')
  // The catalog is loaded even on the cover. Optional examples must arrive
  // with the associated lesson pack and be usable on a direct link.
- for(const [id,row] of [...Object.entries(worked),...Object.entries(trials)]){
+ for(const [id,row] of [...Object.entries(worked),...Object.entries(trials),...Object.entries(handwork)]){
   if(!catalog[id]||main.includes(JSON.stringify(row)))throw Error('Misplaced lesson data '+id)
  }
  for(const file of files){
@@ -33,9 +34,10 @@ function checkWeb(){
    const lesson=loaded.lessons[id]
    if(l.title!==lesson.title||(l.alias||'')!==(lesson.alias||'')||!!l.flat!==!!lesson.flat||
       !lesson.sim||!loaded.models[id]||
-      l.reading||l.review||l.worked||l.scenario||!lesson.reading?.trim()||!lesson.review?.solution)
+      l.reading||l.review||l.worked||l.scenario||l.handwork||!lesson.reading?.trim()||!lesson.review?.solution)
     throw Error('Incomplete web module '+file+' for lesson '+id)
-   if(JSON.stringify(lesson.worked)!==JSON.stringify(worked[id])||
+   if(JSON.stringify(lesson.handwork)!==JSON.stringify(handwork[id])||
+      JSON.stringify(lesson.worked)!==JSON.stringify(worked[id])||
       JSON.stringify(lesson.scenario)!==JSON.stringify(trials[id]))
     throw Error('Lesson data mismatch '+id+' in '+file)
    const notes=loaded.notebook(id)
@@ -151,6 +153,12 @@ for(const id of [...archIds,...osIds]){
 }
 require('./architecture.cjs')({assert,near,last,lessons,archIds,archComparison})
 require('./workshops.cjs')({assert,near,last,lessons})
+for(const [id,item] of Object.entries(handwork)){
+ assert.deepEqual(lessons[id].handwork,item)
+ assert.ok(item.question.trim() && item.solution.trim(),'Missing hand exercise '+id)
+}
+for(const id of tracks.find(t=>t.slug==='toan').ids)
+ assert.ok(lessons[id].handwork?.hint?.trim(),'Missing math hint '+id)
 require('./practice.cjs')({assert,lessons,order,guides})
 near(last(101).pred,6.5)
 assert.deepEqual(last(102).q,[5,8])
