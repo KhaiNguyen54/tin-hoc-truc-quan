@@ -72,6 +72,28 @@ def cover_navigation(page):
     print(engine,'a pending first lesson did not take over search on the cover',flush=True)
 
 
+def rapid_navigation(page):
+    # A deep link from the cover must supersede an unfinished AI lab load.
+    pending=[]
+    page.route('**/ai-lab-*.js',lambda route:pending.append(route))
+    page.goto(url)
+    page.evaluate("location.hash='#phong-ai'")
+    page.wait_for_function("!!globalThis.THREE && fetching.has(labURL)")
+    page.evaluate("location.hash='#lo-trinh'")
+    page.wait_for_selector('#panel[open] .roadSubject')
+    assert len(pending)==1
+    pending[0].continue_()
+    page.wait_for_function("!!aiLab && !fetching.size")
+    assert page.evaluate("!labOpened && panel.open && location.hash==='#lo-trinh' && !$('startBook').hidden")
+    page.evaluate("location.hash='#bai-616'")
+    page.wait_for_function("!!L && index===616 && !panel.open")
+    page.evaluate("location.hash=''")
+    page.wait_for_function("!$('startBook').hidden")
+    assert page.evaluate("!run && !visit && !labOpened && !document.querySelector('.turn')")
+    page.context.close()
+    print(engine,'late AI lab did not override roadmap, lesson or cover',flush=True)
+
+
 def cancelled(page):
     pending=[]
     page.route('**/room-toan-*.js',lambda r:pending.append(r))
@@ -124,6 +146,7 @@ with sync_playwright() as pw:
     with getattr(pw,engine).launch(**settings) as browser:
         delayed(mobile(browser))
         cover_navigation(mobile(browser))
+        rapid_navigation(mobile(browser))
         cancelled(mobile(browser))
         blocked_webgl(mobile(browser))
         page=mobile(browser,False)

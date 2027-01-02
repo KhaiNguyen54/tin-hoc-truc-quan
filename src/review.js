@@ -34,16 +34,7 @@ function addReviewShare(tools){
 
 function showReviewModel(data,step,read=false){
  if(!read)panel.close()
- if(L.params.every(p=>values[p.name]===data[p.name])){
-  stopPlayback()
-  pos=step
-  draw()
- }else{
-  values=data
-  inputs()
-  calc(step)
- }
- ping()
+ showModelStep(data,step)
  if(read){
   openSceneReader()
   $('readerReview')?.querySelector('[aria-current=step]')?.focus()
@@ -108,7 +99,9 @@ function updateReviewSteps(walk,jump,reading=false){
  return current<0?'':('Phần '+(current+1)+'. '+solution[current][1])
 }
 function syncReviewWalk(){
- return updateReviewSteps($('reviewWalk'),step=>studio.tools.jump(step))
+ const walk=$('reviewWalk')
+ if(!reviewReturn&&walk.hidden)return ''
+ return updateReviewSteps(walk,step=>studio.tools.jump(step))
 }
 
 function reviewCase(article,task,standalone=false){

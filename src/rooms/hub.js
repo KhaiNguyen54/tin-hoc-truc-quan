@@ -36,10 +36,10 @@ function roomTable(title,headers,rows){
   <tbody>${rows.map(r=>row(r,'td')).join('')}</tbody></table></div>`
 }
 async function enterRoom(t,from){
- const ticket=++request,dialog=$('workroom'),root=$('roomBody')
+ const isCurrent=beginNavigation(),dialog=$('workroom'),root=$('roomBody')
  const stop=new AbortController()
  visit={track:t,stop,from}
- stopPlayback();mobileTurn?.cancel();document.querySelector('.turn')?.remove()
+ stopTransition()
  document.title=t.room+' · Tin học trực quan'
  dialog.dataset.slug=t.slug
  dialog.style.setProperty('--tone',t.color)
@@ -53,7 +53,7 @@ async function enterRoom(t,from){
  // A preloaded room can open at its final height on the first paint.
  // Keep the close action available while waiting on a slow connection.
  function show(){
-  if(dialog.open||stop.signal.aborted||ticket!==request)return
+  if(dialog.open||stop.signal.aborted||!isCurrent())return
   dialog.showModal();dialog.scrollTop=0
  }
  let pending
@@ -61,7 +61,7 @@ async function enterRoom(t,from){
  else pending=setTimeout(show,250)
  try{
   if(!roomFactories[t.slug])await loadAsset(roomFiles[t.slug],()=>!!roomFactories[t.slug])
-  if(stop.signal.aborted||ticket!==request)return
+  if(stop.signal.aborted||!isCurrent())return
   show()
   const find=s=>root.querySelector(s)
   roomFactories[t.slug](root,{
@@ -70,7 +70,7 @@ async function enterRoom(t,from){
    fmt:lessonKit.value,link:trackHash(t)
   })
  }catch(error){
-  if(stop.signal.aborted||ticket!==request)return
+  if(stop.signal.aborted||!isCurrent())return
   show()
   stop.abort()
   root.innerHTML='<p role="alert">Chưa mở được phòng. Kiểm tra kết nối hoặc tải lại sách để lấy bản mới nhất.</p><button class="action">Thử lại</button>'

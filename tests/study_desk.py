@@ -270,9 +270,9 @@ def handheld(browser, width, height):
     tap('#jump')
     wait(together)
     ev("$('instruction').focus({preventScroll:true})")
-    previous_request = ev('request')
+    previous_navigation = ev('navigationId')
     page.keyboard.press('ArrowRight')
-    assert ev('[index,pos,request,document.activeElement.id]') == [17,0,previous_request,'instruction']
+    assert ev('[index,pos,navigationId,document.activeElement.id]') == [17,0,previous_navigation,'instruction']
     tap('#play')
     wait("run && $('play').textContent==='Dừng'")
     assert ev(together)

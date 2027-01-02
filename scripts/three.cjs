@@ -13,8 +13,8 @@ assert.equal(esbuild.version,'0.25.12')
 const src=path.join(root,'src')
 const license='/*! Three.js r160\n'+fs.readFileSync(path.join(src,'three-LICENSE.txt'),'utf8').trim()+'\n*/\n'
 const graphics=new Set(['DynamicDrawUsage','InstancedMesh','PCFSoftShadowMap','WebGLRenderer'])
-const engine=fs.readFileSync(path.join(src,'engine.js'),'utf8')
-const names=[...new Set([...engine.matchAll(/\bT\.(\w+)/g)].map(m=>m[1]))].sort()
+const studio=fs.readFileSync(path.join(src,'studio.js'),'utf8')
+const names=[...new Set([...studio.matchAll(/\bT\.(\w+)/g)].map(m=>m[1]))].sort()
 assert.ok([...graphics].every(name=>names.includes(name)))
 // The main distribution includes WebGL initialization even for a selection of
 // CPU-only exports. Import the shared geometry classes at their source instead.

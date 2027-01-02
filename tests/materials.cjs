@@ -31,7 +31,7 @@ function web(){
  vm.runInContext(core(read('public/'+script)),context)
  const book=vm.runInContext(api,context)
  // The browser keeps chapter membership from the catalog when packs
- // replace their entries. See loadLesson in src/app.js.
+ // replace their entries. See loadLesson in src/assets.js.
  const families=book.lessons.map(l=>l?.family)
  const files=new Set(book.order.map(id=>book.lessons[id].pack))
  // Load out of reading order, in the same realm used by a long visit.

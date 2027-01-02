@@ -1,0 +1,7 @@
+# Inspect authored code only. The builds embed copies of the same modules.
+public/
+Mo-phong.html
+Muc-luc.html
+Do-do-muot*.html
+src/vendor/
+src/three*.min.js

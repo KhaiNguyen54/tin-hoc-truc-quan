@@ -126,11 +126,10 @@ primitives = ("range,fmt,bits,hex,sign,num,opt,frame,quiz,lines,lab,"
               "stepPick,maxId,totalOfValues,meanOf,labelPct")
 kit = ("const workshopKit=(()=>{\n"+read("arch/kit workshop/scene")
        +"\nreturn {"+primitives+"}\n})();")
-scene_core, studio_body = read("engine").split("function makeStudio()", 1)
-engine = "\n;\n".join([scene_core, read("algoArray"), kit, read("learn/kit")])
+engine = "\n;\n".join([read("engine algoArray"), kit, read("learn/kit")])
 shared = read("mlNotebook dlCourse aiCourse algoCourse netCourse osCourse arch/course learningGuides syllabus pathways learn/topics studyGuide course learn/tracks learn/sources")
 definitions = read("arch/terms osTerms netTerms guideTerms learn/topicTerms learn/terms")
-app = read("reader resume progress questions review learn/diagrams learn/studio learn/routes rooms/hub studyDesk app")
+app = read("reader resume progress questions review learn/diagrams learn/studio learn/routes rooms/hub studyDesk icons assets app")
 # Restrict the lab bundle to our own local sources. Neither build loads any AI weights.
 lab_files = "python domain arrays math trees grid network paths scatter optimizer intent plan scene story downloads model cache threads study assistant ui".split()
 lab_source = read(" ".join("lab/"+name for name in lab_files))
@@ -175,7 +174,7 @@ offline_app = offline_app.replace("/*room-embedded*/","\n".join(room_sources.val
 
 # The portable edition contains a single complete renderer. The Pages edition
 # picks one asset, sharing the same studio and upstream Three.js revision.
-studio = "\n;function makeStudio()"+studio_body
+studio = "\n;"+read("studio")
 three = read("three.min")+studio
 library = {"gpu":publish("three.js",three),
            "cpu":publish("three-cpu.js",read("three-cpu.min")+studio)}

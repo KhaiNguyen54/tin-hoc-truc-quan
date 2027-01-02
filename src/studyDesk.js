@@ -21,9 +21,7 @@ function fillStart(){
  // A learner may change their mind while a cold lesson is downloading.
  // Opening a menu on the cover also cancels that pending navigation.
  function menu(show){
-  request++
-  quickCourse=-1
-  update('tip','')
+  resetCoverNavigation()
   show()
  }
  $('findLesson').onclick=()=>menu(()=>{toc(0);content.querySelector('.search').focus()})
@@ -31,14 +29,10 @@ function fillStart(){
  $('startTopics').onclick=()=>menu(()=>showTracks(false))
 }
 function showStart(){
- request++
- stopPlayback()
- document.querySelector('.turn')?.remove()
- mobileTurn?.cancel()
+ resetCoverNavigation()
+ stopTransition()
  document.querySelector('.shell').inert=true
  document.title='Tin học trực quan · Sách tương tác'
- update('tip','')
- quickCourse=-1
  fillStart()
  $('startBook').hidden=false
  window.scrollTo(0,0)

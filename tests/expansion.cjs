@@ -1,10 +1,9 @@
 const fs=require('node:fs'),vm=require('node:vm')
 const baseline=require('./fixtures/catalog-576.json')
 module.exports=({assert,lessons,order,courses,courseRoutes,guides,focusTerms,notebook,tracks,trackOf,parseTrack,lessonHash,trackHash,roomHash,readingsFor})=>{
- const script=fs.readFileSync('src/app.js','utf8')
- const legacy=script.slice(script.indexOf('const legacyNumbers='),script.indexOf('// Share in-flight requests'))
+ const routes=fs.readFileSync('src/learn/routes.js','utf8')
  const location={}
- const route=vm.runInNewContext(legacy+'\nroute',{order,location,parseTrack})
+ const route=vm.runInNewContext(routes+'\nroute',{order,location,parseTrack})
  for(const [i,id] of baseline.aliases.entries()){
   location.hash='#lesson-'+(i+1)
   assert.equal(route(),id,'Legacy link '+location.hash)

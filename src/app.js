@@ -1,44 +1,7 @@
 const $=id=>document.getElementById(id), all=(selector,root=document)=>[...root.querySelectorAll(selector)]
-const icons={
- search:'M17 17l4 4M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0',
- topics:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17.5 14v7M14 17.5h7',
- text:'M4 4h16v12H9l-5 4V4zM8 8h8M8 12h5',
- photo:'M3 4h18v16H3zM3 17l5-5 4 4 3-4 6 6M16 8a1.4 1.4 0 1 1-2.8 0A1.4 1.4 0 1 1 16 8',
- math:'M3 5h7M6.5 1.5v7M15 5h7M4 14l6 6M10 14l-6 6M15 15h7M15 19h7',
- data:'M4 5a8 3 0 1 0 16 0a8 3 0 1 0-16 0v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0',
- shield:'M12 2l8 3v6q0 6-8 11-8-5-8-11V5ZM8 11l3 3 5-5',
- move:'M12 2v20M8.5 5.5 12 2l3.5 3.5M8.5 18.5 12 22l3.5-3.5M2 12h20M5.5 8.5 2 12l3.5 3.5M18.5 8.5 22 12l-3.5 3.5',
- route:'M6 8a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z M18 21a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z M9 5.5h8a3.25 3.25 0 1 1 0 6.5H7a3.25 3.25 0 1 0 0 6.5h8',
- flask:'M9 3h6M10 3v6l-6 9a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-9V3M7 14h10M10 17h.1M14 18h.1',
- book:'M12 6C8 3 5 3 2 4v15c3-1 6-1 10 2 4-3 7-3 10-2V4c-3-1-6-1-10 2v15',
- muted:'M11 4 5 9H2v6h3l6 5z M16 9l6 6m0-6-6 6',
- audio:'M11 4 5 9H2v6h3l6 5z M15 8q4 4 0 8M18 5q7 7 0 14',
- expand:'M3 9V3h6m6 0h6v6M3 15v6h6m12-6v6h-6',
- settings:'M9 3 10 1.8h4L15 4l2 1 2.5-.3 2 3.6L20 10v4l1.5 1.7-2 3.6L17 19l-2 1-1 2.2h-4L9 20l-2-1-2.5.3-2-3.6L4 14v-4L2.5 8.3l2-3.6L7 5 9 4z M15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0',
- right:'M9 5l7 7-7 7',left:'M15 5l-7 7 7 7',close:'M5 5l14 14M5 19 19 5',
- mark:'M5 21V5Q5 3 7 3H17Q19 3 19 5V21L12 16Z',
- cube:'M12 2 2.5 7.4v10L12 22l9.5-4.6v-10zM2.5 7.4 12 12l9.5-4.6M12 12v10M7 5 16.5 10',
- bulb:'M9 18h6m-5 3h4M8.5 15.5C8 13 5 12.5 5 8.8a7 7 0 0 1 14 0c0 3.7-3 4.2-3.5 6.7zM10 8l2 2 2-2m-2 2v5',
- zoom:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6.5 6.5M7 10h6m-3-3v6',
- reset:'M3 4v6h6M3 10a9 9 0 1 1 1.5 7',next:'M5 5l10 7L5 19Z M19 5v14',back:'M19 5 9 12l10 7Z M5 5v14',
- play:'M6 4 19 12 6 20Z',pause:'M6 5h3v14H6zM15 5h3v14h-3z',
- cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
- pc:'M2 4h20v13H2zM8 21h8m-4 0v-4M6 8l3 2-3 3m6 0h4',
- net:'M9 2h6v5H9zM2 17h6v5H2zM16 17h6v5h-6zM12 7v5M5 17v-5h14v5',
- bars:'M3 21h18M5 17v-6h2v6zM11 17V3h2v14zM17 17V7h2v10z',
- bot:'M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2z M12 7V3H9 M8 12v1m8-1v1m-6 4h4M1 12v3m22-3v3',
- chart:'M2 3v18h20M5 16l5-6 4 3 7-9m-5 0h5v5',
- deep:'M6 6l12 6-12 6V6m0-2a2 2 0 1 1-.01 0M18 10a2 2 0 1 1-.01 0M6 16a2 2 0 1 1-.01 0M18 4a2 2 0 1 1-.01 0M18 16a2 2 0 1 1-.01 0M8 6h8M8 18h8M18 8v2m0 4v2',
- shuffle:'M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3',
- info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.5',
- check:'M4 12l5 5L20 6'
-}
-function icon(id){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[id]+'" '+(['play','pause'].includes(id)?'style="fill:currentColor"':'')+'/></svg>'}
 const subjects=['Kiến trúc máy tính và hợp ngữ','Hệ điều hành','Mạng máy tính','Thiết kế thuật toán','Trí tuệ nhân tạo','Máy học','Học sâu',...extraChapters.map(c=>c.name)]
 const courses=Object.values(groupsByChapter).map(groups=>groups.flatMap(g=>g[1]).filter(i=>lessons[i]))
 const order=courses.flat(),total=order.length
-const graphicsFiles=/*three-url*/null
-const termURLs=/*term-urls*/null
 const chapterOf=[],pageOf=[]
 courses.forEach((ids,at)=>ids.forEach(id=>chapterOf[id]=at))
 order.forEach((id,i)=>pageOf[id]=i+1)
@@ -419,6 +382,13 @@ function commit(force=false,form=$('params')){
  }
  return true
 }
+function showModelStep(data,step){
+ if(L.params.every(p=>values[p.name]===data[p.name]))return studio.tools.jump(step)
+ values=data
+ inputs()
+ calc(step)
+ ping()
+}
 function calc(where=0,prepared){stopPlayback();frames=prepared||L.sim({...values});pos=Math.min(where,frames.length-1)
  if(L.edit||printedCode!==currentCode())renderCode(currentCode())
  if(L.edit){
@@ -427,7 +397,7 @@ function calc(where=0,prepared){stopPlayback();frames=prepared||L.sim({...values
  draw()}
 function draw(){
  const frame=frames[pos]
- const explanation=reviewReturn||!$('reviewWalk').hidden?syncReviewWalk():''
+ const explanation=syncReviewWalk()
  studio.build()
  updateStats(frame)
  $('caption').classList.toggle('long',frame.msg.length>92)
@@ -567,107 +537,25 @@ function restoreLab(){
  if(!panel.open&&!labOpened)$('zoom').focus({preventScroll:true})
 }
 big.onclose=restoreLab
-// Preserve historical #lesson-N bookmarks from all eight earlier editions.
-// The current book uses stable #bai-ID anchors, independent of course order.
-const legacyNumbers=[
- 1,2,3,4,5,36,37,6,7,8,9,10,38,39,11,12,13,14,15,40,41,16,17,18,
- 49,50,19,20,21,22,23,24,25,42,43,26,27,28,29,30,85,86,51,52,53,54,55,56,
- 87,88,96,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,98,99,100,72,92,91,
- 73,74,75,76,93,77,78,79,80,95,97,81,82,83,84,94,89,90,31,32,33,34,35,44,
- 45,46,47,48,113,114,115,81,82,83,116,84,94,130,131,132,117,118,119,120,121,122,123,89,
- 90,124,31,32,33,34,35,44,45,46,47,48,45,169,170,44,171,172,173,35,133,134,135,136,
- 137,138,139,140,141,142,143,144,145,46,146,147,148,47,149,150,151,152,174,175,176,179,180,48,
- 153,154,155,156,157,158,159,160,161,162,177,178,166,167,168,45,169,170,44,171,172,173,35,133,
- 134,135,136,137,138,139,140,141,142,143,144,145,46,146,147,148,47,149,150,151,152,174,175,176,
- 179,180,48,153,154,155,156,157,158,159,160,161,162,177,178,90,124,31,32,163,33,164,34,165,
- 166,167,168,45,169,170,44,171,172,173,35,133,134,135,136,137,138,139,140,141,142,143,144,145,
- 46,146,147,148,47,149,150,151,152,174,175,176,179,180,48,153,154,155,156,157,158,159,160,161,
- 162,177,178,122,123,89,90,124,31,32,163,33,164,34,165,166,167,168,45,169,170,44,171,172,
- 173,35,133,134,135,136,137,138,139,140,141,142,143,144,145,46,146,147,148,47,149,150,151,152,
- 174,175,176,179,180,48,153,154,155,156,157,158,159,160,161,162,177,178,84,94,130,131,132,117,
- 118,119,120,121,122,123,89,90,124,31,32,163,33,164,34,165,166,167,168,45,169,170,44,171,
- 172,173,35,133,134,135,136,137,138,139,140,141,142,143,144,145,46,146,147,148,47,149,150,151,
- 152,174,175,176,179,180,48,153,154,155,156,157,158,159,160,161,162,177,178,73,111,74,75,76,
- 112,93,77,78,79,80,95,97,113,114,115,81,82,83,116,84,94,130,131,132,117,118,119,120,
- 121,122,123,89,90,124,31,32,163,33,164,34,165,166,167,168,45,169,170,44,171,172,173,35,
- 133,134,135,136,137,138,139,140,141,142,143,144,145,46,146,147,148,47,149,150,151,152,174,175,
- 176,179,180,48,153,154,155,156,157,158,159,160,161,162,177,178,
- // Last positional fallbacks before the curriculum expanded.
- 168,45,169,170,44,171,172,173,35,133,134,135,136,137,138,139,140,141,142,576,143,144,145,46,146,147,575,570,148,47,149,150,572,151,152,571,174,175,573,176,179,180,48,153,154,155,156,157,158,159,160,161,162,177,178,574
-]
-function route(){
- const slug=location.hash.slice(1),n=Number(slug.match(/^lesson-(\d+)$/)?.[1])
- if(slug.startsWith('chuyen-de-'))return parseTrack(location.hash)?.id||NaN
- return n?legacyNumbers[n-1]:Number(slug.match(/^(?:bai|thu-suc)-(\d+)$/)?.[1])
-}
-// Share in-flight requests and ignore stale completions after navigation.
-const fetching=new Map()
-function loadTerms(at){
- if(guides[at].pattern)return
- return loadAsset(termURLs[at],()=>!!guides[at].pattern)
-}
-function loadSpace(){
- if(globalThis.THREE&&typeof makeStudio==='function')return
- return loadAsset(graphicsFile(graphicsFiles),()=>globalThis.THREE&&typeof makeStudio==='function')
-}
-// The modules replace catalog entries. Keep the original URL and family for
-// retrying an interrupted load and only touch lessons from that one module.
-const assetsByLesson=lessons.map(l=>({pack:l?.pack,family:l?.family}))
 const resumeKey=storeKey+'.resume'
 let resumeData=takeResume()
 takeStudyState()
 window.addEventListener('pagehide',saveResume)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveResume()})
-const packMembers=new Map()
-assetsByLesson.forEach(({pack},id)=>{
- if(!pack)return
- if(!packMembers.has(pack))packMembers.set(pack,[])
- packMembers.get(pack).push(id)
-})
-function loadAsset(file,ready){
- if(fetching.has(file))return fetching.get(file)
- const script=document.createElement('script')
- script.src=(document.documentElement.hasAttribute('data-cpu')?'../':'')+file
- let timeout
- const pending=new Promise((resolve,reject)=>{
-  timeout=setTimeout(()=>reject(Error('Tải quá lâu')),18000)
-  script.onerror=()=>reject(Error('Lỗi kết nối'))
-  script.onload=()=>{
-   try{if(ready())resolve();else reject(Error('Thiếu nội dung'))}catch(error){reject(error)}
-  }
- }).finally(()=>{
-  clearTimeout(timeout)
-  script.onerror=script.onload=null
-  fetching.delete(file);script.remove()
- })
- fetching.set(file,pending)
- document.head.append(script)
- return pending
-}
-function lessonReady(id){
- const lesson=lessons[id]
- return lesson?.sim&&models[id]&&lesson.reading&&lesson.review?.solution?.length
-}
-function loadLesson(n){
- if(lessonReady(n))return
- const {pack}=assetsByLesson[n]
- return loadAsset(pack,()=>{
-  for(const i of packMembers.get(pack)){
-   if(!lessonReady(i))return false
-   lessons[i].family=assetsByLesson[i].family
-  }
-  return true
- })
-}
 // Avoid chaining the 3D library's first evaluation, renderer creation and
 // the first lesson into a single long script task on a slower device.
 function yieldToBrowser(){
  return globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0))
 }
-let mobileTurn,request=0
+let mobileTurn
+function stopTransition(){
+ stopPlayback()
+ document.querySelector('.turn')?.remove()
+ mobileTurn?.cancel()
+}
 async function go(n,hash=true,track=null,back=[]){
  if(!lessons[n]||track&&!track.ids.includes(n))return
- const ticket=++request
+ const isCurrent=beginNavigation()
  if(!L){
   document.querySelector('.shell').inert=true
   update('name',lessons[n].title)
@@ -675,9 +563,9 @@ async function go(n,hash=true,track=null,back=[]){
  }
  if(!lessonReady(n)||!guides[chapterOf[n]].pattern||(!lessons[n].flat&&!globalThis.THREE)){
   stopPlayback()
-  const wait=setTimeout(()=>{if(ticket===request)toast('Đang tải '+lessons[n].title+'…')},450)
+  const wait=setTimeout(()=>{if(isCurrent())toast('Đang tải '+lessons[n].title+'…')},450)
   try{await Promise.all([loadLesson(n),loadTerms(chapterOf[n]),lessons[n].flat?null:loadSpace()])}catch{
-   if(ticket===request){
+   if(isCurrent()){
     dialog(!lessons[n].flat&&!globalThis.THREE?'Chưa tải được thư viện 3D':'Chưa tải được bài','<p>Kiểm tra kết nối để tiếp tục học '+esc(lessons[n].title)+'. Nếu sách vừa cập nhật, hãy tải lại trang.</p><button class="primary">Thử lại</button> <button class="reloadPage">Tải lại trang</button>')
     content.querySelector('.primary').onclick=()=>{
      if(!L&&!hash&&!lessons[n].flat&&!globalThis.THREE){location.reload();return}
@@ -699,17 +587,17 @@ async function go(n,hash=true,track=null,back=[]){
    }
    return
   }finally{clearTimeout(wait)}
-  if(ticket!==request)return
+  if(!isCurrent())return
   if(!L&&!lessons[n].flat&&!spatialStudio){
    await yieldToBrowser()
-   if(ticket!==request)return
+   if(!isCurrent())return
    spatialStudio??=makeStudio()
    await yieldToBrowser()
-   if(ticket!==request)return
+   if(!isCurrent())return
    if(!spatialStudio.renderer&&models[n].stand){
     spatialStudio.prepare(n)
     await yieldToBrowser()
-    if(ticket!==request)return
+    if(!isCurrent())return
    }
   }
   if($('tip').textContent.startsWith('Đang tải'))update('tip','')
@@ -729,7 +617,7 @@ async function go(n,hash=true,track=null,back=[]){
   if(fromStart){focusLesson();studio.resize()}
   return
  }
- stopPlayback();document.querySelector('.turn')?.remove();mobileTurn?.cancel()
+ stopTransition()
  if(big.open)big.close()
  restoreLab()
  // Scroll the existing page before changing its text and controls. Doing
@@ -785,18 +673,18 @@ async function openRoute(){
  restoreLab()
  const labRoute=location.hash.match(/^#(?:phong-ai|lab-ai)(?:\/([a-z0-9-]+))?$/)
  if(labRoute){
-  const ticket=++request
-  stopPlayback();document.querySelector('.turn')?.remove();mobileTurn?.cancel()
-  const wait=setTimeout(()=>{if(ticket===request)toast('Đang mở Phòng AI…')},450)
+  const isCurrent=beginNavigation()
+  stopTransition()
+  const wait=setTimeout(()=>{if(isCurrent())toast('Đang mở Phòng AI…')},450)
   try{
    await Promise.all([loadSpace(),loadLab()])
-   if(ticket!==request)return
+   if(!isCurrent())return
    useStudio(false)
    labOpened=true
    aiLab.enter(labRoute[1],labQuery,studio,L?index:17,!$('startBook').hidden?'#':L?lessonHash(index,activeTrack):null)
    labQuery=''
   }catch(err){
-   if(ticket!==request)return
+   if(!isCurrent())return
    if(labOpened){aiLab?.leave();labOpened=false}
    dialog('Chưa mở được Phòng AI','<p>Kiểm tra kết nối rồi thử lại. Bạn vẫn có thể đọc sách.</p><button class="primary">Thử lại</button> <button class="toBook">Về sách</button>')
    content.querySelector('.primary').onclick=()=>openRoute()
@@ -824,15 +712,18 @@ async function openRoute(){
  }
  const tagged=parseTrack(hash)
  if(tagged?.id)return go(tagged.id,false,tagged.track,readBack())
+ if(!$('startBook').hidden&&(hash==='#chuyen-de'||tagged||hash==='#lo-trinh'||at>=0)){
+  resetCoverNavigation()
+  if(tagged)return showTrack(tagged.track,false)
+  return hash==='#chuyen-de'?showTracks(false):showRoadmap(at,false)
+ }
  if(hash==='#chuyen-de'||tagged){
-  if(!$('startBook').hidden)return tagged?showTrack(tagged.track,false):showTracks(false)
   const dest=L?index:tagged?.track.ids[0]||577
   await go(dest,false,activeTrack,studyBack)
   if(L&&location.hash===hash)tagged?showTrack(tagged.track,false):showTracks(false)
   return
  }
  if(hash==='#lo-trinh'||at>=0){
-  if(!$('startBook').hidden)return showRoadmap(at,false)
   const dest=L?index:at<0?17:prefs.recent[at]||courses[at][0]
   await go(dest,false,activeTrack,studyBack)
   if(L&&hash===location.hash)showRoadmap(at,false)
